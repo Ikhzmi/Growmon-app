@@ -1,0 +1,189 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/cache/cache_keys.dart';
+import '../../../../core/cache/hive_cache_service.dart';
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/firebase/firebase_service.dart';
+import '../../../../core/firebase/firestore_schema.dart';
+import '../../../../core/network/rate_limiter.dart';
+import '../../../../core/utils/kpsp_engine.dart';
+import '../../../../shared/models/kpsp_result_model.dart';
+import '../domain/kpsp_repository.dart';
+
+/// Implementasi KpspRepository — offline-first dengan Hive cache
+class KpspRepositoryImpl implements KpspRepository {
+  KpspRepositoryImpl()
+    : _db = FirebaseService.instance.firestore,
+      _cache = HiveCacheService.instance,
+      _limiter = RateLimiter();
+
+  final FirebaseFirestore _db;
+  final HiveCacheService _cache;
+  final RateLimiter _limiter;
+
+  CollectionReference<Map<String, dynamic>> _kpspCol(
+    String parentUid,
+    String childId,
+  ) => _db
+      .collection(FirestoreSchema.users)
+      .doc(parentUid)
+      .collection(FirestoreSchema.children)
+      .doc(childId)
+      .collection(FirestoreSchema.kpspResults);
+
+  // ─── Questions (sync from in-memory engine) ──────────────────
+
+  @override
+  List<KpspQuestion> getQuestions(int ageMonths) {
+    return KpspEngine.instance.getQuestions(ageMonths);
+  }
+
+  // ─── Save ─────────────────────────────────────────────────────
+
+  @override
+  Future<String> saveResult({
+    required String parentUid,
+    required KpspResultModel result,
+  }) async {
+    if (!_limiter.allow(RateLimitKeys.saveKpspResult)) {
+      throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
+    }
+
+    try {
+      final docRef = _kpspCol(parentUid, result.childId).doc();
+      final data = {
+        ...result.toMap(),
+        FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
+      };
+      await docRef.set(data);
+
+      // Invalidate cache
+      await _invalidateCache(result.childId);
+      return docRef.id;
+    } on FirebaseException catch (e) {
+      throw NetworkException('Gagal menyimpan hasil KPSP: ${e.message}');
+    }
+  }
+
+  // ─── Read ──────────────────────────────────────────────────────
+
+  @override
+  Future<KpspResultModel?> getLatestResult({
+    required String parentUid,
+    required String childId,
+  }) async {
+    // Cek cache dulu
+    final cached = await _cache.get<Map<String, dynamic>>(
+      CacheKeys.boxKpspData,
+      CacheKeys.kpspResultKey(childId),
+    );
+    if (cached != null) {
+      return _resultFromMap(cached);
+    }
+
+    try {
+      final snap =
+          await _kpspCol(parentUid, childId)
+              .orderBy(FirestoreSchema.fEvaluatedAt, descending: true)
+              .limit(1)
+              .get();
+
+      if (snap.docs.isEmpty) return null;
+
+      final model = KpspResultModel.fromDoc(snap.docs.first);
+
+      // Cache 1 jam
+      await _cache.set(
+        CacheKeys.boxKpspData,
+        CacheKeys.kpspResultKey(childId),
+        model.toMap(),
+        ttl: CacheKeys.ttlOneHour,
+      );
+      return model;
+    } on FirebaseException catch (e) {
+      throw NetworkException('Gagal mengambil hasil KPSP: ${e.message}');
+    }
+  }
+
+  @override
+  Future<List<KpspResultModel>> getResultHistory({
+    required String parentUid,
+    required String childId,
+  }) async {
+    // Cek cache
+    final cached = await _cache.get<List<dynamic>>(
+      CacheKeys.boxKpspData,
+      '${CacheKeys.kpspResultKey(childId)}_history',
+    );
+    if (cached != null) {
+      return cached
+          .cast<Map<String, dynamic>>()
+          .map(_resultFromMap)
+          .whereType<KpspResultModel>()
+          .toList();
+    }
+
+    try {
+      final snap =
+          await _kpspCol(
+            parentUid,
+            childId,
+          ).orderBy(FirestoreSchema.fEvaluatedAt, descending: false).get();
+
+      final results = snap.docs.map(KpspResultModel.fromDoc).toList();
+
+      // Cache 1 jam
+      await _cache.set(
+        CacheKeys.boxKpspData,
+        '${CacheKeys.kpspResultKey(childId)}_history',
+        results.map((r) => r.toMap()).toList(),
+        ttl: CacheKeys.ttlOneHour,
+      );
+      return results;
+    } on FirebaseException catch (e) {
+      throw NetworkException('Gagal mengambil riwayat KPSP: ${e.message}');
+    }
+  }
+
+  // ─── Helpers ──────────────────────────────────────────────────
+
+  KpspResultModel? _resultFromMap(Map<String, dynamic> map) {
+    try {
+      final score = (map[FirestoreSchema.fScore] as num?)?.toInt() ?? 0;
+      final interpreStr =
+          map[FirestoreSchema.fInterpretation] as String? ?? 'deviation';
+      final interpretation = KpspInterpretation.values.firstWhere(
+        (e) => e.code == interpreStr,
+        orElse: () => KpspInterpretation.deviation,
+      );
+      final rawAnswers = Map<String, dynamic>.from(
+        map[FirestoreSchema.fAnswers] as Map? ?? {},
+      );
+
+      return KpspResultModel(
+        id: map['id'] as String? ?? '',
+        childId: map[FirestoreSchema.fChildId] as String? ?? '',
+        evaluatedAt:
+            DateTime.tryParse(
+              map[FirestoreSchema.fEvaluatedAt] as String? ?? '',
+            ) ??
+            DateTime.now(),
+        ageGroup: (map[FirestoreSchema.fAgeGroup] as num?)?.toInt() ?? 6,
+        answers: rawAnswers.map((k, v) => MapEntry(k, v as bool)),
+        score: score,
+        interpretation: interpretation,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _invalidateCache(String childId) async {
+    await Future.wait([
+      _cache.delete(CacheKeys.boxKpspData, CacheKeys.kpspResultKey(childId)),
+      _cache.delete(
+        CacheKeys.boxKpspData,
+        '${CacheKeys.kpspResultKey(childId)}_history',
+      ),
+    ]);
+  }
+}

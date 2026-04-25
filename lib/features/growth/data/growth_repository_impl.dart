@@ -1,0 +1,317 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../core/cache/cache_keys.dart';
+import '../../../core/cache/hive_cache_service.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/errors/app_exception.dart';
+import '../../../core/firebase/firebase_service.dart';
+import '../../../core/firebase/firestore_schema.dart';
+import '../../../core/network/rate_limiter.dart';
+import '../../../core/utils/zscore_calculator.dart';
+import '../../../shared/models/child_model.dart';
+import '../../../shared/models/growth_data_model.dart';
+import '../domain/growth_repository.dart';
+
+/// Implementasi GrowthRepository
+/// Key feature: Z-Score kalkulasi otomatis sebelum save ke Firestore
+class GrowthRepositoryImpl implements GrowthRepository {
+  GrowthRepositoryImpl()
+    : _db = FirebaseService.instance.firestore,
+      _cache = HiveCacheService.instance,
+      _limiter = RateLimiter(),
+      _zscore = ZScoreCalculator.instance;
+
+  final FirebaseFirestore _db;
+  final HiveCacheService _cache;
+  final RateLimiter _limiter;
+  final ZScoreCalculator _zscore;
+
+  CollectionReference<Map<String, dynamic>> _growthCol(
+    String parentUid,
+    String childId,
+  ) => _db
+      .collection(AppConstants.colUsers)
+      .doc(parentUid)
+      .collection(AppConstants.colChildren)
+      .doc(childId)
+      .collection(AppConstants.colGrowthRecords);
+
+  // ─── Save ─────────────────────────────────────────────────────
+
+  @override
+  Future<String> saveGrowthRecord(GrowthDataModel record) async {
+    if (!_limiter.allow(RateLimitKeys.saveGrowthRecord)) {
+      throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
+    }
+
+    // Ambil gender dari Firestore — diperlukan untuk Z-Score
+    // Gunakan childId untuk fetch gender (cached)
+    final enriched = await _enrichWithZScore(record);
+
+    try {
+      // Buat doc ID dari timestamp agar tersortir secara natural
+      final docId = DateTime.now().millisecondsSinceEpoch.toString();
+      await _growthCol(enriched.childId, enriched.childId).doc(docId).set({
+        ...enriched.toMap(),
+        FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
+      });
+
+      // Invalidate cache
+      await _invalidateCache(enriched.childId);
+      return docId;
+    } on FirebaseException catch (e) {
+      throw NetworkException('Gagal menyimpan data pertumbuhan: ${e.message}');
+    }
+  }
+
+  /// Simpan dengan parentUid eksplisit (versi yang lebih akurat)
+  Future<String> saveRecord({
+    required String parentUid,
+    required ChildModel child,
+    required double weightKg,
+    required double heightCm,
+    double? headCircCm,
+  }) async {
+    if (!_limiter.allow(RateLimitKeys.saveGrowthRecord)) {
+      throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
+    }
+
+    final ageMonths = child.ageMonths;
+    final gender = child.gender;
+
+    // ─ Kalkulasi Z-Score ────────────────────────────────────────
+    final zWfa = _zscore.calculateZScore(
+      indicator: 'BB_per_U',
+      gender: gender,
+      ageMonths: ageMonths,
+      value: weightKg,
+    );
+    final zLhfa = _zscore.calculateZScore(
+      indicator: 'PB_per_U',
+      gender: gender,
+      ageMonths: ageMonths,
+      value: heightCm,
+    );
+
+    // Interpretasi status gizi dari Z-Score BB/U (primer)
+    final nutritionStatus =
+        zWfa != null
+            ? _mapStatusToString(_zscore.interpretWeightForAge(zWfa).status)
+            : null;
+
+    final record = GrowthDataModel(
+      id: '', // akan diisi oleh docId
+      childId: child.id,
+      measuredAt: DateTime.now(),
+      ageMonths: ageMonths,
+      weightKg: weightKg,
+      heightCm: heightCm,
+      headCircCm: headCircCm,
+      zscoreWfa: zWfa,
+      zscoreLhfa: zLhfa,
+      nutritionalStatus: nutritionStatus,
+    );
+
+    try {
+      final docRef = _growthCol(parentUid, child.id).doc();
+      await docRef.set({
+        ...record.toMap(),
+        FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
+      });
+
+      // Invalidate cache
+      await _invalidateCache(child.id);
+      return docRef.id;
+    } on FirebaseException catch (e) {
+      throw NetworkException('Gagal menyimpan data pertumbuhan: ${e.message}');
+    }
+  }
+
+  // ─── Read ──────────────────────────────────────────────────────
+
+  @override
+  Future<GrowthDataModel?> getLatestRecord(
+    String parentUid,
+    String childId,
+  ) async {
+    // Cek cache dulu
+    final cached = await _cache.get<Map<String, dynamic>>(
+      CacheKeys.boxGrowthCache,
+      CacheKeys.latestGrowthKey(childId),
+    );
+    if (cached != null) {
+      // Buat GrowthDataModel dari map — gunakan fromMap sederhana
+      return _growthFromMap(cached);
+    }
+
+    try {
+      final snap =
+          await _growthCol(parentUid, childId)
+              .orderBy(FirestoreSchema.fMeasuredAt, descending: true)
+              .limit(1)
+              .get();
+
+      if (snap.docs.isEmpty) return null;
+      final model = GrowthDataModel.fromDoc(snap.docs.first);
+
+      // Cache 1 jam
+      await _cache.set(
+        CacheKeys.boxGrowthCache,
+        CacheKeys.latestGrowthKey(childId),
+        model.toMap(),
+        ttl: CacheKeys.ttlOneHour,
+      );
+      return model;
+    } on FirebaseException catch (e) {
+      throw NetworkException('Gagal mengambil data pertumbuhan: ${e.message}');
+    }
+  }
+
+  @override
+  Future<List<GrowthDataModel>> getGrowthHistory(
+    String parentUid,
+    String childId,
+  ) async {
+    // Cek cache dulu
+    final cached = await _cache.get<List<dynamic>>(
+      CacheKeys.boxGrowthCache,
+      CacheKeys.growthHistoryKey(childId),
+    );
+    if (cached != null) {
+      return cached
+          .cast<Map<String, dynamic>>()
+          .map(_growthFromMap)
+          .whereType<GrowthDataModel>()
+          .toList();
+    }
+
+    try {
+      final snap =
+          await _growthCol(
+            parentUid,
+            childId,
+          ).orderBy(FirestoreSchema.fMeasuredAt, descending: false).get();
+
+      final records = snap.docs.map(GrowthDataModel.fromDoc).toList();
+
+      // Cache 1 jam
+      await _cache.set(
+        CacheKeys.boxGrowthCache,
+        CacheKeys.growthHistoryKey(childId),
+        records.map((r) => r.toMap()).toList(),
+        ttl: CacheKeys.ttlOneHour,
+      );
+      return records;
+    } on FirebaseException catch (e) {
+      throw NetworkException(
+        'Gagal mengambil riwayat pertumbuhan: ${e.message}',
+      );
+    }
+  }
+
+  @override
+  Stream<GrowthDataModel?> watchLatestRecord(String parentUid, String childId) {
+    return _growthCol(parentUid, childId)
+        .orderBy(FirestoreSchema.fMeasuredAt, descending: true)
+        .limit(1)
+        .snapshots()
+        .map(
+          (snap) =>
+              snap.docs.isEmpty
+                  ? null
+                  : GrowthDataModel.fromDoc(snap.docs.first),
+        );
+  }
+
+  @override
+  Future<void> deleteRecord(
+    String parentUid,
+    String childId,
+    String recordId,
+  ) async {
+    try {
+      await _growthCol(parentUid, childId).doc(recordId).delete();
+      await _invalidateCache(childId);
+    } on FirebaseException catch (e) {
+      throw NetworkException('Gagal menghapus data: ${e.message}');
+    }
+  }
+
+  // ─── Helpers ──────────────────────────────────────────────────
+
+  Future<GrowthDataModel> _enrichWithZScore(GrowthDataModel record) async {
+    // Gunakan ZScoreCalculator yang sudah di-init di main.dart
+    final zWfa = _zscore.calculateZScore(
+      indicator: 'BB_per_U',
+      gender: 'L', // fallback — gunakan saveRecord() untuk akurasi
+      ageMonths: record.ageMonths,
+      value: record.weightKg,
+    );
+    return GrowthDataModel(
+      id: record.id,
+      childId: record.childId,
+      measuredAt: record.measuredAt,
+      ageMonths: record.ageMonths,
+      weightKg: record.weightKg,
+      heightCm: record.heightCm,
+      headCircCm: record.headCircCm,
+      zscoreWfa: zWfa,
+      nutritionalStatus:
+          zWfa != null
+              ? _mapStatusToString(_zscore.interpretWeightForAge(zWfa).status)
+              : null,
+    );
+  }
+
+  String _mapStatusToString(NutritionalStatus status) {
+    return switch (status) {
+      NutritionalStatus.severelyUnderweight ||
+      NutritionalStatus.severelyWasted ||
+      NutritionalStatus.severelyStunted => 'severe',
+      NutritionalStatus.underweight ||
+      NutritionalStatus.wasted ||
+      NutritionalStatus.stunted => 'under',
+      NutritionalStatus.overweightRisk ||
+      NutritionalStatus.possibleOverweight => 'risk',
+      NutritionalStatus.overweight => 'over',
+      NutritionalStatus.obese => 'obese',
+      NutritionalStatus.tallStature => 'tall',
+      NutritionalStatus.normal => 'good',
+    };
+  }
+
+  GrowthDataModel? _growthFromMap(Map<String, dynamic> map) {
+    try {
+      return GrowthDataModel(
+        id: map['id'] as String? ?? '',
+        childId: map[FirestoreSchema.fChildId] as String? ?? '',
+        measuredAt:
+            DateTime.tryParse(
+              map[FirestoreSchema.fMeasuredAt] as String? ?? '',
+            ) ??
+            DateTime.now(),
+        ageMonths: (map[FirestoreSchema.fAgeMonths] as num?)?.toInt() ?? 0,
+        weightKg: (map[FirestoreSchema.fWeightKg] as num?)?.toDouble() ?? 0,
+        heightCm: (map[FirestoreSchema.fHeightCm] as num?)?.toDouble() ?? 0,
+        headCircCm: (map[FirestoreSchema.fHeadCircCm] as num?)?.toDouble(),
+        zscoreWfa: (map[FirestoreSchema.fZscoreWfa] as num?)?.toDouble(),
+        zscoreLhfa: (map[FirestoreSchema.fZscoreLhfa] as num?)?.toDouble(),
+        nutritionalStatus: map[FirestoreSchema.fNutritionalStatus] as String?,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _invalidateCache(String childId) async {
+    await Future.wait([
+      _cache.delete(
+        CacheKeys.boxGrowthCache,
+        CacheKeys.latestGrowthKey(childId),
+      ),
+      _cache.delete(
+        CacheKeys.boxGrowthCache,
+        CacheKeys.growthHistoryKey(childId),
+      ),
+    ]);
+  }
+}

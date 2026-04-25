@@ -1,0 +1,75 @@
+{
+    "indexes": [
+        {
+            "collectionGroup": "growth_records",
+            "queryScope": "COLLECTION",
+            "fields": [
+                {
+                    "fieldPath": "child_id",
+                    "order": "ASCENDING"
+                },
+                {
+                    "fieldPath": "measured_at",
+                    "order": "DESCENDING"
+                }
+            ]
+        },
+        {
+            "collectionGroup": "kpsp_results",
+            "queryScope": "COLLECTION",
+            "fields": [
+                {
+                    "fieldPath": "child_id",
+                    "order": "ASCENDING"
+                },
+                {
+                    "fieldPath": "evaluated_at",
+                    "order": "DESCENDING"
+                }
+            ]
+        },
+        {
+            "collectionGroup": "children",
+            "queryScope": "COLLECTION_GROUP",
+            "fields": [
+                {
+                    "fieldPath": "parent_uid",
+                    "order": "ASCENDING"
+                },
+                {
+                    "fieldPath": "name",
+                    "order": "ASCENDING"
+                }
+            ]
+        },
+        {
+            "collectionGroup": "children",
+            "queryScope": "COLLECTION_GROUP",
+            "fields": [
+                {
+                    "fieldPath": "nutritional_status",
+                    "order": "ASCENDING"
+                },
+                {
+                    "fieldPath": "name",
+                    "order": "ASCENDING"
+                }
+            ]
+        },
+        {
+            "collectionGroup": "children",
+            "queryScope": "COLLECTION_GROUP",
+            "fields": [
+                {
+                    "fieldPath": "parent_uid",
+                    "order": "ASCENDING"
+                },
+                {
+                    "fieldPath": "created_at",
+                    "order": "DESCENDING"
+                }
+            ]
+        }
+    ],
+    "fieldOverrides": []
+}
