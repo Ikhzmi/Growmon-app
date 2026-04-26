@@ -32,10 +32,10 @@ class AppColors {
   static const Color accentContainer = Color(0xFFFFE4EC);
 
   // ── Semantic ─────────────────────────────────────────────────────────────────
-  static const Color success = Color(0xFF006B5F); // Gizi baik
-  static const Color warning = Color(0xFFF59E0B); // Gizi kurang
-  static const Color error   = Color(0xFFDC2626); // Gizi buruk
-  static const Color info    = Color(0xFF006B5F);
+  static const Color success = Color(0xFF4CAF50); // Gizi baik (green)
+  static const Color warning = Color(0xFFF06292); // Gizi kurang (soft pink)
+  static const Color error   = Color(0xFFE91E8C); // Gizi buruk (deep pink)
+  static const Color info    = Color(0xFF06D6A0); // Teal
 
   // ── Neutral ──────────────────────────────────────────────────────────────────
   static const Color background = Color(0xFFFCF9F8); // Warm White

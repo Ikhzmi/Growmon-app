@@ -1,16 +1,17 @@
 class Routes {
   Routes._();
 
-  static const welcome        = '/';
-  static const login          = '/login';
-  static const register       = '/register';
-  static const resetPassword  = '/reset-password';
-  static const parentForm     = '/parent-form';
-  static const childForm      = '/child-form';
-  static const dashboard      = '/dashboard';
-  static const growthInput    = '/growth-input';
-  static const growthChart    = '/growth-chart';
-  static const kpsp           = '/kpsp';
-  static const result         = '/result';
+  static const welcome = '/';
+  static const login = '/login';
+  static const register = '/register';
+  static const resetPassword = '/reset-password';
+  static const parentForm = '/parent-form';
+  static const childForm = '/child-form';
+  static const dashboard = '/dashboard';
+  static const growthInput = '/growth-input';
+  static const growthChart = '/growth-chart';
+  static const kpsp = '/kpsp';
+  static const result = '/result';
   static const adminDashboard = '/admin';
+  static const profile = '/profile';
 }
