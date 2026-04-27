@@ -3,19 +3,19 @@ import '../../../core/firebase/firestore_schema.dart';
 
 /// Interpretasi hasil KPSP
 enum KpspInterpretation {
-  appropriate, // Sesuai (skor 9-10)
-  doubtful, // Meragukan (skor 7-8)
-  deviation, // Kemungkinan Penyimpangan (skor ≤ 6)
+  appropriate,
+  doubtful,  
+  deviation, 
 }
 
 extension KpspInterpretationExt on KpspInterpretation {
   String get label => switch (this) {
     KpspInterpretation.appropriate => 'Sesuai Perkembangan',
-    KpspInterpretation.doubtful => 'Meragukan',
-    KpspInterpretation.deviation => 'Kemungkinan Penyimpangan',
+    KpspInterpretation.doubtful    => 'Meragukan',
+    KpspInterpretation.deviation   => 'Kemungkinan Penyimpangan',
   };
 
-  String get code => name; // 'appropriate'|'doubtful'|'deviation'
+  String get code => name; 
 }
 
 /// Model hasil evaluasi KPSP
@@ -34,12 +34,12 @@ class KpspResultModel {
   final String id;
   final String childId;
   final DateTime evaluatedAt;
-  final int ageGroup; // 6, 9, 12, 15, 18, 21, 24
+  final int ageGroup; 
 
   /// Map jawaban per nomor soal: {'q1': true, 'q2': false, ...}
   final Map<String, bool> answers;
 
-  final int score; // 0-10
+  final int score;
   final KpspInterpretation interpretation;
   final DateTime? createdAt;
 

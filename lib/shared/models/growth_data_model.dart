@@ -28,9 +28,9 @@ class GrowthDataModel {
   final double? headCircCm;
 
   // Z-Score results
-  final double? zscoreWfa; // Weight for Age
+  final double? zscoreWfa;  // Weight for Age
   final double? zscoreLhfa; // Length/Height for Age
-  final double? zscoreWfl; // Weight for Length
+  final double? zscoreWfl;  // Weight for Length
   final double? zscoreHcfa; // Head Circumference for Age
 
   final String? nutritionalStatus; // 'good'|'under'|'severe'|'over'|'obese'

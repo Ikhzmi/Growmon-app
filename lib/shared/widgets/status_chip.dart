@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/app_spacing.dart';
+
+enum ChipStatus { good, warning, danger, info, neutral }
+
+class StatusChip extends StatelessWidget {
+  final String label;
+  final ChipStatus status;
+
+  const StatusChip({
+    super.key,
+    required this.label,
+    required this.status,
+  });
+
+  Color get _bgColor => switch (status) {
+        ChipStatus.good    => AppColors.secondaryContainer,
+        ChipStatus.warning => AppColors.primaryContainer,
+        ChipStatus.danger  => const Color(0xFFFCE4EC),
+        ChipStatus.info    => AppColors.secondaryContainer,
+        ChipStatus.neutral => const Color(0xFFF5F5F5),
+      };
+
+  Color get _textColor => switch (status) {
+        ChipStatus.good    => AppColors.secondary,
+        ChipStatus.warning => AppColors.primaryDark,
+        ChipStatus.danger  => AppColors.error,
+        ChipStatus.info    => AppColors.secondary,
+        ChipStatus.neutral => AppColors.textSecondary,
+      };
+
+  IconData get _icon => switch (status) {
+        ChipStatus.good    => Icons.check_circle_rounded,
+        ChipStatus.warning => Icons.warning_amber_rounded,
+        ChipStatus.danger  => Icons.cancel_rounded,
+        ChipStatus.info    => Icons.info_rounded,
+        ChipStatus.neutral => Icons.circle_outlined,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: _bgColor,
+        borderRadius: BorderRadius.circular(AppRadius.full),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(_icon, color: _textColor, size: 12),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: AppTypography.labelSmall.copyWith(
+              color: _textColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Helper function untuk mapping dari string status gizi
+ChipStatus nutritionStatusToChip(String status) => switch (status) {
+      'good'   => ChipStatus.good,
+      'under'  => ChipStatus.warning,
+      'severe' => ChipStatus.danger,
+      'over'   => ChipStatus.warning,
+      'obese'  => ChipStatus.danger,
+      _        => ChipStatus.neutral,
+    };
+
+String nutritionStatusLabel(String status) => switch (status) {
+      'good'   => 'Gizi Baik',
+      'under'  => 'Gizi Kurang',
+      'severe' => 'Gizi Buruk',
+      'over'   => 'Gizi Lebih',
+      'obese'  => 'Obesitas',
+      _        => '-',
+    };
