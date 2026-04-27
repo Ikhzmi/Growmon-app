@@ -1,13 +1,25 @@
-class KpspResultModel {
-  final String id;
-  final String childId;
-  final DateTime evaluatedAt;
-  final int ageGroup; // 6, 9, 12, 15, 18, 21, 24
-  final Map<String, bool> answers;
-  final int score;
-  final String interpretation; // 'appropriate'|'doubtful'|'deviation'
-  final DateTime createdAt;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../core/firebase/firestore_schema.dart';
 
+/// Interpretasi hasil KPSP
+enum KpspInterpretation {
+  appropriate,
+  doubtful,  
+  deviation, 
+}
+
+extension KpspInterpretationExt on KpspInterpretation {
+  String get label => switch (this) {
+    KpspInterpretation.appropriate => 'Sesuai Perkembangan',
+    KpspInterpretation.doubtful    => 'Meragukan',
+    KpspInterpretation.deviation   => 'Kemungkinan Penyimpangan',
+  };
+
+  String get code => name; 
+}
+
+/// Model hasil evaluasi KPSP
+class KpspResultModel {
   const KpspResultModel({
     required this.id,
     required this.childId,
@@ -16,35 +28,82 @@ class KpspResultModel {
     required this.answers,
     required this.score,
     required this.interpretation,
-    required this.createdAt,
+    this.createdAt,
   });
 
-  String get interpretationLabel => switch (interpretation) {
-        'appropriate' => 'Sesuai',
-        'doubtful'    => 'Meragukan',
-        'deviation'   => 'Penyimpangan',
-        _             => '-',
-      };
+  final String id;
+  final String childId;
+  final DateTime evaluatedAt;
+  final int ageGroup; 
 
-  factory KpspResultModel.fromJson(Map<String, dynamic> json) => KpspResultModel(
-        id: json['id'] as String,
-        childId: json['child_id'] as String,
-        evaluatedAt: DateTime.parse(json['evaluated_at'] as String),
-        ageGroup: json['age_group'] as int,
-        answers: Map<String, bool>.from(json['answers'] as Map),
-        score: json['score'] as int,
-        interpretation: json['interpretation'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String),
-      );
+  /// Map jawaban per nomor soal: {'q1': true, 'q2': false, ...}
+  final Map<String, bool> answers;
 
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'child_id': childId,
-        'evaluated_at': evaluatedAt.toIso8601String(),
-        'age_group': ageGroup,
-        'answers': answers,
-        'score': score,
-        'interpretation': interpretation,
-        'created_at': createdAt.toIso8601String(),
-      };
+  final int score;
+  final KpspInterpretation interpretation;
+  final DateTime? createdAt;
+
+  static KpspInterpretation _interpretScore(int score) {
+    if (score >= 9) return KpspInterpretation.appropriate;
+    if (score >= 7) return KpspInterpretation.doubtful;
+    return KpspInterpretation.deviation;
+  }
+
+  factory KpspResultModel.fromScore({
+    required String id,
+    required String childId,
+    required int ageGroup,
+    required Map<String, bool> answers,
+  }) {
+    final score = answers.values.where((v) => v).length;
+    return KpspResultModel(
+      id: id,
+      childId: childId,
+      evaluatedAt: DateTime.now(),
+      ageGroup: ageGroup,
+      answers: answers,
+      score: score,
+      interpretation: _interpretScore(score),
+    );
+  }
+
+  factory KpspResultModel.fromDoc(DocumentSnapshot doc) {
+    final d = doc.data() as Map<String, dynamic>;
+    final score = (d[FirestoreSchema.fScore] as num?)?.toInt() ?? 0;
+    final interpreStr =
+        d[FirestoreSchema.fInterpretation] as String? ?? 'deviation';
+    final interpretation = KpspInterpretation.values.firstWhere(
+      (e) => e.code == interpreStr,
+      orElse: () => KpspInterpretation.deviation,
+    );
+
+    final rawAnswers = Map<String, dynamic>.from(
+      d[FirestoreSchema.fAnswers] as Map? ?? {},
+    );
+
+    return KpspResultModel(
+      id: doc.id,
+      childId: d[FirestoreSchema.fChildId] as String? ?? '',
+      evaluatedAt:
+          (d[FirestoreSchema.fEvaluatedAt] as Timestamp?)?.toDate() ??
+          DateTime.now(),
+      ageGroup: (d[FirestoreSchema.fAgeGroup] as num?)?.toInt() ?? 6,
+      answers: rawAnswers.map((key, value) => MapEntry(key, value as bool)),
+      score: score,
+      interpretation: interpretation,
+      createdAt: (d[FirestoreSchema.fCreatedAt] as Timestamp?)?.toDate(),
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    FirestoreSchema.fChildId: childId,
+    FirestoreSchema.fEvaluatedAt: Timestamp.fromDate(evaluatedAt),
+    FirestoreSchema.fAgeGroup: ageGroup,
+    FirestoreSchema.fAnswers: answers,
+    FirestoreSchema.fScore: score,
+    FirestoreSchema.fInterpretation: interpretation.code,
+    FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
+  };
+
+  bool get isAppropriate => interpretation == KpspInterpretation.appropriate;
 }

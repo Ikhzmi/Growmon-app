@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Growmon Color System — New Palette #AD2B57
 class AppColors {
   AppColors._();
 
   // ── Primary ─────────────────────────────────────────────────────────────────
-  static const Color primary          = Color(0xFFAD2B57); // Deep Pink
-  static const Color primaryLight     = Color(0xFFFF6B95); // Light Pink
-  static const Color primaryDark      = Color(0xFF8B1A3F); // Dark Pink
-  static const Color primaryContainer = Color(0xFFFFE4EC); // Background tint
+  static const Color primary          = Color(0xFFAD2B57); 
+  static const Color primaryLight     = Color(0xFFFF6B95); 
+  static const Color primaryDark      = Color(0xFF8B1A3F); 
+  static const Color primaryContainer = Color(0xFFFFE4EC); 
 
   // Gradient
   static const LinearGradient primaryGradient = LinearGradient(
@@ -23,7 +22,7 @@ class AppColors {
   );
 
   // ── Secondary — Teal/Success ────────────────────────────────────────────────
-  static const Color secondary          = Color(0xFF006B5F); // Deep Teal
+  static const Color secondary          = Color(0xFF006B5F); 
   static const Color secondaryLight     = Color(0xFF4DB6AC);
   static const Color secondaryContainer = Color(0xFFE0F2EF);
 
@@ -32,15 +31,15 @@ class AppColors {
   static const Color accentContainer = Color(0xFFFFE4EC);
 
   // ── Semantic ─────────────────────────────────────────────────────────────────
-  static const Color success = Color(0xFF4CAF50); // Gizi baik (green)
-  static const Color warning = Color(0xFFF06292); // Gizi kurang (soft pink)
-  static const Color error   = Color(0xFFE91E8C); // Gizi buruk (deep pink)
-  static const Color info    = Color(0xFF06D6A0); // Teal
+  static const Color success = Color(0xFF4CAF50); 
+  static const Color warning = Color(0xFFF06292); 
+  static const Color error   = Color(0xFFE91E8C); 
+  static const Color info    = Color(0xFF06D6A0); 
 
   // ── Neutral ──────────────────────────────────────────────────────────────────
-  static const Color background = Color(0xFFFCF9F8); // Warm White
+  static const Color background = Color(0xFFFCF9F8); 
   static const Color surface    = Color(0xFFFFFFFF);
-  static const Color surfaceAlt = Color(0xFFFFF0F5); // Input background
+  static const Color surfaceAlt = Color(0xFFFFF0F5); 
   static const Color divider    = Color(0xFFF2D6E0);
   static const Color border     = Color(0xFFE8C4D0);
 

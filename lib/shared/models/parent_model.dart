@@ -1,67 +1,143 @@
-class ParentModel {
-  final String uid;
-  final String fullName;
-  final String phone;
-  final int age;
-  final String ethnicity;
-  final String education;
-  final String occupation;
-  final String incomeRange;
-  final String address;
-  final String city;
-  final String province;
-  final String role;
-  final DateTime createdAt;
-  final DateTime updatedAt;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../core/firebase/firestore_schema.dart';
 
+/// Model profil orang tua
+class ParentModel {
   const ParentModel({
     required this.uid,
     required this.fullName,
     required this.phone,
-    required this.age,
-    required this.ethnicity,
-    required this.education,
-    required this.occupation,
-    required this.incomeRange,
-    required this.address,
-    required this.city,
-    required this.province,
-    required this.role,
-    required this.createdAt,
-    required this.updatedAt,
+    this.age,
+    this.ethnicity,
+    this.education,
+    this.occupation,
+    this.incomeRange,
+    this.address,
+    this.city,
+    this.province,
+    this.role = 'parent',
+    this.fcmToken,
+    this.createdAt,
+    this.updatedAt,
   });
 
-  factory ParentModel.fromJson(Map<String, dynamic> json) => ParentModel(
-        uid: json['uid'] as String,
-        fullName: json['full_name'] as String,
-        phone: json['phone'] as String,
-        age: json['age'] as int,
-        ethnicity: json['ethnicity'] as String,
-        education: json['education'] as String,
-        occupation: json['occupation'] as String,
-        incomeRange: json['income_range'] as String,
-        address: json['address'] as String,
-        city: json['city'] as String,
-        province: json['province'] as String,
-        role: json['role'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String),
-        updatedAt: DateTime.parse(json['updated_at'] as String),
-      );
+  final String uid;
+  final String fullName;
+  final String phone;
+  final int? age;
+  final String? ethnicity;
+  final String? education;
+  final String? occupation;
+  final String? incomeRange;
+  final String? address;
+  final String? city;
+  final String? province;
+  final String role;
+  final String? fcmToken;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
-  Map<String, dynamic> toJson() => {
-        'uid': uid,
-        'full_name': fullName,
-        'phone': phone,
-        'age': age,
-        'ethnicity': ethnicity,
-        'education': education,
-        'occupation': occupation,
-        'income_range': incomeRange,
-        'address': address,
-        'city': city,
-        'province': province,
-        'role': role,
-        'created_at': createdAt.toIso8601String(),
-        'updated_at': updatedAt.toIso8601String(),
+  // ─── Firestore factories ──────────────────────────────────────────────────
+
+  factory ParentModel.fromDoc(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    return ParentModel(
+      uid: data[FirestoreSchema.fUid] as String? ?? doc.id,
+      fullName: data[FirestoreSchema.fFullName] as String? ?? '',
+      phone: data[FirestoreSchema.fPhone] as String? ?? '',
+      age: data[FirestoreSchema.fAge] as int?,
+      ethnicity: data[FirestoreSchema.fEthnicity] as String?,
+      education: data[FirestoreSchema.fEducation] as String?,
+      occupation: data[FirestoreSchema.fOccupation] as String?,
+      incomeRange: data[FirestoreSchema.fIncomeRange] as String?,
+      address: data[FirestoreSchema.fAddress] as String?,
+      city: data[FirestoreSchema.fCity] as String?,
+      province: data[FirestoreSchema.fProvince] as String?,
+      role: data[FirestoreSchema.fRole] as String? ?? 'parent',
+      fcmToken: data[FirestoreSchema.fFcmToken] as String?,
+      createdAt: (data[FirestoreSchema.fCreatedAt] as Timestamp?)?.toDate(),
+      updatedAt: (data[FirestoreSchema.fUpdatedAt] as Timestamp?)?.toDate(),
+    );
+  }
+
+  factory ParentModel.fromMap(Map<String, dynamic> data, String uid) {
+    return ParentModel(
+      uid: uid,
+      fullName: data[FirestoreSchema.fFullName] as String? ?? '',
+      phone: data[FirestoreSchema.fPhone] as String? ?? '',
+      age: data[FirestoreSchema.fAge] as int?,
+      ethnicity: data[FirestoreSchema.fEthnicity] as String?,
+      education: data[FirestoreSchema.fEducation] as String?,
+      occupation: data[FirestoreSchema.fOccupation] as String?,
+      incomeRange: data[FirestoreSchema.fIncomeRange] as String?,
+      address: data[FirestoreSchema.fAddress] as String?,
+      city: data[FirestoreSchema.fCity] as String?,
+      province: data[FirestoreSchema.fProvince] as String?,
+      role: data[FirestoreSchema.fRole] as String? ?? 'parent',
+      fcmToken: data[FirestoreSchema.fFcmToken] as String?,
+    );
+  }
+
+  factory ParentModel.fromJson(Map<String, dynamic> json) =>
+      ParentModel.fromMap(json, json['uid'] as String? ?? '');
+
+  // ─── Serialisasi ─────────────────────────────────────────────────────────
+
+  Map<String, dynamic> toMap() => {
+        FirestoreSchema.fUid: uid,
+        FirestoreSchema.fFullName: fullName,
+        FirestoreSchema.fPhone: phone,
+        if (age != null) FirestoreSchema.fAge: age,
+        if (ethnicity != null) FirestoreSchema.fEthnicity: ethnicity,
+        if (education != null) FirestoreSchema.fEducation: education,
+        if (occupation != null) FirestoreSchema.fOccupation: occupation,
+        if (incomeRange != null) FirestoreSchema.fIncomeRange: incomeRange,
+        if (address != null) FirestoreSchema.fAddress: address,
+        if (city != null) FirestoreSchema.fCity: city,
+        if (province != null) FirestoreSchema.fProvince: province,
+        FirestoreSchema.fRole: role,
+        if (fcmToken != null) FirestoreSchema.fFcmToken: fcmToken,
       };
+
+  /// Gunakan [toMap] untuk kode baru.
+  Map<String, dynamic> toJson() => toMap();
+
+  // ─── Helpers ─────────────────────────────────────────────────────────────
+
+  bool get isAdmin => role == 'admin';
+
+  bool get isProfileComplete =>
+      age != null && education != null && address != null && province != null;
+
+  ParentModel copyWith({
+    String? fullName,
+    String? phone,
+    int? age,
+    String? ethnicity,
+    String? education,
+    String? occupation,
+    String? incomeRange,
+    String? address,
+    String? city,
+    String? province,
+    String? fcmToken,
+  }) {
+    return ParentModel(
+      uid: uid,
+      fullName: fullName ?? this.fullName,
+      phone: phone ?? this.phone,
+      age: age ?? this.age,
+      ethnicity: ethnicity ?? this.ethnicity,
+      education: education ?? this.education,
+      occupation: occupation ?? this.occupation,
+      incomeRange: incomeRange ?? this.incomeRange,
+      address: address ?? this.address,
+      city: city ?? this.city,
+      province: province ?? this.province,
+      role: role,
+      fcmToken: fcmToken ?? this.fcmToken,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
+  }
 }

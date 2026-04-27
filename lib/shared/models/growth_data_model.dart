@@ -1,18 +1,8 @@
-class GrowthDataModel {
-  final String id;
-  final String childId;
-  final DateTime measuredAt;
-  final int ageMonths;
-  final double weightKg;
-  final double heightCm;
-  final double? headCircumferenceCm;
-  final double zscoreWfa;
-  final double zscoreLhfa;
-  final double zscoreWfl;
-  final double? zscoreHcfa;
-  final String nutritionalStatus; // 'good'|'under'|'severe'|'over'|'obese'
-  final DateTime createdAt;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../core/firebase/firestore_schema.dart';
 
+/// Model satu record pengukuran pertumbuhan beserta hasil Z-Score
+class GrowthDataModel {
   const GrowthDataModel({
     required this.id,
     required this.childId,
@@ -20,44 +10,68 @@ class GrowthDataModel {
     required this.ageMonths,
     required this.weightKg,
     required this.heightCm,
-    this.headCircumferenceCm,
-    required this.zscoreWfa,
-    required this.zscoreLhfa,
-    required this.zscoreWfl,
+    this.headCircCm,
+    this.zscoreWfa,
+    this.zscoreLhfa,
+    this.zscoreWfl,
     this.zscoreHcfa,
-    required this.nutritionalStatus,
-    required this.createdAt,
+    this.nutritionalStatus,
+    this.createdAt,
   });
 
-  factory GrowthDataModel.fromJson(Map<String, dynamic> json) => GrowthDataModel(
-        id: json['id'] as String,
-        childId: json['child_id'] as String,
-        measuredAt: DateTime.parse(json['measured_at'] as String),
-        ageMonths: json['age_months'] as int,
-        weightKg: (json['weight_kg'] as num).toDouble(),
-        heightCm: (json['height_cm'] as num).toDouble(),
-        headCircumferenceCm: (json['head_circumference_cm'] as num?)?.toDouble(),
-        zscoreWfa: (json['zscore_wfa'] as num).toDouble(),
-        zscoreLhfa: (json['zscore_lhfa'] as num).toDouble(),
-        zscoreWfl: (json['zscore_wfl'] as num).toDouble(),
-        zscoreHcfa: (json['zscore_hcfa'] as num?)?.toDouble(),
-        nutritionalStatus: json['nutritional_status'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String),
-      );
+  final String id;
+  final String childId;
+  final DateTime measuredAt;
+  final int ageMonths;
+  final double weightKg;
+  final double heightCm;
+  final double? headCircCm;
 
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'child_id': childId,
-        'measured_at': measuredAt.toIso8601String(),
-        'age_months': ageMonths,
-        'weight_kg': weightKg,
-        'height_cm': heightCm,
-        if (headCircumferenceCm != null) 'head_circumference_cm': headCircumferenceCm,
-        'zscore_wfa': zscoreWfa,
-        'zscore_lhfa': zscoreLhfa,
-        'zscore_wfl': zscoreWfl,
-        if (zscoreHcfa != null) 'zscore_hcfa': zscoreHcfa,
-        'nutritional_status': nutritionalStatus,
-        'created_at': createdAt.toIso8601String(),
-      };
+  // Z-Score results
+  final double? zscoreWfa;  // Weight for Age
+  final double? zscoreLhfa; // Length/Height for Age
+  final double? zscoreWfl;  // Weight for Length
+  final double? zscoreHcfa; // Head Circumference for Age
+
+  final String? nutritionalStatus; // 'good'|'under'|'severe'|'over'|'obese'
+  final DateTime? createdAt;
+
+  factory GrowthDataModel.fromDoc(DocumentSnapshot doc) {
+    final d = doc.data() as Map<String, dynamic>;
+    return GrowthDataModel(
+      id: doc.id,
+      childId: d[FirestoreSchema.fChildId] as String? ?? '',
+      measuredAt:
+          (d[FirestoreSchema.fMeasuredAt] as Timestamp?)?.toDate() ??
+          DateTime.now(),
+      ageMonths: (d[FirestoreSchema.fAgeMonths] as num?)?.toInt() ?? 0,
+      weightKg: (d[FirestoreSchema.fWeightKg] as num?)?.toDouble() ?? 0,
+      heightCm: (d[FirestoreSchema.fHeightCm] as num?)?.toDouble() ?? 0,
+      headCircCm: (d[FirestoreSchema.fHeadCircCm] as num?)?.toDouble(),
+      zscoreWfa: (d[FirestoreSchema.fZscoreWfa] as num?)?.toDouble(),
+      zscoreLhfa: (d[FirestoreSchema.fZscoreLhfa] as num?)?.toDouble(),
+      zscoreWfl: (d[FirestoreSchema.fZscoreWfl] as num?)?.toDouble(),
+      zscoreHcfa: (d[FirestoreSchema.fZscoreHcfa] as num?)?.toDouble(),
+      nutritionalStatus: d[FirestoreSchema.fNutritionalStatus] as String?,
+      createdAt: (d[FirestoreSchema.fCreatedAt] as Timestamp?)?.toDate(),
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    FirestoreSchema.fChildId: childId,
+    FirestoreSchema.fMeasuredAt: Timestamp.fromDate(measuredAt),
+    FirestoreSchema.fAgeMonths: ageMonths,
+    FirestoreSchema.fWeightKg: weightKg,
+    FirestoreSchema.fHeightCm: heightCm,
+    if (headCircCm != null) FirestoreSchema.fHeadCircCm: headCircCm,
+    if (zscoreWfa != null) FirestoreSchema.fZscoreWfa: zscoreWfa,
+    if (zscoreLhfa != null) FirestoreSchema.fZscoreLhfa: zscoreLhfa,
+    if (zscoreWfl != null) FirestoreSchema.fZscoreWfl: zscoreWfl,
+    if (zscoreHcfa != null) FirestoreSchema.fZscoreHcfa: zscoreHcfa,
+    if (nutritionalStatus != null)
+      FirestoreSchema.fNutritionalStatus: nutritionalStatus,
+    FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
+  };
+
+  bool get isGood => nutritionalStatus == 'good';
 }

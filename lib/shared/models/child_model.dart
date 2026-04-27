@@ -1,67 +1,93 @@
-class ChildModel {
-  final String id;
-  final String parentUid;
-  final String name;
-  final DateTime birthDate;
-  final String birthPlace;
-  final String gender; // 'L' | 'P'
-  final String deliveryType; // 'normal' | 'caesar' | 'other'
-  final String? deliveryTypeOther;
-  final List<String> immunizations;
-  final DateTime createdAt;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../core/firebase/firestore_schema.dart';
+import '../../../core/utils/date_utils.dart';
 
+/// Model data anak
+class ChildModel {
   const ChildModel({
     required this.id,
     required this.parentUid,
     required this.name,
     required this.birthDate,
-    required this.birthPlace,
     required this.gender,
-    required this.deliveryType,
+    this.birthPlace,
+    this.deliveryType = 'normal',
     this.deliveryTypeOther,
-    required this.immunizations,
-    required this.createdAt,
+    this.immunizations = const [],
+    this.createdAt,
   });
 
-  int get ageMonths {
-    final now = DateTime.now();
-    return (now.year - birthDate.year) * 12 + (now.month - birthDate.month);
+  final String id;
+  final String parentUid;
+  final String name;
+  final DateTime birthDate;
+  final String gender; // 'L' | 'P'
+  final String? birthPlace;
+  final String deliveryType; // 'normal' | 'caesar' | 'other'
+  final String? deliveryTypeOther;
+  final List<String> immunizations;
+  final DateTime? createdAt;
+
+  /// Usia dalam bulan dihitung dari hari ini
+  int get ageMonths => AppDateUtils.calculateAgeMonths(birthDate);
+
+  /// Label usia yang ramah pengguna
+  String get ageLabel => AppDateUtils.ageLabel(birthDate);
+
+  bool get isMale => gender == 'L';
+
+  factory ChildModel.fromDoc(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    return ChildModel(
+      id: doc.id,
+      parentUid: data[FirestoreSchema.fParentUid] as String? ?? '',
+      name: data[FirestoreSchema.fName] as String? ?? '',
+      birthDate:
+          (data[FirestoreSchema.fBirthDate] as Timestamp?)?.toDate() ??
+          DateTime.now(),
+      gender: data[FirestoreSchema.fGender] as String? ?? 'L',
+      birthPlace: data[FirestoreSchema.fBirthPlace] as String?,
+      deliveryType: data[FirestoreSchema.fDeliveryType] as String? ?? 'normal',
+      deliveryTypeOther: data[FirestoreSchema.fDeliveryTypeOther] as String?,
+      immunizations: List<String>.from(
+        data[FirestoreSchema.fImmunizations] ?? [],
+      ),
+      createdAt: (data[FirestoreSchema.fCreatedAt] as Timestamp?)?.toDate(),
+    );
   }
 
-  String get ageLabel {
-    final months = ageMonths;
-    if (months >= 12) {
-      final years = months ~/ 12;
-      final rem   = months % 12;
-      if (rem == 0) return '$years tahun';
-      return '$years tahun $rem bulan';
-    }
-    return '$months bulan';
+  Map<String, dynamic> toMap() => {
+    FirestoreSchema.fParentUid: parentUid,
+    FirestoreSchema.fName: name,
+    FirestoreSchema.fBirthDate: Timestamp.fromDate(birthDate),
+    FirestoreSchema.fGender: gender,
+    if (birthPlace != null) FirestoreSchema.fBirthPlace: birthPlace,
+    FirestoreSchema.fDeliveryType: deliveryType,
+    if (deliveryTypeOther != null)
+      FirestoreSchema.fDeliveryTypeOther: deliveryTypeOther,
+    FirestoreSchema.fImmunizations: immunizations,
+  };
+
+  ChildModel copyWith({
+    String? name,
+    DateTime? birthDate,
+    String? gender,
+    String? birthPlace,
+    String? deliveryType,
+    String? deliveryTypeOther,
+    List<String>? immunizations,
+  }) {
+    return ChildModel(
+      id: id,
+      parentUid: parentUid,
+      name: name ?? this.name,
+      birthDate: birthDate ?? this.birthDate,
+      gender: gender ?? this.gender,
+      birthPlace: birthPlace ?? this.birthPlace,
+      deliveryType: deliveryType ?? this.deliveryType,
+      deliveryTypeOther: deliveryTypeOther ?? this.deliveryTypeOther,
+      immunizations: immunizations ?? this.immunizations,
+      createdAt: createdAt,
+    );
   }
-
-  factory ChildModel.fromJson(Map<String, dynamic> json) => ChildModel(
-        id: json['id'] as String,
-        parentUid: json['parent_uid'] as String,
-        name: json['name'] as String,
-        birthDate: DateTime.parse(json['birth_date'] as String),
-        birthPlace: json['birth_place'] as String,
-        gender: json['gender'] as String,
-        deliveryType: json['delivery_type'] as String,
-        deliveryTypeOther: json['delivery_type_other'] as String?,
-        immunizations: List<String>.from(json['immunizations'] as List),
-        createdAt: DateTime.parse(json['created_at'] as String),
-      );
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'parent_uid': parentUid,
-        'name': name,
-        'birth_date': birthDate.toIso8601String(),
-        'birth_place': birthPlace,
-        'gender': gender,
-        'delivery_type': deliveryType,
-        if (deliveryTypeOther != null) 'delivery_type_other': deliveryTypeOther,
-        'immunizations': immunizations,
-        'created_at': createdAt.toIso8601String(),
-      };
 }

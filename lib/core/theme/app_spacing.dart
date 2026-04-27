@@ -22,9 +22,9 @@ class AppRadius {
 
   static const double xs   = 6.0;
   static const double sm   = 10.0;
-  static const double md   = 14.0;   // buttons spec
+  static const double md   = 14.0;  
   static const double lg   = 16.0;
-  static const double xl   = 20.0;   // cards spec
+  static const double xl   = 20.0;  
   static const double xxl  = 28.0;
   static const double full = 100.0;
 }
@@ -48,6 +48,6 @@ class AppShadows {
 
   static const List<BoxShadow> glass = [
     BoxShadow(color: Color(0x14D45B78), blurRadius: 24, offset: Offset(0, 8)),
-    BoxShadow(color: Color(0x08000000), blurRadius: 8, offset: Offset(0, 2)),
+    BoxShadow(color: Color(0x08000000), blurRadius: 8,  offset: Offset(0, 2)),
   ];
 }

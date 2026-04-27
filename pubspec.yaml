@@ -1,10 +1,12 @@
 name: growmon_app
+
 description: "Aplikasi Pemantauan Tumbuh Kembang Anak — Growmon"
+
 publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.5
+  sdk: ^3.7.2
 
 dependencies:
   flutter:
@@ -26,11 +28,56 @@ dependencies:
 
   # Utils
   cupertino_icons: ^1.0.8
+  
+  # State Management
+  flutter_riverpod: ^2.5.1
+
+  # Routing
+  go_router: ^15.1.2
+
+  # Firebase — Backend utama
+  firebase_core: ^3.13.0
+  firebase_auth: ^5.5.2
+  cloud_firestore: ^5.6.6
+  firebase_messaging: ^15.2.5
+  firebase_remote_config: ^5.4.4
+  firebase_crashlytics: ^4.3.5
+
+  # Local & Offline
+  hive_flutter: ^1.1.0
+  hive: ^2.2.3
+
+  # UI & Charts
+  fl_chart: ^0.70.2
+  google_fonts: ^6.2.1
+  shimmer: ^3.0.0
+  share_plus: ^10.1.4
+
+  # Network & Performance
+  connectivity_plus: ^6.1.4
+
+  # Notification
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.9.4
+
+  # Utilities
+  in_app_update: ^4.2.3
+  package_info_plus: ^8.3.0
+  intl: ^0.20.2
+
+  # Export
+  pdf: ^3.11.1
+  excel: ^4.0.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
+  build_runner: ^2.4.13
+  hive_generator: ^2.0.1
+  mocktail: ^1.0.4
 
 flutter:
   uses-material-design: true
@@ -38,6 +85,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/illustrations/
+    - assets/data.json
 
   fonts:
     - family: PlusJakartaSans
