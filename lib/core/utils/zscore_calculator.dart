@@ -1,0 +1,375 @@
+import 'dart:convert';
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/services.dart';
+import '../cache/hive_cache_service.dart';
+import '../cache/cache_keys.dart';
+import '../constants/app_constants.dart';
+
+// ─── Data Models ────────────────────────────────────────────
+
+/// Satu baris data standar antropometri WHO per usia
+class WhoReferenceRow {
+  const WhoReferenceRow({
+    required this.ageMonths,
+    required this.minus3SD,
+    required this.minus2SD,
+    required this.minus1SD,
+    required this.median,
+    required this.plus1SD,
+    required this.plus2SD,
+    required this.plus3SD,
+  });
+
+  final int ageMonths;
+  final double minus3SD;
+  final double minus2SD;
+  final double minus1SD;
+  final double median;
+  final double plus1SD;
+  final double plus2SD;
+  final double plus3SD;
+
+  factory WhoReferenceRow.fromMap(Map<String, dynamic> map) {
+    return WhoReferenceRow(
+      ageMonths: (map['umur_bulan'] as num).toInt(),
+      minus3SD: (map['minus3SD'] as num).toDouble(),
+      minus2SD: (map['minus2SD'] as num).toDouble(),
+      minus1SD: (map['minus1SD'] as num).toDouble(),
+      median: (map['median'] as num).toDouble(),
+      plus1SD: (map['plus1SD'] as num).toDouble(),
+      plus2SD: (map['plus2SD'] as num).toDouble(),
+      plus3SD: (map['plus3SD'] as num).toDouble(),
+    );
+  }
+}
+
+/// Hasil Z-Score dan interpretasinya
+class ZScoreResult {
+  const ZScoreResult({
+    required this.zScore,
+    required this.status,
+    required this.statusLabel,
+  });
+
+  final double zScore;
+  final NutritionalStatus status;
+  final String statusLabel;
+}
+
+/// Rentang nilai normal per usia & jenis kelamin
+class NormalRange {
+  const NormalRange({
+    required this.ageMonths,
+    required this.gender,
+    required this.minWeight,
+    required this.maxWeight,
+    required this.minHeight,
+    required this.maxHeight,
+  });
+
+  final int ageMonths;
+  final String gender;
+  final double minWeight; // minus2SD BB/U
+  final double maxWeight; // plus1SD BB/U
+  final double minHeight; // minus2SD PB/U
+  final double maxHeight; // plus2SD PB/U
+}
+
+/// Status gizi sesuai standar Kemenkes
+enum NutritionalStatus {
+  severelyUnderweight, // BB/U < -3SD
+  underweight, // BB/U -3SD s/d -2SD
+  normal, // BB/U -2SD s/d +1SD
+  overweightRisk, // BB/U > +1SD s/d +2SD
+  overweight, // BB/U > +2SD s/d +3SD
+  obese, // BB/U > +3SD
+  // TB/U
+  severelyStunted,
+  stunted,
+  tallStature,
+
+  // BB/TB
+  severelyWasted,
+  wasted,
+  possibleOverweight,
+}
+
+// ─── Engine ─────────────────────────────────────────────────
+
+/// Engine Z-Score WHO untuk Growmon App
+/// Memuat data dari assets/data.json → cache ke Hive → kalkulasi Z-Score
+class ZScoreCalculator {
+  ZScoreCalculator._();
+
+  static ZScoreCalculator? _instance;
+  static ZScoreCalculator get instance => _instance ??= ZScoreCalculator._();
+
+  // In-memory cache setelah load dari Hive
+  final Map<String, List<WhoReferenceRow>> _data = {};
+  bool _initialized = false;
+
+  /// Inisialisasi: load data.json → cache ke Hive → baca ke memory
+  Future<void> initialize() async {
+    if (_initialized) return;
+
+    final cache = HiveCacheService.instance;
+
+    // Coba ambil dari Hive dulu
+    final cached = await cache.get<Map<String, dynamic>>(
+      CacheKeys.boxWhoData,
+      CacheKeys.whoDataKey,
+    );
+
+    if (cached != null) {
+      _loadFromMap(cached);
+    } else {
+      // Load dari asset
+      final raw = await rootBundle.loadString(AppConstants.assetDataJson);
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      _loadFromMap(json);
+
+      // Simpan ke Hive permanen
+      await cache.set(CacheKeys.boxWhoData, CacheKeys.whoDataKey, json);
+    }
+    _initialized = true;
+  }
+
+  void _loadFromMap(Map<String, dynamic> json) {
+    final standar = json['standar_antropometri'] as Map<String, dynamic>;
+
+    // Parse laki-laki
+    _parseAndStore(standar, 'laki_laki', 'L');
+    // Parse perempuan
+    _parseAndStore(standar, 'perempuan', 'P');
+  }
+
+  void _parseAndStore(
+    Map<String, dynamic> standar,
+    String genderKey,
+    String genderCode,
+  ) {
+    final genderData = standar[genderKey] as Map<String, dynamic>;
+
+    for (final indicator in ['BB_per_U', 'PB_per_U']) {
+      if (!genderData.containsKey(indicator)) continue;
+      final dataList =
+          (genderData[indicator]['data'] as List).cast<Map<String, dynamic>>();
+      final key = _makeKey(indicator, genderCode);
+      _data[key] = dataList.map(WhoReferenceRow.fromMap).toList();
+    }
+  }
+
+  static String _makeKey(String indicator, String gender) =>
+      '${indicator}_$gender';
+
+  /// Dapatkan referensi WHO untuk indikator, gender, dan usia
+  WhoReferenceRow? _getReference(
+    String indicator,
+    String gender,
+    int ageMonths,
+  ) {
+    final rows = _data[_makeKey(indicator, gender)];
+    if (rows == null) return null;
+    try {
+      return rows.firstWhere((r) => r.ageMonths == ageMonths);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Hitung Z-Score menggunakan interpolasi linear jika perlu
+  /// Rumus: zScore = (nilai - median) / SD
+  double? calculateZScore({
+    required String indicator, // 'BB_per_U' | 'PB_per_U'
+    required String gender, // 'L' | 'P'
+    required int ageMonths,
+    required double value,
+  }) {
+    if (!_initialized) return null;
+
+    // Coba exact match
+    WhoReferenceRow? ref = _getReference(indicator, gender, ageMonths);
+
+    // Interpolasi linear jika usia tidak ada di tabel
+    if (ref == null) {
+      final rows = _data[_makeKey(indicator, gender)];
+      if (rows == null) return null;
+
+      WhoReferenceRow? lower;
+      WhoReferenceRow? upper;
+
+      for (final row in rows) {
+        if (row.ageMonths <= ageMonths) lower = row;
+        if (row.ageMonths >= ageMonths && upper == null) upper = row;
+      }
+
+      if (lower == null || upper == null) return null;
+      if (lower.ageMonths == upper.ageMonths) {
+        ref = lower;
+      } else {
+        // Interpolasi linear buat median dan SD
+        final t =
+            (ageMonths - lower.ageMonths) / (upper.ageMonths - lower.ageMonths);
+        final interpolatedMedian =
+            lower.median + t * (upper.median - lower.median);
+        final interpolatedMinus1 =
+            lower.minus1SD + t * (upper.minus1SD - lower.minus1SD);
+        final interpolatedPlus1 =
+            lower.plus1SD + t * (upper.plus1SD - lower.plus1SD);
+
+        if (value >= interpolatedMedian) {
+          final sd = interpolatedPlus1 - interpolatedMedian;
+          if (sd <= 0) return null;
+          return (value - interpolatedMedian) / sd;
+        } else {
+          final sd = interpolatedMedian - interpolatedMinus1;
+          if (sd <= 0) return null;
+          return (value - interpolatedMedian) / sd;
+        }
+      }
+    }
+
+    if (ref == null) return null;
+
+    // Hitung Z-Score dengan SD berbeda untuk sisi + dan -
+    if (value >= ref.median) {
+      final sd = ref.plus1SD - ref.median;
+      if (sd <= 0) return null;
+      return (value - ref.median) / sd;
+    } else {
+      final sd = ref.median - ref.minus1SD;
+      if (sd <= 0) return null;
+      return (value - ref.median) / sd;
+    }
+  }
+
+  // ─── Interpretasi Status Gizi ─────────────────────────────
+
+  /// Interpretasi BB/U (Berat Badan menurut Umur)
+  ZScoreResult interpretWeightForAge(double zScore) {
+    if (zScore < -3) {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.severelyUnderweight,
+        statusLabel: 'Berat Badan Sangat Kurang',
+      );
+    } else if (zScore < -2) {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.underweight,
+        statusLabel: 'Berat Badan Kurang',
+      );
+    } else if (zScore <= 1) {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.normal,
+        statusLabel: 'Berat Badan Normal',
+      );
+    } else {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.overweightRisk,
+        statusLabel: 'Risiko Berat Badan Lebih',
+      );
+    }
+  }
+
+  /// Interpretasi PB/U atau TB/U (Tinggi/Panjang Badan menurut Umur)
+  ZScoreResult interpretHeightForAge(double zScore) {
+    if (zScore < -3) {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.severelyStunted,
+        statusLabel: 'Sangat Pendek',
+      );
+    } else if (zScore < -2) {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.stunted,
+        statusLabel: 'Pendek',
+      );
+    } else if (zScore <= 3) {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.normal,
+        statusLabel: 'Tinggi Badan Normal',
+      );
+    } else {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.tallStature,
+        statusLabel: 'Tinggi',
+      );
+    }
+  }
+
+  /// Interpretasi BB/TB (Berat Badan menurut Tinggi/Panjang Badan)
+  ZScoreResult interpretWeightForHeight(double zScore) {
+    if (zScore < -3) {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.severelyWasted,
+        statusLabel: 'Gizi Buruk',
+      );
+    } else if (zScore < -2) {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.wasted,
+        statusLabel: 'Gizi Kurang',
+      );
+    } else if (zScore <= 1) {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.normal,
+        statusLabel: 'Gizi Baik',
+      );
+    } else if (zScore <= 2) {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.possibleOverweight,
+        statusLabel: 'Berisiko Gizi Lebih',
+      );
+    } else if (zScore <= 3) {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.overweight,
+        statusLabel: 'Gizi Lebih',
+      );
+    } else {
+      return ZScoreResult(
+        zScore: zScore,
+        status: NutritionalStatus.obese,
+        statusLabel: 'Obesitas',
+      );
+    }
+  }
+
+  /// Dapatkan rentang nilai normal BB & TB untuk usia & gender tertentu
+  NormalRange? getNormalRange(int ageMonths, String gender) {
+    final bbRef = _getReference('BB_per_U', gender, ageMonths);
+    final pbRef = _getReference('PB_per_U', gender, ageMonths);
+    if (bbRef == null || pbRef == null) return null;
+
+    return NormalRange(
+      ageMonths: ageMonths,
+      gender: gender,
+      minWeight: bbRef.minus2SD,
+      maxWeight: bbRef.plus1SD,
+      minHeight: pbRef.minus2SD,
+      maxHeight: pbRef.plus2SD,
+    );
+  }
+
+  /// Init langsung dari JSON (untuk unit test, bypass Hive/asset)
+  @visibleForTesting
+  void initForTesting(Map<String, dynamic> json) {
+    _loadFromMap(json);
+    _initialized = true;
+  }
+
+  /// Reset ke state awal (untuk test isolation)
+  @visibleForTesting
+  static void resetInstance() {
+    _instance = null;
+  }
+}

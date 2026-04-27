@@ -1,0 +1,75 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../network/connectivity_service.dart';
+import 'sync_queue.dart';
+
+/// Engine untuk memproses antrian operasi yang tertunda saat offline
+/// Sesuai plan_devA.md — Sprint 3: SyncEngine
+class SyncEngine {
+  SyncEngine._(this._firestore, this._queue);
+
+  final FirebaseFirestore _firestore;
+  final SyncQueue _queue;
+
+  static const int _maxRetry = 3;
+
+  factory SyncEngine.create() {
+    return SyncEngine._(FirebaseFirestore.instance, SyncQueue.instance);
+  }
+
+  /// Tambah operasi ke antrian
+  Future<void> enqueue(SyncOperation op) async {
+    await _queue.enqueue(op);
+  }
+
+  /// Proses semua operasi di antrian (dipanggil saat koneksi kembali)
+  Future<void> processQueue() async {
+    final ops = _queue.getAll();
+    if (ops.isEmpty) return;
+
+    for (final op in ops) {
+      try {
+        await _execute(op);
+        await _queue.remove(op.id);
+      } catch (e) {
+        final updated = op.copyWith(retryCount: op.retryCount + 1);
+        if (updated.retryCount >= _maxRetry) {
+          await _queue.remove(op.id);
+        } else {
+          await _queue.update(updated);
+        }
+      }
+    }
+  }
+
+  Future<void> _execute(SyncOperation op) async {
+    final docRef = _firestore.doc(op.path);
+    switch (op.type) {
+      case SyncOperationType.createGrowthRecord:
+      case SyncOperationType.createKpspResult:
+      case SyncOperationType.createChild:
+        await docRef.set(op.payload);
+        break;
+      case SyncOperationType.updateGrowthRecord:
+      case SyncOperationType.updateUserProfile:
+      case SyncOperationType.updateChild:
+        await docRef.update(op.payload);
+        break;
+    }
+  }
+
+  int get pendingCount => _queue.getAll().length;
+}
+
+/// Riverpod provider untuk SyncEngine
+final syncEngineProvider = Provider<SyncEngine>((ref) {
+  return SyncEngine.create();
+});
+
+/// Otomatis process queue saat koneksi kembali online
+final syncOnConnectProvider = Provider<void>((ref) {
+  final engine = ref.watch(syncEngineProvider);
+  ConnectivityService.instance.isOnline.listen((online) {
+    if (online) engine.processQueue();
+  });
+});

@@ -13,18 +13,18 @@
 
 | Provider / Fungsi | Status | Keterangan untuk Dev B |
 |---|---|---|
-| `authStateProvider` | ⬜ Belum | Stream login/logout state |
-| `currentUserProvider` | ⬜ Belum | Data profil user yang login |
-| `childrenProvider` | ⬜ Belum | List anak dari akun aktif |
-| `selectedChildProvider` | ⬜ Belum | StateProvider anak yang dipilih |
-| `latestGrowthProvider(childId)` | ⬜ Belum | Data pengukuran terakhir |
-| `growthHistoryProvider(childId)` | ⬜ Belum | Riwayat semua pengukuran |
-| `kpspQuestionsProvider(ageMonths)` | ⬜ Belum | List pertanyaan KPSP sesuai usia |
-| `kpspResultProvider(childId)` | ⬜ Belum | Hasil KPSP terakhir |
-| `recommendationProvider(childId)` | ⬜ Belum | Rekomendasi gizi + stimulasi |
-| `normalRangeProvider(ageMonths, gender)` | ⬜ Belum | Rentang BB/TB/LK normal |
-| `adminStatsProvider` | ⬜ Belum | Statistik untuk admin |
-| `adminChildrenListProvider` | ⬜ Belum | Semua data anak (admin only) |
+| `authStateProvider` | ✅ Siap | Stream login/logout state |
+| `currentUserProvider` | ✅ Siap | Data profil user yang login |
+| `childrenProvider` | ✅ Siap | List anak dari akun aktif |
+| `selectedChildProvider` | ✅ Siap | StateProvider anak yang dipilih |
+| `latestGrowthProvider(childId)` | ✅ Siap | Data pengukuran terakhir |
+| `growthHistoryProvider(childId)` | ✅ Siap | Riwayat semua pengukuran |
+| `kpspQuestionsProvider(ageMonths)` | ✅ Siap | List pertanyaan KPSP sesuai usia |
+| `kpspResultProvider(childId)` | ✅ Siap | Hasil KPSP terakhir |
+| `recommendationProvider(childId)` | ✅ Siap | Rekomendasi gizi + stimulasi |
+| `normalRangeProvider(ageMonths, gender)` | ✅ Siap | Rentang BB/TB/LK normal |
+| `adminStatsProvider` | ✅ Siap | Statistik untuk admin |
+| `adminChildrenListProvider` | ✅ Siap | Semua data anak (admin only) + paginasi + export |
 
 **Cara update status:** Ganti ⬜ ke ✅ Siap atau 🔧 On Progress
 
