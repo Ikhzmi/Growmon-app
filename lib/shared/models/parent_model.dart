@@ -37,6 +37,8 @@ class ParentModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
+  // ─── Firestore factories ──────────────────────────────────────────────────
+
   factory ParentModel.fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return ParentModel(
@@ -76,23 +78,34 @@ class ParentModel {
     );
   }
 
+  factory ParentModel.fromJson(Map<String, dynamic> json) =>
+      ParentModel.fromMap(json, json['uid'] as String? ?? '');
+
+  // ─── Serialisasi ─────────────────────────────────────────────────────────
+
   Map<String, dynamic> toMap() => {
-    FirestoreSchema.fUid: uid,
-    FirestoreSchema.fFullName: fullName,
-    FirestoreSchema.fPhone: phone,
-    if (age != null) FirestoreSchema.fAge: age,
-    if (ethnicity != null) FirestoreSchema.fEthnicity: ethnicity,
-    if (education != null) FirestoreSchema.fEducation: education,
-    if (occupation != null) FirestoreSchema.fOccupation: occupation,
-    if (incomeRange != null) FirestoreSchema.fIncomeRange: incomeRange,
-    if (address != null) FirestoreSchema.fAddress: address,
-    if (city != null) FirestoreSchema.fCity: city,
-    if (province != null) FirestoreSchema.fProvince: province,
-    FirestoreSchema.fRole: role,
-    if (fcmToken != null) FirestoreSchema.fFcmToken: fcmToken,
-  };
+        FirestoreSchema.fUid: uid,
+        FirestoreSchema.fFullName: fullName,
+        FirestoreSchema.fPhone: phone,
+        if (age != null) FirestoreSchema.fAge: age,
+        if (ethnicity != null) FirestoreSchema.fEthnicity: ethnicity,
+        if (education != null) FirestoreSchema.fEducation: education,
+        if (occupation != null) FirestoreSchema.fOccupation: occupation,
+        if (incomeRange != null) FirestoreSchema.fIncomeRange: incomeRange,
+        if (address != null) FirestoreSchema.fAddress: address,
+        if (city != null) FirestoreSchema.fCity: city,
+        if (province != null) FirestoreSchema.fProvince: province,
+        FirestoreSchema.fRole: role,
+        if (fcmToken != null) FirestoreSchema.fFcmToken: fcmToken,
+      };
+
+  /// Gunakan [toMap] untuk kode baru.
+  Map<String, dynamic> toJson() => toMap();
+
+  // ─── Helpers ─────────────────────────────────────────────────────────────
 
   bool get isAdmin => role == 'admin';
+
   bool get isProfileComplete =>
       age != null && education != null && address != null && province != null;
 
