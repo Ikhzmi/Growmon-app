@@ -1,71 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/kpsp_engine.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../providers/kpsp_provider.dart';
 
-const _kpspQuestions = [
-  (
-    q: 'Apakah bayi dapat duduk sendiri tanpa bantuan?',
-    hint: 'Pastikan tidak ada benda yang menopang bayi saat mencoba duduk.',
-  ),
-  (
-    q: 'Apakah bayi dapat mengucapkan "mama" atau "papa" walau belum tepat?',
-    hint: 'Perhatikan apakah bayi mengeluarkan suara yang menyerupai kata.',
-  ),
-  (
-    q: 'Apakah bayi memegang mainan dengan dua tangan?',
-    hint: 'Berikan mainan kecil dan amati cara bayi memegangnya.',
-  ),
-  (
-    q: 'Apakah bayi merespons saat dipanggil namanya?',
-    hint: 'Panggil nama bayi dari jarak sekitar 1 meter tanpa gerakan.',
-  ),
-  (
-    q: 'Apakah bayi dapat berdiri dengan berpegangan selama beberapa detik?',
-    hint: 'Bantu bayi berdiri lalu lepaskan perlahan.',
-  ),
-  (
-    q: 'Apakah bayi menjangkau dan mengambil mainan kecil?',
-    hint: 'Letakkan mainan sedikit di luar jangkauan dan amati reaksinya.',
-  ),
-  (
-    q: 'Apakah bayi memindahkan mainan dari satu tangan ke tangan lain?',
-    hint: 'Berikan mainan di satu tangan dan amati apakah berpindah.',
-  ),
-  (
-    q: 'Apakah bayi merespons cermin dengan senyuman atau vokalisasi?',
-    hint: 'Tunjukkan cermin dan amati ekspresi serta suara bayi.',
-  ),
-  (
-    q: 'Apakah bayi dapat berdiri sendiri selama 2 detik?',
-    hint:
-        'Pastikan anak tidak berpegangan pada benda apapun saat mencoba berdiri.',
-  ),
-  (
-    q: 'Apakah bayi bermain cilukba/petak umpet?',
-    hint: 'Sembunyikan wajah lalu muncul kembali, amati reaksi bayi.',
-  ),
-];
-
-class KpspScreen extends StatefulWidget {
+class KpspScreen extends ConsumerStatefulWidget {
   const KpspScreen({super.key});
   @override
-  State<KpspScreen> createState() => _KpspScreenState();
+  ConsumerState<KpspScreen> createState() => _KpspScreenState();
 }
 
-class _KpspScreenState extends State<KpspScreen>
+class _KpspScreenState extends ConsumerState<KpspScreen>
     with SingleTickerProviderStateMixin {
   int _current = 0;
-  final Map<int, bool> _answers = {};
-  bool _isSubmitting = false;
+  final Map<String, bool> _answers = {};
   late AnimationController _slideCtrl;
   late Animation<Offset> _slideAnim;
   late Animation<double> _fadeAnim;
-
-  // Placeholder — akan dari provider
-  final int _childAgeMonths = 12;
 
   @override
   void initState() {
@@ -88,16 +46,16 @@ class _KpspScreenState extends State<KpspScreen>
     super.dispose();
   }
 
-  void _answer(bool val) {
+  void _answer(String qId, bool val, List<KpspQuestion> questions) {
     HapticFeedback.lightImpact();
-    setState(() => _answers[_current] = val);
-    if (_current < _kpspQuestions.length - 1) {
-      Future.delayed(const Duration(milliseconds: 300), _next);
+    setState(() => _answers[qId] = val);
+    if (_current < questions.length - 1) {
+      Future.delayed(const Duration(milliseconds: 300), () => _next(questions));
     }
   }
 
-  void _next() {
-    if (_current < _kpspQuestions.length - 1) {
+  void _next(List<KpspQuestion> questions) {
+    if (_current < questions.length - 1 && mounted) {
       _slideCtrl.reset();
       setState(() => _current++);
       _slideCtrl.forward();
@@ -105,189 +63,59 @@ class _KpspScreenState extends State<KpspScreen>
   }
 
   void _prev() {
-    if (_current > 0) {
+    if (_current > 0 && mounted) {
       _slideCtrl.reset();
       setState(() => _current--);
       _slideCtrl.forward();
     }
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit(String childId, int ageMonths) async {
     HapticFeedback.mediumImpact();
-    setState(() => _isSubmitting = true);
-    await Future.delayed(const Duration(seconds: 1));
-    if (!mounted) return;
-    setState(() => _isSubmitting = false);
-    _showResult(_answers.values.where((v) => v).length);
-  }
 
-  void _showResult(int score) {
-    String label;
-    Color color;
-    String emoji;
-    String desc;
-    if (score >= 9) {
-      label = 'Sesuai Usia';
-      color = AppColors.success;
-      emoji = '🎉';
-      desc =
-          'Perkembangan anak sesuai dengan usianya. Terus berikan stimulasi yang tepat!';
-    } else if (score >= 7) {
-      label = 'Meragukan';
-      color = AppColors.warning;
-      emoji = '⚠️';
-      desc =
-          'Ada beberapa hal yang perlu diperhatikan. Konsultasikan dengan dokter anak.';
-    } else {
-      label = 'Penyimpangan';
-      color = AppColors.error;
-      emoji = '❗';
-      desc =
-          'Disarankan segera konsultasi ke dokter spesialis anak untuk evaluasi lebih lanjut.';
-    }
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => Container(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 36),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.divider,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 24),
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0.0, end: 1.0),
-              duration: const Duration(milliseconds: 500),
-              curve: Curves.elasticOut,
-              builder: (_, v, child) => Transform.scale(scale: v, child: child),
-              child: Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color.withValues(alpha: 0.12),
-                ),
-                child: Center(
-                  child: Text(emoji, style: const TextStyle(fontSize: 36)),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Hasil KPSP',
-              style: AppTypography.headlineLarge.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: '$score',
-                    style: TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.w900,
-                      color: color,
-                      fontFamily: 'Plus Jakarta Sans',
-                    ),
-                  ),
-                  TextSpan(
-                    text: ' / ${_kpspQuestions.length}',
-                    style: AppTypography.headlineLarge.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AppRadius.full),
-                border: Border.all(color: color.withValues(alpha: 0.3)),
-              ),
-              child: Text(
-                label,
-                style: AppTypography.headlineSmall.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
-                borderRadius: BorderRadius.circular(AppRadius.xl),
-              ),
-              child: Text(
-                desc,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                  height: 1.6,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  context.pop();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.full),
-                  ),
-                ),
-                child: Text(
-                  'Selesai',
-                  style: AppTypography.headlineSmall.copyWith(
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    // ✅ Gunakan effective age group — bukan usia mentah anak
+    final effectiveAgeGroup = KpspEngine.instance.getEffectiveAgeGroup(
+      ageMonths,
     );
-  }
+    final notifier = ref.read(kpspNotifierProvider(childId).notifier);
+    final success = await notifier.submit(
+      answers: _answers,
+      ageGroup: effectiveAgeGroup,
+    );
 
-  bool get _allAnswered => _answers.length == _kpspQuestions.length;
-  bool get _currentAnswered => _answers.containsKey(_current);
-  bool? get _currentAnswer => _answers[_current];
-  bool get _isLast => _current == _kpspQuestions.length - 1;
+    if (!mounted) return;
+
+    if (success) {
+      context.go(Routes.result);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal mengirim evaluasi. Coba lagi.')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final q = _kpspQuestions[_current];
+    final selectedChild = ref.watch(selectedChildProvider);
 
-    return Scaffold(
+    if (selectedChild == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.go(Routes.dashboard);
+      });
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final childDetailAsync = ref.watch(childDetailProvider(selectedChild));
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && mounted) {
+          context.go(Routes.dashboard);
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
-      // ── AppBar ─────────────────────────────────────────────────────────────
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -295,7 +123,7 @@ class _KpspScreenState extends State<KpspScreen>
         shadowColor: const Color(0x1AF06292),
         surfaceTintColor: Colors.white,
         leading: IconButton(
-          onPressed: () => context.pop(),
+          onPressed: () => context.go(Routes.dashboard),
           icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
         ),
         title: Text(
@@ -319,65 +147,128 @@ class _KpspScreenState extends State<KpspScreen>
           child: Container(height: 1, color: const Color(0xFFFCE4EC)),
         ),
       ),
+      body: childDetailAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, __) => Center(child: Text('Error: $error')),
+        data: (child) {
+          if (child == null) {
+            return const Center(child: Text('Data anak tidak ditemukan'));
+          }
 
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // ── Header ──────────────────────────────────────────────
-                  Text(
-                    'Evaluasi Perkembangan Anak',
-                    style: AppTypography.headlineLarge.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'Usia: $_childAgeMonths bulan',
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
+          // ✅ Ambil kelompok usia KPSP yang berlaku (mis. 13 bln → grup 12 bln)
+          final effectiveAge = KpspEngine.instance.getEffectiveAgeGroup(
+            child.ageMonths,
+          );
+          final questions = ref.watch(kpspQuestionsProvider(child.ageMonths));
+          if (questions.isEmpty) {
+            return const Center(
+              child: Text('Tidak ada pertanyaan untuk usia ini.'),
+            );
+          }
 
-                  // ── Progress ─────────────────────────────────────────────
-                  _buildProgress(),
-                  const SizedBox(height: AppSpacing.xl),
-
-                  // ── Question Card ────────────────────────────────────────
-                  FadeTransition(
-                    opacity: _fadeAnim,
-                    child: SlideTransition(
-                      position: _slideAnim,
-                      child: _buildQuestionCard(q.q, q.hint),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-
-                  // ── Answer Pills ─────────────────────────────────────────
-                  FadeTransition(
-                    opacity: _fadeAnim,
-                    child: _buildAnswerPills(),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // ── Bottom Action Bar ────────────────────────────────────────────
-          _buildBottomBar(),
-        ],
+          return _buildContent(
+            child.ageMonths,
+            effectiveAge,
+            questions,
+            selectedChild,
+          );
+        },
       ),
+    ),
     );
   }
 
-  // ── Progress ──────────────────────────────────────────────────────────────────
-  Widget _buildProgress() {
-    final progress = (_current + 1) / _kpspQuestions.length;
+  Widget _buildContent(
+    int ageMonths,
+    int effectiveAge,
+    List<KpspQuestion> questions,
+    String childId,
+  ) {
+    final q = questions[_current];
+    final kpspState = ref.watch(kpspNotifierProvider(childId));
+    final isSubmitting = kpspState.isLoading;
+
+    final allAnswered = _answers.length == questions.length;
+    final currentAnswered = _answers.containsKey(q.no.toString());
+    final currentAnswer = _answers[q.no.toString()];
+    final isLast = _current == questions.length - 1;
+
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Evaluasi Perkembangan Anak',
+                  style: AppTypography.headlineLarge.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                // Tunjukkan usia anak + kelompok evaluasi KPSP yang berlaku
+                RichText(
+                  text: TextSpan(
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                    children: [
+                      TextSpan(text: 'Usia anak: $ageMonths bulan'),
+                      if (effectiveAge != ageMonths)
+                        TextSpan(
+                          text: '  •  Kelompok evaluasi: $effectiveAge bulan',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.primaryLight,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+
+                _buildProgress(questions.length),
+                const SizedBox(height: AppSpacing.xl),
+
+                FadeTransition(
+                  opacity: _fadeAnim,
+                  child: SlideTransition(
+                    position: _slideAnim,
+                    child: _buildQuestionCard(q.question, "${q.domain}"),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+
+                FadeTransition(
+                  opacity: _fadeAnim,
+                  child: _buildAnswerPills(
+                    q.no.toString(),
+                    currentAnswered,
+                    currentAnswer,
+                    questions,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        _buildBottomBar(
+          questions,
+          isLast,
+          allAnswered,
+          isSubmitting,
+          childId,
+          ageMonths,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildProgress(int totalQuestions) {
+    final progress = (_current + 1) / totalQuestions;
     return Column(
       children: [
         Row(
@@ -392,7 +283,7 @@ class _KpspScreenState extends State<KpspScreen>
               ),
             ),
             Text(
-              '${_current + 1}/${_kpspQuestions.length}',
+              '${_current + 1}/$totalQuestions',
               style: AppTypography.labelLarge.copyWith(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w700,
@@ -407,21 +298,21 @@ class _KpspScreenState extends State<KpspScreen>
             tween: Tween(begin: 0.0, end: progress),
             duration: const Duration(milliseconds: 400),
             curve: Curves.easeOutCubic,
-            builder: (_, val, __) => LinearProgressIndicator(
-              value: val,
-              minHeight: 10,
-              backgroundColor: const Color(0xFFFFE8EC),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.primaryDark,
-              ),
-            ),
+            builder:
+                (_, val, __) => LinearProgressIndicator(
+                  value: val,
+                  minHeight: 10,
+                  backgroundColor: const Color(0xFFFFE8EC),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppColors.primaryDark,
+                  ),
+                ),
           ),
         ),
       ],
     );
   }
 
-  // ── Question Card ─────────────────────────────────────────────────────────────
   Widget _buildQuestionCard(String question, String hint) {
     return Container(
       decoration: BoxDecoration(
@@ -439,7 +330,6 @@ class _KpspScreenState extends State<KpspScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Illustration placeholder
           Container(
             height: 160,
             decoration: BoxDecoration(
@@ -505,37 +395,45 @@ class _KpspScreenState extends State<KpspScreen>
     );
   }
 
-  // ── Answer Pills ──────────────────────────────────────────────────────────────
-  Widget _buildAnswerPills() {
+  Widget _buildAnswerPills(
+    String qId,
+    bool currentAnswered,
+    bool? currentAnswer,
+    List<KpspQuestion> questions,
+  ) {
     return Column(
       children: [
-        // Ya
         _AnswerPill(
           label: 'Ya, sudah bisa',
           icon: Icons.check_rounded,
           isYes: true,
-          isSelected: _currentAnswered && _currentAnswer == true,
-          onTap: () => _answer(true),
+          isSelected: currentAnswered && currentAnswer == true,
+          onTap: () => _answer(qId, true, questions),
         ),
         const SizedBox(height: AppSpacing.md),
-        // Tidak
         _AnswerPill(
           label: 'Tidak, belum bisa',
           icon: Icons.close_rounded,
           isYes: false,
-          isSelected: _currentAnswered && _currentAnswer == false,
-          onTap: () => _answer(false),
+          isSelected: currentAnswered && currentAnswer == false,
+          onTap: () => _answer(qId, false, questions),
         ),
       ],
     );
   }
 
-  // ── Bottom Action Bar ─────────────────────────────────────────────────────────
-  Widget _buildBottomBar() {
+  Widget _buildBottomBar(
+    List<KpspQuestion> questions,
+    bool isLast,
+    bool allAnswered,
+    bool isSubmitting,
+    String childId,
+    int ageMonths,
+  ) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.white,
-        border: const Border(top: BorderSide(color: AppColors.border)),
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: SafeArea(
         top: false,
@@ -544,105 +442,126 @@ class _KpspScreenState extends State<KpspScreen>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Sebelumnya
-              GestureDetector(
-                onTap: _current > 0 ? _prev : null,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.sm,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _current > 0
-                        ? AppColors.surfaceAlt
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.arrow_back_rounded,
-                        size: 18,
-                        color: _current > 0
-                            ? AppColors.textSecondary
-                            : Colors.transparent,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Text(
-                        'Sebelumnya',
-                        style: AppTypography.labelLarge.copyWith(
-                          color: _current > 0
-                              ? AppColors.textSecondary
-                              : Colors.transparent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Berikutnya / Lihat Hasil
-              if (!_isLast)
-                GestureDetector(
-                  onTap: _next,
+              Flexible(
+                child: GestureDetector(
+                  onTap: _current > 0 ? _prev : null,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.lg,
                       vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceAlt,
+                      color:
+                          _current > 0
+                              ? AppColors.surfaceAlt
+                              : Colors.transparent,
                       borderRadius: BorderRadius.circular(AppRadius.xl),
                     ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          'Berikutnya',
-                          style: AppTypography.labelLarge.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        Icon(
+                          Icons.arrow_back_rounded,
+                          size: 18,
+                          color:
+                              _current > 0
+                                  ? AppColors.textSecondary
+                                  : Colors.transparent,
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 18,
-                          color: AppColors.primary,
+                        Flexible(
+                          child: Text(
+                            'Sebelumnya',
+                            style: AppTypography.labelLarge.copyWith(
+                              color:
+                                  _current > 0
+                                      ? AppColors.textSecondary
+                                      : Colors.transparent,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                )
-              else
-                GestureDetector(
-                  onTap: _allAnswered && !_isSubmitting ? _submit : null,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xl,
-                      vertical: AppSpacing.sm,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _allAnswered
-                          ? AppColors.primary
-                          : AppColors.divider,
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                    child: _isSubmitting
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : Text(
-                            'Lihat Hasil',
-                            style: AppTypography.labelLarge.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
+                ),
+              ),
+
+              const SizedBox(width: AppSpacing.sm),
+
+              if (!isLast)
+                Flexible(
+                  child: GestureDetector(
+                    onTap: () => _next(questions),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                        vertical: AppSpacing.sm,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceAlt,
+                        borderRadius: BorderRadius.circular(AppRadius.xl),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'Berikutnya',
+                              style: AppTypography.labelLarge.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
+                          const SizedBox(width: AppSpacing.sm),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 18,
+                            color: AppColors.primary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Flexible(
+                  child: GestureDetector(
+                    onTap:
+                        allAnswered && !isSubmitting
+                            ? () => _submit(childId, ageMonths)
+                            : null,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xl,
+                        vertical: AppSpacing.sm,
+                      ),
+                      decoration: BoxDecoration(
+                        color:
+                            allAnswered ? AppColors.primary : AppColors.divider,
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                      ),
+                      child:
+                          isSubmitting
+                              ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                              : Text(
+                                'Lihat Hasil',
+                                style: AppTypography.labelLarge.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                    ),
                   ),
                 ),
             ],
@@ -653,7 +572,6 @@ class _KpspScreenState extends State<KpspScreen>
   }
 }
 
-// ── Answer Pill ───────────────────────────────────────────────────────────────
 class _AnswerPill extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -685,15 +603,16 @@ class _AnswerPill extends StatelessWidget {
           border: Border.all(
             color: isSelected ? activeColor : AppColors.border,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: activeColor.withValues(alpha: 0.25),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
+          boxShadow:
+              isSelected
+                  ? [
+                    BoxShadow(
+                      color: activeColor.withValues(alpha: 0.25),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                  : null,
         ),
         child: Row(
           children: [
@@ -701,9 +620,10 @@ class _AnswerPill extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: isSelected
-                    ? Colors.white.withValues(alpha: 0.2)
-                    : activeColor.withValues(alpha: 0.1),
+                color:
+                    isSelected
+                        ? Colors.white.withValues(alpha: 0.2)
+                        : activeColor.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(

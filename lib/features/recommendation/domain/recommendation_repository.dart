@@ -9,5 +9,7 @@ abstract class RecommendationRepository {
     required String nutritionalStatus,
     required KpspInterpretation kpspInterpretation,
     required int ageMonths,
+    double? zscoreWfa,
   });
 }
+

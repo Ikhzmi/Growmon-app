@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
@@ -48,29 +46,42 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
     // Staggered intervals
     _fadeTop = CurvedAnimation(
-        parent: _enterCtrl,
-        curve: const Interval(0.0, 0.4, curve: Curves.easeOut));
+      parent: _enterCtrl,
+      curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
+    );
 
     _fadeHero = CurvedAnimation(
-        parent: _enterCtrl,
-        curve: const Interval(0.1, 0.55, curve: Curves.easeOut));
+      parent: _enterCtrl,
+      curve: const Interval(0.1, 0.55, curve: Curves.easeOut),
+    );
     _slideHero = Tween<Offset>(
-            begin: const Offset(0, 0.08), end: Offset.zero)
-        .animate(CurvedAnimation(
-            parent: _enterCtrl,
-            curve: const Interval(0.1, 0.55, curve: Curves.easeOutCubic)));
+      begin: const Offset(0, 0.08),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _enterCtrl,
+        curve: const Interval(0.1, 0.55, curve: Curves.easeOutCubic),
+      ),
+    );
 
     _fadeContent = CurvedAnimation(
-        parent: _enterCtrl,
-        curve: const Interval(0.45, 1.0, curve: Curves.easeOut));
+      parent: _enterCtrl,
+      curve: const Interval(0.45, 1.0, curve: Curves.easeOut),
+    );
     _slideContent = Tween<Offset>(
-            begin: const Offset(0, 0.10), end: Offset.zero)
-        .animate(CurvedAnimation(
-            parent: _enterCtrl,
-            curve: const Interval(0.45, 1.0, curve: Curves.easeOutCubic)));
+      begin: const Offset(0, 0.10),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _enterCtrl,
+        curve: const Interval(0.45, 1.0, curve: Curves.easeOutCubic),
+      ),
+    );
 
-    _bobAnim = Tween<double>(begin: -5.0, end: 5.0).animate(
-        CurvedAnimation(parent: _bobCtrl, curve: Curves.easeInOut));
+    _bobAnim = Tween<double>(
+      begin: -5.0,
+      end: 5.0,
+    ).animate(CurvedAnimation(parent: _bobCtrl, curve: Curves.easeInOut));
 
     Future.delayed(const Duration(milliseconds: 80), _enterCtrl.forward);
   }
@@ -98,10 +109,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             child: Column(
               children: [
                 // Top bar — logo + "Masuk" pill
-                FadeTransition(
-                  opacity: _fadeTop,
-                  child: _TopBar(),
-                ),
+                FadeTransition(opacity: _fadeTop, child: _TopBar()),
 
                 // Hero — baby image with bob animation
                 Expanded(
@@ -144,9 +152,7 @@ class _DecorativeBackground extends StatelessWidget {
     return SizedBox(
       width: size.width,
       height: size.height,
-      child: CustomPaint(
-        painter: _BlobPainter(),
-      ),
+      child: CustomPaint(painter: _BlobPainter()),
     );
   }
 }
@@ -155,41 +161,54 @@ class _BlobPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Large top-right circle
-    final paintTopRight = Paint()
-      ..color = const Color(0xFFFFD6E5).withOpacity(0.55)
-      ..style = PaintingStyle.fill;
+    final paintTopRight =
+        Paint()
+          ..color = const Color(0xFFFFD6E5).withValues(alpha: 0.55)
+          ..style = PaintingStyle.fill;
     canvas.drawCircle(
-        Offset(size.width + 20, -30), size.width * 0.52, paintTopRight);
+      Offset(size.width + 20, -30),
+      size.width * 0.52,
+      paintTopRight,
+    );
 
     // Medium top-left arc
-    final paintTopLeft = Paint()
-      ..color = const Color(0xFFFFBDD4).withOpacity(0.35)
-      ..style = PaintingStyle.fill;
+    final paintTopLeft =
+        Paint()
+          ..color = const Color(0xFFFFBDD4).withValues(alpha: 0.35)
+          ..style = PaintingStyle.fill;
     canvas.drawCircle(
-        Offset(-size.width * 0.15, size.height * 0.08),
-        size.width * 0.38,
-        paintTopLeft);
+      Offset(-size.width * 0.15, size.height * 0.08),
+      size.width * 0.38,
+      paintTopLeft,
+    );
 
     // Bottom-left blob
-    final paintBotLeft = Paint()
-      ..color = const Color(0xFFFFD6E5).withOpacity(0.40)
-      ..style = PaintingStyle.fill;
+    final paintBotLeft =
+        Paint()
+          ..color = const Color(0xFFFFD6E5).withValues(alpha: 0.40)
+          ..style = PaintingStyle.fill;
     canvas.drawCircle(
-        Offset(-20, size.height * 0.70), size.width * 0.30, paintBotLeft);
+      Offset(-20, size.height * 0.70),
+      size.width * 0.30,
+      paintBotLeft,
+    );
 
     // Bottom-right small accent
-    final paintBotRight = Paint()
-      ..color = const Color(0xFFAD2B57).withOpacity(0.07)
-      ..style = PaintingStyle.fill;
+    final paintBotRight =
+        Paint()
+          ..color = const Color(0xFFAD2B57).withValues(alpha: 0.07)
+          ..style = PaintingStyle.fill;
     canvas.drawCircle(
-        Offset(size.width + 10, size.height * 0.88),
-        size.width * 0.28,
-        paintBotRight);
+      Offset(size.width + 10, size.height * 0.88),
+      size.width * 0.28,
+      paintBotRight,
+    );
 
     // Tiny decorative dots
-    final paintDot = Paint()
-      ..color = const Color(0xFFAD2B57).withOpacity(0.12)
-      ..style = PaintingStyle.fill;
+    final paintDot =
+        Paint()
+          ..color = const Color(0xFFAD2B57).withValues(alpha: 0.12)
+          ..style = PaintingStyle.fill;
     for (final pos in [
       Offset(size.width * 0.18, size.height * 0.20),
       Offset(size.width * 0.82, size.height * 0.38),
@@ -203,24 +222,37 @@ class _BlobPainter extends CustomPainter {
     final path = Path();
     path.moveTo(0, size.height * 0.52);
     path.quadraticBezierTo(
-        size.width * 0.25, size.height * 0.49,
-        size.width * 0.50, size.height * 0.52);
+      size.width * 0.25,
+      size.height * 0.49,
+      size.width * 0.50,
+      size.height * 0.52,
+    );
     path.quadraticBezierTo(
-        size.width * 0.75, size.height * 0.55,
-        size.width, size.height * 0.52);
+      size.width * 0.75,
+      size.height * 0.55,
+      size.width,
+      size.height * 0.52,
+    );
     path.lineTo(size.width, size.height * 0.55);
     path.quadraticBezierTo(
-        size.width * 0.75, size.height * 0.58,
-        size.width * 0.50, size.height * 0.55);
+      size.width * 0.75,
+      size.height * 0.58,
+      size.width * 0.50,
+      size.height * 0.55,
+    );
     path.quadraticBezierTo(
-        size.width * 0.25, size.height * 0.52,
-        0, size.height * 0.55);
+      size.width * 0.25,
+      size.height * 0.52,
+      0,
+      size.height * 0.55,
+    );
     path.close();
     canvas.drawPath(
-        path,
-        Paint()
-          ..color = const Color(0xFFFFBDD4).withOpacity(0.25)
-          ..style = PaintingStyle.fill);
+      path,
+      Paint()
+        ..color = const Color(0xFFFFBDD4).withValues(alpha: 0.25)
+        ..style = PaintingStyle.fill,
+    );
   }
 
   @override
@@ -245,7 +277,7 @@ class _TopBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.full),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.15),
+                  color: AppColors.primary.withValues(alpha: 0.15),
                   blurRadius: 12,
                   offset: const Offset(0, 3),
                 ),
@@ -261,8 +293,11 @@ class _TopBar extends StatelessWidget {
                     gradient: AppColors.primaryGradient,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.child_care_rounded,
-                      size: 16, color: Colors.white),
+                  child: const Icon(
+                    Icons.child_care_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -282,14 +317,13 @@ class _TopBar extends StatelessWidget {
           GestureDetector(
             onTap: () => context.push(Routes.login),
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(AppRadius.full),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.35),
+                    color: AppColors.primary.withValues(alpha: 0.35),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
@@ -323,85 +357,87 @@ class _HeroImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: bobAnim,
-      builder: (_, __) => Transform.translate(
-        offset: Offset(0, bobAnim.value),
-        child: Center(
-          child: Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              // Soft glow circle behind baby
-              Container(
-                width: size.width * 0.82,
-                height: size.width * 0.82,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      const Color(0xFFFFB8CC).withOpacity(0.45),
-                      const Color(0xFFFFD6E5).withOpacity(0.20),
-                      Colors.transparent,
-                    ],
+      builder:
+          (_, __) => Transform.translate(
+            offset: Offset(0, bobAnim.value),
+            child: Center(
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  // Soft glow circle behind baby
+                  Container(
+                    width: size.width * 0.82,
+                    height: size.width * 0.82,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          const Color(0xFFFFB8CC).withValues(alpha: 0.45),
+                          const Color(0xFFFFD6E5).withValues(alpha: 0.20),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
 
-              // Baby image
-              Image.asset(
-                'assets/images/baby.png',
-                width: size.width * 0.92,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Container(
-                  width: size.width * 0.75,
-                  height: size.width * 0.75,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.primaryContainer,
+                  // Baby image
+                  Image.asset(
+                    'assets/images/baby.png',
+                    width: size.width * 0.92,
+                    fit: BoxFit.contain,
+                    errorBuilder:
+                        (_, __, ___) => Container(
+                          width: size.width * 0.75,
+                          height: size.width * 0.75,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.primaryContainer,
+                          ),
+                          child: const Icon(
+                            Icons.child_care_rounded,
+                            size: 80,
+                            color: AppColors.primary,
+                          ),
+                        ),
                   ),
-                  child: const Icon(
-                    Icons.child_care_rounded,
-                    size: 80,
-                    color: AppColors.primary,
+
+                  // Floating badge — BB/TB
+                  Positioned(
+                    left: 0,
+                    bottom: size.width * 0.10,
+                    child: _FloatingBadge(
+                      icon: Icons.monitor_weight_outlined,
+                      label: 'BB/TB',
+                      offset: Offset(0, -bobAnim.value * 0.6),
+                    ),
                   ),
-                ),
-              ),
 
-              // Floating badge — BB/TB
-              Positioned(
-                left: 0,
-                bottom: size.width * 0.10,
-                child: _FloatingBadge(
-                  icon: Icons.monitor_weight_outlined,
-                  label: 'BB/TB',
-                  offset: Offset(0, -bobAnim.value * 0.6),
-                ),
-              ),
+                  // Floating badge — Tinggi
+                  Positioned(
+                    right: 0,
+                    bottom: size.width * 0.16,
+                    child: _FloatingBadge(
+                      icon: Icons.straighten_rounded,
+                      label: 'PB/U',
+                      offset: Offset(0, bobAnim.value * 0.6),
+                    ),
+                  ),
 
-              // Floating badge — Tinggi
-              Positioned(
-                right: 0,
-                bottom: size.width * 0.16,
-                child: _FloatingBadge(
-                  icon: Icons.straighten_rounded,
-                  label: 'PB/U',
-                  offset: Offset(0, bobAnim.value * 0.6),
-                ),
+                  // Floating badge — KPSP
+                  Positioned(
+                    right: size.width * 0.06,
+                    top: 0,
+                    child: _FloatingBadge(
+                      icon: Icons.psychology_outlined,
+                      label: 'KPSP',
+                      offset: Offset(0, -bobAnim.value * 0.4),
+                    ),
+                  ),
+                ],
               ),
-
-              // Floating badge — KPSP
-              Positioned(
-                right: size.width * 0.06,
-                top: 0,
-                child: _FloatingBadge(
-                  icon: Icons.psychology_outlined,
-                  label: 'KPSP',
-                  offset: Offset(0, -bobAnim.value * 0.4),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 }
@@ -428,7 +464,7 @@ class _FloatingBadge extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.18),
+              color: AppColors.primary.withValues(alpha: 0.18),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -536,7 +572,7 @@ class _ContentCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.38),
+                      color: AppColors.primary.withValues(alpha: 0.38),
                       blurRadius: 14,
                       offset: const Offset(0, 5),
                     ),
@@ -554,8 +590,11 @@ class _ContentCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward_rounded,
-                        color: Colors.white, size: 20),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                   ],
                 ),
               ),
@@ -570,8 +609,9 @@ class _ContentCard extends StatelessWidget {
                 child: RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
-                    style: AppTypography.bodySmall
-                        .copyWith(color: AppColors.textSecondary),
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                     children: [
                       const TextSpan(text: 'Sudah punya akun?  '),
                       TextSpan(
@@ -612,9 +652,7 @@ class _FeatureBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.primaryContainer,
         borderRadius: BorderRadius.circular(AppRadius.full),
-        border: Border.all(
-          color: AppColors.primary.withOpacity(0.20),
-        ),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.20)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

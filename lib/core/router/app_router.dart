@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../constants/route_names.dart';
+import '../../features/splash/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
@@ -15,9 +17,41 @@ import '../../features/result/presentation/screens/result_screen.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 
+/// Routes that don't require authentication
+const _publicRoutes = {
+  Routes.splash,
+  Routes.welcome,
+  Routes.login,
+  Routes.register,
+  Routes.resetPassword,
+};
+
 final appRouter = GoRouter(
-  initialLocation: Routes.welcome,
+  initialLocation: Routes.splash,
+  redirect: (context, state) {
+    final loggedIn = FirebaseAuth.instance.currentUser != null;
+    final currentPath = state.matchedLocation;
+    final isPublic = _publicRoutes.contains(currentPath);
+
+    // Not logged in and trying to access a protected route → redirect to login
+    if (!loggedIn && !isPublic) {
+      return Routes.login;
+    }
+
+    // Logged in users on welcome page → let splash handle role-based redirect
+    // (login/register screens handle their own redirect after auth success)
+    if (loggedIn && currentPath == Routes.welcome) {
+      return Routes.splash;
+    }
+
+    return null; // no redirect
+  },
   routes: [
+    GoRoute(
+      path: Routes.splash,
+      pageBuilder: (ctx, state) =>
+          _slideTransition(state, const SplashScreen()),
+    ),
     GoRoute(
       path: Routes.welcome,
       pageBuilder: (ctx, state) =>
@@ -50,7 +84,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: Routes.dashboard,
       pageBuilder: (ctx, state) =>
-          _slideTransition(state, const DashboardScreen()),
+          _fadeTransition(state, const DashboardScreen()),
     ),
     GoRoute(
       path: Routes.growthInput,
@@ -60,11 +94,11 @@ final appRouter = GoRouter(
     GoRoute(
       path: Routes.growthChart,
       pageBuilder: (ctx, state) =>
-          _slideTransition(state, const GrowthChartScreen()),
+          _fadeTransition(state, const GrowthChartScreen()),
     ),
     GoRoute(
       path: Routes.kpsp,
-      pageBuilder: (ctx, state) => _slideTransition(state, const KpspScreen()),
+      pageBuilder: (ctx, state) => _fadeTransition(state, const KpspScreen()),
     ),
     GoRoute(
       path: Routes.result,
@@ -79,23 +113,50 @@ final appRouter = GoRouter(
     GoRoute(
       path: Routes.profile,
       pageBuilder: (ctx, state) =>
-          _slideTransition(state, const ProfileScreen()),
+          _fadeTransition(state, const ProfileScreen()),
     ),
   ],
 );
 
-/// Slide from right transition
+/// Slide from right transition — used for sub-pages (forms, input, result)
 CustomTransitionPage<void> _slideTransition(GoRouterState state, Widget child) {
   return CustomTransitionPage(
     key: state.pageKey,
     child: child,
+    transitionDuration: const Duration(milliseconds: 300),
+    reverseTransitionDuration: const Duration(milliseconds: 250),
     transitionsBuilder: (ctx, animation, secondaryAnimation, child) {
+      final offsetAnim = Tween<Offset>(
+        begin: const Offset(1, 0),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
+      final fadeAnim = CurvedAnimation(parent: animation, curve: Curves.easeOut);
       return SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(1, 0),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
-        child: child,
+        position: offsetAnim,
+        child: FadeTransition(opacity: fadeAnim, child: child),
+      );
+    },
+  );
+}
+
+/// Smooth fade + subtle scale transition — used for bottom nav tab switching
+CustomTransitionPage<void> _fadeTransition(GoRouterState state, Widget child) {
+  return CustomTransitionPage(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 250),
+    reverseTransitionDuration: const Duration(milliseconds: 200),
+    transitionsBuilder: (ctx, animation, secondaryAnimation, child) {
+      final fadeAnim = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeInOut,
+      );
+      final scaleAnim = Tween<double>(begin: 0.96, end: 1.0).animate(
+        CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+      );
+      return FadeTransition(
+        opacity: fadeAnim,
+        child: ScaleTransition(scale: scaleAnim, child: child),
       );
     },
   );

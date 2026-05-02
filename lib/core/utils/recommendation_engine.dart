@@ -1,8 +1,10 @@
 import '../../../shared/models/kpsp_result_model.dart';
 import 'recommendation_data.dart';
+import 'growmon_data_engine.dart';
 
 /// Engine yang menggenerate rekomendasi berdasarkan status gizi + hasil KPSP
-/// Stateless — tidak perlu init atau cache, data dari recommendation_data.dart
+/// Sumber data utama: growmondata.json (Buku KIA 2024 + SDIDTK)
+/// Fallback: recommendation_data.dart (data statis)
 class RecommendationEngine {
   RecommendationEngine._();
 
@@ -12,35 +14,99 @@ class RecommendationEngine {
   ///   (nilai dari GrowthDataModel.nutritionalStatus)
   /// [kpspInterpretation] — KpspInterpretation enum dari hasil KPSP terakhir
   /// [ageMonths] — usia anak dalam bulan saat ini
+  /// [zscoreWfa] — Z-Score BB/U opsional, digunakan untuk panduan lebih tepat
   static RecommendationResult generate({
     required String nutritionalStatus,
     required KpspInterpretation kpspInterpretation,
     required int ageMonths,
+    double? zscoreWfa,
   }) {
-    // Normalize nutritional status
     final normalizedStatus = _normalizeStatus(nutritionalStatus);
+    final engine = GrowmonDataEngine.instance;
 
-    // Ambil tips gizi
-    final nutritionTips = NutritionRecommendationData.getByAge(
-      ageMonths,
-      normalizedStatus,
-    );
+    // ── Rekomendasi Gizi ─────────────────────────────────────────
+    List<String> nutritionTips;
+    if (engine.isInitialized) {
+      // Prioritas 1: panduan berdasarkan status gizi Z-Score
+      GrowmonStatusGiziGuide? statusGuide;
+      if (zscoreWfa != null) {
+        statusGuide = engine.getStatusGuideFromZScore(zscoreWfa);
+      } else {
+        statusGuide = engine.getStatusGuide(normalizedStatus);
+      }
 
-    // Ambil tips stimulasi berdasarkan hasil KPSP
-    final stimulationTips =
-        StimulationRecommendationData.getByAgeAndInterpretation(
-          ageMonths,
-          kpspInterpretation.code,
-        );
+      // Prioritas 2: tambahkan panduan MPASI berdasarkan usia
+      final nutritionEntry = engine.getNutritionForAge(ageMonths);
 
-    // Urgency level — ambil yang paling tinggi antara gizi dan KPSP
-    final gizUrgency = NutritionRecommendationData.getUrgencyLevel(
+      nutritionTips = [];
+      // Panduan khusus status gizi (utama)
+      if (statusGuide != null && statusGuide.panduanMakan.isNotEmpty) {
+        nutritionTips.addAll(statusGuide.panduanMakan);
+      }
+      // Tambahkan tips MPASI usia (pelengkap, max 3)
+      if (nutritionEntry != null && nutritionTips.length < 5) {
+        final extraTips = nutritionEntry.tips
+            .where((t) => !nutritionTips.contains(t))
+            .take(3);
+        nutritionTips.addAll(extraTips);
+      }
+      // Tambahkan tindak lanjut jika ada
+      if (statusGuide?.tindakLanjut != null &&
+          statusGuide!.tindakLanjut!.isNotEmpty) {
+        nutritionTips.add('⚠ ${statusGuide.tindakLanjut}');
+      }
+    } else {
+      // Fallback ke data statis
+      nutritionTips = NutritionRecommendationData.getByAge(
+        ageMonths,
+        normalizedStatus,
+      );
+    }
+
+    // ── Rekomendasi Stimulasi ─────────────────────────────────────
+    List<String> stimulationTips;
+    if (engine.isInitialized) {
+      final stimEntry = engine.getStimulasiForAge(ageMonths);
+      // Ambil stimulasi dasar dari growmondata.json
+      stimulationTips = stimEntry?.stimulasi.toList() ?? [];
+
+      // Tambahkan intervensi KPSP sebagai stimulasi lanjutan
+      final kpspKey = switch (kpspInterpretation) {
+        KpspInterpretation.appropriate => 'sesuai',
+        KpspInterpretation.doubtful => 'meragukan',
+        KpspInterpretation.deviation => 'penyimpangan',
+      };
+      final kpspIntervensi = engine.getKpspIntervensi(kpspKey);
+      for (final tip in kpspIntervensi) {
+        if (!stimulationTips.contains(tip)) {
+          stimulationTips.add(tip);
+        }
+      }
+
+      // Tambahkan stimulasi tambahan dari panduan status gizi
+      final statusGuide = engine.getStatusGuide(normalizedStatus);
+      if (statusGuide != null &&
+          statusGuide.stimulasiTambahan.isNotEmpty &&
+          !stimulationTips.contains(statusGuide.stimulasiTambahan)) {
+        stimulationTips.add(statusGuide.stimulasiTambahan);
+      }
+    } else {
+      // Fallback
+      stimulationTips =
+          StimulationRecommendationData.getByAgeAndInterpretation(
+            ageMonths,
+            kpspInterpretation.code,
+          );
+    }
+
+    // ── Urgency Level ─────────────────────────────────────────────
+    final giziUrgency = NutritionRecommendationData.getUrgencyLevel(
       normalizedStatus,
     );
     final kpspUrgency = _kpspUrgency(kpspInterpretation);
-    final urgency = _maxUrgency(gizUrgency, kpspUrgency);
+    final urgency = _maxUrgency(giziUrgency, kpspUrgency);
 
-    // Summary
+    // ── Summary ───────────────────────────────────────────────────
     final summary = _buildSummary(
       nutritionalStatus: normalizedStatus,
       kpspInterpretation: kpspInterpretation,
@@ -49,8 +115,12 @@ class RecommendationEngine {
 
     return RecommendationResult(
       ageMonths: ageMonths,
-      nutritionTips: nutritionTips,
-      stimulationTips: stimulationTips,
+      nutritionTips: nutritionTips.isEmpty
+          ? ['Lanjutkan pola makan bergizi sesuai usia anak.']
+          : nutritionTips,
+      stimulationTips: stimulationTips.isEmpty
+          ? ['Stimulasi anak sesuai tahapan usianya.']
+          : stimulationTips,
       summary: summary,
       urgencyLevel: urgency,
     );
@@ -59,7 +129,6 @@ class RecommendationEngine {
   // ─── Helpers ─────────────────────────────────────────────────
 
   static String _normalizeStatus(String raw) {
-    // Map dari berbagai kemungkinan value ke canonical form
     return switch (raw.toLowerCase()) {
       'good' || 'normal' || 'baik' => 'good',
       'under' || 'underweight' || 'kurang' => 'under',

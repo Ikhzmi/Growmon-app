@@ -1,0 +1,171 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/route_names.dart';
+import '../../../../core/firebase/firestore_schema.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/growmon_data_engine.dart';
+import '../../../../core/utils/zscore_calculator.dart';
+
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<double> _fadeAnim;
+  late final Animation<double> _scaleAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
+
+    _fadeAnim = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _ctrl, curve: Curves.easeIn),
+    );
+    _scaleAnim = Tween<double>(begin: 0.8, end: 1).animate(
+      CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
+    );
+
+    _ctrl.forward();
+
+    // Inisialisasi engine data secara paralel saat splash
+    _initEngines();
+
+    // Navigate based on auth session + role after 3 seconds
+    Future.delayed(const Duration(seconds: 3), () => _navigateByRole());
+  }
+
+  Future<void> _navigateByRole() async {
+    if (!mounted) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      context.go(Routes.welcome);
+      return;
+    }
+
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection(AppConstants.colUsers)
+          .doc(user.uid)
+          .get();
+      final role = doc.data()?[FirestoreSchema.fRole] as String? ?? 'parent';
+
+      if (!mounted) return;
+      if (role == AppConstants.roleAdmin) {
+        context.go(Routes.adminDashboard);
+      } else {
+        context.go(Routes.dashboard);
+      }
+    } catch (_) {
+      // Fallback to parent dashboard on error
+      if (mounted) context.go(Routes.dashboard);
+    }
+  }
+
+  Future<void> _initEngines() async {
+    await Future.wait([
+      ZScoreCalculator.instance.initialize(),
+      GrowmonDataEngine.instance.initialize(),
+    ]);
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Making it responsive using MediaQuery and LayoutBuilder
+    final size = MediaQuery.of(context).size;
+    
+    // Calculate responsive sizes based on shortest side (handles both portrait and landscape gracefully)
+    final logoSize = size.shortestSide * 0.35; 
+    const maxLogoSize = 200.0;
+    final finalLogoSize = logoSize > maxLogoSize ? maxLogoSize : logoSize;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF0F5), // Soft pink background matching WelcomeScreen
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return Center(
+            child: AnimatedBuilder(
+              animation: _ctrl,
+              builder: (context, child) {
+                return Opacity(
+                  opacity: _fadeAnim.value,
+                  child: Transform.scale(
+                    scale: _scaleAnim.value,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // App Logo Icon
+                        Container(
+                          width: finalLogoSize,
+                          height: finalLogoSize,
+                          decoration: BoxDecoration(
+                            gradient: AppColors.primaryGradient,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primary.withValues(alpha: 0.3),
+                                blurRadius: 20,
+                                offset: const Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.child_care_rounded,
+                            size: finalLogoSize * 0.6,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(height: constraints.maxHeight * 0.04),
+                        // App Name
+                        Text(
+                          'Growmon',
+                          style: AppTypography.displaySmall.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        SizedBox(height: constraints.maxHeight * 0.01),
+                        // Tagline
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                          child: Text(
+                            'Pantau Tumbuh Kembang Anak',
+                            style: AppTypography.bodyLarge.copyWith(
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

@@ -7,9 +7,20 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:growmon_app/core/firebase/firebase_options.dart';
 import 'package:growmon_app/main.dart' as app;
 
+/// Helper function untuk mencari widget dengan multiple text options
+Finder findAnyText(List<String> texts) {
+  for (final text in texts) {
+    final finder = find.text(text);
+    if (finder.evaluate().isNotEmpty) {
+      return finder;
+    }
+  }
+  return find.text(texts.first); // Return first as fallback
+}
+
 /// Integration Test: Auth Flow
 /// Skenario: Register → Login → Logout
-/// 
+///
 /// Test ini memvalidasi:
 /// 1. User dapat register dengan email dan password
 /// 2. Data user tersimpan di Firestore
@@ -21,12 +32,12 @@ void main() {
   group('Auth Flow Integration Test', () {
     late FirebaseAuth auth;
     late FirebaseFirestore firestore;
-    
+
     // Test credentials - gunakan email unik untuk setiap test run
-    final testEmail = 'test_${DateTime.now().millisecondsSinceEpoch}@growmon.test';
+    final testEmail =
+        'test_${DateTime.now().millisecondsSinceEpoch}@growmon.test';
     const testPassword = 'TestPassword123!';
     const testPhone = '081234567890';
-    const testName = 'Test User Integration';
 
     setUpAll(() async {
       // Initialize Firebase untuk testing
@@ -35,7 +46,7 @@ void main() {
       );
       auth = FirebaseAuth.instance;
       firestore = FirebaseFirestore.instance;
-      
+
       // Logout jika ada user yang masih login
       if (auth.currentUser != null) {
         await auth.signOut();
@@ -47,10 +58,10 @@ void main() {
       try {
         if (auth.currentUser != null) {
           final uid = auth.currentUser!.uid;
-          
+
           // Hapus data Firestore
           await firestore.collection('users').doc(uid).delete();
-          
+
           // Hapus user dari Firebase Auth
           await auth.currentUser!.delete();
         }
@@ -59,7 +70,9 @@ void main() {
       }
     });
 
-    testWidgets('Complete Auth Flow: Register → Login → Logout', (WidgetTester tester) async {
+    testWidgets('Complete Auth Flow: Register → Login → Logout', (
+      WidgetTester tester,
+    ) async {
       // Launch app
       app.main();
       await tester.pumpAndSettle();
@@ -68,15 +81,23 @@ void main() {
       // STEP 1: REGISTER
       // ========================================
       debugPrint('🧪 Test Step 1: Register new user');
-      
+
       // Cari tombol "Mulai Pantau" di welcome screen
       final startButton = find.text('Mulai Pantau');
-      expect(startButton, findsOneWidget, reason: 'Welcome screen harus menampilkan tombol Mulai Pantau');
+      expect(
+        startButton,
+        findsOneWidget,
+        reason: 'Welcome screen harus menampilkan tombol Mulai Pantau',
+      );
       await tester.tap(startButton);
       await tester.pumpAndSettle();
 
       // Sekarang di register screen
-      expect(find.text('Buat Akun Baru'), findsOneWidget, reason: 'Harus navigate ke register screen');
+      expect(
+        find.text('Buat Akun Baru'),
+        findsOneWidget,
+        reason: 'Harus navigate ke register screen',
+      );
 
       // Isi form register
       final emailField = find.widgetWithText(TextField, 'Email').first;
@@ -91,7 +112,10 @@ void main() {
       await tester.enterText(passwordField, testPassword);
       await tester.pumpAndSettle();
 
-      final confirmPasswordField = find.widgetWithText(TextField, 'Ulangi Password');
+      final confirmPasswordField = find.widgetWithText(
+        TextField,
+        'Ulangi Password',
+      );
       await tester.enterText(confirmPasswordField, testPassword);
       await tester.pumpAndSettle();
 
@@ -99,18 +123,35 @@ void main() {
       final registerButton = find.text('Daftar');
       expect(registerButton, findsOneWidget);
       await tester.tap(registerButton);
-      
+
       // Wait untuk proses register (max 10 detik)
       await tester.pumpAndSettle(const Duration(seconds: 10));
 
       // Validasi: User harus sudah login
-      expect(auth.currentUser, isNotNull, reason: 'User harus sudah login setelah register');
-      expect(auth.currentUser!.email, testEmail, reason: 'Email user harus sesuai');
+      expect(
+        auth.currentUser,
+        isNotNull,
+        reason: 'User harus sudah login setelah register',
+      );
+      expect(
+        auth.currentUser!.email,
+        testEmail,
+        reason: 'Email user harus sesuai',
+      );
 
       // Validasi: Data user harus tersimpan di Firestore
-      final userDoc = await firestore.collection('users').doc(auth.currentUser!.uid).get();
-      expect(userDoc.exists, true, reason: 'Data user harus tersimpan di Firestore');
-      expect(userDoc.data()?['phone'], testPhone, reason: 'Nomor HP harus tersimpan');
+      final userDoc =
+          await firestore.collection('users').doc(auth.currentUser!.uid).get();
+      expect(
+        userDoc.exists,
+        true,
+        reason: 'Data user harus tersimpan di Firestore',
+      );
+      expect(
+        userDoc.data()?['phone'],
+        testPhone,
+        reason: 'Nomor HP harus tersimpan',
+      );
 
       debugPrint('✅ Register berhasil: ${auth.currentUser!.email}');
 
@@ -121,8 +162,8 @@ void main() {
 
       // Cari menu/tombol logout (sesuaikan dengan implementasi UI)
       // Asumsi: ada drawer atau profile menu dengan tombol logout
-      final logoutButton = find.text('Keluar').or(find.text('Logout'));
-      
+      final logoutButton = findAnyText(['Keluar', 'Logout']);
+
       if (logoutButton.evaluate().isNotEmpty) {
         await tester.tap(logoutButton);
         await tester.pumpAndSettle();
@@ -134,12 +175,13 @@ void main() {
 
       // Validasi: User harus sudah logout
       expect(auth.currentUser, isNull, reason: 'User harus sudah logout');
-      
+
       // Validasi: Harus kembali ke welcome/login screen
+      final welcomeOrLoginScreen = findAnyText(['Mulai Pantau', 'Masuk']);
       expect(
-        find.text('Mulai Pantau').or(find.text('Masuk')), 
+        welcomeOrLoginScreen,
         findsOneWidget,
-        reason: 'Harus kembali ke welcome atau login screen setelah logout'
+        reason: 'Harus kembali ke welcome atau login screen setelah logout',
       );
 
       debugPrint('✅ Logout berhasil');
@@ -150,7 +192,7 @@ void main() {
       debugPrint('🧪 Test Step 3: Login dengan kredensial yang sama');
 
       // Navigate ke login screen jika belum
-      final loginLink = find.text('Sudah punya akun? Masuk').or(find.text('Masuk'));
+      final loginLink = findAnyText(['Sudah punya akun? Masuk', 'Masuk']);
       if (loginLink.evaluate().isNotEmpty) {
         await tester.tap(loginLink.first);
         await tester.pumpAndSettle();
@@ -161,7 +203,8 @@ void main() {
       await tester.enterText(loginEmailField, testEmail);
       await tester.pumpAndSettle();
 
-      final loginPasswordField = find.widgetWithText(TextField, 'Password').first;
+      final loginPasswordField =
+          find.widgetWithText(TextField, 'Password').first;
       await tester.enterText(loginPasswordField, testPassword);
       await tester.pumpAndSettle();
 
@@ -169,13 +212,21 @@ void main() {
       final loginButton = find.text('Masuk');
       expect(loginButton, findsOneWidget);
       await tester.tap(loginButton);
-      
+
       // Wait untuk proses login
       await tester.pumpAndSettle(const Duration(seconds: 10));
 
       // Validasi: User harus sudah login kembali
-      expect(auth.currentUser, isNotNull, reason: 'User harus sudah login kembali');
-      expect(auth.currentUser!.email, testEmail, reason: 'Email user harus sesuai');
+      expect(
+        auth.currentUser,
+        isNotNull,
+        reason: 'User harus sudah login kembali',
+      );
+      expect(
+        auth.currentUser!.email,
+        testEmail,
+        reason: 'Email user harus sesuai',
+      );
 
       debugPrint('✅ Login berhasil: ${auth.currentUser!.email}');
 
@@ -183,18 +234,25 @@ void main() {
       // STEP 4: FINAL LOGOUT
       // ========================================
       debugPrint('🧪 Test Step 4: Final logout untuk cleanup');
-      
+
       await auth.signOut();
       await tester.pumpAndSettle();
-      
-      expect(auth.currentUser, isNull, reason: 'User harus sudah logout untuk cleanup');
-      
+
+      expect(
+        auth.currentUser,
+        isNull,
+        reason: 'User harus sudah logout untuk cleanup',
+      );
+
       debugPrint('✅ Auth Flow Integration Test PASSED');
     });
 
-    testWidgets('Register dengan email yang sudah ada harus gagal', (WidgetTester tester) async {
+    testWidgets('Register dengan email yang sudah ada harus gagal', (
+      WidgetTester tester,
+    ) async {
       // Buat user test terlebih dahulu
-      final existingEmail = 'existing_${DateTime.now().millisecondsSinceEpoch}@growmon.test';
+      final existingEmail =
+          'existing_${DateTime.now().millisecondsSinceEpoch}@growmon.test';
       await auth.createUserWithEmailAndPassword(
         email: existingEmail,
         password: testPassword,
@@ -223,7 +281,10 @@ void main() {
       await tester.enterText(passwordField, testPassword);
       await tester.pumpAndSettle();
 
-      final confirmPasswordField = find.widgetWithText(TextField, 'Ulangi Password');
+      final confirmPasswordField = find.widgetWithText(
+        TextField,
+        'Ulangi Password',
+      );
       await tester.enterText(confirmPasswordField, testPassword);
       await tester.pumpAndSettle();
 
@@ -232,21 +293,38 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
       // Validasi: Harus ada error message
+      // Cek apakah ada error message yang muncul
+      final errorMessages = [
+        'sudah digunakan',
+        'already in use',
+        'email-already-in-use',
+      ];
+
+      bool foundError = false;
+      for (final errorMsg in errorMessages) {
+        if (find.textContaining(errorMsg).evaluate().isNotEmpty) {
+          foundError = true;
+          break;
+        }
+      }
+
       expect(
-        find.textContaining('sudah digunakan').or(find.textContaining('already in use')),
-        findsOneWidget,
-        reason: 'Harus menampilkan error message untuk email yang sudah ada'
+        foundError,
+        true,
+        reason: 'Harus menampilkan error message untuk email yang sudah ada',
       );
 
       debugPrint('✅ Validasi email duplikat berhasil');
     });
 
-    testWidgets('Login dengan kredensial salah harus gagal', (WidgetTester tester) async {
+    testWidgets('Login dengan kredensial salah harus gagal', (
+      WidgetTester tester,
+    ) async {
       app.main();
       await tester.pumpAndSettle();
 
       // Navigate ke login
-      final loginLink = find.text('Sudah punya akun? Masuk').or(find.text('Masuk'));
+      final loginLink = findAnyText(['Sudah punya akun? Masuk', 'Masuk']);
       if (loginLink.evaluate().isNotEmpty) {
         await tester.tap(loginLink.first);
         await tester.pumpAndSettle();
@@ -266,14 +344,34 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
       // Validasi: Harus ada error message
+      final errorMessages = [
+        'salah',
+        'invalid',
+        'tidak ditemukan',
+        'wrong',
+        'incorrect',
+      ];
+
+      bool foundError = false;
+      for (final errorMsg in errorMessages) {
+        if (find.textContaining(errorMsg).evaluate().isNotEmpty) {
+          foundError = true;
+          break;
+        }
+      }
+
       expect(
-        find.textContaining('salah').or(find.textContaining('invalid')).or(find.textContaining('tidak ditemukan')),
-        findsOneWidget,
-        reason: 'Harus menampilkan error message untuk kredensial salah'
+        foundError,
+        true,
+        reason: 'Harus menampilkan error message untuk kredensial salah',
       );
 
       // Validasi: User tidak boleh login
-      expect(auth.currentUser, isNull, reason: 'User tidak boleh login dengan kredensial salah');
+      expect(
+        auth.currentUser,
+        isNull,
+        reason: 'User tidak boleh login dengan kredensial salah',
+      );
 
       debugPrint('✅ Validasi kredensial salah berhasil');
     });

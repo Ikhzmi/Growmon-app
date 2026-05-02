@@ -8,8 +8,9 @@ import 'package:flutter/foundation.dart'
 
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
-    if (kIsWeb)
+    if (kIsWeb) {
       throw UnsupportedError('Web belum dikonfigurasi untuk Growmon.');
+    }
     return switch (defaultTargetPlatform) {
       TargetPlatform.android => android,
       TargetPlatform.iOS =>

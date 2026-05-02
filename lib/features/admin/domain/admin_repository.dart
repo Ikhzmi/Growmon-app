@@ -5,18 +5,27 @@ import 'admin_models.dart';
 /// Semua operasi read admin melalui interface ini
 abstract class AdminRepository {
   /// Hitung statistik global:
-  /// total anak, gizi baik, gizi kurang, gizi buruk
+  /// total anak, gizi baik, gizi kurang, gizi buruk, gizi lebih, belum diukur
   Future<AdminStats> getStats();
 
   /// Ambil satu halaman data anak (20 per halaman).
   /// [lastDoc] = null → halaman pertama
   /// [searchQuery] → filter by nama anak atau nama ibu (case-insensitive prefix)
   /// [statusFilter] → filter by nutritional_status ('good','under','severe', null = semua)
+  /// [cityFilter] → filter by kota/kabupaten
   Future<({List<AdminChildEntry> entries, dynamic lastDoc, bool hasMore})>
-  getChildrenPage({dynamic lastDoc, String? searchQuery, String? statusFilter});
+  getChildrenPage({
+    dynamic lastDoc,
+    String? searchQuery,
+    String? statusFilter,
+    String? cityFilter,
+  });
+
+  /// Ambil semua kota/kabupaten yang terdaftar dari user profiles
+  Future<List<String>> getAllCities();
 
   /// Generate laporan PDF dari data yang sudah diambil.
-  /// Return raw bytes — Dev B bisa save ke file atau share.
+  /// Return raw bytes — bisa save ke file atau share.
   Future<Uint8List> exportPdf(List<AdminChildEntry> data);
 
   /// Generate laporan Excel dari data yang sudah diambil.

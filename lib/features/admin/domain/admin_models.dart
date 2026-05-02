@@ -7,27 +7,32 @@ class AdminStats {
     required this.gizibaik,
     required this.gizikurang,
     required this.giziburuk,
+    required this.gizilebih,
+    required this.belumDiukur,
   });
 
   final int total;
   final int gizibaik;
   final int gizikurang;
   final int giziburuk;
-
-  /// Anak dengan status gizi normal / risiko lebih (bukan kurang/buruk)
-  int get gizilainnya => total - gizibaik - gizikurang - giziburuk;
+  final int gizilebih; // over + obese
+  final int belumDiukur; // no growth records
 
   AdminStats copyWith({
     int? total,
     int? gizibaik,
     int? gizikurang,
     int? giziburuk,
+    int? gizilebih,
+    int? belumDiukur,
   }) {
     return AdminStats(
       total: total ?? this.total,
       gizibaik: gizibaik ?? this.gizibaik,
       gizikurang: gizikurang ?? this.gizikurang,
       giziburuk: giziburuk ?? this.giziburuk,
+      gizilebih: gizilebih ?? this.gizilebih,
+      belumDiukur: belumDiukur ?? this.belumDiukur,
     );
   }
 
@@ -36,6 +41,8 @@ class AdminStats {
     gizibaik: 0,
     gizikurang: 0,
     giziburuk: 0,
+    gizilebih: 0,
+    belumDiukur: 0,
   );
 }
 
@@ -48,6 +55,7 @@ class AdminChildEntry {
     required this.parentUid,
     required this.ageMonths,
     required this.gender,
+    this.city,
     this.nutritionalStatus,
     this.kpspInterpretation,
     this.lastMeasuredAt,
@@ -59,6 +67,7 @@ class AdminChildEntry {
   final String parentUid;
   final int ageMonths;
   final String gender; // 'L' | 'P'
+  final String? city;
   final String? nutritionalStatus; // 'good' | 'under' | 'severe' | ...
   final String? kpspInterpretation; // 'appropriate' | 'doubtful' | 'deviation'
   final DateTime? lastMeasuredAt;
@@ -96,6 +105,7 @@ class AdminListState {
     this.isLoading = false,
     this.searchQuery = '',
     this.statusFilter,
+    this.cityFilter,
     this.error,
   });
 
@@ -105,6 +115,7 @@ class AdminListState {
   final bool isLoading;
   final String searchQuery;
   final String? statusFilter; // null = semua
+  final String? cityFilter; // null = semua kota
   final String? error;
 
   AdminListState copyWith({
@@ -116,6 +127,8 @@ class AdminListState {
     String? searchQuery,
     String? statusFilter,
     bool clearFilter = false,
+    String? cityFilter,
+    bool clearCityFilter = false,
     String? error,
     bool clearError = false,
   }) {
@@ -126,6 +139,7 @@ class AdminListState {
       isLoading: isLoading ?? this.isLoading,
       searchQuery: searchQuery ?? this.searchQuery,
       statusFilter: clearFilter ? null : (statusFilter ?? this.statusFilter),
+      cityFilter: clearCityFilter ? null : (cityFilter ?? this.cityFilter),
       error: clearError ? null : (error ?? this.error),
     );
   }

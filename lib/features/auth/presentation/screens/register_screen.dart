@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -6,37 +7,71 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
+import '../providers/auth_provider.dart';
 
-class RegisterScreen extends StatefulWidget {
+class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
   @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
+  ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends State<RegisterScreen> {
-  final _formKey    = GlobalKey<FormState>();
-  final _emailCtrl  = TextEditingController();
-  final _phoneCtrl  = TextEditingController();
-  final _passCtrl   = TextEditingController();
+class _RegisterScreenState extends ConsumerState<RegisterScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
   final _repassCtrl = TextEditingController();
-  bool _isLoading = false;
-  bool _obscure   = true;
-  bool _obscure2  = true;
+  bool _obscure = true;
+  bool _obscure2 = true;
 
   @override
   void dispose() {
-    _emailCtrl.dispose(); _phoneCtrl.dispose();
-    _passCtrl.dispose(); _repassCtrl.dispose();
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
+    _passCtrl.dispose();
+    _repassCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(seconds: 2));
+
+    // Register via provider
+    final success = await ref
+        .read(authNotifierProvider.notifier)
+        .register(
+          email: _emailCtrl.text.trim(),
+          password: _passCtrl.text,
+          phone: _phoneCtrl.text.trim(),
+          fullName: _nameCtrl.text.trim(),
+        );
+
     if (!mounted) return;
-    setState(() => _isLoading = false);
-    context.go(Routes.parentForm);
+
+    if (success) {
+      // Navigate to parent form
+      context.go(Routes.parentForm);
+    } else {
+      // Show error from provider
+      final error = ref.read(authNotifierProvider);
+      final errorMsg =
+          error.hasError
+              ? error.error.toString().replaceAll('Exception: ', '')
+              : 'Registrasi gagal. Silakan coba lagi.';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMsg),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -47,18 +82,38 @@ class _RegisterScreenState extends State<RegisterScreen> {
         children: [
           // Decorative blobs
           Positioned(
-            top: -50, left: -50,
-            child: Container(width: 200, height: 200,
-              decoration: BoxDecoration(shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [
-                  const Color(0xFFFFB8CC).withOpacity(0.50), Colors.transparent]))),
+            top: -50,
+            left: -50,
+            child: Container(
+              width: 200,
+              height: 200,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFFFFB8CC).withValues(alpha: 0.50),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
           ),
           Positioned(
-            bottom: 100, right: -40,
-            child: Container(width: 160, height: 160,
-              decoration: BoxDecoration(shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [
-                  const Color(0xFFFFD6E5).withOpacity(0.50), Colors.transparent]))),
+            bottom: 100,
+            right: -40,
+            child: Container(
+              width: 160,
+              height: 160,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFFFFD6E5).withValues(alpha: 0.50),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
           ),
 
           SafeArea(
@@ -74,22 +129,41 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         _BackButton(),
                         const Spacer(),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(AppRadius.full),
                             boxShadow: AppShadows.card,
                           ),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Container(width: 22, height: 22,
-                              decoration: BoxDecoration(
-                                gradient: AppColors.primaryGradient,
-                                borderRadius: BorderRadius.circular(6)),
-                              child: const Icon(Icons.child_care_rounded, size: 13, color: Colors.white)),
-                            const SizedBox(width: 6),
-                            Text('Growmon', style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.primary, fontWeight: FontWeight.w800)),
-                          ]),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 22,
+                                height: 22,
+                                decoration: BoxDecoration(
+                                  gradient: AppColors.primaryGradient,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: const Icon(
+                                  Icons.child_care_rounded,
+                                  size: 13,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Growmon',
+                                style: AppTypography.labelSmall.copyWith(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -104,7 +178,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(28),
-                      boxShadow: const [BoxShadow(color: Color(0x12AD2B57), blurRadius: 24, offset: Offset(0, 8))],
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x12AD2B57),
+                          blurRadius: 24,
+                          offset: Offset(0, 8),
+                        ),
+                      ],
                     ),
                     child: Form(
                       key: _formKey,
@@ -114,22 +194,55 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           // Icon
                           Center(
                             child: Container(
-                              width: 72, height: 72,
+                              width: 72,
+                              height: 72,
                               decoration: BoxDecoration(
                                 gradient: AppColors.primaryGradient,
                                 shape: BoxShape.circle,
                                 boxShadow: AppShadows.elevated,
                               ),
-                              child: const Icon(Icons.person_add_alt_1_rounded, size: 36, color: Colors.white),
+                              child: const Icon(
+                                Icons.person_add_alt_1_rounded,
+                                size: 36,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 18),
-                          Center(child: Text('Buat Akun Baru',
-                              style: AppTypography.headlineLarge.copyWith(color: AppColors.textPrimary))),
+                          Center(
+                            child: Text(
+                              'Buat Akun Baru',
+                              style: AppTypography.headlineLarge.copyWith(
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: 4),
-                          Center(child: Text('Mulai pantau tumbuh kembang si kecil',
-                              style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary))),
+                          Center(
+                            child: Text(
+                              'Mulai pantau tumbuh kembang si kecil',
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: 24),
+
+                          AppTextField(
+                            label: 'Nama Lengkap',
+                            hint: 'Nama Bunda',
+                            controller: _nameCtrl,
+                            prefixIcon: Icons.person_outline_rounded,
+                            keyboardType: TextInputType.name,
+                            textInputAction: TextInputAction.next,
+                            validator: (v) {
+                              if (v == null || v.isEmpty) {
+                                return 'Nama wajib diisi';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.md),
 
                           AppTextField(
                             label: 'Email',
@@ -139,8 +252,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
                             validator: (v) {
-                              if (v == null || v.isEmpty) return 'Email wajib diisi';
-                              if (!v.contains('@')) return 'Format email tidak valid';
+                              if (v == null || v.isEmpty) {
+                                return 'Email wajib diisi';
+                              }
+                              if (!v.contains('@')) {
+                                return 'Format email tidak valid';
+                              }
                               return null;
                             },
                           ),
@@ -154,8 +271,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             keyboardType: TextInputType.phone,
                             textInputAction: TextInputAction.next,
                             validator: (v) {
-                              if (v == null || v.isEmpty) return 'No. HP wajib diisi';
-                              if (v.length < 10) return 'Nomor terlalu pendek';
+                              if (v == null || v.isEmpty) {
+                                return 'No. HP wajib diisi';
+                              }
+                              if (v.length < 10) {
+                                return 'Nomor terlalu pendek';
+                              }
                               return null;
                             },
                           ),
@@ -168,11 +289,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             prefixIcon: Icons.lock_outline_rounded,
                             obscureText: _obscure,
                             textInputAction: TextInputAction.next,
-                            validator: (v) => (v == null || v.length < 6) ? 'Min. 6 karakter' : null,
+                            validator:
+                                (v) =>
+                                    (v == null || v.length < 6)
+                                        ? 'Min. 6 karakter'
+                                        : null,
                             suffixIcon: IconButton(
-                              icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                  color: AppColors.textHint, size: 20),
-                              onPressed: () => setState(() => _obscure = !_obscure),
+                              icon: Icon(
+                                _obscure
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                                color: AppColors.textHint,
+                                size: 20,
+                              ),
+                              onPressed:
+                                  () => setState(() => _obscure = !_obscure),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.md),
@@ -185,16 +316,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             obscureText: _obscure2,
                             textInputAction: TextInputAction.done,
                             onFieldSubmitted: (_) => _register(),
-                            validator: (v) => (v != _passCtrl.text) ? 'Kata sandi tidak cocok' : null,
+                            validator:
+                                (v) =>
+                                    (v != _passCtrl.text)
+                                        ? 'Kata sandi tidak cocok'
+                                        : null,
                             suffixIcon: IconButton(
-                              icon: Icon(_obscure2 ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                  color: AppColors.textHint, size: 20),
-                              onPressed: () => setState(() => _obscure2 = !_obscure2),
+                              icon: Icon(
+                                _obscure2
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                                color: AppColors.textHint,
+                                size: 20,
+                              ),
+                              onPressed:
+                                  () => setState(() => _obscure2 = !_obscure2),
                             ),
                           ),
                           const SizedBox(height: 26),
 
-                          AppButton.primary(label: 'Daftar Sekarang', onPressed: _register, isLoading: _isLoading),
+                          Builder(
+                            builder: (context) {
+                              final authState = ref.watch(authNotifierProvider);
+                              final isLoading = authState.isLoading;
+                              return AppButton.primary(
+                                label: 'Daftar Sekarang',
+                                onPressed: isLoading ? null : _register,
+                                isLoading: isLoading,
+                              );
+                            },
+                          ),
                         ],
                       ),
                     ),
@@ -208,11 +359,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: RichText(
                       textAlign: TextAlign.center,
                       text: TextSpan(
-                        style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                         children: [
                           const TextSpan(text: 'Sudah punya akun?  '),
-                          TextSpan(text: 'Masuk',
-                              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                          TextSpan(
+                            text: 'Masuk',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -233,10 +391,18 @@ class _BackButton extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     onTap: () => context.pop(),
     child: Container(
-      width: 40, height: 40,
+      width: 40,
+      height: 40,
       decoration: BoxDecoration(
-        color: Colors.white, borderRadius: BorderRadius.circular(12), boxShadow: AppShadows.card),
-      child: const Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: AppColors.textPrimary),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: AppShadows.card,
+      ),
+      child: const Icon(
+        Icons.arrow_back_ios_new_rounded,
+        size: 16,
+        color: AppColors.textPrimary,
+      ),
     ),
   );
 }

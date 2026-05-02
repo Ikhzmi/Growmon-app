@@ -1,4 +1,4 @@
-package com.example.growmon_app
+package com.growmon.app
 
 import io.flutter.embedding.android.FlutterActivity
 

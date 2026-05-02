@@ -63,7 +63,7 @@ class AppCard extends StatelessWidget {
           boxShadow: elevated ? AppShadows.elevated : AppShadows.card,
           border: _variant == AppCardVariant.status
               ? Border(left: BorderSide(color: statusColor ?? AppColors.success, width: 4))
-              : Border.all(color: AppColors.border.withOpacity(0.5), width: 0.8),
+              : Border.all(color: AppColors.border.withValues(alpha: 0.5), width: 0.8),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -15,7 +16,9 @@ class TestHelpers {
   /// Generate unique phone number untuk testing
   static String generateTestPhone() {
     final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final lastDigits = timestamp.toString().substring(timestamp.toString().length - 8);
+    final lastDigits = timestamp.toString().substring(
+      timestamp.toString().length - 8,
+    );
     return '08$lastDigits';
   }
 
@@ -27,17 +30,17 @@ class TestHelpers {
     Duration pollInterval = const Duration(milliseconds: 100),
   }) async {
     final endTime = DateTime.now().add(timeout);
-    
+
     while (DateTime.now().isBefore(endTime)) {
       await tester.pumpAndSettle();
-      
+
       if (finder.evaluate().isNotEmpty) {
         return;
       }
-      
+
       await Future.delayed(pollInterval);
     }
-    
+
     throw TimeoutException(
       'Element not found after ${timeout.inSeconds} seconds',
       timeout,
@@ -56,11 +59,11 @@ class TestHelpers {
       if (finder.evaluate().isNotEmpty) {
         return;
       }
-      
+
       await tester.drag(scrollable, Offset(0, -delta));
       await tester.pumpAndSettle();
     }
-    
+
     throw Exception('Element not found after $maxScrolls scrolls');
   }
 
@@ -73,7 +76,7 @@ class TestHelpers {
   }) async {
     await tester.tap(finder);
     await tester.pumpAndSettle();
-    
+
     for (var i = 0; i < text.length; i++) {
       await tester.enterText(finder, text.substring(0, i + 1));
       await Future.delayed(delayBetweenChars);
@@ -122,12 +125,14 @@ class TestHelpers {
     String? expectedEmail,
   }) async {
     final currentUser = FirebaseAuth.instance.currentUser;
-    
+
     if (shouldBeLoggedIn) {
       if (currentUser == null) {
-        throw AssertionError('Expected user to be logged in, but currentUser is null');
+        throw AssertionError(
+          'Expected user to be logged in, but currentUser is null',
+        );
       }
-      
+
       if (expectedEmail != null && currentUser.email != expectedEmail) {
         throw AssertionError(
           'Expected email: $expectedEmail, but got: ${currentUser.email}',
@@ -148,18 +153,19 @@ class TestHelpers {
     required String documentId,
     Map<String, dynamic>? expectedData,
   }) async {
-    final doc = await FirebaseFirestore.instance
-        .collection(collection)
-        .doc(documentId)
-        .get();
-    
+    final doc =
+        await FirebaseFirestore.instance
+            .collection(collection)
+            .doc(documentId)
+            .get();
+
     if (!doc.exists) {
       throw AssertionError('Document $collection/$documentId does not exist');
     }
-    
+
     if (expectedData != null) {
       final actualData = doc.data()!;
-      
+
       for (var entry in expectedData.entries) {
         if (actualData[entry.key] != entry.value) {
           throw AssertionError(
@@ -178,15 +184,13 @@ class TestHelpers {
   }) async {
     final box = await Hive.openBox(boxName);
     final actualValue = box.get(key);
-    
+
     if (actualValue == null) {
       throw AssertionError('Key $key not found in box $boxName');
     }
-    
+
     if (expectedValue != null && actualValue != expectedValue) {
-      throw AssertionError(
-        'Expected $expectedValue, got $actualValue',
-      );
+      throw AssertionError('Expected $expectedValue, got $actualValue');
     }
   }
 
@@ -199,7 +203,7 @@ class TestHelpers {
       'kpsp_cache',
       'who_data',
     ];
-    
+
     for (var boxName in boxNames) {
       try {
         final box = await Hive.openBox(boxName);
@@ -215,17 +219,14 @@ class TestHelpers {
   static Future<void> deleteTestUser(String userId) async {
     try {
       // Delete user document
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(userId)
-          .delete();
-      
+      await FirebaseFirestore.instance.collection('users').doc(userId).delete();
+
       // Delete auth user
       final currentUser = FirebaseAuth.instance.currentUser;
       if (currentUser?.uid == userId) {
         await currentUser!.delete();
       }
-      
+
       printDebugInfo('Deleted test user: $userId');
     } catch (e) {
       printDebugInfo('Error deleting test user: $e');
@@ -240,22 +241,22 @@ class TestHelpers {
           .doc(userId)
           .collection('children')
           .doc(childId);
-      
+
       // Delete growth records
       final growthRecords = await childRef.collection('growth_records').get();
       for (var doc in growthRecords.docs) {
         await doc.reference.delete();
       }
-      
+
       // Delete KPSP results
       final kpspResults = await childRef.collection('kpsp_results').get();
       for (var doc in kpspResults.docs) {
         await doc.reference.delete();
       }
-      
+
       // Delete child document
       await childRef.delete();
-      
+
       printDebugInfo('Deleted child data: $childId');
     } catch (e) {
       printDebugInfo('Error deleting child data: $e');
@@ -275,9 +276,11 @@ class TestHelpers {
     Duration max = const Duration(seconds: 2),
   }) async {
     final random = DateTime.now().millisecondsSinceEpoch % 1000;
-    final delay = min + Duration(
-      milliseconds: (random / 1000 * (max - min).inMilliseconds).round(),
-    );
+    final delay =
+        min +
+        Duration(
+          milliseconds: (random / 1000 * (max - min).inMilliseconds).round(),
+        );
     await Future.delayed(delay);
   }
 
@@ -289,22 +292,22 @@ class TestHelpers {
     String gender = 'L',
   }) async {
     final birthDate = DateTime.now().subtract(Duration(days: ageMonths * 30));
-    
+
     final childDoc = await FirebaseFirestore.instance
         .collection('users')
         .doc(userId)
         .collection('children')
         .add({
-      'parent_uid': userId,
-      'name': name,
-      'birth_date': Timestamp.fromDate(birthDate),
-      'gender': gender,
-      'birth_place': 'Jakarta',
-      'delivery_type': 'normal',
-      'immunizations': ['BCG', 'DPT 1'],
-      'created_at': FieldValue.serverTimestamp(),
-    });
-    
+          'parent_uid': userId,
+          'name': name,
+          'birth_date': Timestamp.fromDate(birthDate),
+          'gender': gender,
+          'birth_place': 'Jakarta',
+          'delivery_type': 'normal',
+          'immunizations': ['BCG', 'DPT 1'],
+          'created_at': FieldValue.serverTimestamp(),
+        });
+
     printDebugInfo('Created test child: ${childDoc.id}');
     return childDoc.id;
   }
@@ -324,20 +327,20 @@ class TestHelpers {
         .doc(childId)
         .collection('growth_records')
         .add({
-      'child_id': childId,
-      'measured_at': FieldValue.serverTimestamp(),
-      'age_months': 12,
-      'weight_kg': weight,
-      'height_cm': height,
-      'head_circumference_cm': headCirc,
-      'zscore_wfa': -0.5,
-      'zscore_lhfa': -0.8,
-      'zscore_wfl': 0.1,
-      'zscore_hcfa': -0.2,
-      'nutritional_status': 'good',
-      'created_at': FieldValue.serverTimestamp(),
-    });
-    
+          'child_id': childId,
+          'measured_at': FieldValue.serverTimestamp(),
+          'age_months': 12,
+          'weight_kg': weight,
+          'height_cm': height,
+          'head_circumference_cm': headCirc,
+          'zscore_wfa': -0.5,
+          'zscore_lhfa': -0.8,
+          'zscore_wfl': 0.1,
+          'zscore_hcfa': -0.2,
+          'nutritional_status': 'good',
+          'created_at': FieldValue.serverTimestamp(),
+        });
+
     printDebugInfo('Created test growth record: ${recordDoc.id}');
     return recordDoc.id;
   }
@@ -345,30 +348,30 @@ class TestHelpers {
   /// Verify sync queue is empty
   static Future<void> verifySyncQueueEmpty() async {
     final box = await Hive.openBox('sync_queue');
-    
+
     if (box.length > 0) {
       throw AssertionError(
         'Sync queue is not empty. Contains ${box.length} items',
       );
     }
-    
+
     printDebugInfo('Sync queue is empty ✓');
   }
 
   /// Verify sync queue has items
   static Future<void> verifySyncQueueHasItems({int? expectedCount}) async {
     final box = await Hive.openBox('sync_queue');
-    
+
     if (box.length == 0) {
       throw AssertionError('Sync queue is empty');
     }
-    
+
     if (expectedCount != null && box.length != expectedCount) {
       throw AssertionError(
         'Expected $expectedCount items in sync queue, got ${box.length}',
       );
     }
-    
+
     printDebugInfo('Sync queue has ${box.length} items ✓');
   }
 
@@ -406,14 +409,13 @@ class CustomMatchers {
   }
 
   /// Matcher untuk validasi timestamp
-  static Matcher isRecentTimestamp({Duration within = const Duration(minutes: 5)}) {
-    return predicate<Timestamp>(
-      (timestamp) {
-        final now = DateTime.now();
-        final diff = now.difference(timestamp.toDate()).abs();
-        return diff <= within;
-      },
-      'is a recent timestamp (within ${within.inMinutes} minutes)',
-    );
+  static Matcher isRecentTimestamp({
+    Duration within = const Duration(minutes: 5),
+  }) {
+    return predicate<Timestamp>((timestamp) {
+      final now = DateTime.now();
+      final diff = now.difference(timestamp.toDate()).abs();
+      return diff <= within;
+    }, 'is a recent timestamp (within ${within.inMinutes} minutes)');
   }
 }

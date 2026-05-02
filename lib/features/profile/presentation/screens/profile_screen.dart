@@ -1,17 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentUserAsync = ref.watch(currentUserProvider);
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          context.go(Routes.dashboard);
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -19,10 +31,7 @@ class ProfileScreen extends StatelessWidget {
         scrolledUnderElevation: 1,
         shadowColor: const Color(0x1AF06292),
         surfaceTintColor: Colors.white,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
-        ),
+        automaticallyImplyLeading: false,
         title: Text(
           'Profil Bunda',
           style: AppTypography.headlineMedium.copyWith(
@@ -32,8 +41,9 @@ class ProfileScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.settings_rounded, color: AppColors.primary),
+            onPressed: () => context.push(Routes.parentForm),
+            icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
+            tooltip: 'Edit Profil',
           ),
         ],
         bottom: PreferredSize(
@@ -41,30 +51,80 @@ class ProfileScreen extends StatelessWidget {
           child: Container(height: 1, color: AppColors.border),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildProfileHeader(),
-            const SizedBox(height: AppSpacing.xl),
-            _buildInfoPribadi(),
-            const SizedBox(height: AppSpacing.xl),
-            _buildSosialEkonomi(),
-            const SizedBox(height: AppSpacing.xl),
-            _buildPengaturanAkun(context),
-            const SizedBox(height: AppSpacing.xxxl),
-            _buildTipsCard(),
-            const SizedBox(height: AppSpacing.huge),
-          ],
-        ),
+      body: currentUserAsync.when(
+        loading: () => const _ProfileSkeleton(),
+        error:
+            (error, _) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.error,
+                      size: 48,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Gagal memuat profil',
+                      style: AppTypography.headlineMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      error.toString(),
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        data: (user) {
+          if (user == null) {
+            return Center(
+              child: Text(
+                'Data profil tidak ditemukan.',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            );
+          }
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildProfileHeader(user.fullName),
+                const SizedBox(height: AppSpacing.xl),
+                _buildInfoPribadi(fullName: user.fullName, phone: user.phone),
+                const SizedBox(height: AppSpacing.xl),
+                _buildSosialEkonomi(
+                  education: user.education,
+                  occupation: user.occupation,
+                  incomeRange: user.incomeRange,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                _buildPengaturanAkun(context, ref),
+                const SizedBox(height: AppSpacing.xxxl),
+                _buildTipsCard(),
+                const SizedBox(height: AppSpacing.huge),
+              ],
+            ),
+          );
+        },
       ),
       bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.profil),
+    ),
     );
   }
 
   // ── Profile Header ────────────────────────────────────────────────────────────
-  Widget _buildProfileHeader() {
+  Widget _buildProfileHeader(String fullName) {
     return Column(
       children: [
         Center(
@@ -94,34 +154,6 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(
-                bottom: 0,
-                right: 0,
-                child: GestureDetector(
-                  onTap: () {},
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x33AD2B57),
-                          blurRadius: 8,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.edit_rounded,
-                      color: Colors.white,
-                      size: 16,
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -130,10 +162,11 @@ class ProfileScreen extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                'Bunda Clarissa Arisanti',
+                'Bunda ${fullName.isEmpty ? "-" : fullName}',
                 style: AppTypography.displayMedium.copyWith(
                   color: AppColors.textPrimary,
                 ),
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.sm),
               Container(
@@ -171,7 +204,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   // ── Info Pribadi ──────────────────────────────────────────────────────────────
-  Widget _buildInfoPribadi() {
+  Widget _buildInfoPribadi({required String fullName, required String phone}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -192,21 +225,14 @@ class ProfileScreen extends StatelessWidget {
           ),
           child: Column(
             children: [
-              _infoRow('Nama Lengkap', 'Clarissa Arisanti'),
+              _infoRow('Nama Lengkap', fullName.isEmpty ? '-' : fullName),
               const Divider(
                 height: 1,
                 color: AppColors.divider,
                 indent: 16,
                 endIndent: 16,
               ),
-              _infoRow('Email', 'clarissa.ari@example.com'),
-              const Divider(
-                height: 1,
-                color: AppColors.divider,
-                indent: 16,
-                endIndent: 16,
-              ),
-              _infoRow('No. HP', '+62 812 3456 7890'),
+              _infoRow('No. HP', phone.isEmpty ? '-' : phone),
             ],
           ),
         ),
@@ -240,7 +266,11 @@ class ProfileScreen extends StatelessWidget {
   }
 
   // ── Sosial Ekonomi ────────────────────────────────────────────────────────────
-  Widget _buildSosialEkonomi() {
+  Widget _buildSosialEkonomi({
+    String? education,
+    String? occupation,
+    String? incomeRange,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -277,7 +307,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Text(
-                        'Sarjana (S1)',
+                        education ?? '-',
                         style: AppTypography.headlineSmall.copyWith(
                           color: AppColors.textPrimary,
                         ),
@@ -295,7 +325,7 @@ class ProfileScreen extends StatelessWidget {
                   child: _ekonCard(
                     icon: Icons.work_outline_rounded,
                     label: 'PEKERJAAN',
-                    value: 'Karyawan Swasta',
+                    value: occupation ?? '-',
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -303,7 +333,7 @@ class ProfileScreen extends StatelessWidget {
                   child: _ekonCard(
                     icon: Icons.payments_outlined,
                     label: 'PENGHASILAN',
-                    value: 'Rp 5jt - 10jt',
+                    value: incomeRange ?? '-',
                   ),
                 ),
               ],
@@ -365,7 +395,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   // ── Pengaturan Akun ───────────────────────────────────────────────────────────
-  Widget _buildPengaturanAkun(BuildContext context) {
+  Widget _buildPengaturanAkun(BuildContext context, WidgetRef ref) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -393,7 +423,7 @@ class ProfileScreen extends StatelessWidget {
                 iconColor: AppColors.textSecondary,
                 label: 'Ubah Kata Sandi',
                 labelColor: AppColors.textPrimary,
-                onTap: () {},
+                onTap: () => context.push(Routes.resetPassword),
               ),
               const Divider(
                 height: 1,
@@ -409,7 +439,7 @@ class ProfileScreen extends StatelessWidget {
                 label: 'Keluar',
                 labelColor: AppColors.error,
                 labelBold: true,
-                onTap: () => _showLogoutDialog(context),
+                onTap: () => _showLogoutDialog(context, ref),
               ),
             ],
           ),
@@ -452,9 +482,10 @@ class ProfileScreen extends StatelessWidget {
             ),
             Icon(
               Icons.chevron_right_rounded,
-              color: labelColor == AppColors.error
-                  ? AppColors.error
-                  : AppColors.textHint,
+              color:
+                  labelColor == AppColors.error
+                      ? AppColors.error
+                      : AppColors.textHint,
               size: 20,
             ),
           ],
@@ -463,57 +494,62 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  void _showLogoutDialog(BuildContext context) {
+  void _showLogoutDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-        ),
-        title: Text(
-          'Keluar?',
-          style: AppTypography.headlineMedium.copyWith(
-            color: AppColors.textPrimary,
-          ),
-        ),
-        content: Text(
-          'Anda akan keluar dari akun ini.',
-          style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Batal',
-              style: AppTypography.labelLarge.copyWith(
+      builder:
+          (_) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+            ),
+            title: Text(
+              'Keluar?',
+              style: AppTypography.headlineMedium.copyWith(
+                color: AppColors.textPrimary,
+              ),
+            ),
+            content: Text(
+              'Anda akan keluar dari akun ini.',
+              style: AppTypography.bodyMedium.copyWith(
                 color: AppColors.textSecondary,
               ),
             ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              context.go(Routes.login);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.full),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  'Batal',
+                  style: AppTypography.labelLarge.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ),
-            ),
-            child: Text(
-              'Keluar',
-              style: AppTypography.labelLarge.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
+              ElevatedButton(
+                onPressed: () async {
+                  Navigator.pop(context);
+                  // ✅ Panggil auth notifier untuk logout yang benar
+                  await ref.read(authNotifierProvider.notifier).logout();
+                  if (context.mounted) {
+                    context.go(Routes.login);
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.error,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                  ),
+                ),
+                child: Text(
+                  'Keluar',
+                  style: AppTypography.labelLarge.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -589,6 +625,31 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+// ── Skeleton Loading ──────────────────────────────────────────────────────────
+class _ProfileSkeleton extends StatelessWidget {
+  const _ProfileSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+      child: Column(
+        children: const [
+          Center(child: SkeletonAvatar(size: 112)),
+          SizedBox(height: 16),
+          SkeletonText(width: 180),
+          SizedBox(height: 32),
+          SkeletonCard(height: 120),
+          SizedBox(height: 20),
+          SkeletonCard(height: 140),
+          SizedBox(height: 20),
+          SkeletonCard(height: 100),
+        ],
+      ),
     );
   }
 }

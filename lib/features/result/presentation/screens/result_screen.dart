@@ -1,40 +1,52 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/zscore_calculator.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
-import '../../../../shared/mocks/mock_data.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../../../growth/presentation/providers/growth_provider.dart';
+import '../../../kpsp/presentation/providers/kpsp_provider.dart';
+import '../../../recommendation/presentation/providers/recommendation_provider.dart';
 
-class ResultScreen extends StatefulWidget {
+class ResultScreen extends ConsumerStatefulWidget {
   const ResultScreen({super.key});
   @override
-  State<ResultScreen> createState() => _ResultScreenState();
+  ConsumerState<ResultScreen> createState() => _ResultScreenState();
 }
 
-class _ResultScreenState extends State<ResultScreen> {
-  bool _isLoading = true;
+class _ResultScreenState extends ConsumerState<ResultScreen> {
   bool _giziExpanded = false;
   bool _stimulasiExpanded = false;
-  int _navIdx = 2;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.delayed(const Duration(milliseconds: 800), () {
-      if (mounted) setState(() => _isLoading = false);
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
-    final child = MockData.children.isNotEmpty ? MockData.children.first : null;
-    final growth = MockData.growthRecords.isNotEmpty
-        ? MockData.growthRecords.last
-        : null;
-    final kpsp = MockData.kpspResult;
+    // ✅ Watch providers dari Dev A
+    final selectedChild = ref.watch(selectedChildProvider);
+
+    // Jika belum ada anak yang dipilih, redirect ke dashboard
+    if (selectedChild == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.go(Routes.dashboard);
+      });
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    // Watch child detail
+    final childDetailAsync = ref.watch(childDetailProvider(selectedChild));
+    // Watch latest growth record
+    final latestGrowthAsync = ref.watch(latestGrowthProvider(selectedChild));
+    // Watch KPSP result
+    final kpspResultAsync = ref.watch(kpspResultProvider(selectedChild));
+    // Watch recommendation (gizi + stimulasi)
+    final recommendationAsync = ref.watch(
+      recommendationProvider(selectedChild),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -68,11 +80,44 @@ class _ResultScreenState extends State<ResultScreen> {
         ),
       ),
 
-      body: _isLoading
-          ? _buildLoading()
-          : (child == null || growth == null)
-          ? _buildEmpty(context)
-          : _buildContent(context, child, growth, kpsp),
+      body: childDetailAsync.when(
+        loading: () => _buildLoading(),
+        error: (error, stack) => _buildError(context, error.toString()),
+        data: (child) {
+          if (child == null) {
+            return _buildEmpty(context);
+          }
+
+          // Combine growth and kpsp data
+          return latestGrowthAsync.when(
+            loading: () => _buildLoading(),
+            error:
+                (error, stack) =>
+                    _buildContent(context, child, null, null, null),
+            data: (growth) {
+              return kpspResultAsync.when(
+                loading:
+                    () => _buildContent(context, child, growth, null, null),
+                error:
+                    (error, stack) =>
+                        _buildContent(context, child, growth, null, null),
+                data:
+                    (kpsp) => recommendationAsync.when(
+                      loading:
+                          () =>
+                              _buildContent(context, child, growth, kpsp, null),
+                      error:
+                          (_, __) =>
+                              _buildContent(context, child, growth, kpsp, null),
+                      data:
+                          (rec) =>
+                              _buildContent(context, child, growth, kpsp, rec),
+                    ),
+              );
+            },
+          );
+        },
+      ),
 
       bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.profil),
     );
@@ -90,6 +135,68 @@ class _ResultScreenState extends State<ResultScreen> {
           SizedBox(height: 14),
           SkeletonCard(height: 120),
         ],
+      ),
+    );
+  }
+
+  // ── Error ─────────────────────────────────────────────────────────────────────
+  Widget _buildError(BuildContext context, String errorMsg) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: const BoxDecoration(
+                color: Color(0x1AEF5350),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.error_outline_rounded,
+                size: 40,
+                color: AppColors.error,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Terjadi Kesalahan',
+              style: AppTypography.headlineMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              errorMsg,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: () => context.go(Routes.dashboard),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryDark,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                  ),
+                ),
+                child: Text(
+                  'Kembali ke Dashboard',
+                  style: AppTypography.headlineSmall.copyWith(
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -162,6 +269,7 @@ class _ResultScreenState extends State<ResultScreen> {
     dynamic child,
     dynamic growth,
     dynamic kpsp,
+    dynamic recommendation,
   ) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -207,34 +315,36 @@ class _ResultScreenState extends State<ResultScreen> {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Gizi
+          // Gizi — dari recommendationProvider
           _ExpandableCard(
             icon: Icons.restaurant_menu_outlined,
             iconBg: AppColors.accentContainer,
             title: 'Rekomendasi Gizi',
             expanded: _giziExpanded,
             onToggle: () => setState(() => _giziExpanded = !_giziExpanded),
-            items: const [
-              'Berikan MPASI dengan tekstur yang lebih padat (nasi tim atau nasi lembek).',
-              'Pastikan asupan protein hewani (telur, daging, ikan) setiap kali makan.',
-              'Kurangi pemberian camilan manis di sela jam makan utama.',
-            ],
+            items:
+                recommendation?.nutritionTips.isNotEmpty == true
+                    ? recommendation!.nutritionTips
+                    : const [
+                      'Belum ada data pertumbuhan untuk menghasilkan rekomendasi.',
+                    ],
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Stimulasi
+          // Stimulasi — dari recommendationProvider
           _ExpandableCard(
             icon: Icons.smart_toy_outlined,
             iconBg: AppColors.surfaceAlt,
             title: 'Rekomendasi Stimulasi',
             expanded: _stimulasiExpanded,
-            onToggle: () =>
-                setState(() => _stimulasiExpanded = !_stimulasiExpanded),
-            items: const [
-              'Latih anak untuk berjalan dengan memegang satu tangannya.',
-              'Ajak anak berbicara dan membacakan buku cerita bergambar.',
-              'Berikan mainan yang bisa didorong (push toys) untuk kekuatan kaki.',
-            ],
+            onToggle:
+                () => setState(() => _stimulasiExpanded = !_stimulasiExpanded),
+            items:
+                recommendation?.stimulationTips.isNotEmpty == true
+                    ? recommendation!.stimulationTips
+                    : const [
+                      'Isi KPSP terlebih dahulu untuk mendapatkan rekomendasi stimulasi.',
+                    ],
           ),
           const SizedBox(height: AppSpacing.xl),
 
@@ -302,9 +412,37 @@ class _ResultScreenState extends State<ResultScreen> {
 
   // ── Bento Grid ────────────────────────────────────────────────────────────────
   Widget _buildBentoGrid(dynamic growth, dynamic kpsp) {
+    // Derive real nutrition status label from Z-Score
+    String nutritionStatusLabel = 'Menunggu Data';
+    Color nutritionStatusColor = AppColors.textHint;
+    if (growth != null) {
+      if (growth.zscoreWfa != null) {
+        final result = ZScoreCalculator.instance.interpretWeightForAge(
+          growth.zscoreWfa!,
+        );
+        nutritionStatusLabel = result.statusLabel;
+        nutritionStatusColor = _statusColor(result.status);
+      } else if (growth.nutritionalStatus != null) {
+        nutritionStatusLabel = _nutritionalStatusLabel(
+          growth.nutritionalStatus!,
+        );
+        nutritionStatusColor = _nutritionalStatusColor(
+          growth.nutritionalStatus!,
+        );
+      }
+    }
+
+    // Derive real KPSP status
+    final kpspLabel = kpsp?.interpretation.label ?? 'Belum Dievaluasi';
+    final kpspScore = kpsp?.score;
+    final kpspColor =
+        kpsp != null ? _kpspColor(kpsp.interpretation) : AppColors.textHint;
+
     return Column(
       children: [
-        Row(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Nutrisi card
             Expanded(
@@ -320,50 +458,22 @@ class _ResultScreenState extends State<ResultScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'STATUS NUTRISI',
-                                  style: AppTypography.labelSmall.copyWith(
-                                    color: AppColors.textSecondary,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                                Text(
-                                  'Gizi Baik',
-                                  style: AppTypography.headlineLarge.copyWith(
-                                    color: AppColors.primaryDark,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.info.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.full,
-                                ),
-                                border: Border.all(
-                                  color: AppColors.info.withValues(alpha: 0.2),
-                                ),
-                              ),
-                              child: Text(
-                                'Sehat',
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.secondary,
-                                ),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          'STATUS NUTRISI',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.textSecondary,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          nutritionStatusLabel,
+                          style: AppTypography.headlineSmall.copyWith(
+                            color: nutritionStatusColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: AppSpacing.md),
                         Row(
@@ -371,25 +481,26 @@ class _ResultScreenState extends State<ResultScreen> {
                             Expanded(
                               child: _MetricMini(
                                 label: 'Berat Badan',
-                                value: growth != null
-                                    ? '${growth.weightKg} kg'
-                                    : '—',
+                                value:
+                                    growth != null
+                                        ? '${growth.weightKg} kg'
+                                        : '—',
                               ),
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: _MetricMini(
                                 label: 'Tinggi Badan',
-                                value: growth != null
-                                    ? '${growth.heightCm} cm'
-                                    : '—',
+                                value:
+                                    growth != null
+                                        ? '${growth.heightCm} cm'
+                                        : '—',
                               ),
                             ),
                           ],
                         ),
                       ],
                     ),
-                    // Decorative icon
                     Positioned(
                       right: -8,
                       bottom: -8,
@@ -422,72 +533,44 @@ class _ResultScreenState extends State<ResultScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'PERKEMBANGAN',
-                                  style: AppTypography.labelSmall.copyWith(
-                                    color: AppColors.textSecondary,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                                Text(
-                                  'Sesuai Usia',
-                                  style: AppTypography.headlineMedium.copyWith(
-                                    color: AppColors.primaryDark,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.info.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.full,
-                                ),
-                                border: Border.all(
-                                  color: AppColors.info.withValues(alpha: 0.2),
-                                ),
-                              ),
-                              child: Text(
-                                'Optimal',
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.secondary,
-                                ),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          'PERKEMBANGAN',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.textSecondary,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          kpspLabel,
+                          style: AppTypography.headlineSmall.copyWith(
+                            color: kpspColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: AppSpacing.md),
                         Row(
                           children: [
-                            // Circular progress
                             SizedBox(
-                              width: 56,
-                              height: 56,
+                              width: 52,
+                              height: 52,
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
                                   CustomPaint(
-                                    size: const Size(56, 56),
+                                    size: const Size(52, 52),
                                     painter: _CircularProgressPainter(
-                                      progress: kpsp != null
-                                          ? kpsp.score / 10.0
-                                          : 0.9,
-                                      color: AppColors.info,
+                                      progress:
+                                          kpspScore != null
+                                              ? kpspScore / 10.0
+                                              : 0.0,
+                                      color: kpspColor,
                                     ),
                                   ),
                                   Text(
-                                    kpsp != null ? '${kpsp.score}/10' : '9/10',
+                                    kpspScore != null ? '$kpspScore/10' : '-',
                                     style: AppTypography.labelSmall.copyWith(
                                       color: AppColors.textPrimary,
                                       fontWeight: FontWeight.w700,
@@ -499,7 +582,13 @@ class _ResultScreenState extends State<ResultScreen> {
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
-                                'Anak mampu melakukan sebagian besar tugas perkembangan.',
+                                kpsp == null
+                                    ? 'Belum ada evaluasi KPSP'
+                                    : kpsp.interpretation.code == 'appropriate'
+                                    ? 'Anak berkembang sesuai usianya.'
+                                    : kpsp.interpretation.code == 'doubtful'
+                                    ? 'Perlu stimulasi lebih intensif.'
+                                    : 'Segera konsultasi ke dokter.',
                                 style: AppTypography.bodySmall.copyWith(
                                   color: AppColors.textSecondary,
                                   height: 1.4,
@@ -510,7 +599,6 @@ class _ResultScreenState extends State<ResultScreen> {
                         ),
                       ],
                     ),
-                    // Decorative icon
                     Positioned(
                       right: -8,
                       bottom: -8,
@@ -529,96 +617,59 @@ class _ResultScreenState extends State<ResultScreen> {
             ),
           ],
         ),
+        ),
       ],
     );
   }
 
-  // ── Bottom Nav ────────────────────────────────────────────────────────────────
-  Widget _buildBottomNav() {
-    const items = [
-      (Icons.home_rounded, Icons.home_outlined, 'Beranda'),
-      (Icons.insights_rounded, Icons.insights_outlined, 'Progres'),
-      (
-        Icons.tips_and_updates_rounded,
-        Icons.tips_and_updates_outlined,
-        'Saran',
-      ),
-      (Icons.person_rounded, Icons.person_outline_rounded, 'Profil'),
-    ];
+  // ── Helper: warna berdasarkan NutritionalStatus ────────────────────────────
+  Color _statusColor(NutritionalStatus status) {
+    switch (status) {
+      case NutritionalStatus.normal:
+        return AppColors.success;
+      case NutritionalStatus.underweight:
+      case NutritionalStatus.stunted:
+      case NutritionalStatus.possibleOverweight:
+      case NutritionalStatus.overweightRisk:
+        return AppColors.warning;
+      case NutritionalStatus.severelyUnderweight:
+      case NutritionalStatus.severelyStunted:
+      case NutritionalStatus.severelyWasted:
+      case NutritionalStatus.wasted:
+      case NutritionalStatus.overweight:
+      case NutritionalStatus.obese:
+        return AppColors.error;
+      default:
+        return AppColors.textSecondary;
+    }
+  }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(top: BorderSide(color: AppColors.border)),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFEDB8CC).withValues(alpha: 0.15),
-            blurRadius: 12,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(items.length, (i) {
-              final active = i == _navIdx;
-              final item = items[i];
-              return GestureDetector(
-                onTap: () {
-                  setState(() => _navIdx = i);
-                  if (i == 0) context.go(Routes.dashboard);
-                  if (i == 1) context.go(Routes.growthChart);
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: active
-                        ? const Color(0xFFFFF0F5)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        active ? item.$1 : item.$2,
-                        size: 24,
-                        color: active
-                            ? AppColors.primary
-                            : const Color(0xFF9E9E9E),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.$3,
-                        style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
-                          fontSize: 10,
-                          fontWeight: active
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: active
-                              ? AppColors.primary
-                              : const Color(0xFF9E9E9E),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
-          ),
-        ),
-      ),
-    );
+  String _nutritionalStatusLabel(String code) {
+    return switch (code) {
+      'good' => 'Gizi Baik',
+      'under' => 'Gizi Kurang',
+      'severe' => 'Gizi Buruk',
+      'over' => 'Gizi Lebih',
+      'obese' => 'Obesitas',
+      _ => 'Tidak Diketahui',
+    };
+  }
+
+  Color _nutritionalStatusColor(String code) {
+    return switch (code) {
+      'good' => AppColors.success,
+      'under' || 'over' => AppColors.warning,
+      'severe' || 'obese' => AppColors.error,
+      _ => AppColors.textSecondary,
+    };
+  }
+
+  Color _kpspColor(dynamic interpretation) {
+    return switch (interpretation.code as String) {
+      'appropriate' => AppColors.success,
+      'doubtful' => AppColors.warning,
+      _ => AppColors.error,
+    };
   }
 }
 
@@ -773,54 +824,55 @@ class _ExpandableCard extends StatelessWidget {
           AnimatedSize(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
-            child: expanded
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      0,
-                      AppSpacing.lg,
-                      AppSpacing.lg,
-                    ),
-                    child: Column(
-                      children: [
-                        const Divider(color: AppColors.divider),
-                        const SizedBox(height: AppSpacing.sm),
-                        ...items.map(
-                          (item) => Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: AppSpacing.md,
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    top: 3,
-                                    right: AppSpacing.md,
-                                  ),
-                                  child: Icon(
-                                    Icons.check_circle_rounded,
-                                    color: AppColors.info,
-                                    size: 16,
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    item,
-                                    style: AppTypography.bodyMedium.copyWith(
-                                      color: AppColors.textSecondary,
-                                      height: 1.5,
+            child:
+                expanded
+                    ? Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        0,
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                      ),
+                      child: Column(
+                        children: [
+                          const Divider(color: AppColors.divider),
+                          const SizedBox(height: AppSpacing.sm),
+                          ...items.map(
+                            (item) => Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.md,
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      top: 3,
+                                      right: AppSpacing.md,
+                                    ),
+                                    child: Icon(
+                                      Icons.check_circle_rounded,
+                                      color: AppColors.info,
+                                      size: 16,
                                     ),
                                   ),
-                                ),
-                              ],
+                                  Expanded(
+                                    child: Text(
+                                      item,
+                                      style: AppTypography.bodyMedium.copyWith(
+                                        color: AppColors.textSecondary,
+                                        height: 1.5,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  )
-                : const SizedBox.shrink(),
+                        ],
+                      ),
+                    )
+                    : const SizedBox.shrink(),
           ),
         ],
       ),

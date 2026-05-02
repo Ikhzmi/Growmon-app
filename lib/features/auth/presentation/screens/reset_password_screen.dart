@@ -1,23 +1,24 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
+import '../providers/auth_provider.dart';
 
-class ResetPasswordScreen extends StatefulWidget {
+class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key});
 
   @override
-  State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
+  ConsumerState<ResetPasswordScreen> createState() =>
+      _ResetPasswordScreenState();
 }
 
-class _ResetPasswordScreenState extends State<ResetPasswordScreen>
+class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     with SingleTickerProviderStateMixin {
   final _emailCtrl = TextEditingController();
-  bool _isLoading = false;
   bool _sent = false;
   late final AnimationController _fadeCtrl;
   late final Animation<double> _fadeAnim;
@@ -26,7 +27,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
   void initState() {
     super.initState();
     _fadeCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 600));
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _fadeCtrl.forward();
   }
@@ -39,14 +42,48 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
   }
 
   Future<void> _sendReset() async {
-    if (_emailCtrl.text.isEmpty) return;
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(seconds: 2));
+    if (_emailCtrl.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Email/No. HP harus diisi'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      );
+      return;
+    }
+
+    // Reset password via provider
+    final success = await ref
+        .read(authNotifierProvider.notifier)
+        .resetPassword(_emailCtrl.text.trim());
+
     if (!mounted) return;
-    setState(() {
-      _isLoading = false;
-      _sent = true;
-    });
+
+    if (success) {
+      setState(() => _sent = true);
+    } else {
+      // Show error from provider
+      final error = ref.read(authNotifierProvider);
+      final errorMsg =
+          error.hasError
+              ? error.error.toString().replaceAll('Exception: ', '')
+              : 'Gagal mengirim link reset. Periksa email Anda.';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMsg),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -82,14 +119,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primary.withOpacity(0.12),
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.12,
+                                  ),
                                   blurRadius: 10,
                                   offset: const Offset(0, 3),
                                 ),
                               ],
                             ),
-                            child: const Icon(Icons.arrow_back_ios_rounded,
-                                size: 18, color: AppColors.primary),
+                            child: const Icon(
+                              Icons.arrow_back_ios_rounded,
+                              size: 18,
+                              color: AppColors.primary,
+                            ),
                           ),
                         ),
                       ),
@@ -127,26 +169,34 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF4CAF50).withOpacity(0.35),
+                  color: const Color(0xFF4CAF50).withValues(alpha: 0.35),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
               ],
             ),
-            child: const Icon(Icons.mark_email_read_outlined,
-                size: 58, color: Colors.white),
+            child: const Icon(
+              Icons.mark_email_read_outlined,
+              size: 58,
+              color: Colors.white,
+            ),
           ),
         ),
         const SizedBox(height: 28),
-        Text('Email Terkirim! 🎉',
-            style: AppTypography.displaySmall
-                .copyWith(color: AppColors.textPrimary),
-            textAlign: TextAlign.center),
+        Text(
+          'Email Terkirim! 🎉',
+          style: AppTypography.displaySmall.copyWith(
+            color: AppColors.textPrimary,
+          ),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 10),
         Text(
           'Link reset kata sandi telah dikirim ke\n${_emailCtrl.text}\n\nSilakan cek inbox atau folder spam Anda.',
-          style: AppTypography.bodyMedium
-              .copyWith(color: AppColors.textSecondary, height: 1.6),
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+            height: 1.6,
+          ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 40),
@@ -160,7 +210,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withOpacity(0.08),
+                color: AppColors.primary.withValues(alpha: 0.08),
                 blurRadius: 20,
                 offset: const Offset(0, 4),
               ),
@@ -168,13 +218,17 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
           ),
           child: Column(
             children: [
-              const Icon(Icons.info_outline_rounded,
-                  color: AppColors.primary, size: 24),
+              const Icon(
+                Icons.info_outline_rounded,
+                color: AppColors.primary,
+                size: 24,
+              ),
               const SizedBox(height: 8),
               Text(
                 'Tidak menerima email? Periksa folder spam atau coba kirim ulang.',
-                style: AppTypography.bodySmall
-                    .copyWith(color: AppColors.textSecondary),
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -203,25 +257,33 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             gradient: AppColors.primaryGradient,
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withOpacity(0.35),
+                color: AppColors.primary.withValues(alpha: 0.35),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
             ],
           ),
-          child: const Icon(Icons.lock_reset_rounded,
-              size: 44, color: Colors.white),
+          child: const Icon(
+            Icons.lock_reset_rounded,
+            size: 44,
+            color: Colors.white,
+          ),
         ),
         const SizedBox(height: 24),
 
-        Text('Lupa Kata Sandi?',
-            style: AppTypography.displaySmall
-                .copyWith(color: AppColors.textPrimary)),
+        Text(
+          'Lupa Kata Sandi?',
+          style: AppTypography.displaySmall.copyWith(
+            color: AppColors.textPrimary,
+          ),
+        ),
         const SizedBox(height: 10),
         Text(
           'Tenang! Masukkan email Anda dan\nkami akan kirim link reset kata sandi.',
-          style: AppTypography.bodyMedium
-              .copyWith(color: AppColors.textSecondary, height: 1.6),
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+            height: 1.6,
+          ),
           textAlign: TextAlign.center,
         ),
 
@@ -236,7 +298,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withOpacity(0.10),
+                color: AppColors.primary.withValues(alpha: 0.10),
                 blurRadius: 30,
                 offset: const Offset(0, 8),
               ),
@@ -245,9 +307,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Email / No. HP',
-                  style: AppTypography.labelMedium
-                      .copyWith(color: AppColors.textSecondary)),
+              Text(
+                'Email / No. HP',
+                style: AppTypography.labelMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               AppTextField(
                 label: '',
@@ -259,11 +324,17 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
                 onFieldSubmitted: (_) => _sendReset(),
               ),
               const SizedBox(height: AppSpacing.xl),
-              AppButton.primary(
-                label: 'Kirim Link Reset',
-                onPressed: _sendReset,
-                isLoading: _isLoading,
-                icon: Icons.send_rounded,
+              Builder(
+                builder: (context) {
+                  final authState = ref.watch(authNotifierProvider);
+                  final isLoading = authState.isLoading;
+                  return AppButton.primary(
+                    label: 'Kirim Link Reset',
+                    onPressed: isLoading ? null : _sendReset,
+                    isLoading: isLoading,
+                    icon: Icons.send_rounded,
+                  );
+                },
               ),
             ],
           ),
@@ -275,14 +346,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Ingat kata sandi? ',
-                style: AppTypography.bodyMedium
-                    .copyWith(color: AppColors.textSecondary)),
+            Text(
+              'Ingat kata sandi? ',
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
             GestureDetector(
               onTap: () => context.pop(),
-              child: Text('Masuk',
-                  style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.primary, fontWeight: FontWeight.w700)),
+              child: Text(
+                'Masuk',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ],
         ),
@@ -298,9 +376,7 @@ class _DecorativeBlobs extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return SizedBox.expand(
-      child: CustomPaint(
-        painter: _BlobPainter(size: size),
-      ),
+      child: CustomPaint(painter: _BlobPainter(size: size)),
     );
   }
 }
@@ -314,28 +390,32 @@ class _BlobPainter extends CustomPainter {
     final paint = Paint()..style = PaintingStyle.fill;
 
     // Top-right blob
-    paint.color = AppColors.primary.withOpacity(0.08);
-    canvas.drawCircle(
-        Offset(canvasSize.width + 30, -30), 150, paint);
+    paint.color = AppColors.primary.withValues(alpha: 0.08);
+    canvas.drawCircle(Offset(canvasSize.width + 30, -30), 150, paint);
 
     // Top-left small
-    paint.color = const Color(0xFFFFB3C6).withOpacity(0.30);
+    paint.color = const Color(0xFFFFB3C6).withValues(alpha: 0.30);
     canvas.drawCircle(Offset(-40, 80), 100, paint);
 
     // Bottom-left blob
-    paint.color = AppColors.primary.withOpacity(0.06);
-    canvas.drawCircle(
-        Offset(-60, canvasSize.height - 60), 180, paint);
+    paint.color = AppColors.primary.withValues(alpha: 0.06);
+    canvas.drawCircle(Offset(-60, canvasSize.height - 60), 180, paint);
 
     // Bottom-right small
-    paint.color = const Color(0xFFFFB3C6).withOpacity(0.20);
+    paint.color = const Color(0xFFFFB3C6).withValues(alpha: 0.20);
     canvas.drawCircle(
-        Offset(canvasSize.width + 20, canvasSize.height - 100), 120, paint);
+      Offset(canvasSize.width + 20, canvasSize.height - 100),
+      120,
+      paint,
+    );
 
     // Mid floating dot
-    paint.color = AppColors.primary.withOpacity(0.05);
+    paint.color = AppColors.primary.withValues(alpha: 0.05);
     canvas.drawCircle(
-        Offset(canvasSize.width * 0.8, canvasSize.height * 0.4), 60, paint);
+      Offset(canvasSize.width * 0.8, canvasSize.height * 0.4),
+      60,
+      paint,
+    );
   }
 
   @override

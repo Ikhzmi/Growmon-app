@@ -1,44 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../shared/mocks/mock_data.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../growth/presentation/providers/growth_provider.dart';
+import '../../../kpsp/presentation/providers/kpsp_provider.dart';
+import '../../../../shared/models/child_model.dart';
+import '../../../../shared/models/kpsp_result_model.dart';
 
-class DashboardScreen extends StatefulWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
   @override
-  State<DashboardScreen> createState() => _DashboardScreenState();
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
-  bool _isLoading = true;
-  int _selectedIdx = 0;
-  int _navIdx = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.delayed(const Duration(milliseconds: 900), () {
-      if (mounted) setState(() => _isLoading = false);
-    });
-  }
-
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
-    final children = MockData.children;
-    final hasChild = children.isNotEmpty;
-    final child = hasChild ? children[_selectedIdx] : null;
-    final growth = MockData.growthRecords.isNotEmpty
-        ? MockData.growthRecords.last
-        : null;
+    final currentUserAsync = ref.watch(currentUserProvider);
+    final childrenAsync = ref.watch(childrenProvider);
+    final selectedChildId = ref.watch(selectedChildProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      // ── TopAppBar ──────────────────────────────────────────────────────────
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -50,7 +39,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
             children: [
-              // Avatar
               Container(
                 width: 40,
                 height: 40,
@@ -74,7 +62,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const Spacer(),
-              // Notification bell
               IconButton(
                 onPressed: () {},
                 icon: const Icon(
@@ -92,54 +79,69 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Container(height: 1, color: const Color(0xFFFCE4EC)),
         ),
       ),
+      body: childrenAsync.when(
+        loading:
+            () => const Padding(
+              padding: EdgeInsets.all(20),
+              child: SkeletonCard(height: 400),
+            ),
+        error: (error, stack) => Center(child: Text('Error: $error')),
+        data: (children) {
+          final hasChild = children.isNotEmpty;
 
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Welcome ──────────────────────────────────────────────────────
-            _buildWelcome(),
-            const SizedBox(height: AppSpacing.xl),
+          if (hasChild && selectedChildId == null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted)
+                ref.read(selectedChildProvider.notifier).state =
+                    children.first.id;
+            });
+          }
 
-            // ── Child Selector ────────────────────────────────────────────────
-            _buildChildSelector(children, hasChild),
-            const SizedBox(height: AppSpacing.xl),
+          final activeChildId =
+              selectedChildId ?? (hasChild ? children.first.id : null);
 
-            // ── Active Child Card ─────────────────────────────────────────────
-            if (_isLoading)
-              const SkeletonCard(height: 100)
-            else if (child != null) ...[
-              _buildActiveChildCard(child, growth),
-              const SizedBox(height: AppSpacing.xl),
-            ],
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                currentUserAsync.when(
+                  data: (user) => _buildWelcome(user?.fullName ?? 'Ibu'),
+                  loading: () => const SkeletonCard(height: 60),
+                  error: (_, __) => _buildWelcome('Ibu'),
+                ),
+                const SizedBox(height: AppSpacing.xl),
 
-            // ── Summary Cards ─────────────────────────────────────────────────
-            if (_isLoading)
-              const SkeletonCard(height: 140)
-            else if (growth != null) ...[
-              _buildSummaryCards(growth),
-              const SizedBox(height: AppSpacing.xl),
-            ],
+                _buildChildSelector(children, activeChildId),
+                const SizedBox(height: AppSpacing.xl),
 
-            // ── Menu Grid ─────────────────────────────────────────────────────
-            _buildMenuSection(),
-            const SizedBox(height: AppSpacing.huge),
-          ],
-        ),
+                if (activeChildId != null)
+                  ..._buildChildContent(activeChildId)
+                else ...[
+                  const SizedBox(height: 40),
+                  const Center(
+                    child: Text('Belum ada data anak. Silahkan tambah anak.'),
+                  ),
+                ],
+
+                const SizedBox(height: AppSpacing.xl),
+                _buildMenuSection(),
+                const SizedBox(height: AppSpacing.huge),
+              ],
+            ),
+          );
+        },
       ),
-
       bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.beranda),
     );
   }
 
-  // ── Welcome ──────────────────────────────────────────────────────────────────
-  Widget _buildWelcome() {
+  Widget _buildWelcome(String name) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Halo, Ibu Siti Aminah! 👋',
+          'Halo, $name! 👋',
           style: AppTypography.headlineLarge.copyWith(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
@@ -156,79 +158,81 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // ── Child Selector ────────────────────────────────────────────────────────────
-  Widget _buildChildSelector(List children, bool hasChild) {
+  Widget _buildChildSelector(List<ChildModel> children, String? activeId) {
     return SizedBox(
       height: 40,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
-          if (hasChild)
-            ...List.generate(children.length, (i) {
-              final sel = i == _selectedIdx;
-              return Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.md),
-                child: GestureDetector(
-                  onTap: () => setState(() => _selectedIdx = i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+          ...children.map((child) {
+            final sel = child.id == activeId;
+            return Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.md),
+              child: GestureDetector(
+                onTap: () {
+                  ref.read(selectedChildProvider.notifier).state = child.id;
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: sel ? AppColors.primary : Colors.white,
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    border: Border.all(
+                      color: sel ? AppColors.primary : AppColors.border,
                     ),
-                    decoration: BoxDecoration(
-                      color: sel ? AppColors.primary : Colors.white,
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                      border: Border.all(
-                        color: sel ? AppColors.primary : AppColors.border,
-                      ),
-                      boxShadow: sel
-                          ? [
+                    boxShadow:
+                        sel
+                            ? [
                               BoxShadow(
-                                color: AppColors.primary.withOpacity(0.25),
+                                color: AppColors.primary.withValues(alpha: 0.25),
                                 blurRadius: 8,
                                 offset: const Offset(0, 2),
                               ),
                             ]
-                          : null,
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 22,
-                          height: 22,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: sel
-                                ? Colors.white.withOpacity(0.3)
-                                : AppColors.primaryContainer,
-                            border: Border.all(
-                              color: sel
-                                  ? Colors.white.withOpacity(0.5)
-                                  : AppColors.border,
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.child_care_rounded,
-                            size: 13,
-                            color: sel ? Colors.white : AppColors.primary,
+                            : null,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color:
+                              sel
+                                  ? Colors.white.withValues(alpha: 0.3)
+                                  : AppColors.primaryContainer,
+                          border: Border.all(
+                            color:
+                                sel
+                                    ? Colors.white.withValues(alpha: 0.5)
+                                    : AppColors.border,
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          children[i].name,
-                          style: AppTypography.labelMedium.copyWith(
-                            color: sel ? Colors.white : AppColors.textSecondary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        child: Icon(
+                          Icons.child_care_rounded,
+                          size: 13,
+                          color: sel ? Colors.white : AppColors.primary,
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        child.name,
+                        style: AppTypography.labelMedium.copyWith(
+                          color: sel ? Colors.white : AppColors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              );
-            }),
-          // Add button
+              ),
+            );
+          }),
           GestureDetector(
             onTap: () => context.push(Routes.childForm),
             child: Container(
@@ -255,8 +259,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // ── Active Child Card ─────────────────────────────────────────────────────────
-  Widget _buildActiveChildCard(dynamic child, dynamic growth) {
+  List<Widget> _buildChildContent(String childId) {
+    final summaryAsync = ref.watch(dashboardSummaryProvider(childId));
+    final kpspAsync = ref.watch(kpspResultProvider(childId));
+
+    return [
+      summaryAsync.when(
+        data: (summary) {
+          if (summary == null) return const SizedBox();
+          final child = summary['child'] as ChildModel;
+          final hasRecord = summary['hasRecord'] as bool;
+          final status = summary['weightStatus'] as String?;
+          final latest = hasRecord ? summary['latest'] : null;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildActiveChildCard(child, status ?? 'MENUNGGU PENGUKURAN'),
+              const SizedBox(height: AppSpacing.xl),
+              if (hasRecord) _buildSummaryCards(latest, kpspAsync),
+            ],
+          );
+        },
+        loading: () => const SkeletonCard(height: 100),
+        error: (error, _) => Text('Error: $error'),
+      ),
+    ];
+  }
+
+  Widget _buildActiveChildCard(ChildModel child, String statusLabel) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -273,7 +304,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       child: Row(
         children: [
-          // Avatar
           Container(
             width: 72,
             height: 72,
@@ -299,6 +329,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     color: AppColors.primary,
                     fontWeight: FontWeight.w700,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Row(
@@ -309,10 +341,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       color: AppColors.textHint,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      '${child.ageMonths} Bulan',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
+                    Flexible(
+                      child: Text(
+                        '${child.ageMonths} Bulan',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -320,18 +356,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.verified_rounded,
+                    Icon(
+                      statusLabel == 'MENUNGGU PENGUKURAN'
+                          ? Icons.info_outline
+                          : Icons.verified_rounded,
                       size: 12,
-                      color: AppColors.success,
+                      color:
+                          statusLabel == 'MENUNGGU PENGUKURAN'
+                              ? AppColors.warning
+                              : AppColors.success,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      'STATUS: OPTIMAL',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.success,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
+                    Flexible(
+                      child: Text(
+                        'STATUS: $statusLabel',
+                        style: AppTypography.labelSmall.copyWith(
+                          color:
+                              statusLabel == 'MENUNGGU PENGUKURAN'
+                                  ? AppColors.warning
+                                  : AppColors.success,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -339,7 +387,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
-          // Edit button
           GestureDetector(
             onTap: () => context.push(Routes.childForm),
             child: Container(
@@ -361,38 +408,47 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // ── Summary Cards ─────────────────────────────────────────────────────────────
-  Widget _buildSummaryCards(dynamic growth) {
+  Widget _buildSummaryCards(
+    dynamic latest,
+    AsyncValue<KpspResultModel?> kpspAsync,
+  ) {
     return Row(
       children: [
         Expanded(
           child: _SummaryCard(
             icon: Icons.monitor_weight_outlined,
             iconColor: AppColors.primary,
-            badgeLabel: 'NORMAL',
+            badgeLabel: 'TERBARU',
             badgeColor: AppColors.success,
             metricLabel: 'Berat Badan',
-            metricValue: '${growth.weightKg} kg',
+            metricValue: '${latest?.weightKg ?? 0} kg',
             sparklineColor: AppColors.warning,
           ),
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
-          child: _SummaryCard(
-            icon: Icons.psychology_outlined,
-            iconColor: AppColors.secondary,
-            badgeLabel: 'SESUAI',
-            badgeColor: AppColors.secondary,
-            metricLabel: 'KPSP Score',
-            metricValue: '9/9',
-            sparklineColor: AppColors.secondary,
+          child: kpspAsync.when(
+            data: (kpsp) {
+              final score = kpsp?.score ?? 0;
+              final status = kpsp?.interpretation.label ?? 'BELUM ISI';
+              return _SummaryCard(
+                icon: Icons.psychology_outlined,
+                iconColor: AppColors.secondary,
+                badgeLabel: status,
+                badgeColor: AppColors.secondary,
+                metricLabel: 'KPSP Score',
+                metricValue: kpsp != null ? '$score/10' : '-',
+                sparklineColor: AppColors.secondary,
+              );
+            },
+            loading: () => const SkeletonCard(height: 140),
+            error: (_, __) => const SizedBox(),
           ),
         ),
       ],
     );
   }
 
-  // ── Menu Section ──────────────────────────────────────────────────────────────
   Widget _buildMenuSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,91 +495,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ],
     );
   }
-
-  // ── Bottom Nav ────────────────────────────────────────────────────────────────
-  Widget _buildBottomNav() {
-    const items = [
-      (Icons.home_rounded, Icons.home_outlined, 'Beranda'),
-      (Icons.query_stats_rounded, Icons.query_stats_outlined, 'Grafik'),
-      (Icons.assignment_turned_in_rounded, Icons.assignment_outlined, 'KPSP'),
-      (Icons.person_rounded, Icons.person_outline_rounded, 'Profil'),
-    ];
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(top: BorderSide(color: Color(0xFFFCE4EC))),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFF06292).withOpacity(0.1),
-            blurRadius: 15,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(items.length, (i) {
-              final active = i == _navIdx;
-              final item = items[i];
-              return GestureDetector(
-                onTap: () {
-                  setState(() => _navIdx = i);
-                  if (i == 1) context.push(Routes.growthChart);
-                  if (i == 2) context.push(Routes.kpsp);
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: active
-                        ? const Color(0xFFFFF0F5)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        active ? item.$1 : item.$2,
-                        size: 24,
-                        color: active
-                            ? AppColors.primary
-                            : const Color(0xFF9E9E9E),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.$3,
-                        style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: active
-                              ? AppColors.primary
-                              : const Color(0xFF9E9E9E),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
-// ── Summary Card ──────────────────────────────────────────────────────────────
 class _SummaryCard extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
@@ -569,22 +542,32 @@ class _SummaryCard extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.1),
+                  color: iconColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(icon, color: iconColor, size: 18),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: badgeColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                ),
-                child: Text(
-                  badgeLabel,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: badgeColor,
-                    fontWeight: FontWeight.w700,
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: badgeColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                    child: Text(
+                      badgeLabel,
+                      style: AppTypography.labelSmall.copyWith(
+                        color: badgeColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ),
@@ -606,9 +589,10 @@ class _SummaryCard extends StatelessWidget {
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: AppSpacing.sm),
-          // Sparkline
           SizedBox(
             height: 32,
             child: CustomPaint(
@@ -622,18 +606,18 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
-// ── Sparkline Painter ─────────────────────────────────────────────────────────
 class _SparklinePainter extends CustomPainter {
   final Color color;
   const _SparklinePainter({required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
+    final paint =
+        Paint()
+          ..color = color
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round
+          ..style = PaintingStyle.stroke;
 
     final points = [
       Offset(0, size.height * 0.83),
@@ -655,7 +639,6 @@ class _SparklinePainter extends CustomPainter {
     path.lineTo(points.last.dx, points.last.dy);
     canvas.drawPath(path, paint);
 
-    // Dot at end
     canvas.drawCircle(points.last, 3, Paint()..color = color);
   }
 
@@ -663,7 +646,6 @@ class _SparklinePainter extends CustomPainter {
   bool shouldRepaint(_SparklinePainter old) => old.color != color;
 }
 
-// ── Menu Card ─────────────────────────────────────────────────────────────────
 class _MenuCard extends StatelessWidget {
   final IconData icon;
   final String label;

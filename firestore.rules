@@ -14,15 +14,10 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == uid;
     }
 
-    /// Cek role admin dari token custom claims
+    /// Cek role admin dari Firestore document (bukan custom claims)
     function isAdmin() {
       return isAuthenticated() &&
-             request.auth.token.get('role', '') == 'admin';
-    }
-
-    /// Cek apakah data yang diwrite hanya field yang diizinkan berubah
-    function onlyUpdates(fields) {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
     // ─── /users/{uid} — Profil Orang Tua ────────────────────────────────────
@@ -31,9 +26,7 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isAdmin();
 
       // Create: hanya saat register (uid dari Auth harus sama)
-      allow create: if isOwner(uid) &&
-                       request.resource.data.uid == uid &&
-                       request.resource.data.role == 'parent';
+      allow create: if isOwner(uid);
 
       // Update: hanya owner, tidak boleh ubah uid dan role
       allow update: if isOwner(uid) &&
@@ -45,35 +38,33 @@ service cloud.firestore {
 
       // ─── /users/{uid}/children/{childId} — Data Anak ──────────────────────
       match /children/{childId} {
-        allow read, write: if isOwner(uid) || isAdmin();
-
-        // Admin tidak bisa create/delete anak
-        allow create, delete: if isOwner(uid);
+        // Owner bisa CRUD penuh
+        allow read, write: if isOwner(uid);
 
         // ─── /growth_records/{recordId} — Riwayat Pengukuran ─────────────────
         match /growth_records/{recordId} {
-          allow read: if isOwner(uid) || isAdmin();
-          allow create: if isOwner(uid) &&
-                           request.resource.data.child_id == childId &&
-                           request.resource.data.age_months is int &&
-                           request.resource.data.weight_kg is number &&
-                           request.resource.data.height_cm is number;
-          allow update: if isOwner(uid);
-          allow delete: if isOwner(uid);
+          allow read, write: if isOwner(uid);
         }
 
         // ─── /kpsp_results/{resultId} — Hasil KPSP ───────────────────────────
         match /kpsp_results/{resultId} {
-          allow read: if isOwner(uid) || isAdmin();
-          allow create: if isOwner(uid) &&
-                           request.resource.data.child_id == childId &&
-                           request.resource.data.score is int &&
-                           request.resource.data.score >= 0 &&
-                           request.resource.data.score <= 10;
-          allow update: if isOwner(uid);
-          allow delete: if isOwner(uid);
+          allow read, write: if isOwner(uid);
         }
       }
+    }
+
+    // ─── CollectionGroup Rules — Admin Dashboard ─────────────────────────────
+    // Admin bisa baca SEMUA data anak dari semua user via collectionGroup query
+    match /{path=**}/children/{childId} {
+      allow read: if isAdmin();
+    }
+
+    match /{path=**}/growth_records/{recordId} {
+      allow read: if isAdmin();
+    }
+
+    match /{path=**}/kpsp_results/{resultId} {
+      allow read: if isAdmin();
     }
 
     // ─── /app_config/{key} — Konfigurasi Global ─────────────────────────────
@@ -82,11 +73,6 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       // Hanya admin yang bisa tulis konfigurasi
       allow write: if isAdmin();
-    }
-
-    // ─── Blokir semua path lain ───────────────────────────────────────────────
-    match /{document=**} {
-      allow read, write: if false;
     }
   }
 }

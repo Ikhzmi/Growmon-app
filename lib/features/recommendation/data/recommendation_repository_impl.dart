@@ -19,13 +19,12 @@ class RecommendationRepositoryImpl implements RecommendationRepository {
     required String nutritionalStatus,
     required KpspInterpretation kpspInterpretation,
     required int ageMonths,
+    double? zscoreWfa,
   }) async {
-    // Buat cache key unik berdasarkan input parameter
     final cacheKey =
         '${CacheKeys.recommendationKey(childId)}'
         '_${nutritionalStatus}_${kpspInterpretation.code}_$ageMonths';
 
-    // Cek cache dulu
     final cached = await _cache.get<Map<String, dynamic>>(
       CacheKeys.boxGrowthCache,
       cacheKey,
@@ -34,14 +33,14 @@ class RecommendationRepositoryImpl implements RecommendationRepository {
       return RecommendationResult.fromMap(cached);
     }
 
-    // Generate baru
+    // ✅ Sertakan zscoreWfa agar rekomendasi lebih presisi
     final result = RecommendationEngine.generate(
       nutritionalStatus: nutritionalStatus,
       kpspInterpretation: kpspInterpretation,
       ageMonths: ageMonths,
+      zscoreWfa: zscoreWfa,
     );
 
-    // Cache 1 jam
     await _cache.set(
       CacheKeys.boxGrowthCache,
       cacheKey,

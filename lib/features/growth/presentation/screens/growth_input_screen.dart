@@ -1,28 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../providers/growth_provider.dart' hide normalRangeProvider;
 
-class GrowthInputScreen extends StatefulWidget {
+// Use growth provider's normalRangeProvider with alias
+final growthNormalRangeProvider = normalRangeProvider;
+
+class GrowthInputScreen extends ConsumerStatefulWidget {
   const GrowthInputScreen({super.key});
   @override
-  State<GrowthInputScreen> createState() => _GrowthInputScreenState();
+  ConsumerState<GrowthInputScreen> createState() => _GrowthInputScreenState();
 }
 
-class _GrowthInputScreenState extends State<GrowthInputScreen> {
+class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen> {
   final _bbCtrl = TextEditingController();
   final _tbCtrl = TextEditingController();
   final _lkCtrl = TextEditingController();
   bool _isLoading = false;
   bool _guideExpanded = false;
-
-  // Placeholder — akan dari provider
-  final int _childAgeMonths = 12;
-  final String _lastMeasured = '2 minggu lalu';
 
   @override
   void dispose() {
@@ -32,7 +36,8 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit(dynamic child, String parentUid) async {
+    // Validasi input
     if (_bbCtrl.text.isEmpty || _tbCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -46,77 +51,241 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
       );
       return;
     }
+
+    final weightKg = double.tryParse(_bbCtrl.text);
+    final heightCm = double.tryParse(_tbCtrl.text);
+    final headCircCm =
+        _lkCtrl.text.isNotEmpty ? double.tryParse(_lkCtrl.text) : null;
+
+    if (weightKg == null || heightCm == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Format angka tidak valid'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      );
+      return;
+    }
+
     HapticFeedback.mediumImpact();
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(seconds: 2));
+
+    // ✅ Simpan ke Firestore via provider Dev A
+    final docId = await ref
+        .read(growthNotifierProvider.notifier)
+        .saveRecord(
+          parentUid: parentUid,
+          child: child,
+          weightKg: weightKg,
+          heightCm: heightCm,
+          headCircCm: headCircCm,
+        );
+
     if (!mounted) return;
     setState(() => _isLoading = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(
-              Icons.check_circle_outline_rounded,
-              color: Colors.white,
-              size: 20,
-            ),
-            const SizedBox(width: 10),
-            Text(
-              'Data pertumbuhan berhasil disimpan!',
-              style: AppTypography.bodyMedium.copyWith(color: Colors.white),
-            ),
-          ],
+
+    if (docId != null) {
+      // Berhasil
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(
+                Icons.check_circle_outline_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'Data pertumbuhan berhasil disimpan!',
+                style: AppTypography.bodyMedium.copyWith(color: Colors.white),
+              ),
+            ],
+          ),
+          backgroundColor: AppColors.secondary,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
         ),
-        backgroundColor: AppColors.secondary,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+      );
+
+      // Navigate ke result screen
+      context.push(Routes.result);
+    } else {
+      // Gagal
+      final error = ref.read(growthNotifierProvider);
+      final errorMsg =
+          error.hasError ? error.error.toString() : 'Gagal menyimpan data';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMsg),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
         ),
-      ),
-    );
-    context.pop();
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    // ✅ Watch providers dari Dev A
+    final authState = ref.watch(authStateProvider);
+    final selectedChild = ref.watch(selectedChildProvider);
+
+    // Jika belum ada anak yang dipilih, redirect ke dashboard
+    if (selectedChild == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.go(Routes.dashboard);
+      });
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final parentUid = authState.value?.uid ?? '';
+    if (parentUid.isEmpty) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, size: 48, color: AppColors.error),
+              const SizedBox(height: 16),
+              const Text('Sesi Berakhir'),
+              const SizedBox(height: 8),
+              ElevatedButton(
+                onPressed: () => context.go(Routes.login),
+                child: const Text('Login Kembali'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Watch child detail untuk data lengkap
+    final childDetailAsync = ref.watch(childDetailProvider(selectedChild));
+
+    return childDetailAsync.when(
+      loading: () => _buildLoadingSkeleton(),
+      error:
+          (error, stack) => Scaffold(
+            backgroundColor: AppColors.background,
+            appBar: _buildAppBar(context),
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    size: 48,
+                    color: AppColors.error,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text('Gagal Memuat Data Anak'),
+                  const SizedBox(height: 8),
+                  Text(error.toString(), textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed:
+                        () => ref.refresh(childDetailProvider(selectedChild)),
+                    child: const Text('Coba Lagi'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      data: (child) {
+        if (child == null) {
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    size: 48,
+                    color: AppColors.error,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text('Data Anak Tidak Ditemukan'),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => context.go(Routes.dashboard),
+                    child: const Text('Kembali ke Dashboard'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        // Watch normal range untuk referensi
+        final normalRange = ref.watch(
+          growthNormalRangeProvider((
+            ageMonths: child.ageMonths,
+            gender: child.gender,
+          )),
+        );
+
+        return _buildContent(context, child, normalRange, parentUid);
+      },
+    );
+  }
+
+  // ── Build Loading Skeleton ────────────────────────────────────────────────────
+  Widget _buildLoadingSkeleton() {
     return Scaffold(
       backgroundColor: AppColors.background,
-      // ── AppBar ─────────────────────────────────────────────────────────────
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        shadowColor: const Color(0x1AF06292),
-        surfaceTintColor: Colors.white,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
-        ),
-        title: Text(
-          'Input Pertumbuhan',
-          style: AppTypography.headlineMedium.copyWith(
-            color: const Color(0xFF9C2752),
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.history_rounded, color: AppColors.primary),
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: const Color(0xFFFCE4EC)),
+      appBar: _buildAppBar(context),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        child: Column(
+          children: const [
+            SkeletonCard(height: 160),
+            SizedBox(height: AppSpacing.xl),
+            SkeletonCard(height: 120),
+            SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(child: SkeletonCard(height: 120)),
+                SizedBox(width: AppSpacing.md),
+                Expanded(child: SkeletonCard(height: 120)),
+              ],
+            ),
+            SizedBox(height: AppSpacing.xl),
+            SkeletonCard(height: 180),
+          ],
         ),
       ),
+      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.grafik),
+    );
+  }
+
+  // ── Build Content ─────────────────────────────────────────────────────────────
+  Widget _buildContent(
+    BuildContext context,
+    dynamic child,
+    dynamic normalRange,
+    String parentUid,
+  ) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: _buildAppBar(context),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // ── Hero Card ───────────────────────────────────────────────────
-            _buildHeroCard(),
+            _buildHeroCard(child),
             const SizedBox(height: AppSpacing.xl),
 
             // ── Bento Input Grid ────────────────────────────────────────────
@@ -124,7 +293,7 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
             const SizedBox(height: AppSpacing.xl),
 
             // ── Reference Card ──────────────────────────────────────────────
-            _buildReferenceCard(),
+            _buildReferenceCard(child, normalRange),
             const SizedBox(height: AppSpacing.xl),
 
             // ── Guide Accordion ─────────────────────────────────────────────
@@ -132,7 +301,7 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
             const SizedBox(height: AppSpacing.xxl),
 
             // ── CTA Button ──────────────────────────────────────────────────
-            _buildCTAButton(),
+            _buildCTAButton(child, parentUid),
             const SizedBox(height: AppSpacing.huge),
           ],
         ),
@@ -141,8 +310,60 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
     );
   }
 
+  // ── Build AppBar ──────────────────────────────────────────────────────────────
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    return AppBar(
+      backgroundColor: Colors.white,
+      elevation: 0,
+      scrolledUnderElevation: 1,
+      shadowColor: const Color(0x1AF06292),
+      surfaceTintColor: Colors.white,
+      leading: IconButton(
+        onPressed: () => context.pop(),
+        icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+      ),
+      title: Text(
+        'Input Pertumbuhan',
+        style: AppTypography.headlineMedium.copyWith(
+          color: const Color(0xFF9C2752),
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      actions: [
+        IconButton(
+          onPressed: () => context.push(Routes.growthChart),
+          icon: const Icon(Icons.history_rounded, color: AppColors.primary),
+        ),
+      ],
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Container(height: 1, color: const Color(0xFFFCE4EC)),
+      ),
+    );
+  }
+
   // ── Hero Card ─────────────────────────────────────────────────────────────────
-  Widget _buildHeroCard() {
+  Widget _buildHeroCard(dynamic child) {
+    // Get last measured date from latest growth record
+    final latestGrowthAsync = ref.watch(latestGrowthProvider(child.id));
+    String lastMeasured = 'Belum ada data';
+
+    latestGrowthAsync.whenData((growth) {
+      if (growth != null) {
+        final diff = DateTime.now().difference(growth.measuredAt);
+        if (diff.inDays == 0) {
+          lastMeasured = 'Hari ini';
+        } else if (diff.inDays == 1) {
+          lastMeasured = 'Kemarin';
+        } else if (diff.inDays < 7) {
+          lastMeasured = '${diff.inDays} hari lalu';
+        } else if (diff.inDays < 30) {
+          lastMeasured = '${(diff.inDays / 7).floor()} minggu lalu';
+        } else {
+          lastMeasured = '${(diff.inDays / 30).floor()} bulan lalu';
+        }
+      }
+    });
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -180,7 +401,7 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Data Terakhir: $_lastMeasured',
+                'Data Terakhir: $lastMeasured',
                 style: AppTypography.labelMedium.copyWith(
                   color: Colors.white.withValues(alpha: 0.9),
                 ),
@@ -214,7 +435,7 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      '15/05/2024 • Usia saat ini: $_childAgeMonths bulan',
+                      '${_formatDate(DateTime.now())} • Usia saat ini: ${child.ageMonths} bulan',
                       style: AppTypography.labelMedium.copyWith(
                         color: Colors.white,
                       ),
@@ -282,8 +503,26 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
     );
   }
 
+  String _formatDate(DateTime date) {
+    final months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+
   // ── Reference Card ────────────────────────────────────────────────────────────
-  Widget _buildReferenceCard() {
+  Widget _buildReferenceCard(dynamic child, dynamic normalRange) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
@@ -314,17 +553,33 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Berdasarkan standar WHO untuk anak usia $_childAgeMonths bulan:',
+            'Berdasarkan standar WHO untuk anak ${child.gender == 'L' ? 'laki-laki' : 'perempuan'} usia ${child.ageMonths} bulan:',
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          _refRow('Berat Badan', '8.9 – 12.0 kg'),
-          const SizedBox(height: AppSpacing.sm),
-          _refRow('Tinggi Badan', '71.0 – 80.5 cm'),
-          const SizedBox(height: AppSpacing.sm),
-          _refRow('Lingkar Kepala', '43.0 – 47.5 cm'),
+          if (normalRange != null) ...[
+            _refRow(
+              'Berat Badan',
+              '${normalRange.minWeight.toStringAsFixed(1)} – ${normalRange.maxWeight.toStringAsFixed(1)} kg',
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _refRow(
+              'Tinggi Badan',
+              '${normalRange.minHeight.toStringAsFixed(1)} – ${normalRange.maxHeight.toStringAsFixed(1)} cm',
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _refRow(
+              'Lingkar Kepala',
+              '${normalRange.minHeadCirc.toStringAsFixed(1)} – ${normalRange.maxHeadCirc.toStringAsFixed(1)} cm',
+            ),
+          ] else ...[
+            const Text(
+              'Data referensi tidak tersedia',
+              style: TextStyle(color: AppColors.textHint),
+            ),
+          ],
         ],
       ),
     );
@@ -404,45 +659,46 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
           AnimatedSize(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
-            child: _guideExpanded
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.xl,
-                      0,
-                      AppSpacing.xl,
-                      AppSpacing.xl,
-                    ),
-                    child: Column(
-                      children: [
-                        const Divider(color: AppColors.divider),
-                        const SizedBox(height: AppSpacing.lg),
-                        _guideStep(
-                          number: '1',
-                          color: AppColors.primary,
-                          title: 'Menimbang Berat',
-                          desc:
-                              'Pastikan timbangan di permukaan datar. Lepaskan pakaian tebal atau popok yang penuh.',
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        _guideStep(
-                          number: '2',
-                          color: AppColors.info,
-                          title: 'Mengukur Tinggi',
-                          desc:
-                              'Baringkan anak (untuk < 2th). Pastikan kepala menempel dan lutut lurus.',
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        _guideStep(
-                          number: '3',
-                          color: AppColors.warning,
-                          title: 'Lingkar Kepala',
-                          desc:
-                              'Ukur bagian kepala yang paling menonjol (di atas alis dan telinga).',
-                        ),
-                      ],
-                    ),
-                  )
-                : const SizedBox.shrink(),
+            child:
+                _guideExpanded
+                    ? Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.xl,
+                        0,
+                        AppSpacing.xl,
+                        AppSpacing.xl,
+                      ),
+                      child: Column(
+                        children: [
+                          const Divider(color: AppColors.divider),
+                          const SizedBox(height: AppSpacing.lg),
+                          _guideStep(
+                            number: '1',
+                            color: AppColors.primary,
+                            title: 'Menimbang Berat',
+                            desc:
+                                'Pastikan timbangan di permukaan datar. Lepaskan pakaian tebal atau popok yang penuh.',
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          _guideStep(
+                            number: '2',
+                            color: AppColors.info,
+                            title: 'Mengukur Tinggi',
+                            desc:
+                                'Baringkan anak (untuk < 2th). Pastikan kepala menempel dan lutut lurus.',
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          _guideStep(
+                            number: '3',
+                            color: AppColors.warning,
+                            title: 'Lingkar Kepala',
+                            desc:
+                                'Ukur bagian kepala yang paling menonjol (di atas alis dan telinga).',
+                          ),
+                        ],
+                      ),
+                    )
+                    : const SizedBox.shrink(),
           ),
         ],
       ),
@@ -499,14 +755,14 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
   }
 
   // ── CTA Button ────────────────────────────────────────────────────────────────
-  Widget _buildCTAButton() {
+  Widget _buildCTAButton(dynamic child, String parentUid) {
     return Column(
       children: [
         SizedBox(
           width: double.infinity,
           height: 64,
           child: ElevatedButton(
-            onPressed: _isLoading ? null : _submit,
+            onPressed: _isLoading ? null : () => _submit(child, parentUid),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -516,32 +772,33 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
                 borderRadius: BorderRadius.circular(AppRadius.xl),
               ),
             ),
-            child: _isLoading
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2.5,
-                    ),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.analytics_rounded,
+            child:
+                _isLoading
+                    ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
                         color: Colors.white,
-                        size: 22,
+                        strokeWidth: 2.5,
                       ),
-                      const SizedBox(width: AppSpacing.md),
-                      Text(
-                        'Analisis Data',
-                        style: AppTypography.headlineMedium.copyWith(
+                    )
+                    : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.analytics_rounded,
                           color: Colors.white,
+                          size: 22,
                         ),
-                      ),
-                    ],
-                  ),
+                        const SizedBox(width: AppSpacing.md),
+                        Text(
+                          'Analisis Data',
+                          style: AppTypography.headlineMedium.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -554,87 +811,6 @@ class _GrowthInputScreenState extends State<GrowthInputScreen> {
           textAlign: TextAlign.center,
         ),
       ],
-    );
-  }
-
-  // ── Bottom Nav ────────────────────────────────────────────────────────────────
-  Widget _buildBottomNav() {
-    const items = [
-      (Icons.home_outlined, 'Beranda', false),
-      (Icons.insights_rounded, 'Pertumbuhan', true),
-      (Icons.extension_outlined, 'Stimulasi', false),
-      (Icons.person_outline_rounded, 'Profil', false),
-    ];
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(top: BorderSide(color: Color(0xFFFCE4EC))),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFF06292).withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: items.map((item) {
-              final active = item.$3;
-              return GestureDetector(
-                onTap: () {
-                  if (!active) context.go(Routes.dashboard);
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: active
-                        ? const Color(0xFFFFF0F5)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        item.$1,
-                        size: 24,
-                        color: active
-                            ? AppColors.primary
-                            : const Color(0xFF9E9E9E),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.$2,
-                        style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
-                          fontSize: 10,
-                          fontWeight: active
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: active
-                              ? AppColors.primary
-                              : const Color(0xFF9E9E9E),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -727,21 +903,19 @@ class _InputCardState extends State<_InputCard> {
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
                   ],
-                  style:
-                      (widget.fullWidth
-                              ? AppTypography.displayMedium
-                              : AppTypography.headlineLarge)
-                          .copyWith(
-                            color: widget.valueColor,
-                            fontWeight: FontWeight.w700,
-                          ),
+                  style: (widget.fullWidth
+                          ? AppTypography.displayMedium
+                          : AppTypography.headlineLarge)
+                      .copyWith(
+                        color: widget.valueColor,
+                        fontWeight: FontWeight.w700,
+                      ),
                   decoration: InputDecoration(
                     hintText: '0.0',
-                    hintStyle:
-                        (widget.fullWidth
-                                ? AppTypography.displayMedium
-                                : AppTypography.headlineLarge)
-                            .copyWith(color: widget.unitHintColor),
+                    hintStyle: (widget.fullWidth
+                            ? AppTypography.displayMedium
+                            : AppTypography.headlineLarge)
+                        .copyWith(color: widget.unitHintColor),
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(
@@ -754,11 +928,10 @@ class _InputCardState extends State<_InputCard> {
                   padding: const EdgeInsets.only(right: AppSpacing.xl),
                   child: Text(
                     widget.unit,
-                    style:
-                        (widget.fullWidth
-                                ? AppTypography.displayMedium
-                                : AppTypography.headlineMedium)
-                            .copyWith(color: widget.unitHintColor),
+                    style: (widget.fullWidth
+                            ? AppTypography.displayMedium
+                            : AppTypography.headlineMedium)
+                        .copyWith(color: widget.unitHintColor),
                   ),
                 ),
               ],

@@ -73,6 +73,7 @@ class NormalRange {
   final double maxWeight; // plus1SD BB/U
   final double minHeight; // minus2SD PB/U
   final double maxHeight; // plus2SD PB/U
+  // Note: Lingkar Kepala (LK) tidak digunakan dalam aplikasi ini
 }
 
 /// Status gizi sesuai standar Kemenkes
@@ -229,8 +230,7 @@ class ZScoreCalculator {
       }
     }
 
-    if (ref == null) return null;
-
+    // ref sudah pasti tidak null di sini karena sudah di-assign di blok if sebelumnya
     // Hitung Z-Score dengan SD berbeda untuk sisi + dan -
     if (value >= ref.median) {
       final sd = ref.plus1SD - ref.median;

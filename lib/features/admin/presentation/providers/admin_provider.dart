@@ -13,20 +13,22 @@ final adminRepositoryProvider = Provider<AdminRepository>((ref) {
 });
 
 // ─── Stats Provider ───────────────────────────────────────────
-/// ✅ Siap Sprint 5
-/// Dev B: ref.watch(adminStatsProvider) di dashboard admin
-/// → AsyncValue<AdminStats>
-final adminStatsProvider = FutureProvider.autoDispose<AdminStats>((ref) async {
-  return ref.watch(adminRepositoryProvider).getStats();
+/// Stats computed from loaded children entries (no separate queries = no ANR)
+final adminStatsProvider = Provider.autoDispose<AdminStats>((ref) {
+  final state = ref.watch(adminChildrenProvider);
+  if (state.entries.isEmpty) return AdminStats.empty;
+  final repo = ref.watch(adminRepositoryProvider) as AdminRepositoryImpl;
+  return repo.computeStatsFromEntries(state.entries);
+});
+
+// ─── Cities Provider ──────────────────────────────────────────
+/// Ambil semua kota/kabupaten yang terdaftar dari profil user
+final adminCitiesProvider = FutureProvider.autoDispose<List<String>>((ref) async {
+  return ref.watch(adminRepositoryProvider).getAllCities();
 });
 
 // ─── Paginated Children List ──────────────────────────────────
-/// ✅ Siap Sprint 5
-/// Dev B: ref.watch(adminChildrenProvider) di DataTable admin
-/// Untuk load lebih: ref.read(adminChildrenProvider.notifier).loadMore()
-/// Untuk search: ref.read(adminChildrenProvider.notifier).search('nama')
-/// Untuk filter: ref.read(adminChildrenProvider.notifier).filterByStatus('under')
-/// Untuk reset: ref.read(adminChildrenProvider.notifier).refresh()
+
 final adminChildrenProvider =
     StateNotifierProvider.autoDispose<AdminPaginationNotifier, AdminListState>(
       (ref) => AdminPaginationNotifier(ref.watch(adminRepositoryProvider)),
@@ -35,7 +37,6 @@ final adminChildrenProvider =
 /// Notifier paginasi admin — kelola state daftar anak dengan load-more, search, filter
 class AdminPaginationNotifier extends StateNotifier<AdminListState> {
   AdminPaginationNotifier(this._repo) : super(AdminListState.initial) {
-    // Load halaman pertama saat dibuat
     _loadFirstPage();
   }
 
@@ -72,6 +73,18 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
     await _fetchPage();
   }
 
+  /// Filter by kota/kabupaten (null = semua kota)
+  Future<void> filterByCity(String? city) async {
+    state = state.copyWith(
+      cityFilter: city,
+      clearCityFilter: city == null,
+      entries: [],
+      clearLastDoc: true,
+      hasMore: true,
+    );
+    await _fetchPage();
+  }
+
   /// Reset ke halaman pertama tanpa filter/search
   Future<void> refresh() async {
     state = AdminListState.initial;
@@ -91,6 +104,7 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
         lastDoc: isLoadMore ? state.lastDocument : null,
         searchQuery: state.searchQuery.isEmpty ? null : state.searchQuery,
         statusFilter: state.statusFilter,
+        cityFilter: state.cityFilter,
       );
 
       final newEntries =
@@ -114,8 +128,6 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
 }
 
 // ─── Export Providers ─────────────────────────────────────────
-/// Dev B: gunakan ini setelah menekan tombol Export
-/// Contoh: final bytes = await ref.read(exportPdfProvider(entries).future);
 
 final exportPdfProvider = FutureProvider.autoDispose
     .family<List<int>, List<AdminChildEntry>>((ref, entries) async {
