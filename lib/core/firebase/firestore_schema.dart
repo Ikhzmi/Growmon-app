@@ -38,6 +38,7 @@ class FirestoreSchema {
   static const String fDeliveryType = 'delivery_type';
   static const String fDeliveryTypeOther = 'delivery_type_other';
   static const String fImmunizations = 'immunizations';
+  static const String fPhotoUrl = 'photo_url';
 
   // ─── growth_records/{recordId} fields ────────────────────
   static const String fMeasuredAt = 'measured_at';

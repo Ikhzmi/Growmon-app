@@ -56,7 +56,7 @@ class NotificationService {
 
     // 3. Init flutter_local_notifications
     const initSettings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('@mipmap/icon'),
       iOS: DarwinInitializationSettings(
         requestAlertPermission: false, // kita request manual
         requestBadgePermission: false,
