@@ -47,10 +47,16 @@ class GrowthRepositoryImpl implements GrowthRepository {
     // Gunakan childId untuk fetch gender (cached)
     final enriched = await _enrichWithZScore(record);
 
+    // Ambil parentUid dari Firebase Auth (session aktif)
+    final parentUid = FirebaseService.instance.auth.currentUser?.uid;
+    if (parentUid == null) {
+      throw NetworkException('Sesi tidak ditemukan. Silakan login ulang.');
+    }
+
     try {
       // Buat doc ID dari timestamp agar tersortir secara natural
       final docId = DateTime.now().millisecondsSinceEpoch.toString();
-      await _growthCol(enriched.childId, enriched.childId).doc(docId).set({
+      await _growthCol(parentUid, enriched.childId).doc(docId).set({
         ...enriched.toMap(),
         FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
       });
@@ -153,11 +159,11 @@ class GrowthRepositoryImpl implements GrowthRepository {
       if (snap.docs.isEmpty) return null;
       final model = GrowthDataModel.fromDoc(snap.docs.first);
 
-      // Cache 1 jam
+      // Cache 1 jam — gunakan toCacheMap() agar Hive tidak error
       await _cache.set(
         CacheKeys.boxGrowthCache,
         CacheKeys.latestGrowthKey(childId),
-        model.toMap(),
+        model.toCacheMap(),
         ttl: CacheKeys.ttlOneHour,
       );
       return model;
@@ -193,11 +199,11 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
       final records = snap.docs.map(GrowthDataModel.fromDoc).toList();
 
-      // Cache 1 jam
+      // Cache 1 jam — gunakan toCacheMap() agar Hive tidak error
       await _cache.set(
         CacheKeys.boxGrowthCache,
         CacheKeys.growthHistoryKey(childId),
-        records.map((r) => r.toMap()).toList(),
+        records.map((r) => r.toCacheMap()).toList(),
         ttl: CacheKeys.ttlOneHour,
       );
       return records;
@@ -281,14 +287,22 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
   GrowthDataModel? _growthFromMap(Map<String, dynamic> map) {
     try {
+      // Helper: parse DateTime dari berbagai format (ISO string, int ms, atau Map Timestamp)
+      DateTime _parseDate(dynamic val) {
+        if (val is String) return DateTime.tryParse(val) ?? DateTime.now();
+        if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+        if (val is Map) {
+          // Hive-stored Timestamp: {seconds: x, nanoseconds: y}
+          final secs = (val['seconds'] as num?)?.toInt() ?? 0;
+          return DateTime.fromMillisecondsSinceEpoch(secs * 1000);
+        }
+        return DateTime.now();
+      }
+
       return GrowthDataModel(
         id: map['id'] as String? ?? '',
         childId: map[FirestoreSchema.fChildId] as String? ?? '',
-        measuredAt:
-            DateTime.tryParse(
-              map[FirestoreSchema.fMeasuredAt] as String? ?? '',
-            ) ??
-            DateTime.now(),
+        measuredAt: _parseDate(map[FirestoreSchema.fMeasuredAt]),
         ageMonths: (map[FirestoreSchema.fAgeMonths] as num?)?.toInt() ?? 0,
         weightKg: (map[FirestoreSchema.fWeightKg] as num?)?.toDouble() ?? 0,
         heightCm: (map[FirestoreSchema.fHeightCm] as num?)?.toDouble() ?? 0,

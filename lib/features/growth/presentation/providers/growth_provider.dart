@@ -73,9 +73,10 @@ final zScoreInterpretProvider =
 // ─── Growth Record Notifier ───────────────────────────────────
 
 class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
-  GrowthNotifier(this._repo) : super(const AsyncValue.data(null));
+  GrowthNotifier(this._repo, this._ref) : super(const AsyncValue.data(null));
 
   final GrowthRepository _repo;
+  final Ref _ref;
 
   /// Simpan data pengukuran baru dengan Z-Score otomatis
   /// [child] diperlukan untuk gender + usia → akurasi Z-Score
@@ -98,6 +99,12 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
         headCircCm: headCircCm,
       );
       state = const AsyncValue.data(null);
+
+      // Invalidate semua provider yang bergantung pada data pertumbuhan
+      _ref.invalidate(growthHistoryProvider(child.id));
+      _ref.invalidate(latestGrowthProvider(child.id));
+      _ref.invalidate(dashboardSummaryProvider(child.id));
+
       return docId;
     } on AppException catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
@@ -121,6 +128,12 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
     try {
       await _repo.deleteRecord(parentUid, childId, recordId);
       state = const AsyncValue.data(null);
+
+      // Invalidate setelah hapus
+      _ref.invalidate(growthHistoryProvider(childId));
+      _ref.invalidate(latestGrowthProvider(childId));
+      _ref.invalidate(dashboardSummaryProvider(childId));
+
       return true;
     } on AppException catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
@@ -131,7 +144,7 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
 
 final growthNotifierProvider =
     StateNotifierProvider<GrowthNotifier, AsyncValue<void>>((ref) {
-      return GrowthNotifier(ref.watch(growthRepositoryProvider));
+      return GrowthNotifier(ref.watch(growthRepositoryProvider), ref);
     });
 
 // ─── Dashboard Summary Provider ───────────────────────────────
@@ -143,13 +156,12 @@ final dashboardSummaryProvider = FutureProvider.autoDispose
       final uid = auth.asData?.value?.uid;
       if (uid == null) return null;
 
-      // Ambil child detail dari onboarding provider
-      final childAsync = ref.watch(childDetailProvider(childId));
-      final child = childAsync.asData?.value;
+      // Ambil child detail — gunakan read agar tidak cause rebuild loop
+      final child = await ref.read(childDetailProvider(childId).future);
       if (child == null) return null;
 
       final latest = await ref
-          .watch(growthRepositoryProvider)
+          .read(growthRepositoryProvider)
           .getLatestRecord(uid, childId);
 
       if (latest == null) {

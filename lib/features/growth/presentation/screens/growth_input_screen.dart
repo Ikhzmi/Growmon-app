@@ -8,12 +8,9 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart' hide normalRangeProvider;
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
-import '../providers/growth_provider.dart' hide normalRangeProvider;
-
-// Use growth provider's normalRangeProvider with alias
-final growthNormalRangeProvider = normalRangeProvider;
+import '../providers/growth_provider.dart';
 
 class GrowthInputScreen extends ConsumerStatefulWidget {
   const GrowthInputScreen({super.key});
@@ -229,7 +226,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen> {
 
         // Watch normal range untuk referensi
         final normalRange = ref.watch(
-          growthNormalRangeProvider((
+          normalRangeProvider((
             ageMonths: child.ageMonths,
             gender: child.gender,
           )),
