@@ -105,5 +105,16 @@ class KpspResultModel {
     FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
   };
 
+  /// Map khusus untuk cache Hive — tanpa Firestore types
+  Map<String, dynamic> toCacheMap() => {
+    'id': id,
+    FirestoreSchema.fChildId: childId,
+    FirestoreSchema.fEvaluatedAt: evaluatedAt.toIso8601String(),
+    FirestoreSchema.fAgeGroup: ageGroup,
+    FirestoreSchema.fAnswers: answers,
+    FirestoreSchema.fScore: score,
+    FirestoreSchema.fInterpretation: interpretation.code,
+  };
+
   bool get isAppropriate => interpretation == KpspInterpretation.appropriate;
 }

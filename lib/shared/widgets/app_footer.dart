@@ -7,69 +7,71 @@ class AppFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(top: 16),
+      margin: const EdgeInsets.only(top: 12),
       decoration: const BoxDecoration(
         color: Color(0xFFFFF5F7),
         border: Border(
           top: BorderSide(color: Color(0xFFFFD6E0), width: 1),
         ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // ── Logo row ────────────────────────────────────────────────────
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Logo Kemenkes
-              _LogoBadge(
-                assetPath: 'assets/images/logokemkes.png',
-                height: 36,
-              ),
-              const SizedBox(width: 12),
-              // Divider
-              Container(width: 1, height: 32, color: const Color(0xFFFFD6E0)),
-              const SizedBox(width: 12),
-              // Logo Polkes
-              _LogoBadge(
-                assetPath: 'assets/images/polkes.png',
-                height: 36,
-              ),
-            ],
+          // Logo Kemenkes (Kiri)
+          const _LogoBadge(
+            assetPath: 'assets/images/logokemkes.png',
+            height: 32,
           ),
-
-          const SizedBox(height: 10),
-
-          // ── Info row ─────────────────────────────────────────────────────
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 16,
-            runSpacing: 8,
-            children: const [
-              _InfoBlock(
-                label: 'KETUA PENELITI',
-                lines: ['Sukaisi, S.SiT, M.Biomed'],
-              ),
-              _Dot(),
-              _InfoBlock(
-                label: 'ANGGOTA',
-                lines: ['Zuraidah, S.SiT, M.Kes', 'Alfrianne, SST, MKM'],
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 8),
-
-          // ── Copyright ────────────────────────────────────────────────────
-          Text(
-            'Penelitian Hibah Kementerian Kesehatan RI © 2026',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 10,
-              color: Color(0xFFBDBDBD),
-              letterSpacing: 0.3,
+          
+          const SizedBox(width: 8),
+          
+          // Info Text (Tengah)
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Ketua & Anggota
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: const [
+                    _CompactInfo(
+                      label: 'KETUA PENELITI',
+                      text: 'Sukaisi, S.SiT, M.Biomed',
+                    ),
+                    _Dot(),
+                    _CompactInfo(
+                      label: 'ANGGOTA',
+                      text: 'Zuraidah, S.SiT, M.Kes\nAlfrianne, SST, MKM',
+                    ),
+                  ],
+                ),
+                
+                const SizedBox(height: 6),
+                
+                // Penelitian Hibah (Paling Bawah)
+                const Text(
+                  'Penelitian Hibah Kementerian Kesehatan RI © 2026',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 8,
+                    color: Color(0xFF9E9E9E),
+                    height: 1.2,
+                  ),
+                ),
+              ],
             ),
+          ),
+          
+          const SizedBox(width: 8),
+          
+          // Logo Polkes (Kanan)
+          const _LogoBadge(
+            assetPath: 'assets/images/polkes.png',
+            height: 32,
           ),
         ],
       ),
@@ -97,11 +99,11 @@ class _LogoBadge extends StatelessWidget {
         width: height,
         decoration: BoxDecoration(
           color: const Color(0xFFFFE4EB),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
         ),
         child: const Icon(
           Icons.local_hospital_outlined,
-          size: 20,
+          size: 16,
           color: Color(0xFFAD2B57),
         ),
       ),
@@ -110,39 +112,36 @@ class _LogoBadge extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Info block — label + satu atau beberapa baris
+// Compact Info block — label + text
 // ─────────────────────────────────────────────────────────────────────────────
-class _InfoBlock extends StatelessWidget {
+class _CompactInfo extends StatelessWidget {
   final String label;
-  final List<String> lines;
+  final String text;
 
-  const _InfoBlock({required this.label, required this.lines});
+  const _CompactInfo({required this.label, required this.text});
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           label,
           style: const TextStyle(
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
+            fontSize: 7,
+            fontWeight: FontWeight.w800,
             color: Color(0xFFAD2B57),
-            letterSpacing: 0.8,
+            letterSpacing: 0.5,
           ),
         ),
         const SizedBox(height: 2),
-        ...lines.map(
-          (line) => Text(
-            line,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 11,
-              color: Color(0xFF424242),
-              height: 1.5,
-            ),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 8,
+            color: Color(0xFF616161),
+            height: 1.2,
           ),
         ),
       ],
@@ -159,9 +158,9 @@ class _Dot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 4,
-      height: 4,
-      margin: const EdgeInsets.only(top: 12),
+      width: 3,
+      height: 3,
+      margin: const EdgeInsets.only(top: 6),
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         color: Color(0xFFFFD6E0),

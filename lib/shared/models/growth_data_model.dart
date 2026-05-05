@@ -73,5 +73,22 @@ class GrowthDataModel {
     FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
   };
 
+  /// Map khusus untuk cache Hive — tanpa Firestore types
+  Map<String, dynamic> toCacheMap() => {
+    'id': id,
+    FirestoreSchema.fChildId: childId,
+    FirestoreSchema.fMeasuredAt: measuredAt.toIso8601String(),
+    FirestoreSchema.fAgeMonths: ageMonths,
+    FirestoreSchema.fWeightKg: weightKg,
+    FirestoreSchema.fHeightCm: heightCm,
+    if (headCircCm != null) FirestoreSchema.fHeadCircCm: headCircCm,
+    if (zscoreWfa != null) FirestoreSchema.fZscoreWfa: zscoreWfa,
+    if (zscoreLhfa != null) FirestoreSchema.fZscoreLhfa: zscoreLhfa,
+    if (zscoreWfl != null) FirestoreSchema.fZscoreWfl: zscoreWfl,
+    if (zscoreHcfa != null) FirestoreSchema.fZscoreHcfa: zscoreHcfa,
+    if (nutritionalStatus != null)
+      FirestoreSchema.fNutritionalStatus: nutritionalStatus,
+  };
+
   bool get isGood => nutritionalStatus == 'good';
 }

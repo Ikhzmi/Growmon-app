@@ -14,6 +14,7 @@ class ChildModel {
     this.deliveryType = 'normal',
     this.deliveryTypeOther,
     this.immunizations = const [],
+    this.photoUrl,
     this.createdAt,
   });
 
@@ -26,6 +27,7 @@ class ChildModel {
   final String deliveryType; // 'normal' | 'caesar' | 'other'
   final String? deliveryTypeOther;
   final List<String> immunizations;
+  final String? photoUrl;
   final DateTime? createdAt;
 
   /// Usia dalam bulan dihitung dari hari ini
@@ -52,6 +54,7 @@ class ChildModel {
       immunizations: List<String>.from(
         data[FirestoreSchema.fImmunizations] ?? [],
       ),
+      photoUrl: data[FirestoreSchema.fPhotoUrl] as String?,
       createdAt: (data[FirestoreSchema.fCreatedAt] as Timestamp?)?.toDate(),
     );
   }
@@ -66,6 +69,7 @@ class ChildModel {
     if (deliveryTypeOther != null)
       FirestoreSchema.fDeliveryTypeOther: deliveryTypeOther,
     FirestoreSchema.fImmunizations: immunizations,
+    if (photoUrl != null) FirestoreSchema.fPhotoUrl: photoUrl,
   };
 
   ChildModel copyWith({
@@ -76,6 +80,7 @@ class ChildModel {
     String? deliveryType,
     String? deliveryTypeOther,
     List<String>? immunizations,
+    String? photoUrl,
   }) {
     return ChildModel(
       id: id,
@@ -87,6 +92,7 @@ class ChildModel {
       deliveryType: deliveryType ?? this.deliveryType,
       deliveryTypeOther: deliveryTypeOther ?? this.deliveryTypeOther,
       immunizations: immunizations ?? this.immunizations,
+      photoUrl: photoUrl ?? this.photoUrl,
       createdAt: createdAt,
     );
   }
