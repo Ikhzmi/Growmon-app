@@ -1,6 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -26,6 +29,10 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   String? _jenisPersalinan;
   final Set<String> _imunisasi = {};
 
+  // Foto profil
+  File? _photoFile;
+  bool _isUploadingPhoto = false;
+
   static const _imunisasiItems = [
     'BCG',
     'DPT 1',
@@ -44,6 +51,133 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     _tempatLahirCtrl.dispose();
     _persalinanLainCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: source,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+      if (picked != null && mounted) {
+        setState(() => _photoFile = File(picked.path));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal membuka kamera/galeri: $e'),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showPhotoOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder:
+          (ctx) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Handle bar
+                Container(
+                  margin: const EdgeInsets.only(top: 12, bottom: 8),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  child: Text(
+                    'Foto Profil Anak',
+                    style: AppTypography.headlineSmall.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.camera_alt_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text('Kamera'),
+                  subtitle: const Text('Ambil foto langsung'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickPhoto(ImageSource.camera);
+                  },
+                ),
+                ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.photo_library_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  title: const Text('Galeri Foto'),
+                  subtitle: const Text('Pilih dari galeri'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickPhoto(ImageSource.gallery);
+                  },
+                ),
+                if (_photoFile != null)
+                  ListTile(
+                    leading: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFEBEE),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: AppColors.error,
+                      ),
+                    ),
+                    title: Text(
+                      'Hapus Foto',
+                      style: TextStyle(color: AppColors.error),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      setState(() => _photoFile = null);
+                    },
+                  ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+    );
   }
 
   Future<void> _pickDate() async {
@@ -105,6 +239,28 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       return;
     }
 
+    // Upload foto ke Firebase Storage (jika ada)
+    String? photoUrl;
+    if (_photoFile != null) {
+      setState(() => _isUploadingPhoto = true);
+      try {
+        final timestamp = DateTime.now().millisecondsSinceEpoch;
+        final storageRef = FirebaseStorage.instance
+            .ref()
+            .child('children_photos/$parentUid/$timestamp.jpg');
+        final uploadTask = await storageRef.putFile(
+          _photoFile!,
+          SettableMetadata(contentType: 'image/jpeg'),
+        );
+        photoUrl = await uploadTask.ref.getDownloadURL();
+      } catch (e) {
+        debugPrint('Photo upload failed: $e');
+        // Lanjut simpan tanpa foto
+      } finally {
+        if (mounted) setState(() => _isUploadingPhoto = false);
+      }
+    }
+
     // Create child model
     final child = ChildModel(
       id: '', // Will be generated by Firestore
@@ -120,6 +276,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       deliveryTypeOther:
           _jenisPersalinan == 'other' ? _persalinanLainCtrl.text.trim() : null,
       immunizations: _imunisasi.toList(),
+      photoUrl: photoUrl,
       createdAt: DateTime.now(),
     );
 
@@ -386,41 +543,105 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Illustration ──────────────────────────────────────────────────────────────
+  // ── Illustration (Photo Picker) ────────────────────────────────────────────────
   Widget _buildIllustration() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(
-          color: AppColors.border.withValues(alpha: 0.5),
-          style: BorderStyle.solid,
-          width: 1.5,
+    return GestureDetector(
+      onTap: _showPhotoOptions,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceAlt,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          border: Border.all(
+            color: AppColors.border.withValues(alpha: 0.5),
+            style: BorderStyle.solid,
+            width: 1.5,
+          ),
         ),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: const BoxDecoration(
-              color: Color(0xFFFFD9E1),
-              shape: BoxShape.circle,
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Avatar
+                Container(
+                  width: 84,
+                  height: 84,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFD9E1),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.3),
+                      width: 2,
+                    ),
+                  ),
+                  child:
+                      _photoFile != null
+                          ? ClipOval(
+                            child: Image.file(
+                              _photoFile!,
+                              width: 84,
+                              height: 84,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                          : _isUploadingPhoto
+                          ? const Padding(
+                            padding: EdgeInsets.all(24),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: AppColors.primary,
+                            ),
+                          )
+                          : const Icon(
+                            Icons.face_3_rounded,
+                            color: AppColors.primary,
+                            size: 42,
+                          ),
+                ),
+                // Camera badge
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.4),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.camera_alt_rounded,
+                      color: Colors.white,
+                      size: 13,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            child: const Icon(
-              Icons.face_3_rounded,
-              color: AppColors.primary,
-              size: 42,
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              _photoFile != null
+                  ? 'Tap untuk ganti foto'
+                  : 'Tap untuk tambah foto (opsional)',
+              style: AppTypography.labelSmall.copyWith(
+                color:
+                    _photoFile != null
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Lengkapi profil buah hati Anda',
-            style: AppTypography.labelMedium.copyWith(color: AppColors.primary),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

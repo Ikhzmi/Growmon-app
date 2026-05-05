@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
@@ -268,6 +270,7 @@ class _TopBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // App logo pill
           Container(
@@ -308,34 +311,6 @@ class _TopBar extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-
-          const Spacer(),
-
-          // "Masuk" pill button
-          GestureDetector(
-            onTap: () => context.push(Routes.login),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(AppRadius.full),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.35),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Text(
-                'Masuk',
-                style: AppTypography.labelMedium.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
             ),
           ),
         ],
@@ -490,146 +465,159 @@ class _FloatingBadge extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Content card — title, badges, buttons, footer
+// Content card — transparan + frosted glass effect
 // ─────────────────────────────────────────────────────────────────────────────
 class _ContentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x18AD2B57),
-            blurRadius: 24,
-            offset: Offset(0, -4),
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+      child: BackdropFilter(
+        // Efek blur frosted glass — naikkan sigma untuk blur lebih kuat
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            // alpha: 0.72 → transparan sedang. Turunkan ke 0.55 untuk lebih transparan
+            color: Colors.white.withValues(alpha: 0.72),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+            border: Border(
+              top: BorderSide(
+                color: Colors.white.withValues(alpha: 0.60),
+                width: 1.2,
+              ),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFAD2B57).withValues(alpha: 0.10),
+                blurRadius: 24,
+                offset: const Offset(0, -4),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // Drag handle
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFD6E5),
-                borderRadius: BorderRadius.circular(AppRadius.full),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // ── Title ──────────────────────────────────────────────────────
-            Text(
-              'Sistem Pemantauan\nTumbuh Kembang Anak',
-              textAlign: TextAlign.center,
-              style: AppTypography.displaySmall.copyWith(
-                color: AppColors.textPrimary,
-                height: 1.25,
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            // ── Subtitle ───────────────────────────────────────────────────
-            Text(
-              'Pantau pertumbuhan dan perkembangan anak\n'
-              'dengan standar WHO dan KPSP secara akurat\n'
-              'dan mudah bersama Growmon.',
-              textAlign: TextAlign.center,
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-                height: 1.55,
-              ),
-            ),
-            const SizedBox(height: 18),
-
-            // ── Feature badges ─────────────────────────────────────────────
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                _FeatureBadge(emoji: '📊', label: 'Standar WHO'),
-                SizedBox(width: 8),
-                _FeatureBadge(emoji: '🧠', label: 'KPSP'),
-                SizedBox(width: 8),
-                _FeatureBadge(emoji: '🥗', label: 'Gizi'),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // ── Primary CTA ────────────────────────────────────────────────
-            GestureDetector(
-              onTap: () => context.push(Routes.register),
-              child: Container(
-                width: double.infinity,
-                height: 54,
-                decoration: BoxDecoration(
-                  gradient: AppColors.primaryGradientH,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.38),
-                      blurRadius: 14,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Mulai Pantau',
-                      style: AppTypography.labelLarge.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(
-                      Icons.arrow_forward_rounded,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // ── Login link ─────────────────────────────────────────────────
-            GestureDetector(
-              onTap: () => context.push(Routes.login),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                    children: [
-                      const TextSpan(text: 'Sudah punya akun?  '),
-                      TextSpan(
-                        text: 'Masuk',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Drag handle
+                Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFD6E5),
+                    borderRadius: BorderRadius.circular(AppRadius.full),
                   ),
                 ),
-              ),
-            ),
+                const SizedBox(height: 20),
 
-            // ── Footer ─────────────────────────────────────────────────────
-            const AppFooter(),
-          ],
+                // ── Title ──────────────────────────────────────────────────────
+                Text(
+                  'Sistem Pemantauan\nTumbuh Kembang Anak',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.displaySmall.copyWith(
+                    color: AppColors.textPrimary,
+                    height: 1.25,
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // ── Subtitle ───────────────────────────────────────────────────
+                Text(
+                  'Pantau pertumbuhan dan perkembangan anak\n'
+                  'dengan standar WHO dan KPSP secara akurat\n'
+                  'dan mudah bersama Growmon.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                    height: 1.55,
+                  ),
+                ),
+                const SizedBox(height: 18),
+
+                // ── Feature badges ─────────────────────────────────────────────
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    _FeatureBadge(emoji: '📊', label: 'Standar WHO'),
+                    SizedBox(width: 8),
+                    _FeatureBadge(emoji: '🧠', label: 'KPSP'),
+                    SizedBox(width: 8),
+                    _FeatureBadge(emoji: '🥗', label: 'Gizi'),
+                  ],
+                ),
+                const SizedBox(height: 24),
+
+                // ── Primary CTA ────────────────────────────────────────────────
+                GestureDetector(
+                  onTap: () => context.push(Routes.register),
+                  child: Container(
+                    width: double.infinity,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      gradient: AppColors.primaryGradientH,
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.38),
+                          blurRadius: 14,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Mulai Pantau',
+                          style: AppTypography.labelLarge.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.arrow_forward_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // ── Login Button ───────────────────────────────────────────────
+                GestureDetector(
+                  onTap: () => context.push(Routes.login),
+                  child: Container(
+                    width: double.infinity,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      // Tombol Masuk juga sedikit transparan agar konsisten
+                      color: Colors.white.withValues(alpha: 0.80),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      border: Border.all(color: AppColors.primary, width: 1.5),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Masuk',
+                        style: AppTypography.labelLarge.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // ── Footer ─────────────────────────────────────────────────────
+                const AppFooter(),
+              ],
+            ),
+          ),
         ),
       ),
     );

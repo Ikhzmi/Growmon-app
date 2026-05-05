@@ -118,8 +118,6 @@ class _SplashScreenState extends State<SplashScreen>
                           width: finalLogoSize,
                           height: finalLogoSize,
                           decoration: BoxDecoration(
-                            gradient: AppColors.primaryGradient,
-                            shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
                                 color: AppColors.primary.withValues(alpha: 0.3),
@@ -127,11 +125,14 @@ class _SplashScreenState extends State<SplashScreen>
                                 offset: const Offset(0, 10),
                               ),
                             ],
+                            borderRadius: BorderRadius.circular(finalLogoSize * 0.2),
                           ),
-                          child: Icon(
-                            Icons.child_care_rounded,
-                            size: finalLogoSize * 0.6,
-                            color: Colors.white,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(finalLogoSize * 0.2),
+                            child: Image.asset(
+                              'assets/images/icon.png',
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ),
                         SizedBox(height: constraints.maxHeight * 0.04),

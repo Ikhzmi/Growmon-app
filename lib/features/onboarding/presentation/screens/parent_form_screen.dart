@@ -504,15 +504,6 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
-                  label: 'Alamat Lengkap',
-                  hint: 'Jl. Mawar No. 12, RT 03/RW 05...',
-                  controller: _alamatCtrl,
-                  prefixIcon: Icons.home_outlined,
-                  maxLines: 3,
-                  minLines: 3,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AppTextField(
                   label: 'Kota/Kabupaten',
                   hint: 'Contoh: Yogyakarta',
                   controller: _kotaCtrl,
@@ -526,6 +517,15 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
                   value: _provinsi,
                   prefixIcon: Icons.map_outlined,
                   onChanged: (v) => setState(() => _provinsi = v),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  label: 'Alamat Lengkap',
+                  hint: 'Jl. Mawar No. 12, RT 03/RW 05...',
+                  controller: _alamatCtrl,
+                  prefixIcon: Icons.home_outlined,
+                  maxLines: 3,
+                  minLines: 3,
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 Row(
