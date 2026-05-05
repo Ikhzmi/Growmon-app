@@ -5,6 +5,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
     // Google Services — wajib untuk Firebase
     id("com.google.gms.google-services")
+    // Firebase Crashlytics - DISABLED sementara karena belum diaktifkan di Firebase Console
+    // id("com.google.firebase.crashlytics")
 }
 
 android {
@@ -25,7 +27,7 @@ android {
 
     defaultConfig {
         applicationId = "com.growmon.app"
-        minSdk = flutter.minSdkVersion   // Firebase Auth minimum SDK level
+        minSdk = 24   // Android 7.0 - kompatibel dengan mayoritas device
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -41,6 +43,10 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             isShrinkResources = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
         debug {
             isDebuggable = true
@@ -62,7 +68,6 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-messaging")
     implementation("com.google.firebase:firebase-config")   // Remote Config
-    implementation("com.google.firebase:firebase-crashlytics")
 
     // MultiDex untuk menghindari 64K method limit
     implementation("androidx.multidex:multidex:2.0.1")
