@@ -213,11 +213,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     : AppColors.border,
                           ),
                         ),
-                        child: Icon(
-                          Icons.child_care_rounded,
-                          size: 13,
-                          color: sel ? Colors.white : AppColors.primary,
-                        ),
+                        child: child.photoUrl != null && child.photoUrl!.isNotEmpty
+                            ? ClipOval(
+                                child: Image.network(
+                                  child.photoUrl!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Icon(
+                                    Icons.child_care_rounded,
+                                    size: 13,
+                                    color: sel ? Colors.white : AppColors.primary,
+                                  ),
+                                ),
+                              )
+                            : Icon(
+                                Icons.child_care_rounded,
+                                size: 13,
+                                color: sel ? Colors.white : AppColors.primary,
+                              ),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -311,12 +323,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               borderRadius: BorderRadius.circular(AppRadius.xl),
               color: AppColors.surfaceAlt,
               border: Border.all(color: AppColors.divider),
+              image: child.photoUrl != null && child.photoUrl!.isNotEmpty
+                  ? DecorationImage(
+                      image: NetworkImage(child.photoUrl!),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
             ),
-            child: const Icon(
-              Icons.child_care_rounded,
-              color: AppColors.primary,
-              size: 36,
-            ),
+            child: child.photoUrl != null && child.photoUrl!.isNotEmpty
+                ? null
+                : const Icon(
+                    Icons.child_care_rounded,
+                    color: AppColors.primary,
+                    size: 36,
+                  ),
           ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
