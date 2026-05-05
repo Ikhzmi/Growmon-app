@@ -1,12 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../../../../core/cache/cache_keys.dart';
-import '../../../../core/cache/hive_cache_service.dart';
-import '../../../../core/errors/app_exception.dart';
-import '../../../../core/firebase/firebase_service.dart';
-import '../../../../core/firebase/firestore_schema.dart';
-import '../../../../core/network/rate_limiter.dart';
-import '../../../../core/utils/kpsp_engine.dart';
-import '../../../../shared/models/kpsp_result_model.dart';
+import '../../../core/cache/cache_keys.dart';
+import '../../../core/cache/hive_cache_service.dart';
+import '../../../core/errors/app_exception.dart';
+import '../../../core/firebase/firebase_service.dart';
+import '../../../core/firebase/firestore_schema.dart';
+import '../../../core/network/rate_limiter.dart';
+import '../../../core/utils/kpsp_engine.dart';
+import '../../../shared/models/kpsp_result_model.dart';
 import '../domain/kpsp_repository.dart';
 
 /// Implementasi KpspRepository — offline-first dengan Hive cache
@@ -91,11 +91,11 @@ class KpspRepositoryImpl implements KpspRepository {
 
       final model = KpspResultModel.fromDoc(snap.docs.first);
 
-      // Cache 1 jam
+      // Cache 1 jam — gunakan toCacheMap() agar Hive tidak error
       await _cache.set(
         CacheKeys.boxKpspData,
         CacheKeys.kpspResultKey(childId),
-        model.toMap(),
+        model.toCacheMap(),
         ttl: CacheKeys.ttlOneHour,
       );
       return model;
@@ -131,11 +131,11 @@ class KpspRepositoryImpl implements KpspRepository {
 
       final results = snap.docs.map(KpspResultModel.fromDoc).toList();
 
-      // Cache 1 jam
+      // Cache 1 jam — gunakan toCacheMap() agar Hive tidak error
       await _cache.set(
         CacheKeys.boxKpspData,
         '${CacheKeys.kpspResultKey(childId)}_history',
-        results.map((r) => r.toMap()).toList(),
+        results.map((r) => r.toCacheMap()).toList(),
         ttl: CacheKeys.ttlOneHour,
       );
       return results;
@@ -148,6 +148,17 @@ class KpspRepositoryImpl implements KpspRepository {
 
   KpspResultModel? _resultFromMap(Map<String, dynamic> map) {
     try {
+      // Helper: parse DateTime dari berbagai format
+      DateTime _parseDate(dynamic val) {
+        if (val is String) return DateTime.tryParse(val) ?? DateTime.now();
+        if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+        if (val is Map) {
+          final secs = (val['seconds'] as num?)?.toInt() ?? 0;
+          return DateTime.fromMillisecondsSinceEpoch(secs * 1000);
+        }
+        return DateTime.now();
+      }
+
       final score = (map[FirestoreSchema.fScore] as num?)?.toInt() ?? 0;
       final interpreStr =
           map[FirestoreSchema.fInterpretation] as String? ?? 'deviation';
@@ -162,11 +173,7 @@ class KpspRepositoryImpl implements KpspRepository {
       return KpspResultModel(
         id: map['id'] as String? ?? '',
         childId: map[FirestoreSchema.fChildId] as String? ?? '',
-        evaluatedAt:
-            DateTime.tryParse(
-              map[FirestoreSchema.fEvaluatedAt] as String? ?? '',
-            ) ??
-            DateTime.now(),
+        evaluatedAt: _parseDate(map[FirestoreSchema.fEvaluatedAt]),
         ageGroup: (map[FirestoreSchema.fAgeGroup] as num?)?.toInt() ?? 6,
         answers: rawAnswers.map((k, v) => MapEntry(k, v as bool)),
         score: score,

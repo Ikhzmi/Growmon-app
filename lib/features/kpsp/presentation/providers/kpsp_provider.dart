@@ -110,8 +110,9 @@ class KpspNotifier
           .getLatestResult(parentUid: user.uid, childId: arg);
       state = AsyncValue.data(saved);
 
-      // Invalidate history provider
+      // Invalidate semua KPSP providers
       ref.invalidate(kpspHistoryProvider(arg));
+      ref.invalidate(kpspResultProvider(arg));
       return true;
     } on AppException catch (e) {
       state = AsyncValue.error(e, StackTrace.current);

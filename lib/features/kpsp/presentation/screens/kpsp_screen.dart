@@ -492,7 +492,14 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
               if (!isLast)
                 Flexible(
                   child: GestureDetector(
-                    onTap: () => _next(questions),
+                    onTap: currentAnswered ? () => _next(questions) : () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Harap jawab pertanyaan ini terlebih dahulu'),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.lg,
@@ -529,18 +536,27 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
               else
                 Flexible(
                   child: GestureDetector(
-                    onTap:
-                        allAnswered && !isSubmitting
-                            ? () => _submit(childId, ageMonths)
-                            : null,
+                    onTap: isSubmitting
+                        ? null
+                        : () {
+                            if (!allAnswered) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Harap jawab semua pertanyaan KPSP'),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            } else {
+                              _submit(childId, ageMonths);
+                            }
+                          },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.xl,
                         vertical: AppSpacing.sm,
                       ),
                       decoration: BoxDecoration(
-                        color:
-                            allAnswered ? AppColors.primary : AppColors.divider,
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
                       child:
