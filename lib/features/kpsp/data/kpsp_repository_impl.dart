@@ -49,18 +49,34 @@ class KpspRepositoryImpl implements KpspRepository {
     }
 
     try {
+      // Generate document reference
       final docRef = _kpspCol(parentUid, result.childId).doc();
+
+      // Prepare data untuk disimpan
       final data = {
         ...result.toMap(),
         FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
       };
+
+      // Debug: print data yang akan disimpan
+      print('🔵 KPSP Save - Parent: $parentUid, Child: ${result.childId}');
+      print('🔵 KPSP Save - Data: $data');
+
+      // Simpan ke Firestore
       await docRef.set(data);
 
-      // Invalidate cache
+      print('✅ KPSP Save - Success! Doc ID: ${docRef.id}');
+
+      // Invalidate cache setelah berhasil simpan
       await _invalidateCache(result.childId);
+
       return docRef.id;
     } on FirebaseException catch (e) {
+      print('❌ KPSP Save - Firebase Error: ${e.code} - ${e.message}');
       throw NetworkException('Gagal menyimpan hasil KPSP: ${e.message}');
+    } catch (e) {
+      print('❌ KPSP Save - Error: $e');
+      throw NetworkException('Gagal menyimpan hasil KPSP: $e');
     }
   }
 
@@ -149,7 +165,7 @@ class KpspRepositoryImpl implements KpspRepository {
   KpspResultModel? _resultFromMap(Map<String, dynamic> map) {
     try {
       // Helper: parse DateTime dari berbagai format
-      DateTime _parseDate(dynamic val) {
+      DateTime parseDate(dynamic val) {
         if (val is String) return DateTime.tryParse(val) ?? DateTime.now();
         if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
         if (val is Map) {
@@ -172,8 +188,11 @@ class KpspRepositoryImpl implements KpspRepository {
 
       return KpspResultModel(
         id: map['id'] as String? ?? '',
-        childId: map[FirestoreSchema.fChildId] as String? ?? '',
-        evaluatedAt: _parseDate(map[FirestoreSchema.fEvaluatedAt]),
+        childId:
+            map['child_id'] as String? ??
+            map[FirestoreSchema.fChildId] as String? ??
+            '',
+        evaluatedAt: parseDate(map[FirestoreSchema.fEvaluatedAt]),
         ageGroup: (map[FirestoreSchema.fAgeGroup] as num?)?.toInt() ?? 6,
         answers: rawAnswers.map((k, v) => MapEntry(k, v as bool)),
         score: score,

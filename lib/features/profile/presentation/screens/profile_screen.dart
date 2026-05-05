@@ -24,102 +24,102 @@ class ProfileScreen extends ConsumerWidget {
         }
       },
       child: Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        shadowColor: const Color(0x1AF06292),
-        surfaceTintColor: Colors.white,
-        automaticallyImplyLeading: false,
-        title: Text(
-          'Profil Bunda',
-          style: AppTypography.headlineMedium.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          scrolledUnderElevation: 1,
+          shadowColor: const Color(0x1AF06292),
+          surfaceTintColor: Colors.white,
+          automaticallyImplyLeading: false,
+          title: Text(
+            'Profil Bunda',
+            style: AppTypography.headlineMedium.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          actions: [
+            IconButton(
+              onPressed: () => context.push(Routes.parentForm),
+              icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
+              tooltip: 'Edit Profil',
+            ),
+          ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(height: 1, color: AppColors.border),
           ),
         ),
-        actions: [
-          IconButton(
-            onPressed: () => context.push(Routes.parentForm),
-            icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
-            tooltip: 'Edit Profil',
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: AppColors.border),
-        ),
-      ),
-      body: currentUserAsync.when(
-        loading: () => const _ProfileSkeleton(),
-        error:
-            (error, _) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.error_outline_rounded,
-                      color: AppColors.error,
-                      size: 48,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Gagal memuat profil',
-                      style: AppTypography.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      error.toString(),
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
+        body: currentUserAsync.when(
+          loading: () => const _ProfileSkeleton(),
+          error:
+              (error, _) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.error,
+                        size: 48,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+                      Text(
+                        'Gagal memuat profil',
+                        style: AppTypography.headlineMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        error.toString(),
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-        data: (user) {
-          if (user == null) {
-            return Center(
-              child: Text(
-                'Data profil tidak ditemukan.',
-                style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.textSecondary,
+          data: (user) {
+            if (user == null) {
+              return Center(
+                child: Text(
+                  'Data profil tidak ditemukan.',
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
+              );
+            }
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildProfileHeader(user.fullName),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildInfoPribadi(fullName: user.fullName, phone: user.phone),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildSosialEkonomi(
+                    education: user.education,
+                    occupation: user.occupation,
+                    incomeRange: user.incomeRange,
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  _buildPengaturanAkun(context, ref),
+                  const SizedBox(height: AppSpacing.xxxl),
+                  _buildTipsCard(),
+                  const SizedBox(height: AppSpacing.huge),
+                ],
               ),
             );
-          }
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildProfileHeader(user.fullName),
-                const SizedBox(height: AppSpacing.xl),
-                _buildInfoPribadi(fullName: user.fullName, phone: user.phone),
-                const SizedBox(height: AppSpacing.xl),
-                _buildSosialEkonomi(
-                  education: user.education,
-                  occupation: user.occupation,
-                  incomeRange: user.incomeRange,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                _buildPengaturanAkun(context, ref),
-                const SizedBox(height: AppSpacing.xxxl),
-                _buildTipsCard(),
-                const SizedBox(height: AppSpacing.huge),
-              ],
-            ),
-          );
-        },
+          },
+        ),
+        bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.profil),
       ),
-      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.profil),
-    ),
     );
   }
 
@@ -223,45 +223,71 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ],
           ),
-          child: Column(
-            children: [
-              _infoRow('Nama Lengkap', fullName.isEmpty ? '-' : fullName),
-              const Divider(
-                height: 1,
-                color: AppColors.divider,
-                indent: 16,
-                endIndent: 16,
-              ),
-              _infoRow('No. HP', phone.isEmpty ? '-' : phone),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Row(
+              children: [
+                // Nama Lengkap - 60% width
+                Expanded(
+                  flex: 6,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'NAMA LENGKAP',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textHint,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        fullName.isEmpty ? '-' : fullName,
+                        style: AppTypography.bodyLarge.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.lg),
+                // Vertical Divider
+                Container(width: 1, height: 48, color: AppColors.divider),
+                const SizedBox(width: AppSpacing.lg),
+                // No. HP - 40% width
+                Expanded(
+                  flex: 4,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'NO. HP',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textHint,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        phone.isEmpty ? '-' : phone,
+                        style: AppTypography.bodyLarge.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
-    );
-  }
-
-  Widget _infoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label.toUpperCase(),
-            style: AppTypography.labelSmall.copyWith(
-              color: AppColors.textHint,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            value,
-            style: AppTypography.bodyLarge.copyWith(
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ],
-      ),
     );
   }
 

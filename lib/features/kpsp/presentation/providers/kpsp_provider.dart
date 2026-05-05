@@ -89,37 +89,63 @@ class KpspNotifier
     required int ageGroup,
   }) async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return false;
+    if (user == null) {
+      print('❌ KPSP Submit - User tidak terautentikasi');
+      state = AsyncValue.error(
+        NetworkException('User tidak terautentikasi'),
+        StackTrace.current,
+      );
+      return false;
+    }
+
+    print('🔵 KPSP Submit - Start for child: $arg, ageGroup: $ageGroup');
+    print('🔵 KPSP Submit - Answers: $answers');
 
     state = const AsyncValue.loading();
     try {
+      // Buat model hasil KPSP
       final result = KpspResultModel.fromScore(
-        id: '',
+        id: '', // ID akan di-generate oleh Firestore
         childId: arg,
         ageGroup: ageGroup,
         answers: answers,
       );
 
-      await ref
+      print(
+        '🔵 KPSP Submit - Result created: score=${result.score}, interpretation=${result.interpretation.label}',
+      );
+
+      // Simpan ke Firestore dan dapatkan ID dokumen
+      final savedId = await ref
           .read(kpspRepositoryProvider)
           .saveResult(parentUid: user.uid, result: result);
 
-      // Reload hasil terbaru
+      print('✅ KPSP Submit - Saved with ID: $savedId');
+
+      // Reload hasil terbaru dari Firestore untuk memastikan data tersinkronisasi
       final saved = await ref
           .read(kpspRepositoryProvider)
           .getLatestResult(parentUid: user.uid, childId: arg);
+
+      print('✅ KPSP Submit - Reloaded result: ${saved?.id}');
+
       state = AsyncValue.data(saved);
 
-      // Invalidate semua KPSP providers
+      // Invalidate semua KPSP providers untuk refresh data
       ref.invalidate(kpspHistoryProvider(arg));
       ref.invalidate(kpspResultProvider(arg));
+
+      print('✅ KPSP Submit - Complete!');
       return true;
     } on AppException catch (e) {
+      print('❌ KPSP Submit - AppException: $e');
       state = AsyncValue.error(e, StackTrace.current);
       return false;
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print('❌ KPSP Submit - Error: $e');
+      print('❌ Stack trace: $stackTrace');
       state = AsyncValue.error(
-        NetworkException('Gagal menyimpan evaluasi KPSP.'),
+        NetworkException('Gagal menyimpan evaluasi KPSP: $e'),
         StackTrace.current,
       );
       return false;

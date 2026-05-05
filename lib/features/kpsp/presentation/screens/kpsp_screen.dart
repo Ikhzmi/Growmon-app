@@ -78,18 +78,41 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       ageMonths,
     );
     final notifier = ref.read(kpspNotifierProvider(childId).notifier);
-    final success = await notifier.submit(
-      answers: _answers,
-      ageGroup: effectiveAgeGroup,
-    );
 
-    if (!mounted) return;
+    try {
+      final success = await notifier.submit(
+        answers: _answers,
+        ageGroup: effectiveAgeGroup,
+      );
 
-    if (success) {
-      context.go(Routes.result);
-    } else {
+      if (!mounted) return;
+
+      if (success) {
+        context.go(Routes.result);
+      } else {
+        // Ambil error dari state jika ada
+        final state = ref.read(kpspNotifierProvider(childId));
+        final errorMessage =
+            state.hasError
+                ? state.error.toString()
+                : 'Gagal mengirim evaluasi. Coba lagi.';
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMessage),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal mengirim evaluasi. Coba lagi.')),
+        SnackBar(
+          content: Text('Error: $e'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
       );
     }
   }
@@ -115,66 +138,69 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
         }
       },
       child: Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        shadowColor: const Color(0x1AF06292),
-        surfaceTintColor: Colors.white,
-        leading: IconButton(
-          onPressed: () => context.go(Routes.dashboard),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
-        ),
-        title: Text(
-          'Evaluasi KPSP',
-          style: AppTypography.headlineMedium.copyWith(
-            color: const Color(0xFF9C2752),
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {},
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          scrolledUnderElevation: 1,
+          shadowColor: const Color(0x1AF06292),
+          surfaceTintColor: Colors.white,
+          leading: IconButton(
+            onPressed: () => context.go(Routes.dashboard),
             icon: const Icon(
-              Icons.help_outline_rounded,
+              Icons.arrow_back_rounded,
               color: AppColors.primary,
             ),
           ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: const Color(0xFFFCE4EC)),
+          title: Text(
+            'Evaluasi KPSP',
+            style: AppTypography.headlineMedium.copyWith(
+              color: const Color(0xFF9C2752),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          actions: [
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(
+                Icons.help_outline_rounded,
+                color: AppColors.primary,
+              ),
+            ),
+          ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(height: 1, color: const Color(0xFFFCE4EC)),
+          ),
+        ),
+        body: childDetailAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, __) => Center(child: Text('Error: $error')),
+          data: (child) {
+            if (child == null) {
+              return const Center(child: Text('Data anak tidak ditemukan'));
+            }
+
+            // ✅ Ambil kelompok usia KPSP yang berlaku (mis. 13 bln → grup 12 bln)
+            final effectiveAge = KpspEngine.instance.getEffectiveAgeGroup(
+              child.ageMonths,
+            );
+            final questions = ref.watch(kpspQuestionsProvider(child.ageMonths));
+            if (questions.isEmpty) {
+              return const Center(
+                child: Text('Tidak ada pertanyaan untuk usia ini.'),
+              );
+            }
+
+            return _buildContent(
+              child.ageMonths,
+              effectiveAge,
+              questions,
+              selectedChild,
+            );
+          },
         ),
       ),
-      body: childDetailAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, __) => Center(child: Text('Error: $error')),
-        data: (child) {
-          if (child == null) {
-            return const Center(child: Text('Data anak tidak ditemukan'));
-          }
-
-          // ✅ Ambil kelompok usia KPSP yang berlaku (mis. 13 bln → grup 12 bln)
-          final effectiveAge = KpspEngine.instance.getEffectiveAgeGroup(
-            child.ageMonths,
-          );
-          final questions = ref.watch(kpspQuestionsProvider(child.ageMonths));
-          if (questions.isEmpty) {
-            return const Center(
-              child: Text('Tidak ada pertanyaan untuk usia ini.'),
-            );
-          }
-
-          return _buildContent(
-            child.ageMonths,
-            effectiveAge,
-            questions,
-            selectedChild,
-          );
-        },
-      ),
-    ),
     );
   }
 
@@ -494,14 +520,19 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
               if (!isLast)
                 Flexible(
                   child: GestureDetector(
-                    onTap: currentAnswered ? () => _next(questions) : () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Harap jawab pertanyaan ini terlebih dahulu'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
+                    onTap:
+                        currentAnswered
+                            ? () => _next(questions)
+                            : () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Harap jawab pertanyaan ini terlebih dahulu',
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.lg,
@@ -538,20 +569,23 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
               else
                 Flexible(
                   child: GestureDetector(
-                    onTap: isSubmitting
-                        ? null
-                        : () {
-                            if (!allAnswered) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Harap jawab semua pertanyaan KPSP'),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            } else {
-                              _submit(childId, ageMonths);
-                            }
-                          },
+                    onTap:
+                        isSubmitting
+                            ? null
+                            : () {
+                              if (!allAnswered) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Harap jawab semua pertanyaan KPSP',
+                                    ),
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              } else {
+                                _submit(childId, ageMonths);
+                              }
+                            },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.xl,

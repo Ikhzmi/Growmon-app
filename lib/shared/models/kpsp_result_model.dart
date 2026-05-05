@@ -4,18 +4,32 @@ import '../../../core/firebase/firestore_schema.dart';
 /// Interpretasi hasil KPSP
 enum KpspInterpretation {
   appropriate,
-  doubtful,  
-  deviation, 
-}
+  doubtful,
+  deviation;
 
-extension KpspInterpretationExt on KpspInterpretation {
-  String get label => switch (this) {
-    KpspInterpretation.appropriate => 'Sesuai Perkembangan',
-    KpspInterpretation.doubtful    => 'Meragukan',
-    KpspInterpretation.deviation   => 'Kemungkinan Penyimpangan',
-  };
+  /// Label untuk ditampilkan ke user
+  String get label {
+    switch (this) {
+      case KpspInterpretation.appropriate:
+        return 'Sesuai Perkembangan';
+      case KpspInterpretation.doubtful:
+        return 'Meragukan';
+      case KpspInterpretation.deviation:
+        return 'Kemungkinan Penyimpangan';
+    }
+  }
 
-  String get code => name; 
+  /// Code untuk disimpan ke database
+  String get code {
+    switch (this) {
+      case KpspInterpretation.appropriate:
+        return 'appropriate';
+      case KpspInterpretation.doubtful:
+        return 'doubtful';
+      case KpspInterpretation.deviation:
+        return 'deviation';
+    }
+  }
 }
 
 /// Model hasil evaluasi KPSP
@@ -34,7 +48,7 @@ class KpspResultModel {
   final String id;
   final String childId;
   final DateTime evaluatedAt;
-  final int ageGroup; 
+  final int ageGroup;
 
   /// Map jawaban per nomor soal: {'q1': true, 'q2': false, ...}
   final Map<String, bool> answers;
@@ -102,18 +116,19 @@ class KpspResultModel {
     FirestoreSchema.fAnswers: answers,
     FirestoreSchema.fScore: score,
     FirestoreSchema.fInterpretation: interpretation.code,
-    FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
   };
 
   /// Map khusus untuk cache Hive — tanpa Firestore types
   Map<String, dynamic> toCacheMap() => {
     'id': id,
-    FirestoreSchema.fChildId: childId,
+    'child_id': childId,
     FirestoreSchema.fEvaluatedAt: evaluatedAt.toIso8601String(),
     FirestoreSchema.fAgeGroup: ageGroup,
     FirestoreSchema.fAnswers: answers,
     FirestoreSchema.fScore: score,
     FirestoreSchema.fInterpretation: interpretation.code,
+    if (createdAt != null)
+      FirestoreSchema.fCreatedAt: createdAt!.toIso8601String(),
   };
 
   bool get isAppropriate => interpretation == KpspInterpretation.appropriate;

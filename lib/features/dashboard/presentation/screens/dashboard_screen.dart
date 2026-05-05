@@ -91,9 +91,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
           if (hasChild && selectedChildId == null) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted)
+              if (mounted) {
                 ref.read(selectedChildProvider.notifier).state =
                     children.first.id;
+              }
             });
           }
 
@@ -188,7 +189,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         sel
                             ? [
                               BoxShadow(
-                                color: AppColors.primary.withValues(alpha: 0.25),
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.25,
+                                ),
                                 blurRadius: 8,
                                 offset: const Offset(0, 2),
                               ),
@@ -213,23 +216,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     : AppColors.border,
                           ),
                         ),
-                        child: child.photoUrl != null && child.photoUrl!.isNotEmpty
-                            ? ClipOval(
-                                child: Image.network(
-                                  child.photoUrl!,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Icon(
-                                    Icons.child_care_rounded,
-                                    size: 13,
-                                    color: sel ? Colors.white : AppColors.primary,
+                        child:
+                            child.photoUrl != null && child.photoUrl!.isNotEmpty
+                                ? ClipOval(
+                                  child: Image.network(
+                                    child.photoUrl!,
+                                    fit: BoxFit.cover,
+                                    errorBuilder:
+                                        (_, __, ___) => Icon(
+                                          Icons.child_care_rounded,
+                                          size: 13,
+                                          color:
+                                              sel
+                                                  ? Colors.white
+                                                  : AppColors.primary,
+                                        ),
                                   ),
+                                )
+                                : Icon(
+                                  Icons.child_care_rounded,
+                                  size: 13,
+                                  color: sel ? Colors.white : AppColors.primary,
                                 ),
-                              )
-                            : Icon(
-                                Icons.child_care_rounded,
-                                size: 13,
-                                color: sel ? Colors.white : AppColors.primary,
-                              ),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -323,20 +331,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               borderRadius: BorderRadius.circular(AppRadius.xl),
               color: AppColors.surfaceAlt,
               border: Border.all(color: AppColors.divider),
-              image: child.photoUrl != null && child.photoUrl!.isNotEmpty
-                  ? DecorationImage(
-                      image: NetworkImage(child.photoUrl!),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
+              image:
+                  child.photoUrl != null && child.photoUrl!.isNotEmpty
+                      ? DecorationImage(
+                        image: NetworkImage(child.photoUrl!),
+                        fit: BoxFit.cover,
+                      )
+                      : null,
             ),
-            child: child.photoUrl != null && child.photoUrl!.isNotEmpty
-                ? null
-                : const Icon(
-                    Icons.child_care_rounded,
-                    color: AppColors.primary,
-                    size: 36,
-                  ),
+            child:
+                child.photoUrl != null && child.photoUrl!.isNotEmpty
+                    ? null
+                    : const Icon(
+                      Icons.child_care_rounded,
+                      color: AppColors.primary,
+                      size: 36,
+                    ),
           ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
@@ -470,6 +480,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Widget _buildMenuSection() {
+    final selectedChildId = ref.watch(selectedChildProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -493,22 +505,74 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             _MenuCard(
               icon: Icons.edit_note_rounded,
               label: 'Input Data',
-              onTap: () => context.push(Routes.growthInput),
+              onTap: () {
+                if (selectedChildId == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Silakan pilih atau tambah anak terlebih dahulu',
+                      ),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                  return;
+                }
+                context.push(Routes.growthInput);
+              },
             ),
             _MenuCard(
               icon: Icons.legend_toggle_rounded,
               label: 'Grafik Tumbuh',
-              onTap: () => context.push(Routes.growthChart),
+              onTap: () {
+                if (selectedChildId == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Silakan pilih atau tambah anak terlebih dahulu',
+                      ),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                  return;
+                }
+                context.push(Routes.growthChart);
+              },
             ),
             _MenuCard(
               icon: Icons.fact_check_outlined,
               label: 'Isi KPSP',
-              onTap: () => context.push(Routes.kpsp),
+              onTap: () {
+                if (selectedChildId == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Silakan pilih atau tambah anak terlebih dahulu',
+                      ),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                  return;
+                }
+                context.push(Routes.kpsp);
+              },
             ),
             _MenuCard(
               icon: Icons.tips_and_updates_outlined,
               label: 'Hasil & Saran',
-              onTap: () => context.push(Routes.result),
+              onTap: () {
+                if (selectedChildId == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Silakan pilih atau tambah anak terlebih dahulu',
+                      ),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                  return;
+                }
+                context.push(Routes.result);
+              },
             ),
           ],
         ),

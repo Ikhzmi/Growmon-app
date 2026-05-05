@@ -8,7 +8,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
-import '../../../auth/presentation/providers/auth_provider.dart' hide normalRangeProvider;
+import '../../../auth/presentation/providers/auth_provider.dart'
+    hide normalRangeProvider;
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../providers/growth_provider.dart';
 
@@ -21,7 +22,6 @@ class GrowthInputScreen extends ConsumerStatefulWidget {
 class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen> {
   final _bbCtrl = TextEditingController();
   final _tbCtrl = TextEditingController();
-  final _lkCtrl = TextEditingController();
   bool _isLoading = false;
   bool _guideExpanded = false;
 
@@ -29,7 +29,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen> {
   void dispose() {
     _bbCtrl.dispose();
     _tbCtrl.dispose();
-    _lkCtrl.dispose();
     super.dispose();
   }
 
@@ -51,8 +50,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen> {
 
     final weightKg = double.tryParse(_bbCtrl.text);
     final heightCm = double.tryParse(_tbCtrl.text);
-    final headCircCm =
-        _lkCtrl.text.isNotEmpty ? double.tryParse(_lkCtrl.text) : null;
 
     if (weightKg == null || heightCm == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -79,7 +76,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen> {
           child: child,
           weightKg: weightKg,
           heightCm: heightCm,
-          headCircCm: headCircCm,
+          headCircCm: null, // Lingkar kepala tidak digunakan
         );
 
     if (!mounted) return;
@@ -480,20 +477,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen> {
                 fullWidth: false,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _InputCard(
-                controller: _lkCtrl,
-                label: 'L. Kepala',
-                unit: 'cm',
-                icon: Icons.face_outlined,
-                iconBgColor: const Color(0x1AF06292),
-                iconColor: AppColors.warning,
-                valueColor: AppColors.warning,
-                unitHintColor: const Color(0x66F06292),
-                fullWidth: false,
-              ),
-            ),
           ],
         ),
       ],
@@ -565,11 +548,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen> {
             _refRow(
               'Tinggi Badan',
               '${normalRange.minHeight.toStringAsFixed(1)} – ${normalRange.maxHeight.toStringAsFixed(1)} cm',
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _refRow(
-              'Lingkar Kepala',
-              '${normalRange.minHeadCirc.toStringAsFixed(1)} – ${normalRange.maxHeadCirc.toStringAsFixed(1)} cm',
             ),
           ] else ...[
             const Text(
@@ -683,14 +661,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen> {
                             title: 'Mengukur Tinggi',
                             desc:
                                 'Baringkan anak (untuk < 2th). Pastikan kepala menempel dan lutut lurus.',
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          _guideStep(
-                            number: '3',
-                            color: AppColors.warning,
-                            title: 'Lingkar Kepala',
-                            desc:
-                                'Ukur bagian kepala yang paling menonjol (di atas alis dan telinga).',
                           ),
                         ],
                       ),
