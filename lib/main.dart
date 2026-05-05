@@ -15,34 +15,54 @@ import 'core/utils/kpsp_engine.dart';
 import 'core/utils/zscore_calculator.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
 
-  // Firebase
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    // Firebase
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // Remote Config — fetch parameter RC (maintenance mode, versi minimum, feature flags)
-  await RemoteConfigService.instance.initialize();
+    // Remote Config — fetch parameter RC (maintenance mode, versi minimum, feature flags)
+    await RemoteConfigService.instance.initialize();
 
-  // Hive local storage + buka semua boxes
-  await Hive.initFlutter();
-  await HiveCacheService.initBoxes();
+    // Hive local storage + buka semua boxes
+    await Hive.initFlutter();
+    await HiveCacheService.initBoxes();
 
-  // WHO Z-Score data → load data.json → cache ke Hive permanen
-  await ZScoreCalculator.instance.initialize();
+    // WHO Z-Score data → load data.json → cache ke Hive permanen
+    await ZScoreCalculator.instance.initialize();
 
-  // KPSP data → load pertanyaan KPSP dari data.json → cache ke Hive permanen
-  await KpspEngine.instance.initialize();
+    // KPSP data → load pertanyaan KPSP dari data.json → cache ke Hive permanen
+    await KpspEngine.instance.initialize();
 
-  // Locale Indonesia untuk format tanggal
-  await initializeDateFormatting('id_ID', null);
+    // Locale Indonesia untuk format tanggal
+    await initializeDateFormatting('id_ID', null);
 
-  // Timezone data (diperlukan oleh NotificationService untuk scheduled notifications)
-  tz.initializeTimeZones();
+    // Timezone data (diperlukan oleh NotificationService untuk scheduled notifications)
+    tz.initializeTimeZones();
 
-  // Notification service — FCM + local notifications
-  await NotificationService.instance.initialize();
+    // Notification service — FCM + local notifications
+    await NotificationService.instance.initialize();
 
-  runApp(const ProviderScope(child: GrowmonApp()));
+    runApp(const ProviderScope(child: GrowmonApp()));
+  } catch (e, stackTrace) {
+    runApp(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                'Terjadi Kesalahan saat inisialisasi:\n$e\n\n$stackTrace',
+                style: const TextStyle(color: Colors.red),
+                textDirection: TextDirection.ltr,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class GrowmonApp extends ConsumerWidget {

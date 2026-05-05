@@ -36,7 +36,10 @@ dependencies:
   cloud_firestore: ^5.6.6
   firebase_messaging: ^15.2.5
   firebase_remote_config: ^5.4.4
-  firebase_crashlytics: ^4.3.5
+  firebase_storage: ^12.4.5
+
+  # Media
+  image_picker: ^1.1.2
 
   # Local & Offline
   hive_flutter: ^1.1.0
