@@ -76,7 +76,7 @@ class GrowthDataModel {
   /// Map khusus untuk cache Hive — tanpa Firestore types
   Map<String, dynamic> toCacheMap() => {
     'id': id,
-    FirestoreSchema.fChildId: childId,
+    'child_id': childId,
     FirestoreSchema.fMeasuredAt: measuredAt.toIso8601String(),
     FirestoreSchema.fAgeMonths: ageMonths,
     FirestoreSchema.fWeightKg: weightKg,

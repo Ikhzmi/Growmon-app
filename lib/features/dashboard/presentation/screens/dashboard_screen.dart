@@ -12,6 +12,7 @@ import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 import '../../../../shared/models/child_model.dart';
 import '../../../../shared/models/kpsp_result_model.dart';
+import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -324,29 +325,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ),
       child: Row(
         children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              color: AppColors.surfaceAlt,
-              border: Border.all(color: AppColors.divider),
-              image:
-                  child.photoUrl != null && child.photoUrl!.isNotEmpty
-                      ? DecorationImage(
-                        image: NetworkImage(child.photoUrl!),
-                        fit: BoxFit.cover,
-                      )
-                      : null,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            child: SizedBox(
+              width: 72,
+              height: 72,
+              child: child.photoUrl != null && child.photoUrl!.isNotEmpty
+                  ? Image.network(
+                      child.photoUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (ctx, err, stack) => _childPhotoPlaceholder(),
+                      loadingBuilder: (ctx, widget, event) {
+                        if (event == null) return widget;
+                        return _childPhotoPlaceholder();
+                      },
+                    )
+                  : _childPhotoPlaceholder(),
             ),
-            child:
-                child.photoUrl != null && child.photoUrl!.isNotEmpty
-                    ? null
-                    : const Icon(
-                      Icons.child_care_rounded,
-                      color: AppColors.primary,
-                      size: 36,
-                    ),
           ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
@@ -417,25 +412,142 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ],
             ),
           ),
-          GestureDetector(
-            onTap: () => context.push(Routes.editChildWithId(child.id)),
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
-                borderRadius: BorderRadius.circular(AppRadius.full),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GestureDetector(
+                onTap: () => context.push(Routes.editChildWithId(child.id)),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceAlt,
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                  ),
+                  child: const Icon(
+                    Icons.edit_rounded,
+                    color: AppColors.primary,
+                    size: 16,
+                  ),
+                ),
               ),
-              child: const Icon(
-                Icons.edit_rounded,
-                color: AppColors.primary,
-                size: 18,
+              const SizedBox(height: AppSpacing.sm),
+              GestureDetector(
+                onTap: () => _confirmDeleteChild(child),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                  ),
+                  child: Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.error,
+                    size: 16,
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ],
       ),
     );
+  }
+
+  Widget _childPhotoPlaceholder() {
+    return Container(
+      color: AppColors.surfaceAlt,
+      child: const Icon(
+        Icons.child_care_rounded,
+        color: AppColors.primary,
+        size: 36,
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteChild(ChildModel child) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
+        title: Text(
+          'Hapus Data Anak?',
+          style: AppTypography.headlineMedium.copyWith(
+            color: AppColors.textPrimary,
+          ),
+        ),
+        content: Text(
+          'Data "${child.name}" akan dihapus. Tindakan ini tidak dapat dibatalkan.',
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'Batal',
+              style: AppTypography.labelLarge.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.full),
+              ),
+            ),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final uid = ref.read(authStateProvider).asData?.value?.uid;
+    if (uid == null) return;
+
+    final success = await ref
+        .read(childNotifierProvider.notifier)
+        .deleteChild(uid, child.id);
+
+    if (!mounted) return;
+
+    if (success) {
+      final selectedId = ref.read(selectedChildProvider);
+      if (selectedId == child.id) {
+        ref.read(selectedChildProvider.notifier).state = null;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Data "${child.name}" berhasil dihapus'),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Gagal menghapus data anak. Coba lagi.'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      );
+    }
   }
 
   Widget _buildSummaryCards(

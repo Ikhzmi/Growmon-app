@@ -11,17 +11,23 @@ class KpspQuestion {
     required this.no,
     required this.question,
     required this.domain,
+    this.imagePath,
   });
 
   final int no;
   final String question;
   final String domain;
 
-  factory KpspQuestion.fromMap(Map<String, dynamic> map) {
+  /// Path gambar aset untuk pertanyaan ini (null jika tidak ada gambar)
+  final String? imagePath;
+
+  factory KpspQuestion.fromMap(Map<String, dynamic> map, {int? ageGroup}) {
+    final no = (map['no'] as num).toInt();
     return KpspQuestion(
-      no: (map['no'] as num).toInt(),
+      no: no,
       question: map['pemeriksaan'] as String,
       domain: map['domain'] as String,
+      imagePath: KpspEngine.getImagePath(ageGroup ?? 0, no),
     );
   }
 }
@@ -95,7 +101,9 @@ class KpspEngine {
       final usia = (group['usia_bulan'] as num).toInt();
       final pertanyaanList =
           (group['pertanyaan'] as List).cast<Map<String, dynamic>>();
-      _questions[usia] = pertanyaanList.map(KpspQuestion.fromMap).toList();
+      _questions[usia] = pertanyaanList
+          .map((m) => KpspQuestion.fromMap(m, ageGroup: usia))
+          .toList();
     }
 
     // Parse intervensi
@@ -116,6 +124,17 @@ class KpspEngine {
   }
 
   // ─── Public API ──────────────────────────────────────────────
+
+  /// Kembalikan path asset gambar untuk soal KPSP.
+  /// Hanya usia 6 dan 9 bulan yang saat ini memiliki gambar.
+  /// Format: assets/images/kpsp/kpsp_{usia}_{no}.png
+  /// Mengembalikan null jika gambar tidak tersedia untuk usia tsb.
+  static String? getImagePath(int ageGroup, int questionNo) {
+    // Daftar usia yang sudah ada gambarnya
+    const agesWithImages = {6, 9};
+    if (!agesWithImages.contains(ageGroup)) return null;
+    return 'assets/images/kpsp/kpsp_${ageGroup}_$questionNo.png';
+  }
 
   /// Ambil pertanyaan KPSP untuk usia tertentu.
   /// Jika usia tidak tepat cocok, ambil kelompok usia terdekat ke bawah.

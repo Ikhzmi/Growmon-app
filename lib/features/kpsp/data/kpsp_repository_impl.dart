@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import '../../../core/cache/cache_keys.dart';
 import '../../../core/cache/hive_cache_service.dart';
 import '../../../core/errors/app_exception.dart';
@@ -59,23 +60,23 @@ class KpspRepositoryImpl implements KpspRepository {
       };
 
       // Debug: print data yang akan disimpan
-      print('🔵 KPSP Save - Parent: $parentUid, Child: ${result.childId}');
-      print('🔵 KPSP Save - Data: $data');
+      debugPrint('🔵 KPSP Save - Parent: $parentUid, Child: ${result.childId}');
+      debugPrint('🔵 KPSP Save - Data: $data');
 
       // Simpan ke Firestore
       await docRef.set(data);
 
-      print('✅ KPSP Save - Success! Doc ID: ${docRef.id}');
+      debugPrint('✅ KPSP Save - Success! Doc ID: ${docRef.id}');
 
       // Invalidate cache setelah berhasil simpan
       await _invalidateCache(result.childId);
 
       return docRef.id;
     } on FirebaseException catch (e) {
-      print('❌ KPSP Save - Firebase Error: ${e.code} - ${e.message}');
+      debugPrint('❌ KPSP Save - Firebase Error: ${e.code} - ${e.message}');
       throw NetworkException('Gagal menyimpan hasil KPSP: ${e.message}');
     } catch (e) {
-      print('❌ KPSP Save - Error: $e');
+      debugPrint('❌ KPSP Save - Error: $e');
       throw NetworkException('Gagal menyimpan hasil KPSP: $e');
     }
   }

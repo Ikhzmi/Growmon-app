@@ -289,7 +289,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
   GrowthDataModel? _growthFromMap(Map<String, dynamic> map) {
     try {
       // Helper: parse DateTime dari berbagai format (ISO string, int ms, atau Map Timestamp)
-      DateTime _parseDate(dynamic val) {
+      DateTime parseDate(dynamic val) {
         if (val is String) return DateTime.tryParse(val) ?? DateTime.now();
         if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
         if (val is Map) {
@@ -302,8 +302,8 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
       return GrowthDataModel(
         id: map['id'] as String? ?? '',
-        childId: map[FirestoreSchema.fChildId] as String? ?? '',
-        measuredAt: _parseDate(map[FirestoreSchema.fMeasuredAt]),
+        childId: map['child_id'] as String? ?? map[FirestoreSchema.fChildId] as String? ?? '',
+        measuredAt: parseDate(map[FirestoreSchema.fMeasuredAt]),
         ageMonths: (map[FirestoreSchema.fAgeMonths] as num?)?.toInt() ?? 0,
         weightKg: (map[FirestoreSchema.fWeightKg] as num?)?.toDouble() ?? 0,
         heightCm: (map[FirestoreSchema.fHeightCm] as num?)?.toDouble() ?? 0,

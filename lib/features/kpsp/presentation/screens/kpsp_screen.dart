@@ -175,7 +175,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
         ),
         body: childDetailAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, __) => Center(child: Text('Error: $error')),
+          error: (error, _) => Center(child: Text('Error: $error')),
           data: (child) {
             if (child == null) {
               return const Center(child: Text('Data anak tidak ditemukan'));
@@ -262,7 +262,11 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
                   opacity: _fadeAnim,
                   child: SlideTransition(
                     position: _slideAnim,
-                    child: _buildQuestionCard(q.question, "${q.domain}"),
+                    child: _buildQuestionCard(
+                      q.question,
+                      q.domain,
+                      q.imagePath,
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -326,7 +330,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
             duration: const Duration(milliseconds: 400),
             curve: Curves.easeOutCubic,
             builder:
-                (_, val, __) => LinearProgressIndicator(
+                (ctx, val, child) => LinearProgressIndicator(
                   value: val,
                   minHeight: 10,
                   backgroundColor: const Color(0xFFFFE8EC),
@@ -340,7 +344,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
     );
   }
 
-  Widget _buildQuestionCard(String question, String hint) {
+  Widget _buildQuestionCard(String question, String hint, String? imagePath) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -357,21 +361,18 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            height: 160,
-            decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(24),
-              ),
-            ),
-            child: Center(
-              child: Icon(
-                Icons.child_care_rounded,
-                size: 72,
-                color: AppColors.primary.withValues(alpha: 0.3),
-              ),
-            ),
+          // ── Area Gambar ──────────────────────────────────────────────
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: imagePath != null
+                ? Image.asset(
+                    imagePath,
+                    width: double.infinity,
+                    height: 200,
+                    fit: BoxFit.cover,
+                    errorBuilder: (ctx, err, stack) => _buildImagePlaceholder(),
+                  )
+                : _buildImagePlaceholder(),
           ),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -418,6 +419,21 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildImagePlaceholder() {
+    return Container(
+      width: double.infinity,
+      height: 200,
+      color: AppColors.surfaceAlt,
+      child: Center(
+        child: Icon(
+          Icons.child_care_rounded,
+          size: 72,
+          color: AppColors.primary.withValues(alpha: 0.3),
+        ),
       ),
     );
   }

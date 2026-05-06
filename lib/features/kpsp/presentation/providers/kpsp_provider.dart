@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/kpsp_engine.dart';
@@ -90,7 +91,7 @@ class KpspNotifier
   }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      print('❌ KPSP Submit - User tidak terautentikasi');
+      debugPrint('❌ KPSP Submit - User tidak terautentikasi');
       state = AsyncValue.error(
         NetworkException('User tidak terautentikasi'),
         StackTrace.current,
@@ -98,8 +99,8 @@ class KpspNotifier
       return false;
     }
 
-    print('🔵 KPSP Submit - Start for child: $arg, ageGroup: $ageGroup');
-    print('🔵 KPSP Submit - Answers: $answers');
+    debugPrint('🔵 KPSP Submit - Start for child: $arg, ageGroup: $ageGroup');
+    debugPrint('🔵 KPSP Submit - Answers: $answers');
 
     state = const AsyncValue.loading();
     try {
@@ -111,7 +112,7 @@ class KpspNotifier
         answers: answers,
       );
 
-      print(
+      debugPrint(
         '🔵 KPSP Submit - Result created: score=${result.score}, interpretation=${result.interpretation.label}',
       );
 
@@ -120,14 +121,14 @@ class KpspNotifier
           .read(kpspRepositoryProvider)
           .saveResult(parentUid: user.uid, result: result);
 
-      print('✅ KPSP Submit - Saved with ID: $savedId');
+      debugPrint('✅ KPSP Submit - Saved with ID: $savedId');
 
       // Reload hasil terbaru dari Firestore untuk memastikan data tersinkronisasi
       final saved = await ref
           .read(kpspRepositoryProvider)
           .getLatestResult(parentUid: user.uid, childId: arg);
 
-      print('✅ KPSP Submit - Reloaded result: ${saved?.id}');
+      debugPrint('✅ KPSP Submit - Reloaded result: ${saved?.id}');
 
       state = AsyncValue.data(saved);
 
@@ -135,15 +136,15 @@ class KpspNotifier
       ref.invalidate(kpspHistoryProvider(arg));
       ref.invalidate(kpspResultProvider(arg));
 
-      print('✅ KPSP Submit - Complete!');
+      debugPrint('✅ KPSP Submit - Complete!');
       return true;
     } on AppException catch (e) {
-      print('❌ KPSP Submit - AppException: $e');
+      debugPrint('❌ KPSP Submit - AppException: $e');
       state = AsyncValue.error(e, StackTrace.current);
       return false;
     } catch (e, stackTrace) {
-      print('❌ KPSP Submit - Error: $e');
-      print('❌ Stack trace: $stackTrace');
+      debugPrint('❌ KPSP Submit - Error: $e');
+      debugPrint('❌ Stack trace: $stackTrace');
       state = AsyncValue.error(
         NetworkException('Gagal menyimpan evaluasi KPSP: $e'),
         StackTrace.current,
