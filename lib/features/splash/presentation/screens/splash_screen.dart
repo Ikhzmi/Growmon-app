@@ -1,3 +1,4 @@
+
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -89,8 +90,10 @@ class _SplashScreenState extends State<SplashScreen>
       }
 
       if (!doc.exists) {
-        debugPrint('🔴 [Splash] User document does not exist');
-        if (mounted) context.go(Routes.dashboard);
+        debugPrint('🔴 [Splash] User document does not exist, logging out');
+        // User document deleted but still authenticated → logout and redirect
+        await FirebaseAuth.instance.signOut();
+        if (mounted) context.go(Routes.welcome);
         return;
       }
 
@@ -114,9 +117,10 @@ class _SplashScreenState extends State<SplashScreen>
     } catch (e, stackTrace) {
       debugPrint('🔴 [Splash] Error fetching role: $e');
       debugPrint('🔴 [Splash] StackTrace: $stackTrace');
-      // Fallback to parent dashboard on error
+      // On error, logout and redirect to welcome (safer than guessing role)
       if (mounted) {
-        context.go(Routes.dashboard);
+        await FirebaseAuth.instance.signOut();
+        context.go(Routes.welcome);
       }
     }
   }

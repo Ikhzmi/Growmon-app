@@ -26,6 +26,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final childrenAsync = ref.watch(childrenProvider);
     final selectedChildId = ref.watch(selectedChildProvider);
 
+    // Check if user data is null (document deleted) - logout and redirect
+    currentUserAsync.whenData((user) {
+      if (user == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          debugPrint('🔴 [Dashboard] User data is null, logging out');
+          await ref.read(authNotifierProvider.notifier).logout();
+          if (mounted) context.go(Routes.welcome);
+        });
+      }
+    });
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
