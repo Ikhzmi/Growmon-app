@@ -81,6 +81,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/kpsp/
     - assets/icons/
     - assets/illustrations/
     - assets/data.json
