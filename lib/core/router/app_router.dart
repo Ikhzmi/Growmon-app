@@ -9,6 +9,7 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/onboarding/presentation/screens/parent_form_screen.dart';
 import '../../features/onboarding/presentation/screens/child_form_screen.dart';
+import '../../features/onboarding/presentation/screens/edit_child_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/growth/presentation/screens/growth_input_screen.dart';
 import '../../features/growth/presentation/screens/growth_chart_screen.dart';
@@ -16,6 +17,8 @@ import '../../features/kpsp/presentation/screens/kpsp_screen.dart';
 import '../../features/result/presentation/screens/result_screen.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/edit_profile_screen.dart';
+import '../../features/developer/presentation/screens/dev_mode_screen.dart';
 
 /// Routes that don't require authentication
 const _publicRoutes = {
@@ -49,13 +52,13 @@ final appRouter = GoRouter(
   routes: [
     GoRoute(
       path: Routes.splash,
-      pageBuilder: (ctx, state) =>
-          _slideTransition(state, const SplashScreen()),
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const SplashScreen()),
     ),
     GoRoute(
       path: Routes.welcome,
-      pageBuilder: (ctx, state) =>
-          _slideTransition(state, const WelcomeScreen()),
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const WelcomeScreen()),
     ),
     GoRoute(
       path: Routes.login,
@@ -63,38 +66,38 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: Routes.register,
-      pageBuilder: (ctx, state) =>
-          _slideTransition(state, const RegisterScreen()),
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const RegisterScreen()),
     ),
     GoRoute(
       path: Routes.resetPassword,
-      pageBuilder: (ctx, state) =>
-          _slideTransition(state, const ResetPasswordScreen()),
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const ResetPasswordScreen()),
     ),
     GoRoute(
       path: Routes.parentForm,
-      pageBuilder: (ctx, state) =>
-          _slideTransition(state, const ParentFormScreen()),
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const ParentFormScreen()),
     ),
     GoRoute(
       path: Routes.childForm,
-      pageBuilder: (ctx, state) =>
-          _slideTransition(state, const ChildFormScreen()),
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const ChildFormScreen()),
     ),
     GoRoute(
       path: Routes.dashboard,
-      pageBuilder: (ctx, state) =>
-          _fadeTransition(state, const DashboardScreen()),
+      pageBuilder:
+          (ctx, state) => _fadeTransition(state, const DashboardScreen()),
     ),
     GoRoute(
       path: Routes.growthInput,
-      pageBuilder: (ctx, state) =>
-          _slideTransition(state, const GrowthInputScreen()),
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const GrowthInputScreen()),
     ),
     GoRoute(
       path: Routes.growthChart,
-      pageBuilder: (ctx, state) =>
-          _fadeTransition(state, const GrowthChartScreen()),
+      pageBuilder:
+          (ctx, state) => _fadeTransition(state, const GrowthChartScreen()),
     ),
     GoRoute(
       path: Routes.kpsp,
@@ -102,18 +105,35 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: Routes.result,
-      pageBuilder: (ctx, state) =>
-          _slideTransition(state, const ResultScreen()),
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const ResultScreen()),
     ),
     GoRoute(
       path: Routes.adminDashboard,
-      pageBuilder: (ctx, state) =>
-          _slideTransition(state, const AdminDashboardScreen()),
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const AdminDashboardScreen()),
     ),
     GoRoute(
       path: Routes.profile,
-      pageBuilder: (ctx, state) =>
-          _fadeTransition(state, const ProfileScreen()),
+      pageBuilder:
+          (ctx, state) => _fadeTransition(state, const ProfileScreen()),
+    ),
+    GoRoute(
+      path: Routes.devMode,
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const DevModeScreen()),
+    ),
+    GoRoute(
+      path: Routes.editProfile,
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const EditProfileScreen()),
+    ),
+    GoRoute(
+      path: '/edit-child/:childId',
+      pageBuilder: (ctx, state) {
+        final childId = state.pathParameters['childId'] ?? '';
+        return _slideTransition(state, EditChildScreen(childId: childId));
+      },
     ),
   ],
 );
@@ -130,7 +150,10 @@ CustomTransitionPage<void> _slideTransition(GoRouterState state, Widget child) {
         begin: const Offset(1, 0),
         end: Offset.zero,
       ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
-      final fadeAnim = CurvedAnimation(parent: animation, curve: Curves.easeOut);
+      final fadeAnim = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOut,
+      );
       return SlideTransition(
         position: offsetAnim,
         child: FadeTransition(opacity: fadeAnim, child: child),
@@ -151,9 +174,10 @@ CustomTransitionPage<void> _fadeTransition(GoRouterState state, Widget child) {
         parent: animation,
         curve: Curves.easeInOut,
       );
-      final scaleAnim = Tween<double>(begin: 0.96, end: 1.0).animate(
-        CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-      );
+      final scaleAnim = Tween<double>(
+        begin: 0.96,
+        end: 1.0,
+      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
       return FadeTransition(
         opacity: fadeAnim,
         child: ScaleTransition(scale: scaleAnim, child: child),

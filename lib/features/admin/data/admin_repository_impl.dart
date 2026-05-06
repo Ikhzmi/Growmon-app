@@ -26,15 +26,26 @@ class AdminRepositoryImpl implements AdminRepository {
     int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
     for (final e in entries) {
       switch (e.nutritionalStatus) {
-        case 'good': gb++;
-        case 'under': gk++;
-        case 'severe': gbr++;
-        case 'over' || 'obese' || 'risk': gl++;
-        default: bd++;
+        case 'good':
+          gb++;
+        case 'under':
+          gk++;
+        case 'severe':
+          gbr++;
+        case 'over' || 'obese' || 'risk':
+          gl++;
+        default:
+          bd++;
       }
     }
-    return AdminStats(total: entries.length, gizibaik: gb, gizikurang: gk,
-      giziburuk: gbr, gizilebih: gl, belumDiukur: bd);
+    return AdminStats(
+      total: entries.length,
+      gizibaik: gb,
+      gizikurang: gk,
+      giziburuk: gbr,
+      gizilebih: gl,
+      belumDiukur: bd,
+    );
   }
 
   // ─── Children Page ────────────────────────────────────────────
@@ -42,11 +53,16 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<({List<AdminChildEntry> entries, dynamic lastDoc, bool hasMore})>
   getChildrenPage({
-    dynamic lastDoc, String? searchQuery, String? statusFilter, String? cityFilter,
+    dynamic lastDoc,
+    String? searchQuery,
+    String? statusFilter,
+    String? cityFilter,
   }) async {
     try {
-      var query = _db.collectionGroup(FirestoreSchema.children)
-          .orderBy(FirestoreSchema.fName);
+      // Note: Collection group query without orderBy to avoid index requirement
+      // We'll sort in memory after fetching
+      var query = _db.collectionGroup(FirestoreSchema.children);
+
       if (lastDoc != null && lastDoc is DocumentSnapshot) {
         query = query.startAfterDocument(lastDoc);
       }
@@ -83,41 +99,68 @@ class AdminRepositoryImpl implements AdminRepository {
         final uid = d[FirestoreSchema.fParentUid] as String? ?? '';
         final pd = pc[uid];
 
-        String? ns; String? ki; DateTime? lm;
+        String? ns;
+        String? ki;
+        DateTime? lm;
         try {
-          final base = _db.collection(FirestoreSchema.users).doc(uid)
-              .collection(FirestoreSchema.children).doc(cid);
+          final base = _db
+              .collection(FirestoreSchema.users)
+              .doc(uid)
+              .collection(FirestoreSchema.children)
+              .doc(cid);
           final r = await Future.wait([
-            base.collection(FirestoreSchema.growthRecords)
-                .orderBy(FirestoreSchema.fMeasuredAt, descending: true).limit(1).get(),
-            base.collection(FirestoreSchema.kpspResults)
-                .orderBy(FirestoreSchema.fEvaluatedAt, descending: true).limit(1).get(),
+            base
+                .collection(FirestoreSchema.growthRecords)
+                .orderBy(FirestoreSchema.fMeasuredAt, descending: true)
+                .limit(1)
+                .get(),
+            base
+                .collection(FirestoreSchema.kpspResults)
+                .orderBy(FirestoreSchema.fEvaluatedAt, descending: true)
+                .limit(1)
+                .get(),
           ]);
           if (r[0].docs.isNotEmpty) {
             final g = r[0].docs.first.data();
             ns = g[FirestoreSchema.fNutritionalStatus] as String?;
-            lm = DateTime.tryParse(g[FirestoreSchema.fMeasuredAt] as String? ?? '');
+            lm = DateTime.tryParse(
+              g[FirestoreSchema.fMeasuredAt] as String? ?? '',
+            );
           }
           if (r[1].docs.isNotEmpty) {
-            ki = r[1].docs.first.data()[FirestoreSchema.fInterpretation] as String?;
+            ki =
+                r[1].docs.first.data()[FirestoreSchema.fInterpretation]
+                    as String?;
           }
         } catch (_) {}
 
-        entries.add(AdminChildEntry(
-          childId: cid,
-          childName: d[FirestoreSchema.fName] as String? ?? '-',
-          parentName: pd?[FirestoreSchema.fFullName] as String? ?? '-',
-          parentUid: uid,
-          ageMonths: _age(d[FirestoreSchema.fBirthDate] as String?),
-          gender: d[FirestoreSchema.fGender] as String? ?? 'L',
-          city: pd?[FirestoreSchema.fCity] as String?,
-          nutritionalStatus: ns, kpspInterpretation: ki, lastMeasuredAt: lm,
-        ));
+        entries.add(
+          AdminChildEntry(
+            childId: cid,
+            childName: d[FirestoreSchema.fName] as String? ?? '-',
+            parentName: pd?[FirestoreSchema.fFullName] as String? ?? '-',
+            parentUid: uid,
+            ageMonths: _age(d[FirestoreSchema.fBirthDate] as String?),
+            gender: d[FirestoreSchema.fGender] as String? ?? 'L',
+            city: pd?[FirestoreSchema.fCity] as String?,
+            nutritionalStatus: ns,
+            kpspInterpretation: ki,
+            lastMeasuredAt: lm,
+          ),
+        );
       }
 
       debugPrint('[Admin] built ${entries.length} entries');
-      final filtered = _filter(entries, searchQuery: searchQuery,
-          statusFilter: statusFilter, cityFilter: cityFilter);
+
+      // Sort by name in memory
+      entries.sort((a, b) => a.childName.compareTo(b.childName));
+
+      final filtered = _filter(
+        entries,
+        searchQuery: searchQuery,
+        statusFilter: statusFilter,
+        cityFilter: cityFilter,
+      );
 
       return (entries: filtered, lastDoc: docs.last, hasMore: hasMore);
     } on FirebaseException catch (e) {
@@ -138,7 +181,9 @@ class AdminRepositoryImpl implements AdminRepository {
         if (v != null && v.isNotEmpty) c.add(v);
       }
       return c.toList()..sort();
-    } catch (_) { return []; }
+    } catch (_) {
+      return [];
+    }
   }
 
   // ─── Export PDF ───────────────────────────────────────────────
@@ -147,61 +192,145 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<Uint8List> exportPdf(List<AdminChildEntry> data) async {
     final doc = pw.Document();
     final now = DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.now());
-    int gb=0, gk=0, gbr=0, gl=0, bd=0;
+    int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
     for (final e in data) {
       switch (e.nutritionalStatus) {
-        case 'good': gb++; case 'under': gk++; case 'severe': gbr++;
-        case 'over' || 'obese' || 'risk': gl++; default: bd++;
+        case 'good':
+          gb++;
+        case 'under':
+          gk++;
+        case 'severe':
+          gbr++;
+        case 'over' || 'obese' || 'risk':
+          gl++;
+        default:
+          bd++;
       }
     }
 
-    doc.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4.landscape, margin: const pw.EdgeInsets.all(28),
-      header: (ctx) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
-          pw.Text('LAPORAN DATA ANAK', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 16)),
-          pw.Text('Growmon — Pemantauan Tumbuh Kembang', style: const pw.TextStyle(fontSize: 10)),
-        ]),
-        pw.Divider(thickness: 2), pw.SizedBox(height: 4),
-        pw.Text('Dicetak: $now  |  Total: ${data.length} anak', style: const pw.TextStyle(fontSize: 9)),
-        pw.SizedBox(height: 8),
-      ]),
-      footer: (ctx) => pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
-        pw.Text('© 2026 Growmon', style: const pw.TextStyle(fontSize: 7)),
-        pw.Text('Hal. ${ctx.pageNumber}/${ctx.pagesCount}', style: const pw.TextStyle(fontSize: 7)),
-      ]),
-      build: (ctx) => [
-        pw.TableHelper.fromTextArray(
-          headers: ['No','Nama Anak','Nama Ibu','Kota/Kab','JK','Usia','Status Gizi','KPSP'],
-          data: data.asMap().entries.map((e) {
-            final c = e.value;
-            return ['${e.key+1}', c.childName, c.parentName, c.city ?? '-',
-              c.gender == 'L' ? 'L' : 'P', '${c.ageMonths}', c.nutritionLabel, c.kpspLabel];
-          }).toList(),
-          headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8, color: PdfColors.white),
-          headerDecoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFAD2B57)),
-          cellStyle: const pw.TextStyle(fontSize: 7),
-          cellAlignment: pw.Alignment.centerLeft,
-          border: pw.TableBorder.all(width: 0.5, color: PdfColors.grey400),
-        ),
-        pw.SizedBox(height: 16),
-        pw.Container(
-          padding: const pw.EdgeInsets.all(10),
-          decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfColors.grey400)),
-          child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceAround, children: [
-            _ps('Total','${data.length}'),_ps('Gizi Baik','$gb'),_ps('Gizi Kurang','$gk'),
-            _ps('Gizi Buruk','$gbr'),_ps('Gizi Lebih','$gl'),_ps('Belum Diukur','$bd'),
-          ]),
-        ),
-      ],
-    ));
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4.landscape,
+        margin: const pw.EdgeInsets.all(28),
+        header:
+            (ctx) => pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text(
+                      'LAPORAN DATA ANAK',
+                      style: pw.TextStyle(
+                        fontWeight: pw.FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    pw.Text(
+                      'Growmon — Pemantauan Tumbuh Kembang',
+                      style: const pw.TextStyle(fontSize: 10),
+                    ),
+                  ],
+                ),
+                pw.Divider(thickness: 2),
+                pw.SizedBox(height: 4),
+                pw.Text(
+                  'Dicetak: $now  |  Total: ${data.length} anak',
+                  style: const pw.TextStyle(fontSize: 9),
+                ),
+                pw.SizedBox(height: 8),
+              ],
+            ),
+        footer:
+            (ctx) => pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Text(
+                  '© 2026 Growmon',
+                  style: const pw.TextStyle(fontSize: 7),
+                ),
+                pw.Text(
+                  'Hal. ${ctx.pageNumber}/${ctx.pagesCount}',
+                  style: const pw.TextStyle(fontSize: 7),
+                ),
+              ],
+            ),
+        build:
+            (ctx) => [
+              pw.TableHelper.fromTextArray(
+                headers: [
+                  'No',
+                  'Nama Anak',
+                  'Nama Ibu',
+                  'Kota/Kab',
+                  'JK',
+                  'Usia',
+                  'Status Gizi',
+                  'KPSP',
+                ],
+                data:
+                    data.asMap().entries.map((e) {
+                      final c = e.value;
+                      return [
+                        '${e.key + 1}',
+                        c.childName,
+                        c.parentName,
+                        c.city ?? '-',
+                        c.gender == 'L' ? 'L' : 'P',
+                        '${c.ageMonths}',
+                        c.nutritionLabel,
+                        c.kpspLabel,
+                      ];
+                    }).toList(),
+                headerStyle: pw.TextStyle(
+                  fontWeight: pw.FontWeight.bold,
+                  fontSize: 8,
+                  color: PdfColors.white,
+                ),
+                headerDecoration: const pw.BoxDecoration(
+                  color: PdfColor.fromInt(0xFFAD2B57),
+                ),
+                cellStyle: const pw.TextStyle(fontSize: 7),
+                cellAlignment: pw.Alignment.centerLeft,
+                border: pw.TableBorder.all(
+                  width: 0.5,
+                  color: PdfColors.grey400,
+                ),
+              ),
+              pw.SizedBox(height: 16),
+              pw.Container(
+                padding: const pw.EdgeInsets.all(10),
+                decoration: pw.BoxDecoration(
+                  border: pw.Border.all(color: PdfColors.grey400),
+                ),
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
+                  children: [
+                    _ps('Total', '${data.length}'),
+                    _ps('Gizi Baik', '$gb'),
+                    _ps('Gizi Kurang', '$gk'),
+                    _ps('Gizi Buruk', '$gbr'),
+                    _ps('Gizi Lebih', '$gl'),
+                    _ps('Belum Diukur', '$bd'),
+                  ],
+                ),
+              ),
+            ],
+      ),
+    );
     return doc.save();
   }
 
-  pw.Widget _ps(String l, String v) => pw.Column(children: [
-    pw.Text(v, style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12)),
-    pw.SizedBox(height: 2), pw.Text(l, style: const pw.TextStyle(fontSize: 7)),
-  ]);
+  pw.Widget _ps(String l, String v) => pw.Column(
+    children: [
+      pw.Text(
+        v,
+        style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12),
+      ),
+      pw.SizedBox(height: 2),
+      pw.Text(l, style: const pw.TextStyle(fontSize: 7)),
+    ],
+  );
 
   // ─── Export Excel ─────────────────────────────────────────────
 
@@ -212,29 +341,56 @@ class AdminRepositoryImpl implements AdminRepository {
     excel.delete('Sheet1');
 
     sheet.appendRow([xl.TextCellValue('LAPORAN DATA ANAK — GROWMON')]);
-    sheet.appendRow([xl.TextCellValue('Dicetak: ${DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.now())}')]);
+    sheet.appendRow([
+      xl.TextCellValue(
+        'Dicetak: ${DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.now())}',
+      ),
+    ]);
     sheet.appendRow([]);
 
-    final h = ['No','Nama Anak','Nama Ibu','Kota/Kabupaten','Jenis Kelamin','Usia (bulan)','Status Gizi','Hasil KPSP'];
+    final h = [
+      'No',
+      'Nama Anak',
+      'Nama Ibu',
+      'Kota/Kabupaten',
+      'Jenis Kelamin',
+      'Usia (bulan)',
+      'Status Gizi',
+      'Hasil KPSP',
+    ];
     sheet.appendRow(h.map((x) => xl.TextCellValue(x)).toList());
 
     for (var i = 0; i < data.length; i++) {
       final c = data[i];
       sheet.appendRow([
-        xl.IntCellValue(i+1), xl.TextCellValue(c.childName), xl.TextCellValue(c.parentName),
-        xl.TextCellValue(c.city ?? '-'), xl.TextCellValue(c.gender == 'L' ? 'Laki-laki' : 'Perempuan'),
-        xl.IntCellValue(c.ageMonths), xl.TextCellValue(c.nutritionLabel), xl.TextCellValue(c.kpspLabel),
+        xl.IntCellValue(i + 1),
+        xl.TextCellValue(c.childName),
+        xl.TextCellValue(c.parentName),
+        xl.TextCellValue(c.city ?? '-'),
+        xl.TextCellValue(c.gender == 'L' ? 'Laki-laki' : 'Perempuan'),
+        xl.IntCellValue(c.ageMonths),
+        xl.TextCellValue(c.nutritionLabel),
+        xl.TextCellValue(c.kpspLabel),
       ]);
     }
 
-    int gb=0, gk=0, gbr=0, gl=0, bd=0;
+    int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
     for (final e in data) {
       switch (e.nutritionalStatus) {
-        case 'good': gb++; case 'under': gk++; case 'severe': gbr++;
-        case 'over' || 'obese' || 'risk': gl++; default: bd++;
+        case 'good':
+          gb++;
+        case 'under':
+          gk++;
+        case 'severe':
+          gbr++;
+        case 'over' || 'obese' || 'risk':
+          gl++;
+        default:
+          bd++;
       }
     }
-    sheet.appendRow([]); sheet.appendRow([xl.TextCellValue('RINGKASAN')]);
+    sheet.appendRow([]);
+    sheet.appendRow([xl.TextCellValue('RINGKASAN')]);
     sheet.appendRow([xl.TextCellValue('Total'), xl.IntCellValue(data.length)]);
     sheet.appendRow([xl.TextCellValue('Gizi Baik'), xl.IntCellValue(gb)]);
     sheet.appendRow([xl.TextCellValue('Gizi Kurang'), xl.IntCellValue(gk)]);
@@ -247,17 +403,31 @@ class AdminRepositoryImpl implements AdminRepository {
 
   // ─── Helpers ──────────────────────────────────────────────────
 
-  List<AdminChildEntry> _filter(List<AdminChildEntry> e, {
-    String? searchQuery, String? statusFilter, String? cityFilter}) {
+  List<AdminChildEntry> _filter(
+    List<AdminChildEntry> e, {
+    String? searchQuery,
+    String? statusFilter,
+    String? cityFilter,
+  }) {
     var r = e;
     if (searchQuery != null && searchQuery.isNotEmpty) {
       final q = searchQuery.toLowerCase();
-      r = r.where((x) => x.childName.toLowerCase().contains(q) ||
-          x.parentName.toLowerCase().contains(q)).toList();
+      r =
+          r
+              .where(
+                (x) =>
+                    x.childName.toLowerCase().contains(q) ||
+                    x.parentName.toLowerCase().contains(q),
+              )
+              .toList();
     }
-    if (statusFilter != null) r = r.where((x) => x.nutritionalStatus == statusFilter).toList();
+    if (statusFilter != null)
+      r = r.where((x) => x.nutritionalStatus == statusFilter).toList();
     if (cityFilter != null && cityFilter.isNotEmpty) {
-      r = r.where((x) => x.city?.toLowerCase() == cityFilter.toLowerCase()).toList();
+      r =
+          r
+              .where((x) => x.city?.toLowerCase() == cityFilter.toLowerCase())
+              .toList();
     }
     return r;
   }

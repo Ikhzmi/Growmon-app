@@ -13,13 +13,16 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/kpsp_engine.dart';
 import 'core/utils/zscore_calculator.dart';
+import 'core/utils/dev_time_manager.dart';
 
 Future<void> main() async {
   try {
     WidgetsFlutterBinding.ensureInitialized();
 
     // Firebase
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
 
     // Remote Config — fetch parameter RC (maintenance mode, versi minimum, feature flags)
     await RemoteConfigService.instance.initialize();
@@ -42,6 +45,9 @@ Future<void> main() async {
 
     // Notification service — FCM + local notifications
     await NotificationService.instance.initialize();
+
+    // Developer Time Manager — untuk testing dengan waktu custom
+    await DevTimeManager.instance.initialize();
 
     runApp(const ProviderScope(child: GrowmonApp()));
   } catch (e, stackTrace) {

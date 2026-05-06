@@ -6,6 +6,7 @@ import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/dev_time_manager.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart'
@@ -278,6 +279,48 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // ── Dev Mode Banner ─────────────────────────────────────────────
+            if (DevTimeManager.instance.isDevModeEnabled) ...[
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE3F2FD),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(color: const Color(0xFF1976D2)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.developer_mode_rounded,
+                      color: Color(0xFF1976D2),
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Developer Mode Aktif',
+                            style: AppTypography.labelMedium.copyWith(
+                              color: const Color(0xFF1976D2),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            'Tanggal: ${DevTimeManager.instance.displayDate} (${DevTimeManager.instance.timeOffsetDays > 0 ? '+' : ''}${DevTimeManager.instance.timeOffsetDays} hari)',
+                            style: AppTypography.labelSmall.copyWith(
+                              color: const Color(0xFF1976D2),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
             // ── Hero Card ───────────────────────────────────────────────────
             _buildHeroCard(child),
             const SizedBox(height: AppSpacing.xl),
@@ -344,7 +387,8 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen> {
 
     latestGrowthAsync.whenData((growth) {
       if (growth != null) {
-        final diff = DateTime.now().difference(growth.measuredAt);
+        final now = DevTimeManager.instance.now; // ✅ Gunakan DevTimeManager
+        final diff = now.difference(growth.measuredAt);
         if (diff.inDays == 0) {
           lastMeasured = 'Hari ini';
         } else if (diff.inDays == 1) {

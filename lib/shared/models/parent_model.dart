@@ -17,6 +17,8 @@ class ParentModel {
     this.province,
     this.role = 'parent',
     this.fcmToken,
+    this.photoUrl,
+    this.authProvider,
     this.createdAt,
     this.updatedAt,
   });
@@ -34,6 +36,8 @@ class ParentModel {
   final String? province;
   final String role;
   final String? fcmToken;
+  final String? photoUrl;
+  final String? authProvider;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -55,6 +59,8 @@ class ParentModel {
       province: data[FirestoreSchema.fProvince] as String?,
       role: data[FirestoreSchema.fRole] as String? ?? 'parent',
       fcmToken: data[FirestoreSchema.fFcmToken] as String?,
+      photoUrl: data[FirestoreSchema.fPhotoUrl] as String?,
+      authProvider: data[FirestoreSchema.fAuthProvider] as String?,
       createdAt: (data[FirestoreSchema.fCreatedAt] as Timestamp?)?.toDate(),
       updatedAt: (data[FirestoreSchema.fUpdatedAt] as Timestamp?)?.toDate(),
     );
@@ -75,6 +81,8 @@ class ParentModel {
       province: data[FirestoreSchema.fProvince] as String?,
       role: data[FirestoreSchema.fRole] as String? ?? 'parent',
       fcmToken: data[FirestoreSchema.fFcmToken] as String?,
+      photoUrl: data[FirestoreSchema.fPhotoUrl] as String?,
+      authProvider: data[FirestoreSchema.fAuthProvider] as String?,
     );
   }
 
@@ -84,20 +92,22 @@ class ParentModel {
   // ─── Serialisasi ─────────────────────────────────────────────────────────
 
   Map<String, dynamic> toMap() => {
-        FirestoreSchema.fUid: uid,
-        FirestoreSchema.fFullName: fullName,
-        FirestoreSchema.fPhone: phone,
-        if (age != null) FirestoreSchema.fAge: age,
-        if (ethnicity != null) FirestoreSchema.fEthnicity: ethnicity,
-        if (education != null) FirestoreSchema.fEducation: education,
-        if (occupation != null) FirestoreSchema.fOccupation: occupation,
-        if (incomeRange != null) FirestoreSchema.fIncomeRange: incomeRange,
-        if (address != null) FirestoreSchema.fAddress: address,
-        if (city != null) FirestoreSchema.fCity: city,
-        if (province != null) FirestoreSchema.fProvince: province,
-        FirestoreSchema.fRole: role,
-        if (fcmToken != null) FirestoreSchema.fFcmToken: fcmToken,
-      };
+    FirestoreSchema.fUid: uid,
+    FirestoreSchema.fFullName: fullName,
+    FirestoreSchema.fPhone: phone,
+    if (age != null) FirestoreSchema.fAge: age,
+    if (ethnicity != null) FirestoreSchema.fEthnicity: ethnicity,
+    if (education != null) FirestoreSchema.fEducation: education,
+    if (occupation != null) FirestoreSchema.fOccupation: occupation,
+    if (incomeRange != null) FirestoreSchema.fIncomeRange: incomeRange,
+    if (address != null) FirestoreSchema.fAddress: address,
+    if (city != null) FirestoreSchema.fCity: city,
+    if (province != null) FirestoreSchema.fProvince: province,
+    FirestoreSchema.fRole: role,
+    if (fcmToken != null) FirestoreSchema.fFcmToken: fcmToken,
+    if (photoUrl != null) FirestoreSchema.fPhotoUrl: photoUrl,
+    if (authProvider != null) FirestoreSchema.fAuthProvider: authProvider,
+  };
 
   /// Gunakan [toMap] untuk kode baru.
   Map<String, dynamic> toJson() => toMap();
@@ -121,6 +131,8 @@ class ParentModel {
     String? city,
     String? province,
     String? fcmToken,
+    String? photoUrl,
+    String? authProvider,
   }) {
     return ParentModel(
       uid: uid,
@@ -136,6 +148,8 @@ class ParentModel {
       province: province ?? this.province,
       role: role,
       fcmToken: fcmToken ?? this.fcmToken,
+      photoUrl: photoUrl ?? this.photoUrl,
+      authProvider: authProvider ?? this.authProvider,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );

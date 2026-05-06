@@ -41,7 +41,8 @@ class GrowmonStimulasiEntry {
 
 /// Panduan gizi berdasarkan status gizi (BB/U Z-Score)
 class GrowmonStatusGiziGuide {
-  final String statusKey; // 'gizi_baik' | 'gizi_kurang' | 'gizi_buruk' | 'risiko_gizi_lebih'
+  final String
+  statusKey; // 'gizi_baik' | 'gizi_kurang' | 'gizi_buruk' | 'risiko_gizi_lebih'
   final String label;
   final String zScoreRef;
   final List<String> panduanMakan;
@@ -68,8 +69,7 @@ class GrowmonDataEngine {
   GrowmonDataEngine._();
 
   static GrowmonDataEngine? _instance;
-  static GrowmonDataEngine get instance =>
-      _instance ??= GrowmonDataEngine._();
+  static GrowmonDataEngine get instance => _instance ??= GrowmonDataEngine._();
 
   bool _initialized = false;
 
@@ -80,6 +80,9 @@ class GrowmonDataEngine {
   // KPSP intervention teks
   Map<String, List<String>> _kpspIntervensi = {};
 
+  // Raw data from data.json for WHO reference access
+  Map<String, dynamic> _rawData = {};
+
   /// Load growmondata.json dari assets
   Future<void> initialize() async {
     if (_initialized) return;
@@ -87,6 +90,14 @@ class GrowmonDataEngine {
     final json = jsonDecode(raw) as Map<String, dynamic>;
     _parse(json);
     _initialized = true;
+
+    // Load WHO data from data.json
+    try {
+      final whoRaw = await rootBundle.loadString('assets/data.json');
+      _rawData = jsonDecode(whoRaw) as Map<String, dynamic>;
+    } catch (e) {
+      // Silently fail if data.json not available
+    }
   }
 
   void _parse(Map<String, dynamic> json) {
@@ -127,16 +138,19 @@ class GrowmonDataEngine {
       if (takaran != null) tips.add('Takaran per sajian: $takaran.');
       if (frekuensi != null) tips.add('Frekuensi makan: $frekuensi.');
 
-      _giziEntries.add(GrowmonNutritionEntry(
-        kelompokUsia: m['kelompok_usia'] as String? ?? '',
-        usiaMin: (m['usia_bulan_min'] as num?)?.toInt() ?? 0,
-        usiaMax: (m['usia_bulan_max'] as num?)?.toInt() ?? 0,
-        label: m['label'] as String? ?? '',
-        tips: tips.isEmpty
-            ? ['Berikan makanan bergizi sesuai usia anak.']
-            : tips,
-        sumber: m['sumber'] as String?,
-      ));
+      _giziEntries.add(
+        GrowmonNutritionEntry(
+          kelompokUsia: m['kelompok_usia'] as String? ?? '',
+          usiaMin: (m['usia_bulan_min'] as num?)?.toInt() ?? 0,
+          usiaMax: (m['usia_bulan_max'] as num?)?.toInt() ?? 0,
+          label: m['label'] as String? ?? '',
+          tips:
+              tips.isEmpty
+                  ? ['Berikan makanan bergizi sesuai usia anak.']
+                  : tips,
+          sumber: m['sumber'] as String?,
+        ),
+      );
     }
 
     // ── Rekomendasi Stimulasi ─────────────────────────────────────
@@ -154,24 +168,25 @@ class GrowmonDataEngine {
           // Jadikan informasi singkat
           final ms = (m[key] as List).cast<String>();
           if (ms.isNotEmpty) {
-            stimulasi.add(
-              'Milestone: ${ms.take(3).join('; ')}.',
-            );
+            stimulasi.add('Milestone: ${ms.take(3).join('; ')}.');
           }
           break; // Hanya ambil satu set milestones pertama
         }
       }
 
-      _stimulasiEntries.add(GrowmonStimulasiEntry(
-        kelompokUsia: m['kelompok_usia'] as String? ?? '',
-        usiaMin: (m['usia_bulan_min'] as num?)?.toInt() ?? 0,
-        usiaMax: (m['usia_bulan_max'] as num?)?.toInt() ?? 0,
-        label: m['label'] as String? ?? '',
-        stimulasi: stimulasi.isEmpty
-            ? ['Stimulasi anak sesuai usianya.']
-            : stimulasi,
-        sumber: m['sumber'] as String?,
-      ));
+      _stimulasiEntries.add(
+        GrowmonStimulasiEntry(
+          kelompokUsia: m['kelompok_usia'] as String? ?? '',
+          usiaMin: (m['usia_bulan_min'] as num?)?.toInt() ?? 0,
+          usiaMax: (m['usia_bulan_max'] as num?)?.toInt() ?? 0,
+          label: m['label'] as String? ?? '',
+          stimulasi:
+              stimulasi.isEmpty
+                  ? ['Stimulasi anak sesuai usianya.']
+                  : stimulasi,
+          sumber: m['sumber'] as String?,
+        ),
+      );
     }
 
     // ── Rekomendasi Gizi Berdasar Status ──────────────────────────
@@ -180,11 +195,12 @@ class GrowmonDataEngine {
     statusMap.forEach((key, val) {
       final m = val as Map<String, dynamic>;
       final panduan = m['panduan_makan'];
-      final panduanList = panduan is List
-          ? panduan.cast<String>()
-          : panduan is String
-          ? [panduan]
-          : <String>[];
+      final panduanList =
+          panduan is List
+              ? panduan.cast<String>()
+              : panduan is String
+              ? [panduan]
+              : <String>[];
 
       _statusGuides[key] = GrowmonStatusGiziGuide(
         statusKey: key,
@@ -197,8 +213,7 @@ class GrowmonDataEngine {
     });
 
     // ── KPSP Intervensi ───────────────────────────────────────────
-    final kpspMap =
-        json['interpretasi_kpsp'] as Map<String, dynamic>? ?? {};
+    final kpspMap = json['interpretasi_kpsp'] as Map<String, dynamic>? ?? {};
     kpspMap.forEach((key, val) {
       final m = val as Map<String, dynamic>;
       final intervensi = m['intervensi'];
@@ -263,4 +278,7 @@ class GrowmonDataEngine {
   }
 
   bool get isInitialized => _initialized;
+
+  /// Access to raw WHO data for chart reference lines
+  Map<String, dynamic> get rawData => _rawData;
 }

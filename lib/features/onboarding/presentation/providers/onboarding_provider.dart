@@ -56,6 +56,14 @@ class OnboardingNotifier extends StateNotifier<AsyncValue<void>> {
     }
   }
 
+  /// Simpan profil parent (untuk edit profile)
+  Future<bool> saveParentProfile(
+    ParentModel profile, {
+    required int step,
+  }) async {
+    return saveStep(profile, step: step);
+  }
+
   String get uid => _uid;
 }
 
@@ -109,6 +117,15 @@ class ChildNotifier extends StateNotifier<AsyncValue<void>> {
     } on AppException catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
       return false;
+    }
+  }
+
+  /// Get child detail
+  Future<ChildModel?> getChild(String parentUid, String childId) async {
+    try {
+      return await _repo.getChild(parentUid, childId);
+    } catch (e) {
+      return null;
     }
   }
 }

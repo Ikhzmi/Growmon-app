@@ -7,6 +7,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
+import '../../../../shared/widgets/app_footer.dart';
 import '../providers/auth_provider.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -38,7 +39,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
 
-    // Register via provider
     final success = await ref
         .read(authNotifierProvider.notifier)
         .register(
@@ -51,15 +51,41 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!mounted) return;
 
     if (success) {
-      // Navigate to parent form
       context.go(Routes.parentForm);
     } else {
-      // Show error from provider
       final error = ref.read(authNotifierProvider);
       final errorMsg =
           error.hasError
               ? error.error.toString().replaceAll('Exception: ', '')
               : 'Registrasi gagal. Silakan coba lagi.';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMsg),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _registerWithGoogle() async {
+    final success =
+        await ref.read(authNotifierProvider.notifier).signInWithGoogle();
+
+    if (!mounted) return;
+
+    if (success) {
+      context.go(Routes.dashboard);
+    } else {
+      final error = ref.read(authNotifierProvider);
+      final errorMsg =
+          error.hasError
+              ? error.error.toString().replaceAll('Exception: ', '')
+              : 'Daftar dengan Google gagal. Silakan coba lagi.';
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -126,7 +152,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
                     child: Row(
                       children: [
-                        _BackButton(),
+                        GestureDetector(
+                          onTap: () {
+                            if (context.canPop()) {
+                              context.pop();
+                            } else {
+                              context.go(Routes.welcome);
+                            }
+                          },
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: AppShadows.card,
+                            ),
+                            child: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 16,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
                         const Spacer(),
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -236,9 +284,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             keyboardType: TextInputType.name,
                             textInputAction: TextInputAction.next,
                             validator: (v) {
-                              if (v == null || v.isEmpty) {
+                              if (v == null || v.isEmpty)
                                 return 'Nama wajib diisi';
-                              }
                               return null;
                             },
                           ),
@@ -252,12 +299,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
                             validator: (v) {
-                              if (v == null || v.isEmpty) {
+                              if (v == null || v.isEmpty)
                                 return 'Email wajib diisi';
-                              }
-                              if (!v.contains('@')) {
+                              if (!v.contains('@'))
                                 return 'Format email tidak valid';
-                              }
                               return null;
                             },
                           ),
@@ -271,12 +316,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             keyboardType: TextInputType.phone,
                             textInputAction: TextInputAction.next,
                             validator: (v) {
-                              if (v == null || v.isEmpty) {
+                              if (v == null || v.isEmpty)
                                 return 'No. HP wajib diisi';
-                              }
-                              if (v.length < 10) {
-                                return 'Nomor terlalu pendek';
-                              }
+                              if (v.length < 10) return 'Nomor terlalu pendek';
                               return null;
                             },
                           ),
@@ -353,6 +395,81 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                   const SizedBox(height: 20),
 
+                  // Divider
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: Divider(color: AppColors.divider),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                          ),
+                          child: Text(
+                            'Atau daftar dengan',
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.textHint,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                        const Expanded(
+                          child: Divider(color: AppColors.divider),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Social Login with padding
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: Builder(
+                      builder: (context) {
+                        final authState = ref.watch(authNotifierProvider);
+                        final isLoading = authState.isLoading;
+                        return SizedBox(
+                          width: double.infinity,
+                          child: GestureDetector(
+                            onTap: isLoading ? () {} : _registerWithGoogle,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.md,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.xl,
+                                ),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(
+                                    Icons.g_mobiledata_rounded,
+                                    size: 24,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Text(
+                                    'Daftar dengan Google',
+                                    style: AppTypography.labelMedium.copyWith(
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
                   // Login link
                   GestureDetector(
                     onTap: () => context.go(Routes.login),
@@ -366,7 +483,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           const TextSpan(text: 'Sudah punya akun?  '),
                           TextSpan(
                             text: 'Masuk',
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
                             ),
@@ -375,7 +492,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: AppSpacing.xxxl),
+
+                  // Footer
+                  const AppFooter(),
                 ],
               ),
             ),
@@ -384,25 +504,4 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ),
     );
   }
-}
-
-class _BackButton extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: () => context.pop(),
-    child: Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: AppShadows.card,
-      ),
-      child: const Icon(
-        Icons.arrow_back_ios_new_rounded,
-        size: 16,
-        color: AppColors.textPrimary,
-      ),
-    ),
-  );
 }

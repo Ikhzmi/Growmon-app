@@ -145,6 +145,96 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
       state = AsyncValue.error(e, StackTrace.current);
     }
   }
+
+  /// Delete account - hapus semua data user dan anak
+  Future<void> deleteAccount() async {
+    state = const AsyncValue.loading();
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) throw AuthException('User tidak ditemukan');
+
+      final uid = user.uid;
+      final db = FirebaseFirestore.instance;
+
+      // 1. Hapus semua data anak
+      final childrenSnapshot =
+          await db
+              .collection(AppConstants.colUsers)
+              .doc(uid)
+              .collection(AppConstants.colChildren)
+              .get();
+
+      for (final childDoc in childrenSnapshot.docs) {
+        // Hapus growth records
+        final growthSnapshot =
+            await childDoc.reference.collection('growth_records').get();
+        for (final growthDoc in growthSnapshot.docs) {
+          await growthDoc.reference.delete();
+        }
+
+        // Hapus KPSP results
+        final kpspSnapshot =
+            await childDoc.reference.collection('kpsp_results').get();
+        for (final kpspDoc in kpspSnapshot.docs) {
+          await kpspDoc.reference.delete();
+        }
+
+        // Hapus child document
+        await childDoc.reference.delete();
+      }
+
+      // 2. Hapus user document
+      await db.collection(AppConstants.colUsers).doc(uid).delete();
+
+      // 3. Hapus Firebase Auth account
+      await user.delete();
+
+      state = const AsyncValue.data(null);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        state = AsyncValue.error(
+          AuthException(
+            'Untuk keamanan, silakan login ulang sebelum menghapus akun',
+          ),
+          StackTrace.current,
+        );
+      } else {
+        state = AsyncValue.error(
+          AuthException('Gagal menghapus akun: ${e.message}'),
+          StackTrace.current,
+        );
+      }
+      rethrow;
+    } on AppException catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
+      rethrow;
+    } catch (e) {
+      state = AsyncValue.error(
+        AuthException('Gagal menghapus akun'),
+        StackTrace.current,
+      );
+      rethrow;
+    }
+  }
+
+  /// Sign in dengan Google
+  Future<bool> signInWithGoogle() async {
+    state = const AsyncValue.loading();
+    try {
+      final user = await _repo.signInWithGoogle();
+      state = const AsyncValue.data(null);
+      return user != null;
+    } on AppException catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
+      return false;
+    } catch (e) {
+      state = AsyncValue.error(
+        AuthException('Google Sign In gagal'),
+        StackTrace.current,
+      );
+      return false;
+    }
+  }
 }
 
 final authNotifierProvider =

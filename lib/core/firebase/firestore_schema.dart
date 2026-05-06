@@ -25,6 +25,7 @@ class FirestoreSchema {
   static const String fProvince = 'province';
   static const String fRole = 'role';
   static const String fFcmToken = 'fcm_token';
+  static const String fAuthProvider = 'auth_provider';
   static const String fCreatedAt = 'created_at';
   static const String fUpdatedAt = 'updated_at';
 

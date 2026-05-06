@@ -58,7 +58,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         shadowColor: const Color(0x1AF06292),
         surfaceTintColor: Colors.white,
         leading: IconButton(
-          onPressed: () => context.pop(),
+          onPressed: () => context.go(Routes.dashboard),
           icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
         ),
         title: Text(
@@ -443,180 +443,181 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Nutrisi card
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                decoration: BoxDecoration(
-                  color: AppColors.accentContainer,
-                  borderRadius: BorderRadius.circular(AppRadius.xl),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Stack(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'STATUS NUTRISI',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.textSecondary,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          nutritionStatusLabel,
-                          style: AppTypography.headlineSmall.copyWith(
-                            color: nutritionStatusColor,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _MetricMini(
-                                label: 'Berat Badan',
-                                value:
-                                    growth != null
-                                        ? '${growth.weightKg} kg'
-                                        : '—',
-                              ),
+            children: [
+              // Nutrisi card
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: AppColors.accentContainer,
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Stack(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'STATUS NUTRISI',
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.textSecondary,
+                              letterSpacing: 0.5,
                             ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: _MetricMini(
-                                label: 'Tinggi Badan',
-                                value:
-                                    growth != null
-                                        ? '${growth.heightCm} cm'
-                                        : '—',
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Positioned(
-                      right: -8,
-                      bottom: -8,
-                      child: Opacity(
-                        opacity: 0.1,
-                        child: const Icon(
-                          Icons.restaurant_rounded,
-                          size: 64,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-
-            // KPSP card
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(AppRadius.xl),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Stack(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'PERKEMBANGAN',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.textSecondary,
-                            letterSpacing: 0.5,
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          kpspLabel,
-                          style: AppTypography.headlineSmall.copyWith(
-                            color: kpspColor,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Row(
-                          children: [
-                            SizedBox(
-                              width: 52,
-                              height: 52,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  CustomPaint(
-                                    size: const Size(52, 52),
-                                    painter: _CircularProgressPainter(
-                                      progress:
-                                          kpspScore != null
-                                              ? kpspScore / 10.0
-                                              : 0.0,
-                                      color: kpspColor,
-                                    ),
-                                  ),
-                                  Text(
-                                    kpspScore != null ? '$kpspScore/10' : '-',
-                                    style: AppTypography.labelSmall.copyWith(
-                                      color: AppColors.textPrimary,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          const SizedBox(height: 4),
+                          Text(
+                            nutritionStatusLabel,
+                            style: AppTypography.headlineSmall.copyWith(
+                              color: nutritionStatusColor,
+                              fontWeight: FontWeight.w700,
                             ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: Text(
-                                kpsp == null
-                                    ? 'Belum ada evaluasi KPSP'
-                                    : kpsp.interpretation.code == 'appropriate'
-                                    ? 'Anak berkembang sesuai usianya.'
-                                    : kpsp.interpretation.code == 'doubtful'
-                                    ? 'Perlu stimulasi lebih intensif.'
-                                    : 'Segera konsultasi ke dokter.',
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.textSecondary,
-                                  height: 1.4,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _MetricMini(
+                                  label: 'Berat Badan',
+                                  value:
+                                      growth != null
+                                          ? '${growth.weightKg} kg'
+                                          : '—',
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Positioned(
-                      right: -8,
-                      bottom: -8,
-                      child: Opacity(
-                        opacity: 0.1,
-                        child: const Icon(
-                          Icons.psychology_rounded,
-                          size: 64,
-                          color: AppColors.primary,
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: _MetricMini(
+                                  label: 'Tinggi Badan',
+                                  value:
+                                      growth != null
+                                          ? '${growth.heightCm} cm'
+                                          : '—',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      Positioned(
+                        right: -8,
+                        bottom: -8,
+                        child: Opacity(
+                          opacity: 0.1,
+                          child: const Icon(
+                            Icons.restaurant_rounded,
+                            size: 64,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+              const SizedBox(width: AppSpacing.md),
+
+              // KPSP card
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceAlt,
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Stack(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'PERKEMBANGAN',
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.textSecondary,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            kpspLabel,
+                            style: AppTypography.headlineSmall.copyWith(
+                              color: kpspColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Row(
+                            children: [
+                              SizedBox(
+                                width: 52,
+                                height: 52,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    CustomPaint(
+                                      size: const Size(52, 52),
+                                      painter: _CircularProgressPainter(
+                                        progress:
+                                            kpspScore != null
+                                                ? kpspScore / 10.0
+                                                : 0.0,
+                                        color: kpspColor,
+                                      ),
+                                    ),
+                                    Text(
+                                      kpspScore != null ? '$kpspScore/10' : '-',
+                                      style: AppTypography.labelSmall.copyWith(
+                                        color: AppColors.textPrimary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  kpsp == null
+                                      ? 'Belum ada evaluasi KPSP'
+                                      : kpsp.interpretation.code ==
+                                          'appropriate'
+                                      ? 'Anak berkembang sesuai usianya.'
+                                      : kpsp.interpretation.code == 'doubtful'
+                                      ? 'Perlu stimulasi lebih intensif.'
+                                      : 'Segera konsultasi ke dokter.',
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.textSecondary,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      Positioned(
+                        right: -8,
+                        bottom: -8,
+                        child: Opacity(
+                          opacity: 0.1,
+                          child: const Icon(
+                            Icons.psychology_rounded,
+                            size: 64,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

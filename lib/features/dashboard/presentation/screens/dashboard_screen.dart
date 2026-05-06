@@ -418,7 +418,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           ),
           GestureDetector(
-            onTap: () => context.push(Routes.childForm),
+            onTap: () => context.push(Routes.editChildWithId(child.id)),
             child: Container(
               width: 36,
               height: 36,

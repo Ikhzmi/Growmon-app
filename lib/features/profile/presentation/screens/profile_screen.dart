@@ -99,9 +99,13 @@ class ProfileScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildProfileHeader(user.fullName),
+                  _buildProfileHeader(user.fullName, user.photoUrl),
                   const SizedBox(height: AppSpacing.xl),
-                  _buildInfoPribadi(fullName: user.fullName, phone: user.phone),
+                  _buildInfoPribadi(
+                    context,
+                    fullName: user.fullName,
+                    phone: user.phone,
+                  ),
                   const SizedBox(height: AppSpacing.xl),
                   _buildSosialEkonomi(
                     education: user.education,
@@ -124,7 +128,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   // ── Profile Header ────────────────────────────────────────────────────────────
-  Widget _buildProfileHeader(String fullName) {
+  Widget _buildProfileHeader(String fullName, String? photoUrl) {
     return Column(
       children: [
         Center(
@@ -145,14 +149,31 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                child: const CircleAvatar(
-                  backgroundColor: AppColors.primaryContainer,
-                  child: Icon(
-                    Icons.person_rounded,
-                    color: AppColors.primary,
-                    size: 52,
-                  ),
-                ),
+                child:
+                    photoUrl != null && photoUrl.isNotEmpty
+                        ? ClipOval(
+                          child: Image.network(
+                            photoUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder:
+                                (_, __, ___) => const CircleAvatar(
+                                  backgroundColor: AppColors.primaryContainer,
+                                  child: Icon(
+                                    Icons.person_rounded,
+                                    color: AppColors.primary,
+                                    size: 52,
+                                  ),
+                                ),
+                          ),
+                        )
+                        : const CircleAvatar(
+                          backgroundColor: AppColors.primaryContainer,
+                          child: Icon(
+                            Icons.person_rounded,
+                            color: AppColors.primary,
+                            size: 52,
+                          ),
+                        ),
               ),
             ],
           ),
@@ -204,11 +225,26 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   // ── Info Pribadi ──────────────────────────────────────────────────────────────
-  Widget _buildInfoPribadi({required String fullName, required String phone}) {
+  Widget _buildInfoPribadi(
+    BuildContext context, {
+    required String fullName,
+    required String phone,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle(Icons.person_outline_rounded, 'Informasi Pribadi'),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _sectionTitle(Icons.person_outline_rounded, 'Informasi Pribadi'),
+            TextButton.icon(
+              onPressed: () => context.push(Routes.editProfile),
+              icon: const Icon(Icons.edit_outlined, size: 16),
+              label: const Text('Edit'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+            ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.md),
         Container(
           decoration: BoxDecoration(
@@ -457,7 +493,38 @@ class ProfileScreen extends ConsumerWidget {
                 indent: 16,
                 endIndent: 16,
               ),
-              // Keluar
+              // Developer Mode
+              _settingRow(
+                icon: Icons.developer_mode_rounded,
+                iconBg: const Color(0xFFE3F2FD),
+                iconColor: const Color(0xFF1976D2),
+                label: 'Developer Mode',
+                labelColor: AppColors.textPrimary,
+                onTap: () => context.push(Routes.devMode),
+              ),
+              const Divider(
+                height: 1,
+                color: AppColors.divider,
+                indent: 16,
+                endIndent: 16,
+              ),
+              // Hapus Akun
+              _settingRow(
+                icon: Icons.delete_forever_rounded,
+                iconBg: const Color(0xFFFFEBEE),
+                iconColor: const Color(0xFFC62828),
+                label: 'Hapus Akun',
+                labelColor: const Color(0xFFC62828),
+                labelBold: true,
+                onTap: () => _showDeleteAccountDialog(context, ref),
+              ),
+              const Divider(
+                height: 1,
+                color: AppColors.divider,
+                indent: 16,
+                endIndent: 16,
+              ),
+              // Keluar (Paling Bawah)
               _settingRow(
                 icon: Icons.logout_rounded,
                 iconBg: const Color(0xFFFFDAD6),
@@ -540,37 +607,167 @@ class ProfileScreen extends ConsumerWidget {
                 color: AppColors.textSecondary,
               ),
             ),
+            actionsAlignment: MainAxisAlignment.center,
+            actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  'Batal',
-                  style: AppTypography.labelLarge.copyWith(
-                    color: AppColors.textSecondary,
+              // Batal button
+              SizedBox(
+                width: 100,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                  ),
+                  child: Text(
+                    'Batal',
+                    style: AppTypography.labelLarge.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ),
-              ElevatedButton(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  // ✅ Panggil auth notifier untuk logout yang benar
-                  await ref.read(authNotifierProvider.notifier).logout();
-                  if (context.mounted) {
-                    context.go(Routes.login);
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.error,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.full),
+              const SizedBox(width: 12),
+              // Keluar button
+              SizedBox(
+                width: 100,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    Navigator.pop(context);
+                    // ✅ Panggil auth notifier untuk logout yang benar
+                    await ref.read(authNotifierProvider.notifier).logout();
+                    if (context.mounted) {
+                      context.go(Routes.login);
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.error,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                  ),
+                  child: Text(
+                    'Keluar',
+                    style: AppTypography.labelLarge.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-                child: Text(
-                  'Keluar',
-                  style: AppTypography.labelLarge.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
+              ),
+            ],
+          ),
+    );
+  }
+
+  void _showDeleteAccountDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder:
+          (_) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.xl),
+            ),
+            title: Row(
+              children: [
+                const Icon(Icons.warning_rounded, color: Color(0xFFC62828)),
+                const SizedBox(width: 8),
+                Text(
+                  'Hapus Akun?',
+                  style: AppTypography.headlineMedium.copyWith(
+                    color: const Color(0xFFC62828),
+                  ),
+                ),
+              ],
+            ),
+            content: Text(
+              'Semua data Anda termasuk data anak, riwayat pertumbuhan, dan hasil KPSP akan dihapus permanen. Tindakan ini tidak dapat dibatalkan!',
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            actionsAlignment: MainAxisAlignment.center,
+            actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+            actions: [
+              // Batal button
+              SizedBox(
+                width: 100,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                  ),
+                  child: Text(
+                    'Batal',
+                    style: AppTypography.labelLarge.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              // Hapus Akun button
+              SizedBox(
+                width: 120,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    Navigator.pop(context);
+                    // Show loading
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder:
+                          (_) =>
+                              const Center(child: CircularProgressIndicator()),
+                    );
+
+                    try {
+                      await ref
+                          .read(authNotifierProvider.notifier)
+                          .deleteAccount();
+                      if (context.mounted) {
+                        Navigator.pop(context); // Close loading
+                        context.go(Routes.welcome);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Akun berhasil dihapus'),
+                            backgroundColor: AppColors.success,
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        Navigator.pop(context); // Close loading
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Gagal menghapus akun: $e'),
+                            backgroundColor: AppColors.error,
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFC62828),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                  ),
+                  child: Text(
+                    'Hapus Akun',
+                    style: AppTypography.labelLarge.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),

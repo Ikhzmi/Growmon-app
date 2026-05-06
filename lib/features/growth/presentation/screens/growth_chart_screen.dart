@@ -49,64 +49,64 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
         }
       },
       child: Scaffold(
-      backgroundColor: AppColors.background,
-      // ── AppBar ─────────────────────────────────────────────────────────────
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        shadowColor: const Color(0x1AF06292),
-        surfaceTintColor: Colors.white,
-        automaticallyImplyLeading: false,
-        title: Text(
-          'Grafik Pertumbuhan',
-          style: AppTypography.headlineMedium.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(
-              Icons.filter_list_rounded,
+        backgroundColor: AppColors.background,
+        // ── AppBar ─────────────────────────────────────────────────────────────
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          scrolledUnderElevation: 1,
+          shadowColor: const Color(0x1AF06292),
+          surfaceTintColor: Colors.white,
+          automaticallyImplyLeading: false,
+          title: Text(
+            'Grafik Pertumbuhan',
+            style: AppTypography.headlineMedium.copyWith(
               color: AppColors.primary,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: const Color(0xFFFCE4EC)),
+          actions: [
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(
+                Icons.filter_list_rounded,
+                color: AppColors.primary,
+              ),
+            ),
+          ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(height: 1, color: const Color(0xFFFCE4EC)),
+          ),
         ),
+
+        body: childDetailAsync.when(
+          loading: () => _buildLoadingSkeleton(),
+          error: (error, stack) => _buildError(context, error.toString()),
+          data: (child) {
+            if (child == null) {
+              return _buildEmpty(context);
+            }
+
+            return growthHistoryAsync.when(
+              loading: () => _buildLoadingSkeleton(),
+              error: (error, stack) => _buildError(context, error.toString()),
+              data: (records) {
+                if (records.isEmpty) {
+                  return _buildEmpty(context);
+                }
+
+                // Filter records based on selected filter
+                final filteredRecords = _filterRecords(records);
+
+                return _buildContent(context, child, filteredRecords);
+              },
+            );
+          },
+        ),
+
+        bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.grafik),
       ),
-
-      body: childDetailAsync.when(
-        loading: () => _buildLoadingSkeleton(),
-        error: (error, stack) => _buildError(context, error.toString()),
-        data: (child) {
-          if (child == null) {
-            return _buildEmpty(context);
-          }
-
-          return growthHistoryAsync.when(
-            loading: () => _buildLoadingSkeleton(),
-            error: (error, stack) => _buildError(context, error.toString()),
-            data: (records) {
-              if (records.isEmpty) {
-                return _buildEmpty(context);
-              }
-
-              // Filter records based on selected filter
-              final filteredRecords = _filterRecords(records);
-
-              return _buildContent(context, child, filteredRecords);
-            },
-          );
-        },
-      ),
-
-      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.grafik),
-    ),
     );
   }
 
@@ -344,8 +344,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           const SizedBox(height: AppSpacing.xl),
 
           // ── Rekomendasi Gizi & Stimulasi ────────────────────────────────────
-          if (latestRecord != null)
-            _buildRecommendationSection(latestRecord),
+          if (latestRecord != null) _buildRecommendationSection(latestRecord),
           const SizedBox(height: AppSpacing.huge),
         ],
       ),
@@ -482,19 +481,18 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     final engine = GrowmonDataEngine.instance;
 
     // Get nutrition recommendation by age
-    final nutritionEntry = engine.isInitialized
-        ? engine.getNutritionForAge(ageMonths)
-        : null;
+    final nutritionEntry =
+        engine.isInitialized ? engine.getNutritionForAge(ageMonths) : null;
 
     // Get stimulation recommendation by age
-    final stimEntry = engine.isInitialized
-        ? engine.getStimulasiForAge(ageMonths)
-        : null;
+    final stimEntry =
+        engine.isInitialized ? engine.getStimulasiForAge(ageMonths) : null;
 
     // Get status-based guide
-    final statusGuide = (engine.isInitialized && zWfa != null)
-        ? engine.getStatusGuideFromZScore(zWfa)
-        : null;
+    final statusGuide =
+        (engine.isInitialized && zWfa != null)
+            ? engine.getStatusGuideFromZScore(zWfa)
+            : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -504,8 +502,11 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: Row(
             children: [
-              const Icon(Icons.local_dining_rounded,
-                  color: AppColors.primary, size: 18),
+              const Icon(
+                Icons.local_dining_rounded,
+                color: AppColors.primary,
+                size: 18,
+              ),
               const SizedBox(width: 6),
               Text(
                 'Rekomendasi Gizi & Stimulasi',
@@ -552,7 +553,9 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           Row(
             children: [
               Icon(
-                isNormal ? Icons.verified_rounded : Icons.medical_services_rounded,
+                isNormal
+                    ? Icons.verified_rounded
+                    : Icons.medical_services_rounded,
                 color: cardColor,
                 size: 18,
               ),
@@ -569,26 +572,34 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          ...guide.panduanMakan.take(5).map(
-            (tip) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('•  ', style: TextStyle(color: cardColor, fontWeight: FontWeight.w700)),
-                  Expanded(
-                    child: Text(
-                      tip,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textPrimary,
-                        height: 1.4,
+          ...guide.panduanMakan
+              .take(5)
+              .map(
+                (tip) => Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '•  ',
+                        style: TextStyle(
+                          color: cardColor,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
+                      Expanded(
+                        child: Text(
+                          tip,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textPrimary,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
           if (guide.tindakLanjut != null && guide.tindakLanjut!.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Container(
@@ -599,8 +610,11 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.priority_high_rounded,
-                      color: AppColors.warning, size: 16),
+                  const Icon(
+                    Icons.priority_high_rounded,
+                    color: AppColors.warning,
+                    size: 16,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -647,8 +661,11 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                   color: AppColors.secondaryContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.restaurant_rounded,
-                    color: AppColors.secondary, size: 16),
+                child: const Icon(
+                  Icons.restaurant_rounded,
+                  color: AppColors.secondary,
+                  size: 16,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -675,27 +692,28 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           const SizedBox(height: AppSpacing.md),
           const Divider(color: AppColors.divider),
           const SizedBox(height: AppSpacing.sm),
-          ...entry.tips.take(5).map(
-            (tip) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('🍽  ',
-                      style: TextStyle(fontSize: 12)),
-                  Expanded(
-                    child: Text(
-                      tip,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
-                        height: 1.4,
+          ...entry.tips
+              .take(5)
+              .map(
+                (tip) => Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('🍽  ', style: TextStyle(fontSize: 12)),
+                      Expanded(
+                        child: Text(
+                          tip,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                            height: 1.4,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
           if (entry.sumber != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -739,8 +757,11 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                   color: AppColors.primaryContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.toys_rounded,
-                    color: AppColors.primary, size: 16),
+                child: const Icon(
+                  Icons.toys_rounded,
+                  color: AppColors.primary,
+                  size: 16,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -767,27 +788,28 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           const SizedBox(height: AppSpacing.md),
           const Divider(color: AppColors.divider),
           const SizedBox(height: AppSpacing.sm),
-          ...entry.stimulasi.take(8).map(
-            (tip) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('🧒  ',
-                      style: TextStyle(fontSize: 12)),
-                  Expanded(
-                    child: Text(
-                      tip,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
-                        height: 1.4,
+          ...entry.stimulasi
+              .take(8)
+              .map(
+                (tip) => Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('🧒  ', style: TextStyle(fontSize: 12)),
+                      Expanded(
+                        child: Text(
+                          tip,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                            height: 1.4,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
           if (entry.sumber != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -871,8 +893,11 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: Row(
             children: [
-              const Icon(Icons.bar_chart_rounded,
-                  color: AppColors.primary, size: 18),
+              const Icon(
+                Icons.bar_chart_rounded,
+                color: AppColors.primary,
+                size: 18,
+              ),
               const SizedBox(width: 6),
               Text(
                 'Interpretasi Status Gizi',
@@ -928,7 +953,8 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
   // ── Z-Score Interpreters (sesuai data.json Kemenkes) ─────────────────────────
   _ZInfo _interpretBBU(double? z) {
     if (z == null) return _ZInfo('Belum Ada Data', AppColors.textHint);
-    if (z < -3) return _ZInfo('Berat Badan\nSangat Kurang', AppColors.zScoreMinus3);
+    if (z < -3)
+      return _ZInfo('Berat Badan\nSangat Kurang', AppColors.zScoreMinus3);
     if (z < -2) return _ZInfo('Berat Badan\nKurang', AppColors.zScoreMinus2);
     if (z <= 1) return _ZInfo('Berat Badan\nNormal', AppColors.success);
     return _ZInfo('Risiko Berat\nBadan Lebih', AppColors.warning);
@@ -936,7 +962,11 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
 
   _ZInfo _interpretTBU(double? z) {
     if (z == null) return _ZInfo('Belum Ada Data', AppColors.textHint);
-    if (z < -3) return _ZInfo('Sangat Pendek\n(Severely Stunted)', AppColors.zScoreMinus3);
+    if (z < -3)
+      return _ZInfo(
+        'Sangat Pendek\n(Severely Stunted)',
+        AppColors.zScoreMinus3,
+      );
     if (z < -2) return _ZInfo('Pendek\n(Stunted)', AppColors.zScoreMinus2);
     if (z <= 3) return _ZInfo('Tinggi Badan\nNormal', AppColors.success);
     return _ZInfo('Tinggi', AppColors.info);
@@ -944,14 +974,14 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
 
   _ZInfo _interpretBBTB(double? z) {
     if (z == null) return _ZInfo('Belum Ada Data', AppColors.textHint);
-    if (z < -3) return _ZInfo('Gizi Buruk\n(Severely Wasted)', AppColors.zScoreMinus3);
+    if (z < -3)
+      return _ZInfo('Gizi Buruk\n(Severely Wasted)', AppColors.zScoreMinus3);
     if (z < -2) return _ZInfo('Gizi Kurang\n(Wasted)', AppColors.zScoreMinus2);
     if (z <= 1) return _ZInfo('Gizi Baik\n(Normal)', AppColors.success);
     if (z <= 2) return _ZInfo('Berisiko\nGizi Lebih', AppColors.warning);
     if (z <= 3) return _ZInfo('Gizi Lebih\n(Overweight)', AppColors.error);
     return _ZInfo('Obesitas', AppColors.error);
   }
-
 
   // ── Chart Card ────────────────────────────────────────────────────────────────
   Widget _buildChartCard({
@@ -964,19 +994,48 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     String? footerNote,
     String? footerHighlight,
   }) {
-    final spots =
-        records.isEmpty
-            ? _mockSpots(isWeight)
-            : records.asMap().entries.map<FlSpot>((e) {
-              final val =
-                  isWeight
-                      ? (e.value.weightKg as double)
-                      : (e.value.heightCm as double);
-              return FlSpot(e.key.toDouble(), val);
-            }).toList();
+    if (records.isEmpty) {
+      return _buildEmptyChart(title);
+    }
 
-    final maxY = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b) * 1.2;
-    final minY = spots.map((s) => s.y).reduce((a, b) => a < b ? a : b) * 0.85;
+    // Get child info for gender-specific reference
+    final childDetailAsync = ref.watch(
+      childDetailProvider(ref.watch(selectedChildProvider)!),
+    );
+    String? gender;
+    childDetailAsync.whenData((child) {
+      gender = child?.gender;
+    });
+
+    final spots =
+        records.asMap().entries.map<FlSpot>((e) {
+          final val =
+              isWeight
+                  ? (e.value.weightKg as double)
+                  : (e.value.heightCm as double);
+          return FlSpot(e.key.toDouble(), val);
+        }).toList();
+
+    // Get age range from records
+    final ages = records.map((r) => r.ageMonths as int).toList();
+    final minAge = ages.reduce((a, b) => a < b ? a : b);
+    final maxAge = ages.reduce((a, b) => a > b ? a : b);
+
+    // Generate reference lines based on actual data
+    final refLines = _generateReferenceLines(
+      minAge: minAge,
+      maxAge: maxAge,
+      isWeight: isWeight,
+      gender: gender ?? 'male',
+    );
+
+    // Calculate Y-axis range
+    final allYValues = [
+      ...spots.map((s) => s.y),
+      ...refLines.expand((line) => line.spots.map((s) => s.y)),
+    ];
+    final maxY = allYValues.reduce((a, b) => a > b ? a : b) * 1.1;
+    final minY = allYValues.reduce((a, b) => a < b ? a : b) * 0.9;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -999,16 +1058,27 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: AppTypography.headlineMedium.copyWith(
-                  color: AppColors.textPrimary,
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTypography.headlineMedium.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
-              const Icon(
-                Icons.info_outline_rounded,
-                color: AppColors.textHint,
-                size: 20,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryContainer,
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                ),
+                child: Text(
+                  '${records.length} data',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
@@ -1059,14 +1129,15 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
+                      interval: 1,
                       getTitlesWidget: (v, _) {
-                        final labels = ['0m', '3m', '6m', '9m', '12m'];
                         final idx = v.toInt();
-                        if (idx < 0 || idx >= labels.length) {
+                        if (idx < 0 || idx >= records.length) {
                           return const SizedBox.shrink();
                         }
+                        final age = records[idx].ageMonths as int;
                         return Text(
-                          labels[idx],
+                          '${age}m',
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textHint,
                             fontSize: 9,
@@ -1091,8 +1162,9 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                             spots.map((s) {
                               if (s.barIndex != 0) return null;
                               final unit = isWeight ? 'kg' : 'cm';
+                              final age = records[s.spotIndex].ageMonths;
                               return LineTooltipItem(
-                                '${s.y.toStringAsFixed(1)} $unit',
+                                '${age}m: ${s.y.toStringAsFixed(1)} $unit',
                                 AppTypography.labelMedium.copyWith(
                                   color: Colors.white,
                                 ),
@@ -1101,7 +1173,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                   ),
                 ),
                 lineBarsData: [
-                  // Data anak
+                  // Data anak (first, so it's on top)
                   LineChartBarData(
                     spots: spots,
                     isCurved: true,
@@ -1129,41 +1201,8 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                       ),
                     ),
                   ),
-                  // +3SD
-                  _refLine(
-                    const Color(0xFFF48FB1),
-                    isWeight ? 10.8 : 82.9,
-                    isWeight ? 0.3 : 1.0,
-                    [4, 4],
-                  ),
-                  // +2SD
-                  _refLine(
-                    AppColors.zScorePlus2,
-                    isWeight ? 9.8 : 80.5,
-                    isWeight ? 0.28 : 0.9,
-                    [4, 4],
-                  ),
-                  // Median
-                  _refLine(
-                    AppColors.zScoreMedian,
-                    isWeight ? 8.0 : 75.7,
-                    isWeight ? 0.25 : 0.8,
-                    [6, 3],
-                  ),
-                  // -2SD
-                  _refLine(
-                    AppColors.zScoreMinus2,
-                    isWeight ? 6.3 : 68.6,
-                    isWeight ? 0.22 : 0.7,
-                    [4, 4],
-                  ),
-                  // -3SD
-                  _refLine(
-                    AppColors.zScoreMinus3,
-                    isWeight ? 5.4 : 63.4,
-                    isWeight ? 0.2 : 0.6,
-                    [4, 4],
-                  ),
+                  // Reference lines
+                  ...refLines,
                 ],
               ),
             ),
@@ -1183,7 +1222,8 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                 'Median (Normal)',
                 dashed: false,
               ),
-              _legendItem(AppColors.zScoreMinus2, 'SD Reference', dashed: true),
+              _legendItem(AppColors.zScoreMinus2, '-2SD', dashed: true),
+              _legendItem(AppColors.zScorePlus2, '+2SD', dashed: true),
               _legendItem(dataColor, 'Data Anak', dashed: false, thick: true),
             ],
           ),
@@ -1207,8 +1247,10 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Icon(
-                      Icons.straighten_rounded,
+                    child: Icon(
+                      isWeight
+                          ? Icons.monitor_weight_outlined
+                          : Icons.straighten_rounded,
                       color: AppColors.primary,
                       size: 20,
                     ),
@@ -1244,6 +1286,115 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
+  Widget _buildEmptyChart(String title) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Text(
+            title,
+            style: AppTypography.headlineMedium.copyWith(
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          const Icon(
+            Icons.show_chart_rounded,
+            size: 48,
+            color: AppColors.textHint,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Belum ada data untuk ditampilkan',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textHint),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Generate reference lines from WHO data
+  List<LineChartBarData> _generateReferenceLines({
+    required int minAge,
+    required int maxAge,
+    required bool isWeight,
+    required String gender,
+  }) {
+    final engine = GrowmonDataEngine.instance;
+    if (!engine.isInitialized) return [];
+
+    final List<LineChartBarData> lines = [];
+    final sdKeys = ['minus3SD', 'minus2SD', 'median', 'plus2SD', 'plus3SD'];
+    final colors = {
+      'minus3SD': AppColors.zScoreMinus3,
+      'minus2SD': AppColors.zScoreMinus2,
+      'median': AppColors.zScoreMedian,
+      'plus2SD': AppColors.zScorePlus2,
+      'plus3SD': const Color(0xFFF48FB1),
+    };
+
+    for (final sdKey in sdKeys) {
+      final spots = <FlSpot>[];
+
+      for (int i = 0; i <= (maxAge - minAge); i++) {
+        final age = minAge + i;
+        final value = _getWHOValue(age, sdKey, isWeight, gender);
+        if (value != null) {
+          spots.add(FlSpot(i.toDouble(), value));
+        }
+      }
+
+      if (spots.isNotEmpty) {
+        lines.add(
+          LineChartBarData(
+            spots: spots,
+            isCurved: true,
+            color: colors[sdKey] ?? AppColors.textHint,
+            barWidth: sdKey == 'median' ? 2 : 1.5,
+            dotData: const FlDotData(show: false),
+            dashArray: sdKey == 'median' ? null : [4, 4],
+          ),
+        );
+      }
+    }
+
+    return lines;
+  }
+
+  double? _getWHOValue(
+    int ageMonths,
+    String sdKey,
+    bool isWeight,
+    String gender,
+  ) {
+    final engine = GrowmonDataEngine.instance;
+    if (!engine.isInitialized) return null;
+
+    try {
+      final genderKey =
+          gender.toLowerCase() == 'female' ? 'perempuan' : 'laki_laki';
+      final typeKey = isWeight ? 'BB_per_U' : 'PB_per_U';
+
+      final data =
+          engine.rawData['standar_antropometri']?[genderKey]?[typeKey]?['data'];
+      if (data == null) return null;
+
+      for (final entry in data) {
+        if (entry['umur_bulan'] == ageMonths) {
+          return (entry[sdKey] as num?)?.toDouble();
+        }
+      }
+    } catch (e) {
+      // Silently fail
+    }
+    return null;
+  }
+
   Widget _legendItem(
     Color color,
     String label, {
@@ -1276,37 +1427,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
       ],
     );
   }
-
-  LineChartBarData _refLine(
-    Color color,
-    double start,
-    double step,
-    List<int> dash,
-  ) => LineChartBarData(
-    spots: List.generate(5, (i) => FlSpot(i.toDouble(), start + i * step)),
-    isCurved: true,
-    color: color,
-    barWidth: 1.5,
-    dotData: const FlDotData(show: false),
-    dashArray: dash,
-  );
-
-  List<FlSpot> _mockSpots(bool isWeight) =>
-      isWeight
-          ? [
-            const FlSpot(0, 7.5),
-            const FlSpot(1, 8.0),
-            const FlSpot(2, 8.6),
-            const FlSpot(3, 9.2),
-            const FlSpot(4, 9.8),
-          ]
-          : [
-            const FlSpot(0, 65.0),
-            const FlSpot(1, 67.5),
-            const FlSpot(2, 70.0),
-            const FlSpot(3, 72.5),
-            const FlSpot(4, 75.0),
-          ];
 }
 
 // ── Z-Score Info Helper ───────────────────────────────────────────────────────
@@ -1330,13 +1450,17 @@ class _StatusEmptyCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline_rounded,
-              color: AppColors.textHint, size: 20),
+          const Icon(
+            Icons.info_outline_rounded,
+            color: AppColors.textHint,
+            size: 20,
+          ),
           const SizedBox(width: AppSpacing.md),
           Text(
             'Belum ada data pengukuran. Input data terlebih dahulu.',
-            style: AppTypography.bodySmall
-                .copyWith(color: AppColors.textSecondary),
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
@@ -1346,8 +1470,8 @@ class _StatusEmptyCard extends StatelessWidget {
 
 // ── Status Card (BB/U dan TB/U) ───────────────────────────────────────────────
 class _StatusCard extends StatelessWidget {
-  final String indicatorLabel;   // 'BB/Umur'
-  final String indicatorDesc;    // 'Berat Badan menurut Umur'
+  final String indicatorLabel; // 'BB/Umur'
+  final String indicatorDesc; // 'Berat Badan menurut Umur'
   final double? zscoreVal;
   final String statusLabel;
   final Color statusColor;
@@ -1364,14 +1488,16 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasDot = statusColor == AppColors.success;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.xl),
         border: Border.all(
-          color: zscoreVal == null ? AppColors.border : statusColor.withValues(alpha: 0.35),
+          color:
+              zscoreVal == null
+                  ? AppColors.border
+                  : statusColor.withValues(alpha: 0.35),
           width: zscoreVal == null ? 1 : 1.5,
         ),
         boxShadow: [
@@ -1410,9 +1536,7 @@ class _StatusCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           // Z-Score value
           Text(
-            zscoreVal != null
-                ? 'Z = ${zscoreVal!.toStringAsFixed(2)}'
-                : '– –',
+            zscoreVal != null ? 'Z = ${zscoreVal!.toStringAsFixed(2)}' : '– –',
             style: AppTypography.headlineLarge.copyWith(
               color: zscoreVal != null ? statusColor : AppColors.textHint,
               fontWeight: FontWeight.w800,
@@ -1426,9 +1550,7 @@ class _StatusCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: statusColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(AppRadius.full),
-              border: Border.all(
-                color: statusColor.withValues(alpha: 0.3),
-              ),
+              border: Border.all(color: statusColor.withValues(alpha: 0.3)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1489,9 +1611,10 @@ class _StatusCardWide extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.xl),
         border: Border.all(
-          color: zscoreVal == null
-              ? AppColors.border
-              : statusColor.withValues(alpha: 0.35),
+          color:
+              zscoreVal == null
+                  ? AppColors.border
+                  : statusColor.withValues(alpha: 0.35),
           width: zscoreVal == null ? 1 : 1.5,
         ),
         boxShadow: [
@@ -1569,13 +1692,13 @@ class _StatusCardWide extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 10, vertical: 5),
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(AppRadius.full),
-                  border: Border.all(
-                    color: statusColor.withValues(alpha: 0.3),
-                  ),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

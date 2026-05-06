@@ -31,12 +31,14 @@ class _SplashScreenState extends State<SplashScreen>
       duration: const Duration(milliseconds: 1500),
     );
 
-    _fadeAnim = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeIn),
-    );
-    _scaleAnim = Tween<double>(begin: 0.8, end: 1).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
-    );
+    _fadeAnim = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeIn));
+    _scaleAnim = Tween<double>(
+      begin: 0.8,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack));
 
     _ctrl.forward();
 
@@ -51,24 +53,44 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
+      debugPrint('🔴 [Splash] No user logged in, redirecting to welcome');
       context.go(Routes.welcome);
       return;
     }
 
     try {
-      final doc = await FirebaseFirestore.instance
-          .collection(AppConstants.colUsers)
-          .doc(user.uid)
-          .get();
-      final role = doc.data()?[FirestoreSchema.fRole] as String? ?? 'parent';
+      debugPrint('🔵 [Splash] Fetching user role for UID: ${user.uid}');
+      final doc =
+          await FirebaseFirestore.instance
+              .collection(AppConstants.colUsers)
+              .doc(user.uid)
+              .get();
+
+      if (!doc.exists) {
+        debugPrint('🔴 [Splash] User document does not exist');
+        if (mounted) context.go(Routes.dashboard);
+        return;
+      }
+
+      final data = doc.data();
+      debugPrint('🔵 [Splash] User data: $data');
+
+      final role = data?[FirestoreSchema.fRole] as String? ?? 'parent';
+      debugPrint('🔵 [Splash] User role: $role');
 
       if (!mounted) return;
       if (role == AppConstants.roleAdmin) {
+        debugPrint('✅ [Splash] Admin detected, navigating to admin dashboard');
         context.go(Routes.adminDashboard);
       } else {
+        debugPrint(
+          '✅ [Splash] Parent detected, navigating to parent dashboard',
+        );
         context.go(Routes.dashboard);
       }
-    } catch (_) {
+    } catch (e, stackTrace) {
+      debugPrint('🔴 [Splash] Error fetching role: $e');
+      debugPrint('🔴 [Splash] StackTrace: $stackTrace');
       // Fallback to parent dashboard on error
       if (mounted) context.go(Routes.dashboard);
     }
@@ -91,14 +113,16 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     // Making it responsive using MediaQuery and LayoutBuilder
     final size = MediaQuery.of(context).size;
-    
+
     // Calculate responsive sizes based on shortest side (handles both portrait and landscape gracefully)
-    final logoSize = size.shortestSide * 0.35; 
+    final logoSize = size.shortestSide * 0.35;
     const maxLogoSize = 200.0;
     final finalLogoSize = logoSize > maxLogoSize ? maxLogoSize : logoSize;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF0F5), // Soft pink background matching WelcomeScreen
+      backgroundColor: const Color(
+        0xFFFFF0F5,
+      ), // Soft pink background matching WelcomeScreen
       body: LayoutBuilder(
         builder: (context, constraints) {
           return Center(
@@ -125,10 +149,14 @@ class _SplashScreenState extends State<SplashScreen>
                                 offset: const Offset(0, 10),
                               ),
                             ],
-                            borderRadius: BorderRadius.circular(finalLogoSize * 0.2),
+                            borderRadius: BorderRadius.circular(
+                              finalLogoSize * 0.2,
+                            ),
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(finalLogoSize * 0.2),
+                            borderRadius: BorderRadius.circular(
+                              finalLogoSize * 0.2,
+                            ),
                             child: Image.asset(
                               'assets/images/icon.png',
                               fit: BoxFit.cover,

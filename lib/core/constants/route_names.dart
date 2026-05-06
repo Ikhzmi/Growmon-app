@@ -15,4 +15,9 @@ class Routes {
   static const result = '/result';
   static const adminDashboard = '/admin';
   static const profile = '/profile';
+  static const devMode = '/dev-mode';
+  static const editProfile = '/edit-profile';
+  static const editChild = '/edit-child';
+
+  static String editChildWithId(String childId) => '/edit-child/$childId';
 }

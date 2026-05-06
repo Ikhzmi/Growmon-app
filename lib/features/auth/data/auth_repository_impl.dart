@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/firebase/firebase_service.dart';
 import '../../../core/firebase/firestore_schema.dart';
+import '../../../core/auth/social_auth_service.dart';
 import '../../../shared/models/parent_model.dart';
 import '../domain/auth_repository.dart';
 
@@ -20,6 +21,7 @@ class AuthRepositoryImpl implements AuthRepository {
   late final FirebaseAuth _auth;
   late final FirebaseFirestore _firestore;
   late final HiveCacheService _cache;
+  final _socialAuth = SocialAuthService.instance;
 
   @override
   Stream<User?> get authStateChanges => _auth.authStateChanges();
@@ -83,11 +85,12 @@ class AuthRepositoryImpl implements AuthRepository {
       // Jika input adalah nomor HP, cari email di Firestore
       if (_isPhoneNumber(emailOrPhone)) {
         final phone = _normalizePhone(emailOrPhone);
-        final snap = await _firestore
-            .collection(AppConstants.colUsers)
-            .where(FirestoreSchema.fPhone, isEqualTo: phone)
-            .limit(1)
-            .get();
+        final snap =
+            await _firestore
+                .collection(AppConstants.colUsers)
+                .where(FirestoreSchema.fPhone, isEqualTo: phone)
+                .limit(1)
+                .get();
 
         if (snap.docs.isEmpty) {
           throw AuthException.phoneNotFound();
@@ -123,7 +126,12 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> logout() async {
     try {
+      // Sign out from Google if user signed in with Google
+      await _socialAuth.signOut();
+
+      // Sign out from Firebase Auth
       await _auth.signOut();
+
       // Clear semua cache Hive lokal
       await _cache.clearBox(CacheKeys.boxChildrenCache);
       await _cache.clearBox(CacheKeys.boxGrowthCache);
@@ -149,10 +157,8 @@ class AuthRepositoryImpl implements AuthRepository {
       }
 
       // Fetch dari Firestore
-      final doc = await _firestore
-          .collection(AppConstants.colUsers)
-          .doc(uid)
-          .get();
+      final doc =
+          await _firestore.collection(AppConstants.colUsers).doc(uid).get();
 
       if (!doc.exists) return null;
 
@@ -224,5 +230,67 @@ class AuthRepositoryImpl implements AuthRepository {
       return '0${phone.substring(3)}';
     }
     return phone;
+  }
+
+  // ─── Social Auth ─────────────────────────────────────────────
+
+  @override
+  Future<User?> signInWithGoogle() async {
+    try {
+      final userCredential = await _socialAuth.signInWithGoogle();
+      if (userCredential == null) return null;
+
+      final user = userCredential.user;
+      if (user == null) return null;
+
+      // Cek apakah user sudah ada di Firestore
+      final doc =
+          await _firestore
+              .collection(AppConstants.colUsers)
+              .doc(user.uid)
+              .get();
+
+      if (!doc.exists) {
+        // User baru, buat profil
+        final photoUrl = _socialAuth.getPhotoUrl(userCredential);
+        final displayName =
+            _socialAuth.getDisplayName(userCredential) ?? 'User';
+        final email = _socialAuth.getEmail(userCredential) ?? '';
+
+        final profile = ParentModel(
+          uid: user.uid,
+          fullName: displayName,
+          phone: '', // Akan diisi saat onboarding
+          role: AppConstants.roleParent,
+        );
+
+        await _firestore.collection(AppConstants.colUsers).doc(user.uid).set({
+          ...profile.toMap(),
+          'email': email,
+          'photo_url': photoUrl,
+          'auth_provider': 'google',
+          FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
+          FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
+        });
+      } else {
+        // User sudah ada, update photo URL jika ada
+        final photoUrl = _socialAuth.getPhotoUrl(userCredential);
+        if (photoUrl != null) {
+          await _firestore
+              .collection(AppConstants.colUsers)
+              .doc(user.uid)
+              .update({
+                'photo_url': photoUrl,
+                FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
+              });
+        }
+      }
+
+      return user;
+    } on FirebaseAuthException catch (e) {
+      throw AuthException.fromFirebaseCode(e.code);
+    } catch (e) {
+      throw AuthException('Google Sign In gagal: ${e.toString()}');
+    }
   }
 }

@@ -34,4 +34,7 @@ abstract class AuthRepository {
 
   /// Simpan FCM token ke Firestore
   Future<void> updateFcmToken(String token);
+
+  /// Sign in dengan Google
+  Future<User?> signInWithGoogle();
 }
