@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart' as pp;
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
-import 'package:shimmer/shimmer.dart';
+import '../../../../shared/widgets/app_footer.dart';
 import '../../domain/admin_models.dart';
 import '../providers/admin_provider.dart';
 
@@ -31,15 +31,50 @@ class AdminDashboardScreen extends ConsumerStatefulWidget {
   const AdminDashboardScreen({super.key});
   @override
   ConsumerState<AdminDashboardScreen> createState() =>
-      _AdminDashboardScreenState();
+      _AdminDashboardScreenV2State();
 }
 
-class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
+class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
   final _searchCtrl = TextEditingController();
   String _filterStatus = 'Semua Status';
   String _filterCity = 'Semua Kota';
   int _navIdx = 0;
   bool _exporting = false;
+
+  // Client-side filtering
+  List<AdminChildEntry> _filteredEntries = [];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      debugPrint('🔵 [AdminDashboard] Initializing provider...');
+      ref.read(adminChildrenProvider);
+      // Trigger lazy load after initial data is loaded
+      _scheduleLazyLoad();
+    });
+  }
+
+  void _scheduleLazyLoad() {
+    debugPrint('🔵 [AdminDashboard] Scheduling lazy load...');
+    // Wait for initial data to load, then trigger lazy load
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) {
+        final state = ref.read(adminChildrenProvider);
+        debugPrint(
+          '🔵 [AdminDashboard] Checking if ready for lazy load - entries: ${state.entries.length}, loading: ${state.isLoading}',
+        );
+        if (state.entries.isNotEmpty && !state.isLoading) {
+          debugPrint('🔵 [AdminDashboard] Triggering lazy load...');
+          ref.read(adminChildrenProvider.notifier).lazyLoadHealthData();
+        } else {
+          // Retry if not ready
+          debugPrint('⚠️ [AdminDashboard] Not ready yet, retrying...');
+          _scheduleLazyLoad();
+        }
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -52,26 +87,57 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     'Gizi Kurang' => 'under',
     'Gizi Buruk' => 'severe',
     'Gizi Lebih' => 'over',
-    'Belum Diukur' => null, // special handling
+    'Belum Diukur' => null,
     _ => null,
   };
 
-  void _applyFilters() {
-    final code =
-        _filterStatus == 'Semua Status' ? null : _statusToCode(_filterStatus);
-    ref.read(adminChildrenProvider.notifier).filterByStatus(code);
-    if (_filterCity != 'Semua Kota') {
-      ref.read(adminChildrenProvider.notifier).filterByCity(_filterCity);
-    } else {
-      ref.read(adminChildrenProvider.notifier).filterByCity(null);
-    }
+  List<AdminChildEntry> _applyClientFilters(List<AdminChildEntry> allEntries) {
+    return allEntries.where((entry) {
+      // Search filter
+      final searchQuery = _searchCtrl.text.toLowerCase();
+      if (searchQuery.isNotEmpty) {
+        final matchName = entry.childName.toLowerCase().contains(searchQuery);
+        final matchParent = entry.parentName.toLowerCase().contains(
+          searchQuery,
+        );
+        if (!matchName && !matchParent) return false;
+      }
+
+      // Status filter
+      if (_filterStatus != 'Semua Status') {
+        final code = _statusToCode(_filterStatus);
+        if (code == null) {
+          if (entry.nutritionalStatus != null) return false;
+        } else {
+          if (entry.nutritionalStatus != code) return false;
+        }
+      }
+
+      // City filter
+      if (_filterCity != 'Semua Kota') {
+        if (entry.city != _filterCity) return false;
+      }
+
+      return true;
+    }).toList();
+  }
+
+  void _resetFilters() {
+    setState(() {
+      _filterStatus = 'Semua Status';
+      _filterCity = 'Semua Kota';
+      _searchCtrl.clear();
+    });
   }
 
   Future<void> _exportPdf() async {
     if (_exporting) return;
     setState(() => _exporting = true);
     try {
-      final entries = ref.read(adminChildrenProvider).entries;
+      final entries =
+          _filteredEntries.isEmpty
+              ? ref.read(adminChildrenProvider).entries
+              : _filteredEntries;
       if (entries.isEmpty) {
         _showSnack('Tidak ada data untuk diekspor');
         return;
@@ -94,7 +160,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     if (_exporting) return;
     setState(() => _exporting = true);
     try {
-      final entries = ref.read(adminChildrenProvider).entries;
+      final entries =
+          _filteredEntries.isEmpty
+              ? ref.read(adminChildrenProvider).entries
+              : _filteredEntries;
       if (entries.isEmpty) {
         _showSnack('Tidak ada data untuk diekspor');
         return;
@@ -129,6 +198,15 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final adminState = ref.watch(adminChildrenProvider);
+    final allEntries = adminState.entries;
+
+    // Apply client-side filters
+    _filteredEntries = _applyClientFilters(allEntries);
+
+    // Compute stats from ALL entries (not filtered)
+    final stats = ref.watch(adminStatsProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -189,33 +267,38 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         ),
       ),
       drawer: _buildDrawer(),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Ringkasan Pertumbuhan',
-              style: AppTypography.displayMedium.copyWith(
-                color: AppColors.textPrimary,
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await ref.read(adminChildrenProvider.notifier).refresh();
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Ringkasan Pertumbuhan',
+                style: AppTypography.displayMedium.copyWith(
+                  color: AppColors.textPrimary,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Data terkini seluruh anak per hari ini.',
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Data terkini seluruh anak per hari ini.',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            _buildStatCards(),
-            const SizedBox(height: AppSpacing.xl),
-            _buildSearchFilter(),
-            const SizedBox(height: AppSpacing.lg),
-            _buildTable(),
-            const SizedBox(height: AppSpacing.xxxl),
-            _buildFooter(),
-          ],
+              const SizedBox(height: AppSpacing.xl),
+              _buildStatCards(stats, adminState.isLoading),
+              const SizedBox(height: AppSpacing.xl),
+              _buildSearchFilter(),
+              const SizedBox(height: AppSpacing.lg),
+              _buildTable(adminState, _filteredEntries),
+              const AppFooter(),
+            ],
+          ),
         ),
       ),
     );
@@ -339,13 +422,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     );
   }
 
-  // ── Stat Cards (6 cards) ──
-  Widget _buildStatCards() {
-    final stats = ref.watch(adminStatsProvider);
-    final isLoading = ref.watch(adminChildrenProvider).isLoading;
-
+  // ── Stat Cards with Skeleton ──
+  Widget _buildStatCards(AdminStats stats, bool isLoading) {
     if (isLoading && stats.total == 0) {
-      return _buildStatSkeleton();
+      return _buildStatCardsSkeleton();
     }
 
     return Column(
@@ -437,10 +517,44 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     );
   }
 
+  Widget _buildStatCardsSkeleton() {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(child: _SkeletonCard()),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: _SkeletonCard()),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            Expanded(child: _SkeletonCard()),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: _SkeletonCard()),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            Expanded(child: _SkeletonCard()),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: _SkeletonCard()),
+          ],
+        ),
+      ],
+    );
+  }
+
   // ── Search & Filter ──
   Widget _buildSearchFilter() {
     final citiesAsync = ref.watch(adminCitiesProvider);
-    final cityList = citiesAsync.asData?.value ?? [];
+    final cityList = citiesAsync.when(
+      data: (cities) => cities,
+      loading: () => <String>[],
+      error: (_, __) => <String>[],
+    );
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -454,7 +568,8 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           TextField(
             controller: _searchCtrl,
             onChanged:
-                (v) => ref.read(adminChildrenProvider.notifier).search(v),
+                (v) =>
+                    setState(() {}), // Trigger rebuild for client-side filter
             decoration: InputDecoration(
               hintText: 'Cari nama anak atau ibu...',
               hintStyle: AppTypography.bodyMedium.copyWith(
@@ -490,7 +605,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   items: _statusOptions,
                   onChanged: (v) {
                     setState(() => _filterStatus = v!);
-                    _applyFilters();
                   },
                 ),
               ),
@@ -501,7 +615,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   items: ['Semua Kota', ...cityList],
                   onChanged: (v) {
                     setState(() => _filterCity = v!);
-                    _applyFilters();
                   },
                 ),
               ),
@@ -512,14 +625,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             width: double.infinity,
             height: 44,
             child: ElevatedButton(
-              onPressed: () {
-                setState(() {
-                  _filterStatus = 'Semua Status';
-                  _filterCity = 'Semua Kota';
-                  _searchCtrl.clear();
-                });
-                ref.read(adminChildrenProvider.notifier).refresh();
-              },
+              onPressed: _resetFilters,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -542,10 +648,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   }
 
   // ── Table ──
-  Widget _buildTable() {
-    final adminState = ref.watch(adminChildrenProvider);
-    final entries = adminState.entries;
-
+  Widget _buildTable(AdminListState adminState, List<AdminChildEntry> entries) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -579,9 +682,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           ),
           const Divider(height: 1, color: AppColors.border),
 
-          if (adminState.isLoading && entries.isEmpty)
+          if (adminState.isLoading && adminState.entries.isEmpty)
             _buildTableSkeleton()
-          else if (adminState.error != null && entries.isEmpty)
+          else if (adminState.error != null && adminState.entries.isEmpty)
             Padding(
               padding: const EdgeInsets.all(24),
               child: Center(
@@ -628,14 +731,18 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Belum ada data anak',
+                      adminState.entries.isEmpty
+                          ? 'Belum ada data anak'
+                          : 'Tidak ada data yang sesuai filter',
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textHint,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Data akan muncul setelah orang tua\nmenambahkan anak melalui aplikasi.',
+                      adminState.entries.isEmpty
+                          ? 'Data akan muncul setelah orang tua\nmenambahkan anak melalui aplikasi.'
+                          : 'Coba ubah filter atau reset filter.',
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textHint,
                       ),
@@ -649,36 +756,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             ...List.generate(
               entries.length,
               (i) => _buildRow(entries[i], i + 1, i.isOdd),
-            ),
-
-          if (adminState.hasMore && entries.isNotEmpty)
-            GestureDetector(
-              onTap: () => ref.read(adminChildrenProvider.notifier).loadMore(),
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: const BoxDecoration(
-                  border: Border(top: BorderSide(color: AppColors.border)),
-                ),
-                child: Center(
-                  child:
-                      adminState.isLoading
-                          ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.primary,
-                            ),
-                          )
-                          : Text(
-                            'Muat lebih banyak...',
-                            style: AppTypography.labelMedium.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                ),
-              ),
             ),
 
           Container(
@@ -695,7 +772,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               ),
             ),
             child: Text(
-              'Menampilkan ${entries.length} data',
+              'Menampilkan ${entries.length} dari ${adminState.entries.length} data',
               style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -704,6 +781,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildTableSkeleton() {
+    return Column(children: List.generate(5, (i) => _SkeletonRow()));
   }
 
   Widget _buildRow(AdminChildEntry entry, int no, bool isAlt) {
@@ -718,13 +799,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row 1: No + Name + Gender
           Row(
             children: [
               SizedBox(
                 width: 28,
                 child: Text(
-                  '${no}.',
+                  '$no.',
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textHint,
                   ),
@@ -753,7 +833,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          // Row 2: Parent + City
           Padding(
             padding: const EdgeInsets.only(left: 28),
             child: Row(
@@ -779,7 +858,6 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          // Row 3: Age + Status badges
           Padding(
             padding: const EdgeInsets.only(left: 28),
             child: Row(
@@ -824,152 +902,22 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     _ => const Color(0xFFF3F4F6),
   };
   Color _kpspColor(String? c) => switch (c) {
-    'appropriate' => AppColors.primary,
-    'doubtful' => AppColors.warning,
-    'deviation' => AppColors.error,
+    'S' => AppColors.success,
+    'M' => AppColors.warning,
+    'P' => AppColors.error,
     _ => AppColors.textHint,
   };
   Color _kpspBgColor(String? c) => switch (c) {
-    'appropriate' => const Color(0xFFFFF0F5),
-    'doubtful' => const Color(0xFFFFFBEB),
-    'deviation' => const Color(0xFFFEE2E2),
+    'S' => const Color(0xFFECFDF5),
+    'M' => const Color(0xFFFFFBEB),
+    'P' => const Color(0xFFFEE2E2),
     _ => const Color(0xFFF3F4F6),
   };
-
-  // ── Skeleton Loaders ──
-  Widget _shimmerBox({double? width, double height = 16, double radius = 8}) {
-    return Shimmer.fromColors(
-      baseColor: AppColors.surfaceAlt,
-      highlightColor: Colors.white,
-      child: Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          color: AppColors.surfaceAlt,
-          borderRadius: BorderRadius.circular(radius),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatSkeleton() {
-    Widget card() => Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _shimmerBox(width: 40, height: 40, radius: AppRadius.md),
-            const SizedBox(height: 12),
-            _shimmerBox(width: 60, height: 24),
-            const SizedBox(height: 6),
-            _shimmerBox(width: 80, height: 12),
-          ],
-        ),
-      ),
-    );
-
-    return Column(
-      children: [
-        Row(children: [card(), const SizedBox(width: AppSpacing.md), card()]),
-        const SizedBox(height: AppSpacing.md),
-        Row(children: [card(), const SizedBox(width: AppSpacing.md), card()]),
-        const SizedBox(height: AppSpacing.md),
-        Row(children: [card(), const SizedBox(width: AppSpacing.md), card()]),
-      ],
-    );
-  }
-
-  Widget _buildTableSkeleton() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Column(
-        children: List.generate(
-          4,
-          (i) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                _shimmerBox(width: 24, height: 24, radius: AppRadius.full),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _shimmerBox(width: 120, height: 14),
-                      const SizedBox(height: 6),
-                      _shimmerBox(width: 180, height: 10),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          _shimmerBox(
-                            width: 50,
-                            height: 20,
-                            radius: AppRadius.full,
-                          ),
-                          const SizedBox(width: 8),
-                          _shimmerBox(
-                            width: 60,
-                            height: 20,
-                            radius: AppRadius.full,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFooter() {
-    return Column(
-      children: [
-        const Divider(color: AppColors.divider),
-        const SizedBox(height: AppSpacing.xl),
-        Text(
-          '© 2026 — Pengembangan Aplikasi Growmon Berbasis Penelitian Hibah',
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textSecondary,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Ketua: Sukaisi, S.SiT, M.Biomed',
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textSecondary,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        Text(
-          'Anggota: Zuraidah, S.SiT, M.Kes & Alfrianne, SST, MKM',
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textSecondary,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
-    );
-  }
 }
 
-// ── Stat Card ──
+// ── Widgets ──
+
 class _StatCard extends StatelessWidget {
-  final IconData icon;
-  final String value;
-  final String label;
-  final Color bgColor, iconBg, iconColor, valueColor;
   const _StatCard({
     required this.icon,
     required this.value,
@@ -980,6 +928,14 @@ class _StatCard extends StatelessWidget {
     required this.valueColor,
   });
 
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color bgColor;
+  final Color iconBg;
+  final Color iconColor;
+  final Color valueColor;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -987,10 +943,11 @@ class _StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: iconBg),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             width: 40,
@@ -999,22 +956,21 @@ class _StatCard extends StatelessWidget {
               color: iconBg,
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Icon(icon, color: iconColor, size: 22),
+            child: Icon(icon, color: iconColor, size: 20),
           ),
-          const Spacer(),
+          const SizedBox(height: 12),
           Text(
             value,
-            style: AppTypography.displayMedium.copyWith(
+            style: AppTypography.displaySmall.copyWith(
               color: valueColor,
               fontWeight: FontWeight.w800,
-              height: 1,
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: 4),
           Text(
             label,
-            style: AppTypography.labelMedium.copyWith(
-              color: iconColor.withValues(alpha: 0.8),
+            style: AppTypography.labelSmall.copyWith(
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -1023,70 +979,139 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-// ── Dropdown ──
-class _DropdownField extends StatelessWidget {
-  final String value;
-  final List<String> items;
-  final ValueChanged<String?> onChanged;
-  const _DropdownField({
-    required this.value,
-    required this.items,
-    required this.onChanged,
-  });
-
+class _SkeletonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 44,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.xl),
+        border: Border.all(color: AppColors.border),
       ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: items.contains(value) ? value : items.first,
-          isDense: true,
-          isExpanded: true,
-          icon: const Icon(
-            Icons.expand_more_rounded,
-            size: 16,
-            color: AppColors.textHint,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAlt,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
           ),
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textSecondary,
+          const SizedBox(height: 12),
+          Container(
+            width: 60,
+            height: 28,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAlt,
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
-          items:
-              items
-                  .map(
-                    (i) => DropdownMenuItem(
-                      value: i,
-                      child: Text(
-                        i,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  )
-                  .toList(),
-          onChanged: onChanged,
-        ),
+          const SizedBox(height: 4),
+          Container(
+            width: 80,
+            height: 14,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAlt,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-// ── Status Badge ──
+class _SkeletonRow extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: AppColors.border, width: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceAlt,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Container(
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceAlt,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(left: 28),
+            child: Container(
+              width: 150,
+              height: 14,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.only(left: 28),
+            child: Row(
+              children: [
+                Container(
+                  width: 50,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceAlt,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  width: 70,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceAlt,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _StatusBadge extends StatelessWidget {
-  final String label;
-  final Color color, bgColor;
   const _StatusBadge({
     required this.label,
     required this.color,
     required this.bgColor,
   });
+
+  final String label;
+  final Color color;
+  final Color bgColor;
 
   @override
   Widget build(BuildContext context) {
@@ -1094,28 +1119,59 @@ class _StatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(AppRadius.full),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              label,
-              style: AppTypography.labelSmall.copyWith(
-                color: color,
-                fontWeight: FontWeight.w700,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
+      child: Text(
+        label,
+        style: AppTypography.labelSmall.copyWith(
+          color: color,
+          fontWeight: FontWeight.w600,
+          fontSize: 10,
+        ),
+      ),
+    );
+  }
+}
+
+class _DropdownField extends StatelessWidget {
+  const _DropdownField({
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
+
+  final String value;
+  final List<String> items;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: value,
+          isExpanded: true,
+          icon: const Icon(Icons.arrow_drop_down, size: 20),
+          style: AppTypography.bodySmall.copyWith(color: AppColors.textPrimary),
+          items:
+              items.map((String item) {
+                return DropdownMenuItem<String>(
+                  value: item,
+                  child: Text(
+                    item,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                );
+              }).toList(),
+          onChanged: onChanged,
+        ),
       ),
     );
   }

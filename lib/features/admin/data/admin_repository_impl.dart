@@ -59,6 +59,11 @@ class AdminRepositoryImpl implements AdminRepository {
     String? cityFilter,
   }) async {
     try {
+      debugPrint('🔵 [AdminRepository] getChildrenPage called');
+      debugPrint(
+        '🔵 [AdminRepository] lastDoc: $lastDoc, search: $searchQuery, status: $statusFilter, city: $cityFilter',
+      );
+
       // Note: Collection group query without orderBy to avoid index requirement
       // We'll sort in memory after fetching
       var query = _db.collectionGroup(FirestoreSchema.children);
@@ -68,12 +73,14 @@ class AdminRepositoryImpl implements AdminRepository {
       }
       query = query.limit(11);
 
+      debugPrint('🔵 [AdminRepository] Executing Firestore query...');
       final snap = await query.get();
-      debugPrint('[Admin] fetched ${snap.docs.length} child docs');
+      debugPrint('✅ [AdminRepository] Fetched ${snap.docs.length} child docs');
       final hasMore = snap.docs.length > 10;
       final docs = hasMore ? snap.docs.take(10).toList() : snap.docs;
 
       if (docs.isEmpty) {
+        debugPrint('⚠️ [AdminRepository] No documents found');
         return (entries: <AdminChildEntry>[], lastDoc: null, hasMore: false);
       }
 
@@ -91,48 +98,19 @@ class AdminRepositoryImpl implements AdminRepository {
         } catch (_) {}
       }
 
-      // Build entries — growth+kpsp parallel per child
+      // Build entries — SKIP growth+kpsp for faster initial load
       final entries = <AdminChildEntry>[];
+
+      debugPrint(
+        '🔵 [AdminRepository] Building entries (skipping growth/KPSP for speed)...',
+      );
+
+      // Build entries WITHOUT growth/KPSP data for fast initial load
       for (final cd in docs) {
         final d = cd.data();
         final cid = cd.id;
         final uid = d[FirestoreSchema.fParentUid] as String? ?? '';
         final pd = pc[uid];
-
-        String? ns;
-        String? ki;
-        DateTime? lm;
-        try {
-          final base = _db
-              .collection(FirestoreSchema.users)
-              .doc(uid)
-              .collection(FirestoreSchema.children)
-              .doc(cid);
-          final r = await Future.wait([
-            base
-                .collection(FirestoreSchema.growthRecords)
-                .orderBy(FirestoreSchema.fMeasuredAt, descending: true)
-                .limit(1)
-                .get(),
-            base
-                .collection(FirestoreSchema.kpspResults)
-                .orderBy(FirestoreSchema.fEvaluatedAt, descending: true)
-                .limit(1)
-                .get(),
-          ]);
-          if (r[0].docs.isNotEmpty) {
-            final g = r[0].docs.first.data();
-            ns = g[FirestoreSchema.fNutritionalStatus] as String?;
-            lm = DateTime.tryParse(
-              g[FirestoreSchema.fMeasuredAt] as String? ?? '',
-            );
-          }
-          if (r[1].docs.isNotEmpty) {
-            ki =
-                r[1].docs.first.data()[FirestoreSchema.fInterpretation]
-                    as String?;
-          }
-        } catch (_) {}
 
         entries.add(
           AdminChildEntry(
@@ -140,17 +118,22 @@ class AdminRepositoryImpl implements AdminRepository {
             childName: d[FirestoreSchema.fName] as String? ?? '-',
             parentName: pd?[FirestoreSchema.fFullName] as String? ?? '-',
             parentUid: uid,
-            ageMonths: _age(d[FirestoreSchema.fBirthDate] as String?),
+            ageMonths: _age(d[FirestoreSchema.fBirthDate]),
             gender: d[FirestoreSchema.fGender] as String? ?? 'L',
             city: pd?[FirestoreSchema.fCity] as String?,
-            nutritionalStatus: ns,
-            kpspInterpretation: ki,
-            lastMeasuredAt: lm,
+            nutritionalStatus: null, // Skip for speed
+            kpspInterpretation: null, // Skip for speed
+            lastMeasuredAt: null,
           ),
         );
       }
 
-      debugPrint('[Admin] built ${entries.length} entries');
+      debugPrint(
+        '✅ [AdminRepository] Built ${entries.length} entries (fast mode)',
+      );
+
+      // Sort by child name in memory
+      entries.sort((a, b) => a.childName.compareTo(b.childName));
 
       // Sort by name in memory
       entries.sort((a, b) => a.childName.compareTo(b.childName));
@@ -432,9 +415,85 @@ class AdminRepositoryImpl implements AdminRepository {
     return r;
   }
 
-  int _age(String? s) {
-    if (s == null) return 0;
-    final b = DateTime.tryParse(s);
+  // ─── Lazy Load Growth & KPSP Data ─────────────────────────────
+
+  /// Fetch growth and KPSP data for a single child (for lazy loading)
+  Future<
+    ({
+      String? nutritionalStatus,
+      String? kpspInterpretation,
+      DateTime? lastMeasuredAt,
+    })
+  >
+  fetchChildHealthData(String parentUid, String childId) async {
+    try {
+      final base = _db
+          .collection(FirestoreSchema.users)
+          .doc(parentUid)
+          .collection(FirestoreSchema.children)
+          .doc(childId);
+
+      final results = await Future.wait([
+        base
+            .collection(FirestoreSchema.growthRecords)
+            .orderBy(FirestoreSchema.fMeasuredAt, descending: true)
+            .limit(1)
+            .get(),
+        base
+            .collection(FirestoreSchema.kpspResults)
+            .orderBy(FirestoreSchema.fEvaluatedAt, descending: true)
+            .limit(1)
+            .get(),
+      ]);
+
+      String? ns;
+      DateTime? lm;
+      String? ki;
+
+      if (results[0].docs.isNotEmpty) {
+        final g = results[0].docs.first.data();
+        ns = g[FirestoreSchema.fNutritionalStatus] as String?;
+        final measuredAt = g[FirestoreSchema.fMeasuredAt];
+        if (measuredAt is Timestamp) {
+          lm = measuredAt.toDate();
+        } else if (measuredAt is String) {
+          lm = DateTime.tryParse(measuredAt);
+        }
+      }
+
+      if (results[1].docs.isNotEmpty) {
+        ki =
+            results[1].docs.first.data()[FirestoreSchema.fInterpretation]
+                as String?;
+      }
+
+      return (
+        nutritionalStatus: ns,
+        kpspInterpretation: ki,
+        lastMeasuredAt: lm,
+      );
+    } catch (e) {
+      debugPrint(
+        '❌ [AdminRepository] Error fetching health data for child $childId: $e',
+      );
+      return (
+        nutritionalStatus: null,
+        kpspInterpretation: null,
+        lastMeasuredAt: null,
+      );
+    }
+  }
+
+  int _age(dynamic birthDate) {
+    if (birthDate == null) return 0;
+
+    DateTime? b;
+    if (birthDate is Timestamp) {
+      b = birthDate.toDate();
+    } else if (birthDate is String) {
+      b = DateTime.tryParse(birthDate);
+    }
+
     if (b == null) return 0;
     final n = DateTime.now();
     return (n.year - b.year) * 12 + (n.month - b.month);

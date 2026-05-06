@@ -94,6 +94,41 @@ class AdminChildEntry {
       _ => '-',
     };
   }
+
+  /// Copy with method for updating health data
+  AdminChildEntry copyWith({
+    String? childId,
+    String? childName,
+    String? parentName,
+    String? parentUid,
+    int? ageMonths,
+    String? gender,
+    String? city,
+    String? nutritionalStatus,
+    String? kpspInterpretation,
+    DateTime? lastMeasuredAt,
+    bool updateNutritionalStatus = false,
+    bool updateKpspInterpretation = false,
+    bool updateLastMeasuredAt = false,
+  }) {
+    return AdminChildEntry(
+      childId: childId ?? this.childId,
+      childName: childName ?? this.childName,
+      parentName: parentName ?? this.parentName,
+      parentUid: parentUid ?? this.parentUid,
+      ageMonths: ageMonths ?? this.ageMonths,
+      gender: gender ?? this.gender,
+      city: city ?? this.city,
+      nutritionalStatus:
+          updateNutritionalStatus ? nutritionalStatus : this.nutritionalStatus,
+      kpspInterpretation:
+          updateKpspInterpretation
+              ? kpspInterpretation
+              : this.kpspInterpretation,
+      lastMeasuredAt:
+          updateLastMeasuredAt ? lastMeasuredAt : this.lastMeasuredAt,
+    );
+  }
 }
 
 /// State untuk daftar anak di admin (paginasi)

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -46,25 +47,46 @@ class _SplashScreenState extends State<SplashScreen>
     _initEngines();
 
     // Navigate based on auth session + role after 3 seconds
-    Future.delayed(const Duration(seconds: 3), () => _navigateByRole());
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) {
+        _navigateByRole();
+      }
+    });
   }
 
   Future<void> _navigateByRole() async {
-    if (!mounted) return;
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      debugPrint('🔴 [Splash] No user logged in, redirecting to welcome');
-      context.go(Routes.welcome);
+    if (!mounted) {
+      debugPrint('🔴 [Splash] Widget not mounted, skipping navigation');
       return;
     }
 
     try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        debugPrint('🔴 [Splash] No user logged in, redirecting to welcome');
+        if (mounted) context.go(Routes.welcome);
+        return;
+      }
+
       debugPrint('🔵 [Splash] Fetching user role for UID: ${user.uid}');
-      final doc =
-          await FirebaseFirestore.instance
-              .collection(AppConstants.colUsers)
-              .doc(user.uid)
-              .get();
+
+      // Add timeout to prevent hanging
+      final doc = await FirebaseFirestore.instance
+          .collection(AppConstants.colUsers)
+          .doc(user.uid)
+          .get()
+          .timeout(
+            const Duration(seconds: 10),
+            onTimeout: () {
+              debugPrint('🔴 [Splash] Timeout fetching user data');
+              throw TimeoutException('Failed to fetch user data');
+            },
+          );
+
+      if (!mounted) {
+        debugPrint('🔴 [Splash] Widget unmounted during fetch');
+        return;
+      }
 
       if (!doc.exists) {
         debugPrint('🔴 [Splash] User document does not exist');
@@ -79,6 +101,7 @@ class _SplashScreenState extends State<SplashScreen>
       debugPrint('🔵 [Splash] User role: $role');
 
       if (!mounted) return;
+
       if (role == AppConstants.roleAdmin) {
         debugPrint('✅ [Splash] Admin detected, navigating to admin dashboard');
         context.go(Routes.adminDashboard);
@@ -92,7 +115,9 @@ class _SplashScreenState extends State<SplashScreen>
       debugPrint('🔴 [Splash] Error fetching role: $e');
       debugPrint('🔴 [Splash] StackTrace: $stackTrace');
       // Fallback to parent dashboard on error
-      if (mounted) context.go(Routes.dashboard);
+      if (mounted) {
+        context.go(Routes.dashboard);
+      }
     }
   }
 

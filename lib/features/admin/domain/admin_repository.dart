@@ -24,6 +24,16 @@ abstract class AdminRepository {
   /// Ambil semua kota/kabupaten yang terdaftar dari user profiles
   Future<List<String>> getAllCities();
 
+  /// Lazy load growth and KPSP data for a single child
+  Future<
+    ({
+      String? nutritionalStatus,
+      String? kpspInterpretation,
+      DateTime? lastMeasuredAt,
+    })
+  >
+  fetchChildHealthData(String parentUid, String childId);
+
   /// Generate laporan PDF dari data yang sudah diambil.
   /// Return raw bytes — bisa save ke file atau share.
   Future<Uint8List> exportPdf(List<AdminChildEntry> data);

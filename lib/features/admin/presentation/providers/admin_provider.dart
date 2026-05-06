@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/app_exception.dart';
@@ -23,7 +24,9 @@ final adminStatsProvider = Provider.autoDispose<AdminStats>((ref) {
 
 // ─── Cities Provider ──────────────────────────────────────────
 /// Ambil semua kota/kabupaten yang terdaftar dari profil user
-final adminCitiesProvider = FutureProvider.autoDispose<List<String>>((ref) async {
+final adminCitiesProvider = FutureProvider.autoDispose<List<String>>((
+  ref,
+) async {
   return ref.watch(adminRepositoryProvider).getAllCities();
 });
 
@@ -37,7 +40,17 @@ final adminChildrenProvider =
 /// Notifier paginasi admin — kelola state daftar anak dengan load-more, search, filter
 class AdminPaginationNotifier extends StateNotifier<AdminListState> {
   AdminPaginationNotifier(this._repo) : super(AdminListState.initial) {
-    _loadFirstPage();
+    debugPrint('🔵 [AdminPaginationNotifier] Constructor called');
+    // Delay initialization to avoid crash during provider creation
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      debugPrint(
+        '🔵 [AdminPaginationNotifier] PostFrameCallback - mounted: $mounted',
+      );
+      if (mounted) {
+        debugPrint('🔵 [AdminPaginationNotifier] Loading first page...');
+        _loadFirstPage();
+      }
+    });
   }
 
   final AdminRepository _repo;
@@ -89,6 +102,55 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
   Future<void> refresh() async {
     state = AdminListState.initial;
     await _fetchPage();
+    // Trigger lazy load after refresh
+    await lazyLoadHealthData();
+  }
+
+  /// Lazy load health data (growth & KPSP) for all entries
+  Future<void> lazyLoadHealthData() async {
+    if (state.entries.isEmpty) {
+      debugPrint('⚠️ [AdminPaginationNotifier] No entries to lazy load');
+      return;
+    }
+
+    debugPrint(
+      '🔵 [AdminPaginationNotifier] Starting lazy load for ${state.entries.length} children...',
+    );
+
+    try {
+      // Fetch health data for all children in parallel
+      final futures =
+          state.entries.map((entry) async {
+            debugPrint(
+              '🔵 [AdminPaginationNotifier] Fetching health data for ${entry.childName}...',
+            );
+            final healthData = await _repo.fetchChildHealthData(
+              entry.parentUid,
+              entry.childId,
+            );
+            debugPrint(
+              '✅ [AdminPaginationNotifier] Got health data for ${entry.childName}: nutrition=${healthData.nutritionalStatus}, kpsp=${healthData.kpspInterpretation}',
+            );
+            return entry.copyWith(
+              nutritionalStatus: healthData.nutritionalStatus,
+              kpspInterpretation: healthData.kpspInterpretation,
+              lastMeasuredAt: healthData.lastMeasuredAt,
+              updateNutritionalStatus: true,
+              updateKpspInterpretation: true,
+              updateLastMeasuredAt: true,
+            );
+          }).toList();
+
+      final updatedEntries = await Future.wait(futures);
+
+      state = state.copyWith(entries: updatedEntries);
+      debugPrint(
+        '✅ [AdminPaginationNotifier] Lazy load complete! Updated ${updatedEntries.length} children',
+      );
+    } catch (e, stackTrace) {
+      debugPrint('❌ [AdminPaginationNotifier] Error during lazy load: $e');
+      debugPrint('❌ [AdminPaginationNotifier] StackTrace: $stackTrace');
+    }
   }
 
   // ─── Private ──────────────────────────────────────────────────
@@ -97,9 +159,13 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
 
   Future<void> _fetchPage({bool isLoadMore = false}) async {
     if (state.isLoading) return;
+    debugPrint(
+      '🔵 [AdminPaginationNotifier] Fetching page... isLoadMore: $isLoadMore',
+    );
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
+      debugPrint('🔵 [AdminPaginationNotifier] Calling repository...');
       final result = await _repo.getChildrenPage(
         lastDoc: isLoadMore ? state.lastDocument : null,
         searchQuery: state.searchQuery.isEmpty ? null : state.searchQuery,
@@ -107,6 +173,9 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
         cityFilter: state.cityFilter,
       );
 
+      debugPrint(
+        '✅ [AdminPaginationNotifier] Got ${result.entries.length} entries',
+      );
       final newEntries =
           isLoadMore ? [...state.entries, ...result.entries] : result.entries;
 
@@ -116,9 +185,14 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
         hasMore: result.hasMore,
         isLoading: false,
       );
+      debugPrint(
+        '✅ [AdminPaginationNotifier] State updated with ${newEntries.length} total entries',
+      );
     } on AppException catch (e) {
+      debugPrint('❌ [AdminPaginationNotifier] AppException: ${e.message}');
       state = state.copyWith(isLoading: false, error: e.message);
     } catch (e) {
+      debugPrint('❌ [AdminPaginationNotifier] Error: $e');
       state = state.copyWith(
         isLoading: false,
         error: 'Gagal mengambil data. Coba lagi.',
