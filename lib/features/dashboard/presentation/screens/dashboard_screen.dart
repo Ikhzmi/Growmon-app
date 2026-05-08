@@ -27,6 +27,32 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final childrenAsync = ref.watch(childrenProvider);
     final selectedChildId = ref.watch(selectedChildProvider);
 
+    // Check if user data is null ONLY when not loading (to avoid logout during fetch)
+    currentUserAsync.when(
+      data: (user) {
+        if (user == null) {
+          // Data fetched but user is null = document doesn't exist
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            debugPrint('🔴 [Dashboard] User data is null, logging out');
+            await ref.read(authNotifierProvider.notifier).logout();
+            if (mounted) context.go(Routes.welcome);
+          });
+        }
+      },
+      loading: () {
+        // Still loading - don't logout
+        debugPrint('🔵 [Dashboard] User data loading...');
+      },
+      error: (error, stack) {
+        // Error fetching - logout for safety
+        debugPrint('🔴 [Dashboard] Error fetching user: $error');
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          await ref.read(authNotifierProvider.notifier).logout();
+          if (mounted) context.go(Routes.welcome);
+        });
+      },
+    );
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(

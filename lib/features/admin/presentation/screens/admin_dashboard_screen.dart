@@ -1,8 +1,14 @@
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart' as pp;
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/constants/route_names.dart';
+import '../../../../core/firebase/firestore_schema.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -52,7 +58,41 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
       ref.read(adminChildrenProvider);
       // Trigger lazy load after initial data is loaded
       _scheduleLazyLoad();
+      // Check if user data exists
+      _checkUserData();
     });
+  }
+
+  void _checkUserData() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        debugPrint('🔴 [AdminDashboard] No user logged in');
+        if (mounted) context.go(Routes.welcome);
+        return;
+      }
+
+      final doc =
+          await FirebaseFirestore.instance
+              .collection(FirestoreSchema.users)
+              .doc(user.uid)
+              .get();
+
+      if (!doc.exists) {
+        debugPrint('🔴 [AdminDashboard] User document deleted, logging out');
+        await FirebaseAuth.instance.signOut();
+        if (mounted) context.go(Routes.welcome);
+        return;
+      }
+
+      final role = doc.data()?[FirestoreSchema.fRole] as String? ?? 'parent';
+      if (role != 'admin') {
+        debugPrint('🔴 [AdminDashboard] User is not admin, redirecting');
+        if (mounted) context.go(Routes.dashboard);
+      }
+    } catch (e) {
+      debugPrint('🔴 [AdminDashboard] Error checking user data: $e');
+    }
   }
 
   void _scheduleLazyLoad() {
