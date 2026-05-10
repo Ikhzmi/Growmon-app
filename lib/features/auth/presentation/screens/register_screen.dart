@@ -448,10 +448,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(
-                                    Icons.g_mobiledata_rounded,
-                                    size: 24,
-                                    color: AppColors.textPrimary,
+                                  Image.asset(
+                                    'assets/images/icon_google.png',
+                                    width: 24,
+                                    height: 24,
+                                    errorBuilder:
+                                        (_, __, ___) => const Icon(
+                                          Icons.g_mobiledata_rounded,
+                                          size: 24,
+                                          color: AppColors.textPrimary,
+                                        ),
                                   ),
                                   const SizedBox(width: AppSpacing.sm),
                                   Text(

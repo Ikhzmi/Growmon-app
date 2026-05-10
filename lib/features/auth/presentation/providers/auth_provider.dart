@@ -52,7 +52,13 @@ final childrenProvider = StreamProvider.autoDispose<List<ChildModel>>((ref) {
           .collection(AppConstants.colChildren)
           .orderBy(FirestoreSchema.fCreatedAt, descending: false)
           .snapshots()
-          .map((snap) => snap.docs.map(ChildModel.fromDoc).toList());
+          .map((snap) => snap.docs
+              .where((doc) {
+                final data = doc.data();
+                return (data['deleted'] as bool?) != true;
+              })
+              .map(ChildModel.fromDoc)
+              .toList());
     },
     loading: () => const Stream.empty(),
     error: (_, __) => const Stream.empty(),

@@ -156,8 +156,18 @@ final dashboardSummaryProvider = FutureProvider.autoDispose
       final uid = auth.asData?.value?.uid;
       if (uid == null) return null;
 
-      // Ambil child detail — gunakan read agar tidak cause rebuild loop
-      final child = await ref.read(childDetailProvider(childId).future);
+      // Ambil child detail — pantau childrenProvider agar UI update otomatis
+      final children = await ref.watch(childrenProvider.future);
+      ChildModel? child;
+      for (final c in children) {
+        if (c.id == childId) {
+          child = c;
+          break;
+        }
+      }
+      if (child == null) {
+        child = await ref.read(childDetailProvider(childId).future);
+      }
       if (child == null) return null;
 
       final latest = await ref

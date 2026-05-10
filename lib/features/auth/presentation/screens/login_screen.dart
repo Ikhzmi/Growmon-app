@@ -241,11 +241,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             color: Color(0xFFFCE4EC),
             shape: BoxShape.circle,
           ),
-          child: const Icon(
-            Icons.child_care_rounded,
-            color: AppColors.primary,
-            size: 48,
-          ),
+          clipBehavior: Clip.antiAlias,
+          child: Image.asset('assets/images/icon.png', fit: BoxFit.cover),
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
@@ -455,10 +452,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.g_mobiledata_rounded,
-                size: 24,
-                color: AppColors.textPrimary,
+              Image.asset(
+                'assets/images/icon_google.png',
+                width: 24,
+                height: 24,
+                errorBuilder:
+                    (_, __, ___) => const Icon(
+                      Icons.g_mobiledata_rounded,
+                      size: 24,
+                      color: AppColors.textPrimary,
+                    ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(

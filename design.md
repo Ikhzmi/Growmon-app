@@ -330,6 +330,17 @@ AppStepper(
 
 ---
 
+### 10. AppFooter
+
+```dart
+AppFooter()
+// → Menampilkan logo Kemenkes dan ilustrasi lain di bagian bawah screen
+// → Background light pink (#FFF5F7) dengan border tipis
+// → Digunakan di layar utama, auth, dan screen lain yang butuh branding
+```
+
+---
+
 ## 📱 Screen Specifications
 
 ### 1. Welcome Screen
@@ -369,30 +380,31 @@ Background: Gradient diagonal #FFF8FA → #FCE4EC (warm pink)
 Layout: SingleChildScrollView, keyboard-aware
 
 ┌─────────────────────────────┐
-│  ← Kembali       [Logo]     │
+│  ← Kembali                  │
 │                             │
-│   Buat Akun Baru            │  headlineLarge
-│   Daftar untuk mulai...     │  bodyMedium, textSecondary
+│       [Logo icon.png]       │  Lingkaran 80x80
+│                             │
+│   Masuk ke Akun             │  headlineLarge
+│   Masukkan detail akun...   │  bodyMedium, textSecondary
 │                             │
 │   ┌─────────────────────┐   │
-│   │ 📧 Email            │   │  AppTextField
-│   └─────────────────────┘   │
-│   ┌─────────────────────┐   │
-│   │ 📱 No. HP (08xxx)   │   │
+│   │ 📧 Email / No. HP   │   │  AppTextField
 │   └─────────────────────┘   │
 │   ┌─────────────────────┐   │
 │   │ 🔒 Password         │   │  + toggle show/hide
 │   └─────────────────────┘   │
-│   ┌─────────────────────┐   │
-│   │ 🔒 Ulangi Password  │   │
-│   └─────────────────────┘   │
+│                             │
+│   Lupa Password?            │  Hyperlink
 │                             │
 │   ┌─────────────────────┐   │
-│   │      Daftar         │   │  AppButton.primary
+│   │       Masuk         │   │  AppButton.primary
 │   └─────────────────────┘   │
 │                             │
-│   Sudah punya akun?         │
-│   Login di sini             │  Hyperlink → Login Screen
+│   Atau masuk dengan Google  │
+│                             │
+│   Belum punya akun? Daftar  │  Hyperlink
+│                             │
+│   [ AppFooter Kemenkes ]    │
 └─────────────────────────────┘
 ```
 
@@ -581,31 +593,34 @@ AppBar: "Grafik Pertumbuhan" + tombol filter
 ### 8. Halaman KPSP
 
 ```
-AppBar: "Evaluasi Perkembangan KPSP"
+AppBar: "Evaluasi KPSP"
 
 ┌─────────────────────────────┐
-│  Evaluasi Perkembangan Anak │  headlineMedium
-│  Usia: 12 bulan             │  bodyMedium, textSecondary
+│  Evaluasi Perkembangan Anak │  headlineLarge
+│  Usia anak: 12 bulan        │  bodyMedium, textSecondary
 │                             │
-│  ████████████░░░░ 8/10      │  LinearProgressIndicator
+│  PROGRESS PENGISIAN 8/10    │  LinearProgressIndicator
 │                             │
 │  ┌───────────────────────┐  │  AppCard current question
-│  │  Pertanyaan 8 dari 10 │  │  labelSmall, textHint
+│  │  [Gambar Ilustrasi]   │  │  (Hanya untuk usia 6 & 9 bulan)
+│  │  (kpsp_6_8.png)       │  │
 │  │                       │  │
-│  │  Apakah anak dapat    │  │  bodyLarge, textPrimary
-│  │  berdiri sendiri      │  │
-│  │  selama 2 detik?      │  │
+│  │  Apakah anak dapat... │  │  headlineSmall, textPrimary
+│  │  (domain: gerak halus)│  │  bodySmall, textSecondary
 │  │                       │  │
-│  │  ┌─────────┐ ┌──────┐ │  │  
-│  │  │  ✓ Ya   │ │  ✗ Tidak│  │  AppPillSelector Ya/Tidak
-│  │  └─────────┘ └──────┘ │  │  Ya: teal bg, Tidak: light pink bg
+│  │  ┌─────────┐          │  │  
+│  │  │  ✓ Ya, sudah bisa  │  │  Pill Ya (teal bg)
+│  │  └─────────┘          │  │  
+│  │  ┌─────────┐          │  │
+│  │  │  ✗ Tidak, belum    │  │  Pill Tidak (primary bg)
+│  │  └─────────┘          │  │
 │  └───────────────────────┘  │
 │                             │
 │  ← Sebelumnya   Berikutnya →│  Tombol navigasi antar soal
 │                             │
 │  (saat soal terakhir:)      │
 │  ┌───────────────────────┐  │
-│  │  Lihat Hasil Evaluasi │  │  AppButton.primary
+│  │  Lihat Hasil          │  │  AppButton.primary
 │  └───────────────────────┘  │
 └─────────────────────────────┘
 ```
