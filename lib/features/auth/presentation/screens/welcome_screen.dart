@@ -358,7 +358,7 @@ class _HeroImage extends StatelessWidget {
 
                   // App icon image
                   Image.asset(
-                    'assets/images/icon.png',
+                    'assets/images/baby.png',
                     width: size.width * 0.92,
                     fit: BoxFit.contain,
                     errorBuilder:

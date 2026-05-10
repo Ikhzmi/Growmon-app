@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import '../../../core/firebase/firestore_schema.dart';
 import '../../../core/utils/date_utils.dart';
 
@@ -40,6 +41,11 @@ class ChildModel {
 
   factory ChildModel.fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
+    final photoUrl = data[FirestoreSchema.fPhotoUrl] as String?;
+    debugPrint('📖 Reading child from Firestore: ${doc.id}');
+    debugPrint('   Name: ${data[FirestoreSchema.fName]}');
+    debugPrint('   PhotoURL: ${photoUrl ?? "null"}');
+
     return ChildModel(
       id: doc.id,
       parentUid: data[FirestoreSchema.fParentUid] as String? ?? '',
@@ -54,7 +60,7 @@ class ChildModel {
       immunizations: List<String>.from(
         data[FirestoreSchema.fImmunizations] ?? [],
       ),
-      photoUrl: data[FirestoreSchema.fPhotoUrl] as String?,
+      photoUrl: photoUrl,
       createdAt: (data[FirestoreSchema.fCreatedAt] as Timestamp?)?.toDate(),
     );
   }

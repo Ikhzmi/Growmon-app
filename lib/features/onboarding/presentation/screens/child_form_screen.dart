@@ -101,7 +101,10 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
                   child: Text(
                     'Foto Profil Anak',
                     style: AppTypography.headlineSmall.copyWith(
@@ -245,20 +248,24 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       setState(() => _isUploadingPhoto = true);
       try {
         final timestamp = DateTime.now().millisecondsSinceEpoch;
-        final storageRef = FirebaseStorage.instance
-            .ref()
-            .child('children_photos/$parentUid/$timestamp.jpg');
+        final storageRef = FirebaseStorage.instance.ref().child(
+          'children_photos/$parentUid/$timestamp.jpg',
+        );
         final uploadTask = await storageRef.putFile(
           _photoFile!,
           SettableMetadata(contentType: 'image/jpeg'),
         );
         photoUrl = await uploadTask.ref.getDownloadURL();
+        debugPrint('✅ Photo uploaded successfully!');
+        debugPrint('📸 Photo URL: $photoUrl');
       } catch (e) {
-        debugPrint('Photo upload failed: $e');
+        debugPrint('❌ Photo upload failed: $e');
         // Lanjut simpan tanpa foto
       } finally {
         if (mounted) setState(() => _isUploadingPhoto = false);
       }
+    } else {
+      debugPrint('ℹ️ No photo selected, skipping upload');
     }
 
     // Create child model

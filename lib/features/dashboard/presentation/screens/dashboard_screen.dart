@@ -819,11 +819,30 @@ class _ActiveChildCard extends StatelessWidget {
                           ? Image.network(
                             child.photoUrl!,
                             fit: BoxFit.cover,
-                            errorBuilder:
-                                (_, __, ___) => _avatarFallback(child),
-                            loadingBuilder:
-                                (_, w, e) =>
-                                    e == null ? w : _avatarFallback(child),
+                            errorBuilder: (context, error, stackTrace) {
+                              debugPrint('Error loading child photo: $error');
+                              debugPrint('Photo URL: ${child.photoUrl}');
+                              return _avatarFallback(child);
+                            },
+                            loadingBuilder: (context, widget, loadingProgress) {
+                              if (loadingProgress == null) return widget;
+                              return Center(
+                                child: CircularProgressIndicator(
+                                  value:
+                                      loadingProgress.expectedTotalBytes != null
+                                          ? loadingProgress
+                                                  .cumulativeBytesLoaded /
+                                              loadingProgress
+                                                  .expectedTotalBytes!
+                                          : null,
+                                  strokeWidth: 2,
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                        _Palette.rose600,
+                                      ),
+                                ),
+                              );
+                            },
                           )
                           : _avatarFallback(child),
                 ),

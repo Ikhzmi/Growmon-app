@@ -38,8 +38,9 @@ class ProfileScreen extends ConsumerWidget {
               return Center(
                 child: Text(
                   'Data profil tidak ditemukan.',
-                  style: AppTypography.bodyMedium
-                      .copyWith(color: AppColors.textSecondary),
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               );
             }
@@ -56,14 +57,16 @@ class ProfileScreen extends ConsumerWidget {
                     delegate: SliverChildListDelegate([
                       const SizedBox(height: AppSpacing.xl),
                       _SectionLabel(
-                          icon: Icons.person_outline_rounded,
-                          label: 'Informasi Pribadi'),
+                        icon: Icons.person_outline_rounded,
+                        label: 'Informasi Pribadi',
+                      ),
                       const SizedBox(height: AppSpacing.sm),
                       _InfoCard(fullName: user.fullName, phone: user.phone),
                       const SizedBox(height: AppSpacing.xl),
                       _SectionLabel(
-                          icon: Icons.analytics_outlined,
-                          label: 'Data Sosial Ekonomi'),
+                        icon: Icons.analytics_outlined,
+                        label: 'Data Sosial Ekonomi',
+                      ),
                       const SizedBox(height: AppSpacing.sm),
                       _SosialEkonomiCard(
                         education: user.education,
@@ -72,8 +75,9 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       _SectionLabel(
-                          icon: Icons.settings_outlined,
-                          label: 'Pengaturan Akun'),
+                        icon: Icons.settings_outlined,
+                        label: 'Pengaturan Akun',
+                      ),
                       const SizedBox(height: AppSpacing.sm),
                       _AkunCard(context: context, ref: ref),
                       const SizedBox(height: AppSpacing.xl),
@@ -99,68 +103,68 @@ class ProfileScreen extends ConsumerWidget {
   static void _showLogoutDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
-      builder: (_) => _ConfirmDialog(
-        icon: Icons.logout_rounded,
-        iconColor: AppColors.error,
-        title: 'Keluar?',
-        message: 'Anda akan keluar dari akun ini.',
-        confirmLabel: 'Keluar',
-        confirmColor: AppColors.error,
-        onConfirm: () async {
-          Navigator.pop(context);
-          await ref.read(authNotifierProvider.notifier).logout();
-          if (context.mounted) context.go(Routes.login);
-        },
-      ),
+      builder:
+          (_) => _ConfirmDialog(
+            icon: Icons.logout_rounded,
+            iconColor: AppColors.error,
+            title: 'Keluar?',
+            message: 'Anda akan keluar dari akun ini.',
+            confirmLabel: 'Keluar',
+            confirmColor: AppColors.error,
+            onConfirm: () async {
+              Navigator.pop(context);
+              await ref.read(authNotifierProvider.notifier).logout();
+              if (context.mounted) context.go(Routes.login);
+            },
+          ),
     );
   }
 
   static void _showDeleteAccountDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
-      builder: (_) => _ConfirmDialog(
-        icon: Icons.delete_forever_rounded,
-        iconColor: const Color(0xFFC62828),
-        title: 'Hapus Akun?',
-        message:
-            'Semua data Anda termasuk data anak, riwayat pertumbuhan, dan hasil KPSP akan dihapus permanen. Tindakan ini tidak dapat dibatalkan!',
-        confirmLabel: 'Hapus Akun',
-        confirmColor: const Color(0xFFC62828),
-        onConfirm: () async {
-          Navigator.pop(context);
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) =>
-                const Center(child: CircularProgressIndicator()),
-          );
-          try {
-            await ref
-                .read(authNotifierProvider.notifier)
-                .deleteAccount();
-            if (context.mounted) {
+      builder:
+          (_) => _ConfirmDialog(
+            icon: Icons.delete_forever_rounded,
+            iconColor: const Color(0xFFC62828),
+            title: 'Hapus Akun?',
+            message:
+                'Semua data Anda termasuk data anak, riwayat pertumbuhan, dan hasil KPSP akan dihapus permanen. Tindakan ini tidak dapat dibatalkan!',
+            confirmLabel: 'Hapus Akun',
+            confirmColor: const Color(0xFFC62828),
+            onConfirm: () async {
               Navigator.pop(context);
-              context.go(Routes.welcome);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Akun berhasil dihapus'),
-                  backgroundColor: AppColors.success,
-                ),
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder:
+                    (_) => const Center(child: CircularProgressIndicator()),
               );
-            }
-          } catch (e) {
-            if (context.mounted) {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Gagal menghapus akun: $e'),
-                  backgroundColor: AppColors.error,
-                ),
-              );
-            }
-          }
-        },
-      ),
+              try {
+                await ref.read(authNotifierProvider.notifier).deleteAccount();
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  context.go(Routes.welcome);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Akun berhasil dihapus'),
+                      backgroundColor: AppColors.success,
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Gagal menghapus akun: $e'),
+                      backgroundColor: AppColors.error,
+                    ),
+                  );
+                }
+              }
+            },
+          ),
     );
   }
 }
@@ -233,17 +237,10 @@ class _SliverProfileHeader extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
-                    // AppBar row
+                    // AppBar row - only show edit button, title will be in SliverAppBar.title
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Text(
-                          'Profil Bunda',
-                          style: AppTypography.headlineMedium.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
                         _IconButtonCircle(
                           icon: Icons.edit_outlined,
                           onTap: onEdit,
@@ -269,12 +266,7 @@ class _SliverProfileHeader extends StatelessWidget {
               ),
             ),
             // Stats row — pinned at the bottom of the expanded header
-            Positioned(
-              bottom: -24,
-              left: 20,
-              right: 20,
-              child: _StatsRow(),
-            ),
+            Positioned(bottom: -24, left: 20, right: 20, child: _StatsRow()),
           ],
         ),
       ),
@@ -321,25 +313,26 @@ class _ProfileAvatar extends StatelessWidget {
         ],
       ),
       child: ClipOval(
-        child: photoUrl != null && photoUrl!.isNotEmpty
-            ? Image.network(
-                photoUrl!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _avatarFallback(size),
-              )
-            : _avatarFallback(size),
+        child:
+            photoUrl != null && photoUrl!.isNotEmpty
+                ? Image.network(
+                  photoUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => _avatarFallback(size),
+                )
+                : _avatarFallback(size),
       ),
     );
   }
 
   Widget _avatarFallback(double size) => Container(
-        color: const Color(0xFFFCE4EC),
-        child: Icon(
-          Icons.person_rounded,
-          color: const Color(0xFFC2185B),
-          size: size * 0.55,
-        ),
-      );
+    color: const Color(0xFFFCE4EC),
+    child: Icon(
+      Icons.person_rounded,
+      color: const Color(0xFFC2185B),
+      size: size * 0.55,
+    ),
+  );
 }
 
 class _VerifiedBadge extends StatelessWidget {
@@ -415,8 +408,9 @@ class _StatChip extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: AppTypography.labelSmall
-                  .copyWith(color: AppColors.textSecondary),
+              style: AppTypography.labelSmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -512,11 +506,7 @@ class _InfoCard extends StatelessWidget {
 
 // ── Sosial Ekonomi Card ───────────────────────────────────────────────────────
 class _SosialEkonomiCard extends StatelessWidget {
-  const _SosialEkonomiCard({
-    this.education,
-    this.occupation,
-    this.incomeRange,
-  });
+  const _SosialEkonomiCard({this.education, this.occupation, this.incomeRange});
   final String? education;
   final String? occupation;
   final String? incomeRange;
@@ -738,8 +728,11 @@ class _TipsCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.security_rounded,
-                      color: Colors.white, size: 16),
+                  const Icon(
+                    Icons.security_rounded,
+                    color: Colors.white,
+                    size: 16,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'Tips Keamanan',
@@ -909,14 +902,20 @@ class _ConfirmDialog extends StatelessWidget {
             child: Icon(icon, color: iconColor, size: 20),
           ),
           const SizedBox(width: 10),
-          Text(title,
-              style: AppTypography.headlineMedium
-                  .copyWith(color: AppColors.textPrimary)),
+          Text(
+            title,
+            style: AppTypography.headlineMedium.copyWith(
+              color: AppColors.textPrimary,
+            ),
+          ),
         ],
       ),
-      content: Text(message,
-          style: AppTypography.bodyMedium
-              .copyWith(color: AppColors.textSecondary)),
+      content: Text(
+        message,
+        style: AppTypography.bodyMedium.copyWith(
+          color: AppColors.textSecondary,
+        ),
+      ),
       actionsAlignment: MainAxisAlignment.center,
       actions: [
         SizedBox(
@@ -926,11 +925,15 @@ class _ConfirmDialog extends StatelessWidget {
             style: TextButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30)),
+                borderRadius: BorderRadius.circular(30),
+              ),
             ),
-            child: Text('Batal',
-                style: AppTypography.labelLarge
-                    .copyWith(color: AppColors.textSecondary)),
+            child: Text(
+              'Batal',
+              style: AppTypography.labelLarge.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
           ),
         ),
         const SizedBox(width: 8),
@@ -940,14 +943,18 @@ class _ConfirmDialog extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: confirmColor,
               foregroundColor: Colors.white,
-              padding:
-                  const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30)),
+                borderRadius: BorderRadius.circular(30),
+              ),
             ),
-            child: Text(confirmLabel,
-                style: AppTypography.labelLarge
-                    .copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+            child: Text(
+              confirmLabel,
+              style: AppTypography.labelLarge.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
       ],
@@ -968,16 +975,21 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded,
-                color: AppColors.error, size: 48),
+            const Icon(
+              Icons.error_outline_rounded,
+              color: AppColors.error,
+              size: 48,
+            ),
             const SizedBox(height: 16),
-            Text('Gagal memuat profil',
-                style: AppTypography.headlineMedium),
+            Text('Gagal memuat profil', style: AppTypography.headlineMedium),
             const SizedBox(height: 8),
-            Text(error,
-                style: AppTypography.bodySmall
-                    .copyWith(color: AppColors.textSecondary),
-                textAlign: TextAlign.center),
+            Text(
+              error,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       ),
