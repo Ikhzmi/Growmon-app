@@ -23,6 +23,8 @@ class ParentFormScreen extends ConsumerStatefulWidget {
 class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
   final _pageController = PageController();
   int _currentStep = 0;
+  bool _isLoading = true;
+  bool _isEditMode = false;
 
   // Tahap 1
   final _namaCtrl = TextEditingController();
@@ -545,6 +547,40 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
   };
 
   @override
+  void initState() {
+    super.initState();
+    _loadExistingData();
+  }
+
+  Future<void> _loadExistingData() async {
+    // Check if user already has parent profile (edit mode)
+    final currentUser = await ref.read(currentUserProvider.future);
+
+    if (currentUser != null && currentUser.fullName.isNotEmpty) {
+      // Edit mode - pre-fill form with existing data
+      setState(() {
+        _isEditMode = true;
+        _namaCtrl.text = currentUser.fullName;
+        _umurCtrl.text = currentUser.age.toString();
+        _sukuCtrl.text = currentUser.ethnicity ?? '';
+        _pendidikan = currentUser.education;
+        _pekerjaanCtrl.text = currentUser.occupation ?? '';
+        _penghasilan = currentUser.incomeRange;
+        _alamatCtrl.text = currentUser.address ?? '';
+        _provinsi = currentUser.province;
+        _kota = currentUser.city;
+        _isLoading = false;
+      });
+    } else {
+      // Create mode - empty form
+      setState(() {
+        _isEditMode = false;
+        _isLoading = false;
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _pageController.dispose();
     _namaCtrl.dispose();
@@ -644,8 +680,33 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
     if (!mounted) return;
 
     if (success) {
-      // Navigate to child form
-      context.go(Routes.childForm);
+      // Invalidate currentUserProvider to refresh data
+      ref.invalidate(currentUserProvider);
+
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isEditMode
+                ? 'Profil berhasil diperbarui'
+                : 'Profil berhasil disimpan',
+          ),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      );
+
+      // Navigate based on mode
+      if (_isEditMode) {
+        // Edit mode: go back to profile
+        context.go(Routes.profile);
+      } else {
+        // Create mode: continue to child form
+        context.go(Routes.childForm);
+      }
     } else {
       // Show error from provider
       final error = ref.read(onboardingNotifierProvider);
@@ -669,6 +730,18 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Show loading while fetching existing data
+    if (_isLoading) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFFFF0F4),
+        body: const Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFFFF0F4),
       body: Stack(
@@ -686,9 +759,12 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
                     children: [
                       Row(
                         children: [
-                          if (_currentStep > 0)
+                          if (_currentStep > 0 || _isEditMode)
                             GestureDetector(
-                              onTap: _prevPage,
+                              onTap:
+                                  _currentStep > 0
+                                      ? _prevPage
+                                      : () => context.go(Routes.profile),
                               child: Container(
                                 width: 40,
                                 height: 40,
@@ -719,7 +795,9 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Profil Orang Tua',
+                                  _isEditMode
+                                      ? 'Edit Profil Orang Tua'
+                                      : 'Profil Orang Tua',
                                   style: AppTypography.headlineMedium,
                                 ),
                                 Text(

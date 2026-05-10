@@ -1,502 +1,738 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/route_names.dart';
-import '../../../../core/firebase/firestore_schema.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../shared/widgets/app_footer.dart';
 import '../providers/auth_provider.dart';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LOGIN SCREEN — Redesign (Modern / Refined)
+// Changes:
+//   • Hero section: removed headline & subtitle text → clean visual space only
+//   • Form card: no emoji, polished field design, refined typography
+//   • Footer (CTA button): fixed at bottom, never scrolls
+//   • Overall: tighter palette, premium feel
+// ─────────────────────────────────────────────────────────────────────────────
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
+
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen>
+    with TickerProviderStateMixin {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   bool _obscure = true;
+  bool _isLoading = false;
+
+  late final AnimationController _bgCtrl;
+  late final AnimationController _cardCtrl;
+  late final Animation<double> _bgFade;
+  late final Animation<Offset> _cardSlide;
+  late final Animation<double> _cardFade;
+
+  // ── Palette ────────────────────────────────────────────────────────────────
+  static const _crimson = Color(0xFF8B1A4A); // deep hero bg
+  static const _crimsonMid = Color(0xFFAD2060); // gradient mid
+  static const _magenta = Color(0xFFD4246E); // gradient accent
+  static const _roseVivid = Color(0xFFE8287A); // primary action
+  static const _roseSoft = Color(0xFFFFF0F6); // field bg tint
+  static const _cream = Color(0xFFFAF9F7); // sheet bg
+  static const _white = Colors.white;
+  static const _textDark = Color(0xFF1A0A10);
+  static const _textMed = Color(0xFF6B3F52);
+  static const _textLight = Color(0xFFB08090);
+  static const _fieldBorder = Color(0xFFE8D5DC);
+  static const _divider = Color(0xFFEDE0E5);
+
+  @override
+  void initState() {
+    super.initState();
+
+    _bgCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _cardCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+
+    _bgFade = CurvedAnimation(parent: _bgCtrl, curve: Curves.easeOut);
+
+    _cardSlide = Tween<Offset>(
+      begin: const Offset(0, 0.14),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _cardCtrl, curve: Curves.easeOutQuart));
+
+    _cardFade = CurvedAnimation(parent: _cardCtrl, curve: Curves.easeOut);
+
+    _bgCtrl.forward().then((_) => _cardCtrl.forward());
+  }
 
   @override
   void dispose() {
     _emailCtrl.dispose();
     _passCtrl.dispose();
+    _bgCtrl.dispose();
+    _cardCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _login() async {
-    if (_emailCtrl.text.isEmpty || _passCtrl.text.isEmpty) {
+  Future<void> _submit() async {
+    if (_emailCtrl.text.trim().isEmpty || _passCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Email/No. HP dan Password harus diisi'),
+          content: const Text('Email dan password harus diisi'),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
         ),
       );
       return;
     }
 
-    final success = await ref
-        .read(authNotifierProvider.notifier)
-        .login(emailOrPhone: _emailCtrl.text.trim(), password: _passCtrl.text);
+    HapticFeedback.mediumImpact();
+    setState(() => _isLoading = true);
 
-    if (!mounted) return;
-
-    if (success) {
-      await _navigateByRole();
-    } else {
-      final error = ref.read(authNotifierProvider);
-      final errorMsg =
-          error.hasError
-              ? error.error.toString().replaceAll('Exception: ', '')
-              : 'Login gagal. Periksa email/no. HP dan password Anda.';
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMsg),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-        ),
-      );
-    }
-  }
-
-  Future<void> _navigateByRole() async {
-    if (!mounted) return;
     try {
-      final uid = ref.read(authStateProvider).asData?.value?.uid;
-      if (uid == null) {
-        debugPrint('🔴 [Login] UID is null, redirecting to dashboard');
-        context.go(Routes.dashboard);
-        return;
-      }
-
-      debugPrint('🔵 [Login] Fetching user role for UID: $uid');
-      final doc =
-          await FirebaseFirestore.instance
-              .collection(AppConstants.colUsers)
-              .doc(uid)
-              .get();
-
-      if (!doc.exists) {
-        debugPrint('🔴 [Login] User document does not exist');
-        if (mounted) context.go(Routes.dashboard);
-        return;
-      }
-
-      final data = doc.data();
-      debugPrint('🔵 [Login] User data: $data');
-
-      final role = data?[FirestoreSchema.fRole] as String? ?? 'parent';
-      debugPrint('🔵 [Login] User role: $role');
+      await ref
+          .read(authNotifierProvider.notifier)
+          .login(
+            emailOrPhone: _emailCtrl.text.trim(),
+            password: _passCtrl.text,
+          );
 
       if (!mounted) return;
-      if (role == AppConstants.roleAdmin) {
-        debugPrint('✅ [Login] Admin detected, navigating to admin dashboard');
-        context.go(Routes.adminDashboard);
-      } else {
-        debugPrint('✅ [Login] Parent detected, navigating to parent dashboard');
-        context.go(Routes.dashboard);
-      }
-    } catch (e, stackTrace) {
-      debugPrint('🔴 [Login] Error fetching role: $e');
-      debugPrint('🔴 [Login] StackTrace: $stackTrace');
-      if (mounted) context.go(Routes.dashboard);
-    }
-  }
 
-  Future<void> _loginWithGoogle() async {
-    final success =
-        await ref.read(authNotifierProvider.notifier).signInWithGoogle();
-
-    if (!mounted) return;
-
-    if (success) {
-      await _navigateByRole();
-    } else {
-      final error = ref.read(authNotifierProvider);
-      final errorMsg =
-          error.hasError
-              ? error.error.toString().replaceAll('Exception: ', '')
-              : 'Login dengan Google gagal. Silakan coba lagi.';
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMsg),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-        ),
+      // Check if login successful by checking auth state
+      final authState = ref.read(authStateProvider);
+      authState.when(
+        data: (user) {
+          if (user != null) {
+            // Login successful, navigate to dashboard
+            context.go(Routes.dashboard);
+          }
+        },
+        loading: () {},
+        error: (error, _) {
+          // Show error
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(error.toString().replaceAll('Exception: ', '')),
+              backgroundColor: AppColors.error,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        },
       );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString().replaceAll('Exception: ', '')),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8FA),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        shadowColor: const Color(0x1AF06292),
-        surfaceTintColor: Colors.white,
-        leading: IconButton(
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(Routes.welcome);
-            }
-          },
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
-        ),
-        title: Text(
-          'Growmon',
-          style: AppTypography.headlineLarge.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        centerTitle: true,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: const Color(0xFFFCE4EC)),
-        ),
-      ),
-      body: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFF8FA), Color(0xFFFCE4EC)],
+      backgroundColor: _crimson,
+      resizeToAvoidBottomInset: true,
+      body: Stack(
+        children: [
+          // ── Background ──────────────────────────────────────────────────
+          _buildBg(),
+
+          // ── Main layout ─────────────────────────────────────────────────
+          SafeArea(
+            child: Column(
+              children: [
+                // Back button
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Row(
+                    children: [
+                      _circleButton(
+                        icon: Icons.arrow_back_rounded,
+                        onTap: () {
+                          if (Navigator.canPop(context)) {
+                            Navigator.pop(context);
+                          } else {
+                            context.go(Routes.welcome);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Hero zone — logo / wordmark only, no text clutter
+                Expanded(
+                  flex: 3,
+                  child: FadeTransition(
+                    opacity: _bgFade,
+                    child: _buildHeroZone(),
+                  ),
+                ),
+
+                // Form sheet — scrollable region
+                Expanded(
+                  flex: 7,
+                  child: SlideTransition(
+                    position: _cardSlide,
+                    child: FadeTransition(
+                      opacity: _cardFade,
+                      child: _buildSheet(),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  children: [
-                    const SizedBox(height: AppSpacing.huge),
-                    _buildBranding(),
-                    const SizedBox(height: AppSpacing.xxxl),
-                    _buildForm(),
-                    const SizedBox(height: AppSpacing.xl),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: GestureDetector(
-                        onTap: () => context.push(Routes.resetPassword),
-                        child: Text(
-                          'Lupa Password?',
-                          style: AppTypography.labelMedium.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Background ─────────────────────────────────────────────────────────────
+  Widget _buildBg() {
+    return Stack(
+      children: [
+        // Base gradient
+        Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF5C0F2D), _crimson, _crimsonMid, _magenta],
+              stops: [0.0, 0.35, 0.65, 1.0],
+            ),
+          ),
+        ),
+        // Radial glow top-right
+        Positioned(
+          top: -80,
+          right: -50,
+          child: Container(
+            width: 320,
+            height: 320,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [_roseVivid.withOpacity(0.22), Colors.transparent],
+              ),
+            ),
+          ),
+        ),
+        // Subtle dot constellation
+        ...List.generate(6, (i) {
+          final positions = [
+            const Offset(40, 60),
+            const Offset(160, 30),
+            const Offset(290, 80),
+            const Offset(340, 45),
+            const Offset(90, 140),
+            const Offset(230, 120),
+          ];
+          return Positioned(
+            left: positions[i].dx,
+            top: positions[i].dy,
+            child: Container(
+              width: 3,
+              height: 3,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: _white.withOpacity(0.18),
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  // ── Hero Zone ──────────────────────────────────────────────────────────────
+  // Clean — shows wordmark + minimal decoration only. No headline text.
+  Widget _buildHeroZone() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // App icon container
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: _white.withOpacity(0.14),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: _white.withOpacity(0.22), width: 1.5),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset(
+                'assets/images/icon.png',
+                width: 72,
+                height: 72,
+                fit: BoxFit.cover,
+                errorBuilder:
+                    (_, __, ___) => const Icon(
+                      Icons.child_friendly_rounded,
+                      color: _white,
+                      size: 34,
+                    ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Wordmark
+          const Text(
+            'growmon',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              color: _white,
+              letterSpacing: 2.0,
+            ),
+          ),
+          const SizedBox(height: 6),
+          // Short elegant tagline — single line, understated
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            decoration: BoxDecoration(
+              color: _white.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'Pantau tumbuh kembang si kecil',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                color: _white,
+                letterSpacing: 0.2,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Sheet ──────────────────────────────────────────────────────────────────
+  Widget _buildSheet() {
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        color: _cream,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(32),
+          topRight: Radius.circular(32),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x40000000),
+            blurRadius: 40,
+            offset: Offset(0, -6),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Drag handle
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 4),
+            child: Container(
+              width: 36,
+              height: 3.5,
+              decoration: BoxDecoration(
+                color: _divider,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+
+          // Scrollable form content
+          Expanded(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header
+                  const Text(
+                    'Masuk ke Akun',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: _textDark,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Masukkan detail akun Anda untuk melanjutkan',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13,
+                      color: _textLight,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+
+                  // Email field
+                  _fieldLabel('Email'),
+                  const SizedBox(height: 8),
+                  _inputField(
+                    controller: _emailCtrl,
+                    hint: 'bunda@email.com',
+                    keyboardType: TextInputType.emailAddress,
+                    prefixIcon: Icons.alternate_email_rounded,
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Password field
+                  _fieldLabel('Password'),
+                  const SizedBox(height: 8),
+                  _inputField(
+                    controller: _passCtrl,
+                    hint: '••••••••',
+                    obscure: _obscure,
+                    prefixIcon: Icons.lock_outline_rounded,
+                    suffixIcon: GestureDetector(
+                      onTap: () => setState(() => _obscure = !_obscure),
+                      child: Icon(
+                        _obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        color: _textLight,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Forgot password
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: GestureDetector(
+                      onTap: () {},
+                      child: const Text(
+                        'Lupa Password?',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: _roseVivid,
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xxl),
-                    _buildLoginButton(),
-                    const SizedBox(height: AppSpacing.xxxl),
-                    _buildDivider(),
-                    const SizedBox(height: AppSpacing.xl),
-                    _buildSocialLogin(),
-                    const SizedBox(height: AppSpacing.xxxl),
-                    _buildRegisterLink(),
-                    const SizedBox(height: AppSpacing.xxxl),
-                  ],
-                ),
-              ),
-              const AppFooter(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBranding() {
-    return Column(
-      children: [
-        Container(
-          width: 80,
-          height: 80,
-          decoration: const BoxDecoration(
-            color: Color(0xFFFCE4EC),
-            shape: BoxShape.circle,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Image.asset('assets/images/icon.png', fit: BoxFit.cover),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Text(
-          'Masuk ke Akun',
-          style: AppTypography.displayMedium.copyWith(
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          'Masukkan detail akun Bunda untuk melanjutkan',
-          style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildForm() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Email / No. HP',
-          style: AppTypography.labelLarge.copyWith(
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        TextField(
-          controller: _emailCtrl,
-          keyboardType: TextInputType.emailAddress,
-          textInputAction: TextInputAction.next,
-          style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.textPrimary,
-          ),
-          decoration: InputDecoration(
-            hintText: 'bunda@email.com atau 0812...',
-            hintStyle: AppTypography.bodyMedium.copyWith(
-              color: AppColors.textHint,
-            ),
-            filled: true,
-            fillColor: AppColors.surfaceAlt,
-            prefixIcon: const Icon(
-              Icons.alternate_email_rounded,
-              color: AppColors.textHint,
-              size: 20,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              borderSide: const BorderSide(
-                color: AppColors.primary,
-                width: 1.5,
-              ),
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Text(
-          'Password',
-          style: AppTypography.labelLarge.copyWith(
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        TextField(
-          controller: _passCtrl,
-          obscureText: _obscure,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _login(),
-          style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.textPrimary,
-          ),
-          decoration: InputDecoration(
-            hintText: '••••••••',
-            hintStyle: AppTypography.bodyMedium.copyWith(
-              color: AppColors.textHint,
-            ),
-            filled: true,
-            fillColor: AppColors.surfaceAlt,
-            prefixIcon: const Icon(
-              Icons.lock_outline_rounded,
-              color: AppColors.textHint,
-              size: 20,
-            ),
-            suffixIcon: GestureDetector(
-              onTap: () => setState(() => _obscure = !_obscure),
-              child: Icon(
-                _obscure
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
-                color: AppColors.textHint,
-                size: 20,
-              ),
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              borderSide: const BorderSide(
-                color: AppColors.primary,
-                width: 1.5,
-              ),
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLoginButton() {
-    final authState = ref.watch(authNotifierProvider);
-    final isLoading = authState.isLoading;
-
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : _login,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          elevation: 4,
-          shadowColor: AppColors.primary.withValues(alpha: 0.3),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.full),
-          ),
-        ),
-        child:
-            isLoading
-                ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2.5,
                   ),
-                )
-                : Text(
-                  'Masuk',
-                  style: AppTypography.headlineSmall.copyWith(
-                    color: Colors.white,
+                  const SizedBox(height: 32),
+
+                  // Divider with "atau"
+                  Row(
+                    children: [
+                      Expanded(child: Divider(color: _divider, thickness: 1)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: const Text(
+                          'atau lanjutkan dengan',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 11.5,
+                            color: _textLight,
+                          ),
+                        ),
+                      ),
+                      Expanded(child: Divider(color: _divider, thickness: 1)),
+                    ],
                   ),
-                ),
-      ),
-    );
-  }
+                  const SizedBox(height: 16),
 
-  Widget _buildDivider() {
-    return Row(
-      children: [
-        const Expanded(child: Divider(color: AppColors.divider)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: Text(
-            'Atau masuk dengan',
-            style: AppTypography.labelSmall.copyWith(
-              color: AppColors.textHint,
-              letterSpacing: 0.5,
-            ),
-          ),
-        ),
-        const Expanded(child: Divider(color: AppColors.divider)),
-      ],
-    );
-  }
+                  // Social login button - Google only
+                  _socialButtonWithImage(
+                    imagePath: 'assets/images/icon_google.png',
+                    label: 'Masuk dengan Google',
+                    onTap: () async {
+                      try {
+                        await ref
+                            .read(authNotifierProvider.notifier)
+                            .signInWithGoogle();
+                        if (mounted) context.go(Routes.dashboard);
+                      } catch (e) {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                e.toString().replaceAll('Exception: ', ''),
+                              ),
+                              backgroundColor: AppColors.error,
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        }
+                      }
+                    },
+                  ),
 
-  Widget _buildSocialLogin() {
-    final authState = ref.watch(authNotifierProvider);
-    final isLoading = authState.isLoading;
+                  const SizedBox(height: 24),
 
-    return SizedBox(
-      width: double.infinity,
-      child: GestureDetector(
-        onTap: isLoading ? () {} : _loginWithGoogle,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                'assets/images/icon_google.png',
-                width: 24,
-                height: 24,
-                errorBuilder:
-                    (_, __, ___) => const Icon(
-                      Icons.g_mobiledata_rounded,
-                      size: 24,
-                      color: AppColors.textPrimary,
+                  // Register link
+                  Center(
+                    child: RichText(
+                      text: TextSpan(
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 13,
+                          color: _textLight,
+                        ),
+                        children: [
+                          const TextSpan(text: 'Belum punya akun? '),
+                          WidgetSpan(
+                            child: GestureDetector(
+                              onTap: () => context.go(Routes.register),
+                              child: const Text(
+                                'Daftar Sekarang',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: _roseVivid,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                'Masuk dengan Google',
-                style: AppTypography.labelLarge.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+            ),
+          ),
+
+          // ── Fixed Footer CTA — never scrolls ──────────────────────────────
+          _buildFixedFooter(),
+        ],
+      ),
+    );
+  }
+
+  // ── Fixed Footer ───────────────────────────────────────────────────────────
+  Widget _buildFixedFooter() {
+    return Container(
+      decoration: BoxDecoration(
+        color: _cream,
+        border: Border(top: BorderSide(color: _divider, width: 1)),
+      ),
+      padding: EdgeInsets.only(
+        left: 24,
+        right: 24,
+        top: 14,
+        bottom: MediaQuery.of(context).padding.bottom + 14,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        height: 54,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [_crimsonMid, _roseVivid],
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+            ),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: _roseVivid.withOpacity(0.36),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
               ),
             ],
+          ),
+          child: ElevatedButton(
+            onPressed: _isLoading ? null : _submit,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              foregroundColor: _white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child:
+                _isLoading
+                    ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        color: _white,
+                        strokeWidth: 2.5,
+                      ),
+                    )
+                    : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Text(
+                          'Masuk Sekarang',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Icon(Icons.arrow_forward_rounded, size: 18),
+                      ],
+                    ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildRegisterLink() {
-    return GestureDetector(
-      onTap: () => context.go(Routes.register),
-      child: RichText(
-        textAlign: TextAlign.center,
-        text: TextSpan(
-          style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
+  // ── Field Label ─────────────────────────────────────────────────────────────
+  Widget _fieldLabel(String text) => Text(
+    text,
+    style: const TextStyle(
+      fontFamily: 'Poppins',
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      color: _textMed,
+      letterSpacing: 0.8,
+    ),
+  );
+
+  // ── Input Field ─────────────────────────────────────────────────────────────
+  Widget _inputField({
+    required TextEditingController controller,
+    required String hint,
+    TextInputType keyboardType = TextInputType.text,
+    bool obscure = false,
+    required IconData prefixIcon,
+    Widget? suffixIcon,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: _roseSoft,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _fieldBorder, width: 1.2),
+      ),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        obscureText: obscure,
+        style: const TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: _textDark,
+        ),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 13.5,
+            color: _textLight,
+            fontWeight: FontWeight.w400,
           ),
+          prefixIcon: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Icon(prefixIcon, color: _textLight, size: 20),
+          ),
+          suffixIcon:
+              suffixIcon != null
+                  ? Padding(
+                    padding: const EdgeInsets.only(right: 14),
+                    child: suffixIcon,
+                  )
+                  : null,
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 16,
+            horizontal: 0,
+          ),
+          isDense: true,
+        ),
+      ),
+    );
+  }
+
+  // ── Social Button with Image ────────────────────────────────────────────────
+  Widget _socialButtonWithImage({
+    required String imagePath,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 48,
+        decoration: BoxDecoration(
+          color: _white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _fieldBorder, width: 1.2),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const TextSpan(text: 'Belum punya akun? '),
-            TextSpan(
-              text: 'Daftar',
+            Image.asset(
+              imagePath,
+              width: 20,
+              height: 20,
+              errorBuilder:
+                  (_, __, ___) => const Icon(
+                    Icons.g_mobiledata_rounded,
+                    color: _textMed,
+                    size: 20,
+                  ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              label,
               style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w700,
+                fontFamily: 'Poppins',
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: _textMed,
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  // ── Circle Button ───────────────────────────────────────────────────────────
+  Widget _circleButton({required IconData icon, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withOpacity(0.14),
+          border: Border.all(color: Colors.white.withOpacity(0.2)),
+        ),
+        child: Icon(icon, color: Colors.white, size: 20),
       ),
     );
   }

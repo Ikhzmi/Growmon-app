@@ -338,10 +338,20 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         ),
         title: Row(
           children: [
-            const Icon(
-              Icons.child_care_rounded,
-              color: AppColors.primary,
-              size: 22,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.asset(
+                'assets/images/icon.png',
+                width: 22,
+                height: 22,
+                fit: BoxFit.cover,
+                errorBuilder:
+                    (_, __, ___) => const Icon(
+                      Icons.child_care_rounded,
+                      color: AppColors.primary,
+                      size: 22,
+                    ),
+              ),
             ),
             const SizedBox(width: 8),
             Text(

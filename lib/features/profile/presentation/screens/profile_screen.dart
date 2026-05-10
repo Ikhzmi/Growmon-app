@@ -236,21 +236,11 @@ class _SliverProfileHeader extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // AppBar row - only show edit button, title will be in SliverAppBar.title
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        _IconButtonCircle(
-                          icon: Icons.edit_outlined,
-                          onTap: onEdit,
-                          tooltip: 'Edit Profil',
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 48), // Space for appbar
                     // Avatar
-                    _ProfileAvatar(photoUrl: photoUrl, size: 88),
+                    Center(child: _ProfileAvatar(photoUrl: photoUrl, size: 88)),
                     const SizedBox(height: 12),
                     Text(
                       'Bunda ${fullName.isEmpty ? '-' : fullName}',
@@ -258,6 +248,7 @@ class _SliverProfileHeader extends StatelessWidget {
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
                       ),
+                      textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 6),
                     _VerifiedBadge(),
@@ -919,7 +910,7 @@ class _ConfirmDialog extends StatelessWidget {
       actionsAlignment: MainAxisAlignment.center,
       actions: [
         SizedBox(
-          width: 100,
+          width: 110,
           child: TextButton(
             onPressed: () => Navigator.pop(context),
             style: TextButton.styleFrom(
@@ -938,12 +929,13 @@ class _ConfirmDialog extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         SizedBox(
+          width: 110,
           child: ElevatedButton(
             onPressed: onConfirm,
             style: ElevatedButton.styleFrom(
               backgroundColor: confirmColor,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(30),
               ),

@@ -1,4 +1,4 @@
-// dashboard_screen.dart — Premium Redesign
+// dashboard_screen.dart — Complete with all new sections
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +18,6 @@ import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
 class _Palette {
-  // Rose-Blush brand palette
   static const rose900 = Color(0xFF880E4F);
   static const rose800 = Color(0xFFAD1457);
   static const rose600 = Color(0xFFE91E8C);
@@ -27,18 +26,15 @@ class _Palette {
   static const rose100 = Color(0xFFFCE4EC);
   static const rose50 = Color(0xFFFFF0F5);
 
-  // Lavender accent
   static const violet500 = Color(0xFF9C27B0);
   static const violet100 = Color(0xFFF3E5F5);
 
-  // Surface & Text
   static const surface = Color(0xFFFFFFFF);
   static const canvas = Color(0xFFFAF5F8);
   static const ink900 = Color(0xFF1A0A12);
   static const ink600 = Color(0xFF5C3A4A);
   static const ink300 = Color(0xFFB08090);
 
-  // Status
   static const emerald = Color(0xFF00897B);
   static const emeraldBg = Color(0xFFE0F2F1);
   static const amber = Color(0xFFFF8F00);
@@ -131,12 +127,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             final activeId =
                 selectedChildId ?? (hasChild ? children.first.id : null);
 
+            // Ambil ageMonths untuk section gizi
+            int activeAgeMonths = 6;
+            if (activeId != null) {
+              final summaryAsync = ref.watch(
+                dashboardSummaryProvider(activeId),
+              );
+              activeAgeMonths =
+                  summaryAsync.asData?.value?['child']?.ageMonths ?? 6;
+            }
+
             return FadeTransition(
               opacity: _fadeAnim,
               child: CustomScrollView(
                 physics: const BouncingScrollPhysics(),
                 slivers: [
-                  // ── Hero ───────────────────────────────────────
+                  // ── Hero ─────────────────────────────────────────
                   SliverToBoxAdapter(
                     child: currentUserAsync.when(
                       data:
@@ -167,11 +173,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     ),
                   ),
 
-                  // ── Body ───────────────────────────────────────
+                  // ── Body ─────────────────────────────────────────
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(_R.md, 0, _R.md, 120),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
+                        // ── Child section ──────────────────────────
                         if (activeId != null) ...[
                           _ChildContentSection(
                             childId: activeId,
@@ -184,11 +191,34 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           const SizedBox(height: 48),
                           const _EmptyChildState(),
                         ],
-                        const SizedBox(height: _R.xxl),
+
+                        const SizedBox(height: _R.lg),
+
+                        // ── Menu utama ─────────────────────────────
                         _MenuSection(
                           selectedChildId: activeId,
                           onRequireChild: _showRequireChildSnack,
                         ),
+
+                        const SizedBox(height: _R.lg),
+
+                        // ── Tips Hari Ini ──────────────────────────
+                        const _TipsHariIniCard(),
+
+                        const SizedBox(height: _R.lg),
+
+                        // ── Menu Gizi Seimbang ─────────────────────
+                        _NutritionMenuSection(ageMonths: activeAgeMonths),
+
+                        const SizedBox(height: _R.lg),
+
+                        // ── Panduan MPASI ──────────────────────────
+                        const _MpasiGuideSection(),
+
+                        const SizedBox(height: _R.lg),
+
+                        // ── Puskesmas / Posyandu ───────────────────
+                        const _PuskesmasSection(),
                       ]),
                     ),
                   ),
@@ -204,7 +234,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  // ── AppBar ──────────────────────────────────────────────────────────────
+  // ── AppBar ─────────────────────────────────────────────────────────────────
   PreferredSizeWidget _buildAppBar(AsyncValue<dynamic> userAsync) {
     final name = userAsync.asData?.value?.fullName ?? '';
     final initials =
@@ -228,15 +258,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         padding: const EdgeInsets.symmetric(horizontal: _R.lg),
         child: Row(
           children: [
-            // Avatar circle
             Container(
               width: 38,
               height: 38,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.15),
+                color: Colors.white.withOpacity(0.15),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.35),
+                  color: Colors.white.withOpacity(0.35),
                   width: 1.5,
                 ),
               ),
@@ -253,7 +282,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               ),
             ),
             const SizedBox(width: 10),
-            // Wordmark
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -270,7 +298,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 Text(
                   'Tumbuh Kembang Si Kecil',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.65),
+                    color: Colors.white.withOpacity(0.65),
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0.3,
@@ -279,7 +307,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               ],
             ),
             const Spacer(),
-            // Notification bell
             GestureDetector(
               onTap: () {},
               child: Container(
@@ -287,10 +314,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 height: 38,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.12),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.2),
-                  ),
+                  color: Colors.white.withOpacity(0.12),
+                  border: Border.all(color: Colors.white.withOpacity(0.2)),
                 ),
                 child: const Icon(
                   Icons.notifications_none_rounded,
@@ -321,7 +346,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   Future<void> _confirmDeleteChild(ChildModel child) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.4),
+      barrierColor: Colors.black.withOpacity(0.4),
       builder:
           (ctx) => Dialog(
             shape: RoundedRectangleBorder(
@@ -450,7 +475,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 }
 
-// ─── Hero Section ───────────────────────────────────────────────────────────
+// ─── Hero Section ────────────────────────────────────────────────────────────
 class _HeroSection extends StatelessWidget {
   final String name;
   final List<ChildModel> children;
@@ -478,33 +503,21 @@ class _HeroSection extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Abstract decorative blobs
           Positioned(
             top: 60,
             right: -30,
-            child: _Blob(
-              size: 180,
-              color: Colors.white.withValues(alpha: 0.05),
-            ),
+            child: _Blob(size: 180, color: Colors.white.withOpacity(0.05)),
           ),
           Positioned(
             top: 90,
             right: 40,
-            child: _Blob(
-              size: 90,
-              color: _Palette.rose600.withValues(alpha: 0.35),
-            ),
+            child: _Blob(size: 90, color: _Palette.rose600.withOpacity(0.35)),
           ),
           Positioned(
             bottom: 10,
             left: -20,
-            child: _Blob(
-              size: 130,
-              color: Colors.white.withValues(alpha: 0.04),
-            ),
+            child: _Blob(size: 130, color: Colors.white.withOpacity(0.04)),
           ),
-
-          // Content
           SafeArea(
             bottom: false,
             child: Padding(
@@ -512,53 +525,44 @@ class _HeroSection extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Greeting row
                   Row(
                     children: [
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(
-                                      _R.pill,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(_R.pill),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Color(0xFF69F0AE),
                                     ),
                                   ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        width: 6,
-                                        height: 6,
-                                        decoration: const BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Color(0xFF69F0AE),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        'AKTIF SEKARANG',
-                                        style: TextStyle(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.9,
-                                          ),
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: 1.0,
-                                        ),
-                                      ),
-                                    ],
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    'AKTIF SEKARANG',
+                                    style: TextStyle(
+                                      color: Colors.white.withOpacity(0.9),
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.0,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                             const SizedBox(height: 10),
                             Text(
@@ -575,7 +579,7 @@ class _HeroSection extends StatelessWidget {
                             Text(
                               'Pantau tumbuh kembang si kecil hari ini.',
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.7),
+                                color: Colors.white.withOpacity(0.7),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w400,
                               ),
@@ -585,10 +589,7 @@ class _HeroSection extends StatelessWidget {
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 20),
-
-                  // Child chips
                   SizedBox(
                     height: 40,
                     child: ListView(
@@ -605,23 +606,18 @@ class _HeroSection extends StatelessWidget {
                                 curve: Curves.easeOutCubic,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
-                                  vertical: 0,
                                 ),
                                 decoration: BoxDecoration(
                                   color:
                                       sel
                                           ? Colors.white
-                                          : Colors.white.withValues(
-                                            alpha: 0.12,
-                                          ),
+                                          : Colors.white.withOpacity(0.12),
                                   borderRadius: BorderRadius.circular(_R.pill),
                                   border: Border.all(
                                     color:
                                         sel
                                             ? Colors.white
-                                            : Colors.white.withValues(
-                                              alpha: 0.25,
-                                            ),
+                                            : Colors.white.withOpacity(0.25),
                                     width: sel ? 2 : 1,
                                   ),
                                 ),
@@ -636,9 +632,7 @@ class _HeroSection extends StatelessWidget {
                                         color:
                                             sel
                                                 ? _Palette.rose100
-                                                : Colors.white.withValues(
-                                                  alpha: 0.2,
-                                                ),
+                                                : Colors.white.withOpacity(0.2),
                                       ),
                                       child: Center(
                                         child: Text(
@@ -674,7 +668,6 @@ class _HeroSection extends StatelessWidget {
                             ),
                           );
                         }),
-                        // Add child button
                         GestureDetector(
                           onTap: onAddChild,
                           child: Container(
@@ -682,10 +675,9 @@ class _HeroSection extends StatelessWidget {
                             height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: 0.12),
+                              color: Colors.white.withOpacity(0.12),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.35),
-                                style: BorderStyle.solid,
+                                color: Colors.white.withOpacity(0.35),
                                 width: 1.5,
                               ),
                             ),
@@ -709,7 +701,6 @@ class _HeroSection extends StatelessWidget {
   }
 }
 
-// Decorative blob
 class _Blob extends StatelessWidget {
   final double size;
   final Color color;
@@ -723,7 +714,7 @@ class _Blob extends StatelessWidget {
   );
 }
 
-// ─── Child Content Section ──────────────────────────────────────────────────
+// ─── Child Content Section ───────────────────────────────────────────────────
 class _ChildContentSection extends ConsumerWidget {
   final String childId;
   final ValueChanged<String> onEdit;
@@ -754,7 +745,6 @@ class _ChildContentSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 20),
-            // Active child card
             _ActiveChildCard(
               child: child,
               statusLabel: status ?? 'MENUNGGU PENGUKURAN',
@@ -789,7 +779,6 @@ class _ActiveChildCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isWaiting = statusLabel == 'MENUNGGU PENGUKURAN';
-
     return Container(
       decoration: BoxDecoration(
         color: _Palette.surface,
@@ -797,7 +786,7 @@ class _ActiveChildCard extends StatelessWidget {
         border: Border.all(color: _Palette.rose100),
         boxShadow: [
           BoxShadow(
-            color: _Palette.rose600.withValues(alpha: 0.08),
+            color: _Palette.rose600.withOpacity(0.08),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -806,7 +795,6 @@ class _ActiveChildCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          // Photo / Avatar
           Stack(
             children: [
               ClipRRect(
@@ -819,23 +807,18 @@ class _ActiveChildCard extends StatelessWidget {
                           ? Image.network(
                             child.photoUrl!,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              debugPrint('Error loading child photo: $error');
-                              debugPrint('Photo URL: ${child.photoUrl}');
-                              return _avatarFallback(child);
-                            },
-                            loadingBuilder: (context, widget, loadingProgress) {
-                              if (loadingProgress == null) return widget;
+                            errorBuilder:
+                                (_, __, ___) => _avatarFallback(child),
+                            loadingBuilder: (_, widget, progress) {
+                              if (progress == null) return widget;
                               return Center(
                                 child: CircularProgressIndicator(
-                                  value:
-                                      loadingProgress.expectedTotalBytes != null
-                                          ? loadingProgress
-                                                  .cumulativeBytesLoaded /
-                                              loadingProgress
-                                                  .expectedTotalBytes!
-                                          : null,
                                   strokeWidth: 2,
+                                  value:
+                                      progress.expectedTotalBytes != null
+                                          ? progress.cumulativeBytesLoaded /
+                                              progress.expectedTotalBytes!
+                                          : null,
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
                                         _Palette.rose600,
@@ -847,7 +830,6 @@ class _ActiveChildCard extends StatelessWidget {
                           : _avatarFallback(child),
                 ),
               ),
-              // Online dot
               Positioned(
                 right: 2,
                 bottom: 2,
@@ -864,7 +846,6 @@ class _ActiveChildCard extends StatelessWidget {
             ],
           ),
           const SizedBox(width: 14),
-          // Info
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -896,7 +877,6 @@ class _ActiveChildCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 7),
-                // Status pill
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -940,7 +920,6 @@ class _ActiveChildCard extends StatelessWidget {
               ],
             ),
           ),
-          // Action buttons
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1069,14 +1048,9 @@ class _MetricRow extends StatelessWidget {
 
 class _MetricCard extends StatelessWidget {
   final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
-  final String label;
-  final String value;
-  final String badge;
-  final Color badgeColor;
-  final Color badgeBg;
-  final Color sparkColor;
+  final Color iconColor, iconBg;
+  final String label, value, badge;
+  final Color badgeColor, badgeBg, sparkColor;
 
   const _MetricCard({
     required this.icon,
@@ -1100,7 +1074,7 @@ class _MetricCard extends StatelessWidget {
         border: Border.all(color: _Palette.rose100),
         boxShadow: [
           BoxShadow(
-            color: _Palette.rose600.withValues(alpha: 0.06),
+            color: _Palette.rose600.withOpacity(0.06),
             blurRadius: 12,
             offset: const Offset(0, 3),
           ),
@@ -1177,7 +1151,7 @@ class _MetricCard extends StatelessWidget {
   }
 }
 
-// ─── Menu Section ────────────────────────────────────────────────────────────
+// ─── Menu Section ─────────────────────────────────────────────────────────────
 class _MenuSection extends StatelessWidget {
   final String? selectedChildId;
   final VoidCallback onRequireChild;
@@ -1243,29 +1217,7 @@ class _MenuSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section header
-        Row(
-          children: [
-            Container(
-              width: 3,
-              height: 16,
-              decoration: BoxDecoration(
-                color: _Palette.rose600,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'LAYANAN UTAMA',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: _Palette.ink600,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ],
-        ),
+        _SectionHeader(label: 'LAYANAN UTAMA', accentColor: _Palette.rose600),
         const SizedBox(height: 14),
         GridView.count(
           crossAxisCount: 2,
@@ -1286,7 +1238,6 @@ class _MenuItem {
   final String label;
   final Gradient gradient;
   final VoidCallback onTap;
-
   const _MenuItem({
     required this.icon,
     required this.label,
@@ -1298,7 +1249,6 @@ class _MenuItem {
 class _MenuCardWidget extends StatefulWidget {
   final _MenuItem item;
   const _MenuCardWidget({required this.item});
-
   @override
   State<_MenuCardWidget> createState() => _MenuCardWidgetState();
 }
@@ -1345,7 +1295,7 @@ class _MenuCardWidgetState extends State<_MenuCardWidget>
             boxShadow: [
               BoxShadow(
                 color: (widget.item.gradient as LinearGradient).colors.last
-                    .withValues(alpha: 0.3),
+                    .withOpacity(0.3),
                 blurRadius: 12,
                 offset: const Offset(0, 6),
               ),
@@ -1359,7 +1309,7 @@ class _MenuCardWidgetState extends State<_MenuCardWidget>
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(widget.item.icon, color: Colors.white, size: 24),
@@ -1380,7 +1330,7 @@ class _MenuCardWidgetState extends State<_MenuCardWidget>
                   Text(
                     'Buka',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.7),
+                      color: Colors.white.withOpacity(0.7),
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1388,7 +1338,7 @@ class _MenuCardWidgetState extends State<_MenuCardWidget>
                   const SizedBox(width: 3),
                   Icon(
                     Icons.arrow_forward_rounded,
-                    color: Colors.white.withValues(alpha: 0.7),
+                    color: Colors.white.withOpacity(0.7),
                     size: 11,
                   ),
                 ],
@@ -1401,37 +1351,1449 @@ class _MenuCardWidgetState extends State<_MenuCardWidget>
   }
 }
 
-// ─── Empty State ─────────────────────────────────────────────────────────────
-class _EmptyChildState extends StatelessWidget {
-  const _EmptyChildState();
+// ══════════════════════════════════════════════════════════════════════════════
+// SECTION BARU 1 — Tips Hari Ini
+// ══════════════════════════════════════════════════════════════════════════════
+class _TipsHariIniCard extends StatefulWidget {
+  const _TipsHariIniCard();
+  @override
+  State<_TipsHariIniCard> createState() => _TipsHariIniCardState();
+}
+
+class _TipsHariIniCardState extends State<_TipsHariIniCard> {
+  int _idx = 0;
+
+  static const _tips = [
+    _Tip(
+      tag: 'Gizi',
+      tagColor: Color(0xFF00897B),
+      tagBg: Color(0xFFE0F2F1),
+      title: 'Protein Hewani untuk Cegah Stunting',
+      body:
+          'Berikan telur, daging, atau ikan setiap hari mulai usia 6 bulan untuk mendukung pertumbuhan optimal.',
+      icon: Icons.egg_alt_rounded,
+    ),
+    _Tip(
+      tag: 'Imunisasi',
+      tagColor: Color(0xFF7B1FA2),
+      tagBg: Color(0xFFF3E5F5),
+      title: 'Jadwal Imunisasi Tepat Waktu',
+      body:
+          'Imunisasi melindungi anak dari penyakit berbahaya. Pantau jadwal di buku KIA dan jangan sampai terlewat.',
+      icon: Icons.vaccines_rounded,
+    ),
+    _Tip(
+      tag: 'Perkembangan',
+      tagColor: Color(0xFFE91E8C),
+      tagBg: Color(0xFFFCE4EC),
+      title: 'Ajak Bicara Sejak Dini',
+      body:
+          'Bayi yang sering diajak bicara dan dibacakan buku cenderung memiliki perkembangan bahasa yang lebih baik.',
+      icon: Icons.record_voice_over_rounded,
+    ),
+    _Tip(
+      tag: 'Hygiene',
+      tagColor: Color(0xFF1565C0),
+      tagBg: Color(0xFFE3F2FD),
+      title: 'Cuci Tangan Sebelum Menyuapi',
+      body:
+          'Selalu cuci tangan dengan sabun sebelum menyiapkan dan memberikan makanan kepada bayi.',
+      icon: Icons.clean_hands_rounded,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        children: [
-          const SizedBox(height: 20),
-          Text(
-            'Belum ada data anak',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: _Palette.ink900,
+    final tip = _tips[_idx];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionHeader(
+          label: 'TIPS HARI INI',
+          accentColor: Color(0xFF1A0A12),
+        ),
+        const SizedBox(height: 14),
+        GestureDetector(
+          onTap: () => setState(() => _idx = (_idx + 1) % _tips.length),
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFF1A0A12),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF880E4F).withOpacity(0.25),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.all(18),
+            child: Stack(
+              children: [
+                Positioned(
+                  right: -10,
+                  top: -10,
+                  child: Icon(
+                    tip.icon,
+                    size: 90,
+                    color: Colors.white.withOpacity(0.05),
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: tip.tagBg,
+                            borderRadius: BorderRadius.circular(100),
+                          ),
+                          child: Text(
+                            tip.tag.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                              color: tip.tagColor,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          'Tips ${_idx + 1}/${_tips.length}',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.white.withOpacity(0.4),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.touch_app_rounded,
+                          size: 12,
+                          color: Colors.white.withOpacity(0.3),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      tip.title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        height: 1.25,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      tip.body,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Colors.white.withOpacity(0.65),
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        ...List.generate(
+                          _tips.length,
+                          (i) => AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            width: i == _idx ? 20 : 5,
+                            height: 5,
+                            margin: const EdgeInsets.only(right: 4),
+                            decoration: BoxDecoration(
+                              color:
+                                  i == _idx
+                                      ? const Color(0xFFE91E8C)
+                                      : Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          'Ketuk untuk tip berikutnya',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.white.withOpacity(0.4),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Tambah anak pertamamu untuk mulai\nmemantau tumbuh kembangnya.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: _Palette.ink300, height: 1.5),
+        ),
+      ],
+    );
+  }
+}
+
+class _Tip {
+  final String tag, title, body;
+  final Color tagColor, tagBg;
+  final IconData icon;
+  const _Tip({
+    required this.tag,
+    required this.tagColor,
+    required this.tagBg,
+    required this.title,
+    required this.body,
+    required this.icon,
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SECTION BARU 2 — Menu Gizi Seimbang
+// ══════════════════════════════════════════════════════════════════════════════
+class _NutritionMenuSection extends StatefulWidget {
+  final int ageMonths;
+  const _NutritionMenuSection({required this.ageMonths});
+  @override
+  State<_NutritionMenuSection> createState() => _NutritionMenuSectionState();
+}
+
+class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
+  int _activeDay = 0;
+
+  static _AgeGroup _getGroup(int months) {
+    if (months < 6) {
+      return _AgeGroup(
+        label: '0–5 Bulan',
+        note: 'ASI eksklusif — tidak diperlukan makanan tambahan.',
+        menus: [],
+        color: const Color(0xFF00897B),
+        bg: const Color(0xFFE0F2F1),
+        icon: Icons.water_drop_rounded,
+      );
+    } else if (months < 9) {
+      return _AgeGroup(
+        label: '6–8 Bulan',
+        note: 'MPASI awal: tekstur halus/puree, 2–3× sehari.',
+        color: const Color(0xFFE91E8C),
+        bg: const Color(0xFFFCE4EC),
+        icon: Icons.blender_rounded,
+        menus: [
+          _DayMenu('Senin', [
+            _Meal(
+              'Pagi',
+              'Bubur susu + puree labu kuning',
+              Icons.wb_sunny_outlined,
+            ),
+            _Meal(
+              'Siang',
+              'Puree ayam + wortel halus',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal('Sore', 'Puree pisang + ASI', Icons.nightlight_outlined),
+          ]),
+          _DayMenu('Selasa', [
+            _Meal(
+              'Pagi',
+              'Bubur beras + puree brokoli',
+              Icons.wb_sunny_outlined,
+            ),
+            _Meal(
+              'Siang',
+              'Puree ikan kakap + bayam',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal('Sore', 'Puree pepaya + ASI', Icons.nightlight_outlined),
+          ]),
+          _DayMenu('Rabu', [
+            _Meal(
+              'Pagi',
+              'Bubur susu + puree ubi ungu',
+              Icons.wb_sunny_outlined,
+            ),
+            _Meal(
+              'Siang',
+              'Puree hati ayam + wortel',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal('Sore', 'Puree alpukat + ASI', Icons.nightlight_outlined),
+          ]),
+        ],
+      );
+    } else if (months < 12) {
+      return _AgeGroup(
+        label: '9–11 Bulan',
+        note: 'Tekstur cincang halus, 3× makan + 1–2× snack.',
+        color: const Color(0xFFF57C00),
+        bg: const Color(0xFFFFF8E1),
+        icon: Icons.restaurant_rounded,
+        menus: [
+          _DayMenu('Senin', [
+            _Meal(
+              'Pagi',
+              'Nasi tim ayam + wortel cincang',
+              Icons.wb_sunny_outlined,
+            ),
+            _Meal(
+              'Snack',
+              'Finger food: kukis oat + pisang',
+              Icons.fastfood_outlined,
+            ),
+            _Meal(
+              'Siang',
+              'Tim ikan + brokoli + nasi lembek',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal(
+              'Sore',
+              'Bubur + telur dadar cincang',
+              Icons.nightlight_outlined,
+            ),
+          ]),
+          _DayMenu('Selasa', [
+            _Meal(
+              'Pagi',
+              'Tim tahu + bayam + nasi lembek',
+              Icons.wb_sunny_outlined,
+            ),
+            _Meal(
+              'Snack',
+              'Potongan pepaya + biscuit bayi',
+              Icons.fastfood_outlined,
+            ),
+            _Meal(
+              'Siang',
+              'Tim daging sapi + kentang',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal('Sore', 'Bubur kacang hijau', Icons.nightlight_outlined),
+          ]),
+          _DayMenu('Rabu', [
+            _Meal(
+              'Pagi',
+              'Nasi tim tempe + labu siam',
+              Icons.wb_sunny_outlined,
+            ),
+            _Meal(
+              'Snack',
+              'Puding susu + potongan mangga',
+              Icons.fastfood_outlined,
+            ),
+            _Meal(
+              'Siang',
+              'Tim ayam + jagung manis + nasi',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal(
+              'Sore',
+              'Telur orak-arik + ubi kukus',
+              Icons.nightlight_outlined,
+            ),
+          ]),
+        ],
+      );
+    } else if (months < 24) {
+      return _AgeGroup(
+        label: '12–23 Bulan',
+        note: 'Makanan keluarga tekstur lunak, 3× makan + 2× snack.',
+        color: const Color(0xFF1565C0),
+        bg: const Color(0xFFE3F2FD),
+        icon: Icons.child_care_rounded,
+        menus: [
+          _DayMenu('Senin', [
+            _Meal(
+              'Pagi',
+              'Nasi + telur ceplok + sup sayur',
+              Icons.wb_sunny_outlined,
+            ),
+            _Meal('Snack', 'Buah potong + yogurt', Icons.fastfood_outlined),
+            _Meal(
+              'Siang',
+              'Nasi + ayam goreng + tumis bayam',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal(
+              'Snack',
+              'Roti gandum + selai kacang',
+              Icons.fastfood_outlined,
+            ),
+            _Meal(
+              'Malam',
+              'Nasi + ikan kukus + buncis',
+              Icons.nightlight_outlined,
+            ),
+          ]),
+          _DayMenu('Selasa', [
+            _Meal(
+              'Pagi',
+              'Bubur ayam + kerupuk + acar',
+              Icons.wb_sunny_outlined,
+            ),
+            _Meal('Snack', 'Pisang + susu UHT', Icons.fastfood_outlined),
+            _Meal(
+              'Siang',
+              'Nasi + tempe bacem + capcay',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal('Snack', 'Ubi rebus + jus jeruk', Icons.fastfood_outlined),
+            _Meal(
+              'Malam',
+              'Nasi + daging sapi + sayur asem',
+              Icons.nightlight_outlined,
+            ),
+          ]),
+          _DayMenu('Rabu', [
+            _Meal(
+              'Pagi',
+              'Roti panggang + telur + susu',
+              Icons.wb_sunny_outlined,
+            ),
+            _Meal('Snack', 'Kacang rebus + air putih', Icons.fastfood_outlined),
+            _Meal(
+              'Siang',
+              'Nasi + tahu goreng + tumis kangkung',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal('Snack', 'Apel potong + keju', Icons.fastfood_outlined),
+            _Meal(
+              'Malam',
+              'Nasi + sop ayam + perkedel',
+              Icons.nightlight_outlined,
+            ),
+          ]),
+        ],
+      );
+    } else {
+      return _AgeGroup(
+        label: '≥ 24 Bulan',
+        note: 'Makanan keluarga lengkap, 3× makan + 2× snack sehat.',
+        color: const Color(0xFF558B2F),
+        bg: const Color(0xFFF1F8E9),
+        icon: Icons.dinner_dining_rounded,
+        menus: [
+          _DayMenu('Senin', [
+            _Meal(
+              'Pagi',
+              'Nasi goreng telur + jus jeruk',
+              Icons.wb_sunny_outlined,
+            ),
+            _Meal('Snack', 'Roti gandum + susu', Icons.fastfood_outlined),
+            _Meal(
+              'Siang',
+              'Nasi + ikan bakar + lalapan',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal('Snack', 'Buah campuran', Icons.fastfood_outlined),
+            _Meal(
+              'Malam',
+              'Nasi + soto ayam + perkedel',
+              Icons.nightlight_outlined,
+            ),
+          ]),
+          _DayMenu('Selasa', [
+            _Meal('Pagi', 'Oatmeal susu + buah beri', Icons.wb_sunny_outlined),
+            _Meal('Snack', 'Pisang + yogurt', Icons.fastfood_outlined),
+            _Meal(
+              'Siang',
+              'Nasi + rendang + sayur bayam',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal('Snack', 'Ubi kukus + teh tawar', Icons.fastfood_outlined),
+            _Meal(
+              'Malam',
+              'Nasi + pepes tahu + bening bayam',
+              Icons.nightlight_outlined,
+            ),
+          ]),
+          _DayMenu('Rabu', [
+            _Meal('Pagi', 'Mie rebus telur + sayuran', Icons.wb_sunny_outlined),
+            _Meal('Snack', 'Alpukat + susu UHT', Icons.fastfood_outlined),
+            _Meal(
+              'Siang',
+              'Nasi + ayam kecap + capcay',
+              Icons.lunch_dining_outlined,
+            ),
+            _Meal('Snack', 'Kacang edamame kukus', Icons.fastfood_outlined),
+            _Meal(
+              'Malam',
+              'Nasi + sup iga + tahu bacem',
+              Icons.nightlight_outlined,
+            ),
+          ]),
+        ],
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final group = _getGroup(widget.ageMonths);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionHeader(label: 'MENU GIZI SEIMBANG', accentColor: group.color),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: group.bg,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: group.color.withOpacity(0.2)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: group.color.withOpacity(0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(group.icon, color: group.color, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Usia ${group.label}',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: group.color,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      group.note,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: group.color.withOpacity(0.75),
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (group.menus.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 28),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFE0E0E0)),
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.water_drop_rounded,
+                  size: 40,
+                  color: group.color.withOpacity(0.4),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'ASI Eksklusif',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: group.color,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Bayi usia 0–5 bulan cukup\nmendapat ASI eksklusif.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12.5, color: Color(0xFF888888)),
+                ),
+              ],
+            ),
+          )
+        else ...[
+          SizedBox(
+            height: 36,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: group.menus.length,
+              itemBuilder: (ctx, i) {
+                final sel = i == _activeDay;
+                return GestureDetector(
+                  onTap: () => setState(() => _activeDay = i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    margin: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    decoration: BoxDecoration(
+                      color: sel ? group.color : Colors.white,
+                      borderRadius: BorderRadius.circular(100),
+                      border: Border.all(
+                        color: sel ? group.color : const Color(0xFFE0E0E0),
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        group.menus[i].day,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: sel ? Colors.white : const Color(0xFF888888),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFF0E0E8)),
+              boxShadow: [
+                BoxShadow(
+                  color: group.color.withOpacity(0.06),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              children:
+                  group.menus[_activeDay].meals.asMap().entries.map((e) {
+                    final isLast =
+                        e.key == group.menus[_activeDay].meals.length - 1;
+                    final meal = e.value;
+                    return Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 13,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: group.bg,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  meal.icon,
+                                  color: group.color,
+                                  size: 17,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      meal.time,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: group.color,
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      meal.name,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF1A0A12),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (!isLast)
+                          const Divider(
+                            height: 1,
+                            indent: 16,
+                            endIndent: 16,
+                            color: Color(0xFFF5E5EC),
+                          ),
+                      ],
+                    );
+                  }).toList(),
+            ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _AgeGroup {
+  final String label, note;
+  final Color color, bg;
+  final IconData icon;
+  final List<_DayMenu> menus;
+  const _AgeGroup({
+    required this.label,
+    required this.note,
+    required this.color,
+    required this.bg,
+    required this.icon,
+    required this.menus,
+  });
+}
+
+class _DayMenu {
+  final String day;
+  final List<_Meal> meals;
+  const _DayMenu(this.day, this.meals);
+}
+
+class _Meal {
+  final String time, name;
+  final IconData icon;
+  const _Meal(this.time, this.name, this.icon);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SECTION BARU 3 — Panduan MPASI
+// ══════════════════════════════════════════════════════════════════════════════
+class _MpasiGuideSection extends StatelessWidget {
+  const _MpasiGuideSection();
+
+  static const _guides = [
+    _MpasiCard(
+      stage: '6 Bulan',
+      title: 'Bubur Labu Kuning Ayam',
+      duration: '20 menit',
+      difficulty: 'Mudah',
+      steps: [
+        '100g labu kuning, kukus hingga lunak (~10 mnt)',
+        '50g dada ayam, rebus & suwir halus',
+        'Blender labu + ayam + 2 sdm ASI/sufor',
+        'Saring hingga tekstur sangat halus',
+        'Sajikan hangat, porsi 2–3 sdm makan',
+      ],
+      nutrition: '~85 kkal · Protein 6g · Vit A tinggi',
+      color: Color(0xFFF57C00),
+      bg: Color(0xFFFFF8E1),
+      icon: Icons.soup_kitchen_rounded,
+    ),
+    _MpasiCard(
+      stage: '9 Bulan',
+      title: 'Tim Ikan Kakap Bayam',
+      duration: '25 menit',
+      difficulty: 'Mudah',
+      steps: [
+        '80g ikan kakap fillet, pastikan bebas duri',
+        '3 lembar daun bayam, cuci bersih',
+        '3 sdm nasi putih',
+        'Kukus ikan + bayam 8 menit hingga matang',
+        'Tumbuk kasar, campur nasi, sajikan hangat',
+      ],
+      nutrition: '~120 kkal · Protein 10g · Zat Besi tinggi',
+      color: Color(0xFF00897B),
+      bg: Color(0xFFE0F2F1),
+      icon: Icons.set_meal_rounded,
+    ),
+    _MpasiCard(
+      stage: '12 Bulan',
+      title: 'Nasi Tim Hati Ayam Wortel',
+      duration: '30 menit',
+      difficulty: 'Sedang',
+      steps: [
+        '50g hati ayam, rebus & haluskan',
+        '1 buah wortel sedang, parut halus',
+        '4 sdm nasi setengah matang',
+        'Tumis bawang putih, masukkan hati + wortel',
+        'Tambahkan nasi + 200ml kaldu, tim 10 mnt',
+      ],
+      nutrition: '~150 kkal · Zat Besi 7mg · Vit A sangat tinggi',
+      color: Color(0xFFE91E8C),
+      bg: Color(0xFFFCE4EC),
+      icon: Icons.ramen_dining_rounded,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionHeader(
+          label: 'PANDUAN RESEP MPASI',
+          accentColor: Color(0xFFE91E8C),
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 290,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _guides.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (ctx, i) => _MpasiCardWidget(card: _guides[i]),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MpasiCard {
+  final String stage, title, duration, difficulty, nutrition;
+  final List<String> steps;
+  final Color color, bg;
+  final IconData icon;
+  const _MpasiCard({
+    required this.stage,
+    required this.title,
+    required this.duration,
+    required this.difficulty,
+    required this.steps,
+    required this.nutrition,
+    required this.color,
+    required this.bg,
+    required this.icon,
+  });
+}
+
+class _MpasiCardWidget extends StatefulWidget {
+  final _MpasiCard card;
+  const _MpasiCardWidget({required this.card});
+  @override
+  State<_MpasiCardWidget> createState() => _MpasiCardWidgetState();
+}
+
+class _MpasiCardWidgetState extends State<_MpasiCardWidget> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.card;
+    return GestureDetector(
+      onTap: () => setState(() => _expanded = !_expanded),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeInOut,
+        width: 230,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: c.color.withOpacity(0.2)),
+          boxShadow: [
+            BoxShadow(
+              color: c.color.withOpacity(0.08),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: c.bg,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Icon(c.icon, color: c.color, size: 20),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: c.bg,
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Text(
+                              c.stage,
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                color: c.color,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            c.title,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF1A0A12),
+                              height: 1.2,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.timer_outlined,
+                      size: 12,
+                      color: const Color(0xFF888888),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      c.duration,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF888888),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Icon(
+                      Icons.bar_chart_rounded,
+                      size: 12,
+                      color: const Color(0xFF888888),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      c.difficulty,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF888888),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                const Divider(height: 1, color: Color(0xFFF0E0E8)),
+                const SizedBox(height: 10),
+                ...c.steps
+                    .take(_expanded ? c.steps.length : 2)
+                    .toList()
+                    .asMap()
+                    .entries
+                    .map(
+                      (e) => Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 18,
+                              height: 18,
+                              margin: const EdgeInsets.only(right: 6, top: 1),
+                              decoration: BoxDecoration(
+                                color: c.bg,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '${e.key + 1}',
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w800,
+                                    color: c.color,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                e.value,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: Color(0xFF4A2030),
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                GestureDetector(
+                  onTap: () => setState(() => _expanded = !_expanded),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Text(
+                          _expanded ? 'Sembunyikan' : 'Lihat semua langkah',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: c.color,
+                          ),
+                        ),
+                        Icon(
+                          _expanded
+                              ? Icons.keyboard_arrow_up_rounded
+                              : Icons.keyboard_arrow_down_rounded,
+                          size: 14,
+                          color: c.color,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.bg,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    c.nutrition,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: c.color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-// ─── Skeleton Loaders ────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+// SECTION BARU 4 — Puskesmas / Posyandu
+// ══════════════════════════════════════════════════════════════════════════════
+class _PuskesmasSection extends StatefulWidget {
+  const _PuskesmasSection();
+  @override
+  State<_PuskesmasSection> createState() => _PuskesmasSectionState();
+}
+
+class _PuskesmasSectionState extends State<_PuskesmasSection> {
+  bool _showPosyandu = false;
+
+  static const _puskesmasList = [
+    _FacilityData(
+      name: 'Puskesmas Perbaungan',
+      address: 'Jl. T. Amir Hamzah No.1, Perbaungan',
+      phone: '061-7951234',
+      hours: 'Sen–Sab · 08.00–14.00',
+      distance: '0.8 km',
+      type: 'Puskesmas',
+      color: Color(0xFF1565C0),
+      bg: Color(0xFFE3F2FD),
+      icon: Icons.local_hospital_rounded,
+    ),
+    _FacilityData(
+      name: 'Puskesmas Pembantu Sei Buluh',
+      address: 'Jl. Sei Buluh, Kec. Perbaungan',
+      phone: '061-7952345',
+      hours: 'Sen–Jum · 08.00–12.00',
+      distance: '2.1 km',
+      type: 'Puskesmas',
+      color: Color(0xFF1565C0),
+      bg: Color(0xFFE3F2FD),
+      icon: Icons.local_hospital_rounded,
+    ),
+  ];
+
+  static const _posyanduList = [
+    _FacilityData(
+      name: 'Posyandu Melati I',
+      address: 'Dusun I, Kel. Tualang, Perbaungan',
+      phone: '-',
+      hours: 'Setiap tgl 10 · 09.00–11.00',
+      distance: '0.3 km',
+      type: 'Posyandu',
+      color: Color(0xFF00897B),
+      bg: Color(0xFFE0F2F1),
+      icon: Icons.child_care_rounded,
+    ),
+    _FacilityData(
+      name: 'Posyandu Anggrek II',
+      address: 'Dusun II, Kel. Bengkel, Perbaungan',
+      phone: '-',
+      hours: 'Setiap tgl 15 · 09.00–11.00',
+      distance: '1.2 km',
+      type: 'Posyandu',
+      color: Color(0xFF00897B),
+      bg: Color(0xFFE0F2F1),
+      icon: Icons.child_care_rounded,
+    ),
+    _FacilityData(
+      name: 'Posyandu Kenanga III',
+      address: 'Jl. Pasar Baru, Perbaungan',
+      phone: '-',
+      hours: 'Setiap tgl 20 · 08.30–10.30',
+      distance: '1.8 km',
+      type: 'Posyandu',
+      color: Color(0xFF00897B),
+      bg: Color(0xFFE0F2F1),
+      icon: Icons.child_care_rounded,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final list = _showPosyandu ? _posyanduList : _puskesmasList;
+    const puskColor = Color(0xFF1565C0);
+    const posyColor = Color(0xFF00897B);
+    final activeColor = _showPosyandu ? posyColor : puskColor;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionHeader(
+          label: 'LAYANAN KESEHATAN TERDEKAT',
+          accentColor: activeColor,
+        ),
+        const SizedBox(height: 14),
+        Container(
+          height: 42,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF5F5F5),
+            borderRadius: BorderRadius.circular(100),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: _ToggleTab(
+                  label: 'Puskesmas',
+                  active: !_showPosyandu,
+                  activeColor: puskColor,
+                  onTap: () => setState(() => _showPosyandu = false),
+                ),
+              ),
+              Expanded(
+                child: _ToggleTab(
+                  label: 'Posyandu',
+                  active: _showPosyandu,
+                  activeColor: posyColor,
+                  onTap: () => setState(() => _showPosyandu = true),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF8E1),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: const Color(0xFFFFCC02).withOpacity(0.4)),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.info_outline_rounded,
+                size: 15,
+                color: Color(0xFFF57C00),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _showPosyandu
+                      ? 'Jadwal posyandu dapat berubah. Hubungi kader desa untuk konfirmasi.'
+                      : 'Jam layanan dapat berubah di hari libur nasional.',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFFE65100),
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        ...list.map(
+          (f) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _FacilityCard(data: f),
+          ),
+        ),
+        GestureDetector(
+          onTap: () {
+            // TODO: launchUrl(Uri.parse('https://maps.google.com/?q=puskesmas+perbaungan'));
+          },
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFE0D0D8)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.map_outlined, size: 17, color: activeColor),
+                const SizedBox(width: 8),
+                Text(
+                  'Buka di Google Maps',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: activeColor,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.open_in_new_rounded, size: 13, color: activeColor),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FacilityData {
+  final String name, address, phone, hours, distance, type;
+  final Color color, bg;
+  final IconData icon;
+  const _FacilityData({
+    required this.name,
+    required this.address,
+    required this.phone,
+    required this.hours,
+    required this.distance,
+    required this.type,
+    required this.color,
+    required this.bg,
+    required this.icon,
+  });
+}
+
+class _FacilityCard extends StatelessWidget {
+  final _FacilityData data;
+  const _FacilityCard({required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: data.color.withOpacity(0.15)),
+        boxShadow: [
+          BoxShadow(
+            color: data.color.withOpacity(0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: data.bg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(data.icon, color: data.color, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  data.name,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1A0A12),
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                _infoRow(Icons.location_on_outlined, data.address),
+                const SizedBox(height: 3),
+                _infoRow(Icons.access_time_rounded, data.hours),
+                if (data.phone != '-') ...[
+                  const SizedBox(height: 3),
+                  _infoRow(Icons.phone_outlined, data.phone),
+                ],
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            decoration: BoxDecoration(
+              color: data.bg,
+              borderRadius: BorderRadius.circular(100),
+            ),
+            child: Text(
+              data.distance,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: data.color,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoRow(IconData icon, String text) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(icon, size: 12, color: const Color(0xFF9E7D89)),
+      const SizedBox(width: 4),
+      Expanded(
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 11.5,
+            color: Color(0xFF6B3F52),
+            height: 1.35,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _ToggleTab extends StatelessWidget {
+  final String label;
+  final bool active;
+  final Color activeColor;
+  final VoidCallback onTap;
+  const _ToggleTab({
+    required this.label,
+    required this.active,
+    required this.activeColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      decoration: BoxDecoration(
+        color: active ? activeColor : Colors.transparent,
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Center(
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: active ? Colors.white : const Color(0xFF888888),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+// ─── Shared Section Header ────────────────────────────────────────────────────
+class _SectionHeader extends StatelessWidget {
+  final String label;
+  final Color accentColor;
+  const _SectionHeader({required this.label, required this.accentColor});
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Container(
+        width: 3,
+        height: 16,
+        decoration: BoxDecoration(
+          color: accentColor,
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          color: _Palette.ink600,
+          letterSpacing: 1.1,
+        ),
+      ),
+    ],
+  );
+}
+
+// ─── Empty State ──────────────────────────────────────────────────────────────
+class _EmptyChildState extends StatelessWidget {
+  const _EmptyChildState();
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Column(
+      children: [
+        const SizedBox(height: 20),
+        Text(
+          'Belum ada data anak',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: _Palette.ink900,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Tambah anak pertamamu untuk mulai\nmemantau tumbuh kembangnya.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: _Palette.ink300, height: 1.5),
+        ),
+      ],
+    ),
+  );
+}
+
+// ─── Skeleton Loaders ─────────────────────────────────────────────────────────
 class _HeroSkeleton extends StatelessWidget {
   const _HeroSkeleton();
   @override
@@ -1459,22 +2821,20 @@ class _BodySkeleton extends StatelessWidget {
   );
 }
 
-// ─── Sparkline Painter ──────────────────────────────────────────────────────
+// ─── Sparkline Painter ────────────────────────────────────────────────────────
 class _SparklinePainter extends CustomPainter {
   final Color color;
   const _SparklinePainter({required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Fill area under sparkline
     final fillPaint =
         Paint()
-          ..color = color.withValues(alpha: 0.08)
+          ..color = color.withOpacity(0.08)
           ..style = PaintingStyle.fill;
-
     final linePaint =
         Paint()
-          ..color = color.withValues(alpha: 0.85)
+          ..color = color.withOpacity(0.85)
           ..strokeWidth = 2
           ..strokeCap = StrokeCap.round
           ..style = PaintingStyle.stroke;
@@ -1498,18 +2858,13 @@ class _SparklinePainter extends CustomPainter {
     }
     path.lineTo(pts.last.dx, pts.last.dy);
 
-    // Fill
     final fillPath =
         Path.from(path)
           ..lineTo(size.width, size.height)
           ..lineTo(0, size.height)
           ..close();
     canvas.drawPath(fillPath, fillPaint);
-
-    // Line
     canvas.drawPath(path, linePaint);
-
-    // Endpoint dot
     canvas.drawCircle(pts.last, 3.5, Paint()..color = color);
     canvas.drawCircle(
       pts.last,

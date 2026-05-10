@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import '../../../core/cache/cache_keys.dart';
 import '../../../core/cache/hive_cache_service.dart';
 import '../../../core/constants/app_constants.dart';
@@ -29,6 +30,11 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
       throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
     }
     try {
+      debugPrint('💾 Saving parent profile to Firestore...');
+      debugPrint('   UID: ${profile.uid}');
+      debugPrint('   Name: ${profile.fullName}');
+      debugPrint('   Step: $step');
+
       await _db.collection(AppConstants.colUsers).doc(profile.uid).set({
         ...profile.toMap(),
         'onboarding_step': step,
@@ -36,12 +42,17 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
         FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
 
+      debugPrint('✅ Profile saved successfully!');
+
       // Invalidate cache setelah update
       await _cache.delete(
         CacheKeys.boxUserProfile,
         CacheKeys.userProfileKey(profile.uid),
       );
+
+      debugPrint('🗑️ Cache invalidated for user: ${profile.uid}');
     } on FirebaseException catch (e) {
+      debugPrint('❌ Failed to save profile: ${e.message}');
       throw NetworkException(
         'Gagal menyimpan profil (step $step): ${e.message}',
       );
