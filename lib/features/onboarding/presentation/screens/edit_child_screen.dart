@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/models/child_model.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/onboarding_provider.dart';
 
@@ -280,7 +281,18 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
             .getChild(uid, widget.childId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Padding(
+              padding: EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  SkeletonCard(height: 60),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 60),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 60),
+                ],
+              ),
+            );
           }
 
           if (snapshot.hasError) {

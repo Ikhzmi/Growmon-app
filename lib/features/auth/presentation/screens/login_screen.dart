@@ -178,8 +178,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 ),
 
                 // Hero zone — logo / wordmark only, no text clutter
-                Expanded(
-                  flex: 3,
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.18,
                   child: FadeTransition(
                     opacity: _bgFade,
                     child: _buildHeroZone(),
@@ -188,7 +188,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
                 // Form sheet — scrollable region
                 Expanded(
-                  flex: 7,
                   child: SlideTransition(
                     position: _cardSlide,
                     child: FadeTransition(

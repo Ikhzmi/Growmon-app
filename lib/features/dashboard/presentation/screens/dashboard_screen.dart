@@ -108,103 +108,121 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         backgroundColor: _Palette.canvas,
         extendBodyBehindAppBar: true,
         appBar: _buildAppBar(currentUserAsync),
-        body: childrenAsync.when(
-          loading: () => const _BodySkeleton(),
-          error: (e, _) => Center(child: Text('Error: $e')),
-          data: (children) {
-            final hasChild = children.isNotEmpty;
-
-            if (hasChild && selectedChildId == null) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) {
-                  ref.read(selectedChildProvider.notifier).state =
-                      children.first.id;
+        body: Column(
+          children: [
+            // ── Profile Incomplete Banner ────────────────────────────────────
+            currentUserAsync.when(
+              data: (user) {
+                if (user != null && !user.isProfileComplete) {
+                  return _ProfileIncompleteBanner(
+                    onComplete: () => context.push(Routes.parentForm),
+                  );
                 }
-              });
-            }
-
-            final activeId =
-                selectedChildId ?? (hasChild ? children.first.id : null);
-
-            return FadeTransition(
-              opacity: _fadeAnim,
-              child: CustomScrollView(
-                physics: const BouncingScrollPhysics(),
-                slivers: [
-                  // ── Hero ─────────────────────────────────────────
-                  SliverToBoxAdapter(
-                    child: currentUserAsync.when(
-                      data:
-                          (user) => _HeroSection(
-                            name: user?.fullName ?? 'Bunda',
-                            children: children,
-                            activeChildId: activeId,
-                            onChildTap:
-                                (id) =>
-                                    ref
-                                        .read(selectedChildProvider.notifier)
-                                        .state = id,
-                            onAddChild: () => context.push(Routes.childForm),
-                          ),
-                      loading: () => const _HeroSkeleton(),
-                      error:
-                          (_, __) => _HeroSection(
-                            name: 'Bunda',
-                            children: children,
-                            activeChildId: activeId,
-                            onChildTap:
-                                (id) =>
-                                    ref
-                                        .read(selectedChildProvider.notifier)
-                                        .state = id,
-                            onAddChild: () => context.push(Routes.childForm),
-                          ),
-                    ),
-                  ),
-
-                  // ── Body ─────────────────────────────────────────
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(_R.md, 0, _R.md, 120),
-                    sliver: SliverList(
-                      delegate: SliverChildListDelegate([
-                        // ── Child section ──────────────────────────
-                        if (activeId != null) ...[
-                          _ChildContentSection(
-                            childId: activeId,
-                            onEdit:
-                                (id) =>
-                                    context.push(Routes.editChildWithId(id)),
-                            onDelete: _confirmDeleteChild,
-                          ),
-                        ] else ...[
-                          const SizedBox(height: 48),
-                          const _EmptyChildState(),
-                        ],
-
-                        const SizedBox(height: _R.lg),
-
-                        // ── Child List (Vertical) ─────────────────────────────────────
-                        _ChildrenListSection(
-                          children: children,
-                          onChildTap: (childId) => context.push('/child/$childId'),
-                          onAddChild: () => context.push(Routes.childForm),
-                        ),
-
-                        const SizedBox(height: _R.lg),
-
-                        // ── Tips Hari Ini ──────────────────────────
-                        const _TipsHariIniCard(),
-                      ]),
-                    ),
-                  ),
-                ],
+                return const SizedBox.shrink();
+              },
+              loading: () => const SizedBox.shrink(),
+              error: (_, __) => const SizedBox.shrink(),
+            ),
+            // ── Main Body ────────────────────────────────────────────────────
+            Expanded(
+              child: childrenAsync.when(
+                loading: () => const _BodySkeleton(),
+                error: (e, _) => Center(child: Text('Error: $e')),
+                data: (children) => _buildDashboardBody(
+                  children,
+                  selectedChildId,
+                  currentUserAsync,
+                ),
               ),
-            );
-          },
+            ),
+          ],
         ),
         bottomNavigationBar: const AppBottomNav(
           activeTab: BottomNavTab.beranda,
         ),
+      ),
+    );
+  }
+
+  // ── Dashboard Body Builder ─────────────────────────────────────────────────
+  Widget _buildDashboardBody(
+    List<ChildModel> children,
+    String? selectedChildId,
+    AsyncValue<dynamic> currentUserAsync,
+  ) {
+    final hasChild = children.isNotEmpty;
+    final activeId = selectedChildId ?? (hasChild ? children.first.id : null);
+
+    if (hasChild && selectedChildId == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(selectedChildProvider.notifier).state = children.first.id;
+        }
+      });
+    }
+
+    return FadeTransition(
+      opacity: _fadeAnim,
+      child: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          // ── Hero ─────────────────────────────────────────
+          SliverToBoxAdapter(
+            child: currentUserAsync.when(
+              data: (user) => _HeroSection(
+                name: user?.fullName ?? 'Bunda',
+                children: children,
+                activeChildId: activeId,
+                onChildTap: (id) =>
+                    ref.read(selectedChildProvider.notifier).state = id,
+                onAddChild: () => context.push(Routes.childForm),
+              ),
+              loading: () => const _HeroSkeleton(),
+              error: (_, __) => _HeroSection(
+                name: 'Bunda',
+                children: children,
+                activeChildId: activeId,
+                onChildTap: (id) =>
+                    ref.read(selectedChildProvider.notifier).state = id,
+                onAddChild: () => context.push(Routes.childForm),
+              ),
+            ),
+          ),
+
+          // ── Body ─────────────────────────────────────────
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(_R.md, 0, _R.md, 120),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                // ── Child section ──────────────────────────
+                if (activeId != null) ...[
+                  _ChildContentSection(
+                    childId: activeId,
+                    onEdit: (id) => context.push(Routes.editChildWithId(id)),
+                    onDelete: _confirmDeleteChild,
+                  ),
+                ] else ...[
+                  const SizedBox(height: 48),
+                  const _EmptyChildState(),
+                ],
+
+                const SizedBox(height: _R.lg),
+
+                // ── Child List (Vertical) ─────────────────────────────────────
+                _ChildrenListSection(
+                  children: children,
+                  onChildTap: (childId) => context.push('/child/$childId'),
+                  onAddChild: () => context.push(Routes.childForm),
+                ),
+
+                const SizedBox(height: _R.lg),
+
+                // ── Tips Hari Ini ──────────────────────────
+                const _TipsHariIniCard(),
+              ]),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1071,6 +1089,7 @@ class _MetricCard extends StatelessWidget {
                 child: Icon(icon, color: iconColor, size: 17),
               ),
               Container(
+                constraints: const BoxConstraints(maxWidth: 60),
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
                   color: badgeBg,
@@ -1086,6 +1105,7 @@ class _MetricCard extends StatelessWidget {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                 ),
               ),
             ],
@@ -2829,7 +2849,7 @@ class _EmptyChildState extends StatelessWidget {
         borderRadius: BorderRadius.circular(_R.lg),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFE91E8C).withOpacity(0.4),
+            color: const Color(0xFFE91E8C).withValues(alpha: 0.4),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -2902,6 +2922,156 @@ class _EmptyChildState extends StatelessWidget {
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFFE91E8C),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Profile Incomplete Banner ──────────────────────────────────────────────
+class _ProfileIncompleteBanner extends StatelessWidget {
+  final VoidCallback onComplete;
+
+  const _ProfileIncompleteBanner({required this.onComplete});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.all(_R.md),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFF667EEA),
+            const Color(0xFF764BA2),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(_R.lg),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF667EEA).withValues(alpha: 0.4),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // Decorative circles
+          Positioned(
+            right: -20,
+            top: -20,
+            child: Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.1),
+              ),
+            ),
+          ),
+          Positioned(
+            left: -10,
+            bottom: -15,
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.08),
+              ),
+            ),
+          ),
+          // Content
+          Padding(
+            padding: const EdgeInsets.all(_R.lg),
+            child: Row(
+              children: [
+                // Icon Container
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Icon(
+                    Icons.person_outline_rounded,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(width: _R.md),
+                // Text content
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Lengkapi Profil Anda',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Tambahkan informasi diri untuk\npengalaman terbaik.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.white.withValues(alpha: 0.85),
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: _R.sm),
+                // CTA Button
+                GestureDetector(
+                  onTap: onComplete,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.15),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Isi Sekarang',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF667EEA),
+                          ),
+                        ),
+                        SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          color: Color(0xFF667EEA),
+                          size: 16,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],

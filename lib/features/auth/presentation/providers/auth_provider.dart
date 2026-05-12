@@ -197,19 +197,12 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
 
       state = const AsyncValue.data(null);
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'requires-recent-login') {
-        state = AsyncValue.error(
-          AuthException(
-            'Untuk keamanan, silakan login ulang sebelum menghapus akun',
-          ),
-          StackTrace.current,
-        );
-      } else {
-        state = AsyncValue.error(
-          AuthException('Gagal menghapus akun: ${e.message}'),
-          StackTrace.current,
-        );
-      }
+      final errorMessage = _getFirebaseAuthErrorMessage(e);
+      state = AsyncValue.error(AuthException(errorMessage), StackTrace.current);
+      rethrow;
+    } on FirebaseException catch (e) {
+      final errorMessage = _getFirebaseErrorMessage(e);
+      state = AsyncValue.error(AuthException(errorMessage), StackTrace.current);
       rethrow;
     } on AppException catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
@@ -220,6 +213,34 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
         StackTrace.current,
       );
       rethrow;
+    }
+  }
+
+  String _getFirebaseErrorMessage(FirebaseException e) {
+    switch (e.code) {
+      case 'permission-denied':
+        return 'Tidak memiliki izin untuk menghapus data. Pastikan Anda login dengan akun yang benar.';
+      case 'unavailable':
+        return 'Layanan tidak tersedia. Silakan coba lagi nanti.';
+      case 'deadline-exceeded':
+        return 'Permintaan timeout. Silakan coba lagi.';
+      default:
+        return 'Gagal menghapus data: ${e.message}';
+    }
+  }
+
+  String _getFirebaseAuthErrorMessage(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'requires-recent-login':
+        return 'Untuk keamanan, silakan login ulang sebelum menghapus akun.';
+      case 'user-disabled':
+        return 'Akun ini telah dinonaktifkan.';
+      case 'invalid-user-token':
+        return 'Sesi login tidak valid. Silakan login ulang.';
+      case 'user-token-expired':
+        return 'Sesi login telah habis. Silakan login ulang.';
+      default:
+        return 'Gagal menghapus akun: ${e.message}';
     }
   }
 

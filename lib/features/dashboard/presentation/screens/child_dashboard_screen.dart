@@ -5,6 +5,8 @@ import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/models/child_model.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
+import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
 
@@ -50,8 +52,33 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
     if (_isLoading) {
       return Scaffold(
         backgroundColor: AppColors.background,
-        body: const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
+        appBar: AppBar(
+          backgroundColor: AppColors.surface,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
+            onPressed: () => context.pop(),
+          ),
+        ),
+        body: const Padding(
+          padding: EdgeInsets.all(16),
+          child: Column(
+            children: [
+              SkeletonCard(height: 200),
+              SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(child: SkeletonCard(height: 100)),
+                  SizedBox(width: 12),
+                  Expanded(child: SkeletonCard(height: 100)),
+                ],
+              ),
+              SizedBox(height: 16),
+              SkeletonCard(height: 150),
+              SizedBox(height: 16),
+              SkeletonCard(height: 150),
+            ],
+          ),
         ),
       );
     }

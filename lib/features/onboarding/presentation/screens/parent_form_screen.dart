@@ -217,8 +217,8 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
         // Edit mode: go back to profile
         context.go(Routes.profile);
       } else {
-        // Create mode: continue to child form
-        context.go(Routes.childForm);
+        // Create mode: go to dashboard
+        context.go(Routes.dashboard);
       }
     } else {
       // Show error from provider
