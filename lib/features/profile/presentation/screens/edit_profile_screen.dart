@@ -32,7 +32,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   String? _selectedProvince;
 
   bool _isLoading = false;
-  bool _isInitialized = false;
+  bool _controllersPopulated = false;
 
   final _ethnicities = ['Jawa', 'Sunda', 'Batak', 'Minang', 'Bugis', 'Lainnya'];
   final _educations = ['SD', 'SMP', 'SMA', 'D3', 'S1', 'S2', 'S3'];
@@ -65,8 +65,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     super.dispose();
   }
 
-  void _initializeWithData(ParentModel parent) {
-    if (_isInitialized) return;
+  void _populateControllers(ParentModel parent) {
+    if (_controllersPopulated) return;
 
     _nameCtrl.text = parent.fullName;
     _phoneCtrl.text = parent.phone;
@@ -79,7 +79,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _selectedCity = parent.city;
     _selectedProvince = parent.province;
 
-    _isInitialized = true;
+    _controllersPopulated = true;
   }
 
   Future<void> _saveProfile() async {
@@ -168,7 +168,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             return const Center(child: Text('Data tidak ditemukan'));
           }
 
-          _initializeWithData(parent);
+          _populateControllers(parent);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),

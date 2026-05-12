@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/constants/route_names.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/dev_time_manager.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
@@ -22,6 +24,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     with TickerProviderStateMixin {
   final _bbCtrl = TextEditingController();
   final _tbCtrl = TextEditingController();
+  DateTime? _measuredDate;
   bool _isLoading = false;
   bool _guideExpanded = false;
 
@@ -119,6 +122,10 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
 
   // ── Submit ─────────────────────────────────────────────────────────────────
   Future<void> _submit(dynamic child, String parentUid) async {
+    if (_measuredDate != null && _measuredDate!.isAfter(DevTimeManager.instance.now)) {
+      _showSnack('Tanggal tidak boleh di masa depan', isError: true);
+      return;
+    }
     if (_bbCtrl.text.isEmpty || _tbCtrl.text.isEmpty) {
       _showSnack('Lengkapi data berat dan tinggi badan', isError: true);
       return;
@@ -250,7 +257,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   Widget _buildMain(dynamic child, dynamic normalRange, String parentUid) {
     return Scaffold(
       backgroundColor: _deepPink,
-      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.grafik),
+      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.nutrition),
       body: Stack(
         children: [
           _heroBg(),
@@ -553,6 +560,16 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
 
                   FadeTransition(
                     opacity: _card1Fade,
+                    child: _buildSectionLabel('📅  Tanggal Pengukuran'),
+                  ),
+                  const SizedBox(height: 12),
+                  FadeTransition(
+                    opacity: _card1Fade,
+                    child: _buildDateSelector(),
+                  ),
+                  const SizedBox(height: 20),
+                  FadeTransition(
+                    opacity: _card1Fade,
                     child: _buildSectionLabel('📐  Data Pengukuran'),
                   ),
                   const SizedBox(height: 12),
@@ -623,6 +640,74 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
       letterSpacing: -0.2,
     ),
   );
+
+  // ── Date Selector ──────────────────────────────────────────────────────────
+  Widget _buildDateSelector() {
+    final now = DevTimeManager.instance.now;
+    return GestureDetector(
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: _measuredDate ?? now,
+          firstDate: now.subtract(const Duration(days: 365)),
+          lastDate: now,
+          helpText: 'Pilih tanggal pengukuran',
+        );
+        if (picked != null) {
+          setState(() => _measuredDate = picked);
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: _white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _rosePrimary.withOpacity(0.18)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: _roseSoft,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(Icons.calendar_today_rounded, color: _rosePrimary, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Tanggal Pengukuran',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: _textMed,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _measuredDate != null
+                        ? DateFormat('dd MMMM yyyy', 'id_ID').format(_measuredDate!)
+                        : 'Pilih tanggal',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: _textDark,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_drop_down, color: _rosePrimary, size: 26),
+          ],
+        ),
+      ),
+    );
+  }
 
   // ── Reference Card ─────────────────────────────────────────────────────────
   Widget _buildReferenceCard(dynamic child, dynamic normalRange) {
@@ -1073,7 +1158,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
           ),
         ),
       ),
-      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.grafik),
+      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.nutrition),
     );
   }
 

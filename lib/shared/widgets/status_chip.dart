@@ -18,9 +18,9 @@ class StatusChip extends StatelessWidget {
   Color get _bgColor => switch (status) {
         ChipStatus.good    => AppColors.secondaryContainer,
         ChipStatus.warning => AppColors.primaryContainer,
-        ChipStatus.danger  => const Color(0xFFFCE4EC),
+        ChipStatus.danger  => AppColors.primaryContainer,
         ChipStatus.info    => AppColors.secondaryContainer,
-        ChipStatus.neutral => const Color(0xFFF5F5F5),
+        ChipStatus.neutral => AppColors.surfaceAlt,
       };
 
   Color get _textColor => switch (status) {

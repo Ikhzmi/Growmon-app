@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 
 class AppFooter extends StatelessWidget {
   const AppFooter({super.key});
@@ -9,8 +10,8 @@ class AppFooter extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.only(top: 12),
       decoration: const BoxDecoration(
-        color: Color(0xFFFFF5F7),
-        border: Border(top: BorderSide(color: Color(0xFFFFD6E0), width: 1)),
+        color: AppColors.surfaceAlt,
+        border: Border(top: BorderSide(color: AppColors.divider, width: 1)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -36,7 +37,7 @@ class AppFooter extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 9,
-                    color: Color(0xFF616161),
+                    color: AppColors.textSecondary,
                     height: 1.3,
                   ),
                 ),
@@ -47,7 +48,7 @@ class AppFooter extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 9,
-                    color: Color(0xFF616161),
+                    color: AppColors.textSecondary,
                     height: 1.3,
                   ),
                 ),
@@ -58,7 +59,7 @@ class AppFooter extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 8,
-                    color: Color(0xFF9E9E9E),
+                    color: AppColors.textHint,
                     height: 1.3,
                   ),
                 ),

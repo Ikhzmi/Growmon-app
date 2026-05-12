@@ -21,6 +21,10 @@ import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/developer/presentation/screens/dev_mode_screen.dart';
+import '../../features/dashboard/presentation/screens/balanced_nutrition_menu_screen.dart';
+import '../../features/dashboard/presentation/screens/mpasi_guide_screen.dart';
+import '../../features/dashboard/presentation/screens/child_dashboard_screen.dart';
+import '../../features/dashboard/presentation/screens/growth_history_screen.dart';
 
 /// Routes that don't require authentication
 const _publicRoutes = {
@@ -135,6 +139,28 @@ final appRouter = GoRouter(
       pageBuilder: (ctx, state) {
         final childId = state.pathParameters['childId'] ?? '';
         return _slideTransition(state, EditChildScreen(childId: childId));
+      },
+    ),
+    GoRoute(
+      path: Routes.balancedNutritionMenu,
+      pageBuilder: (ctx, state) => _fadeTransition(state, const BalancedNutritionMenuScreen()),
+    ),
+    GoRoute(
+      path: Routes.mpasiGuide,
+      pageBuilder: (ctx, state) => _fadeTransition(state, const MpasiGuideScreen()),
+    ),
+    GoRoute(
+      path: '/child/:childId',
+      pageBuilder: (ctx, state) {
+        final childId = state.pathParameters['childId'] ?? '';
+        return _fadeTransition(state, ChildDashboardScreen(childId: childId));
+      },
+    ),
+    GoRoute(
+      path: '/growth-history/:childId',
+      pageBuilder: (ctx, state) {
+        final childId = state.pathParameters['childId'] ?? '';
+        return _slideTransition(state, GrowthHistoryScreen(childId: childId));
       },
     ),
   ],

@@ -105,7 +105,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           },
         ),
 
-        bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.grafik),
+        bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.nutrition),
       ),
     );
   }

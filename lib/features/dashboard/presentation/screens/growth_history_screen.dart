@@ -1,0 +1,356 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../shared/widgets/app_bottom_nav.dart';
+import '../../../../shared/widgets/status_chip.dart';
+import '../../../../shared/models/growth_data_model.dart';
+import '../../../growth/presentation/providers/growth_provider.dart';
+
+class GrowthHistoryScreen extends ConsumerStatefulWidget {
+  final String childId;
+
+  const GrowthHistoryScreen({super.key, required this.childId});
+
+  @override
+  ConsumerState<GrowthHistoryScreen> createState() => _GrowthHistoryScreenState();
+}
+
+class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
+  DateTime? _fromDate;
+  DateTime? _toDate;
+
+  @override
+  void initState() {
+    super.initState();
+    // Default: last 30 days
+    _toDate = DateTime.now();
+    _fromDate = _toDate!.subtract(const Duration(days: 30));
+    _loadRecords();
+  }
+
+  Future<void> _loadRecords() async {
+    // Records will be filtered in the build method using ref.watch
+  }
+
+  List<GrowthDataModel> _filterRecords(List<GrowthDataModel> records) {
+    return records.where((r) {
+      if (_fromDate != null && r.measuredAt.isBefore(_fromDate!)) return false;
+      if (_toDate != null && r.measuredAt.isAfter(_toDate!.add(const Duration(days: 1)))) return false;
+      return true;
+    }).toList();
+  }
+
+  Future<void> _selectDateRange() async {
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+      initialDateRange: _fromDate != null && _toDate != null
+          ? DateTimeRange(start: _fromDate!, end: _toDate!)
+          : null,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppColors.primary,
+              onPrimary: Colors.white,
+              onSurface: AppColors.textPrimary,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        _fromDate = picked.start;
+        _toDate = picked.end;
+      });
+      _loadRecords();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final recordsAsync = ref.watch(growthHistoryProvider(widget.childId));
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
+          onPressed: () => context.pop(),
+        ),
+        title: Text(
+          'Riwayat Pertumbuhan',
+          style: AppTypography.headlineMedium.copyWith(color: AppColors.primary),
+        ),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          // Date filter
+          Container(
+            padding: const EdgeInsets.all(16),
+            color: AppColors.surface,
+            child: GestureDetector(
+              onTap: _selectDateRange,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceAlt,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.calendar_today_rounded, color: AppColors.primary, size: 20),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _fromDate != null && _toDate != null
+                            ? '${DateFormat('dd MMM yyyy').format(_fromDate!)} - ${DateFormat('dd MMM yyyy').format(_toDate!)}'
+                            : 'Pilih Rentang Tanggal',
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.arrow_drop_down, color: AppColors.textHint),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Records list
+          Expanded(
+            child: recordsAsync.when(
+              data: (records) {
+                final filtered = _filterRecords(records);
+
+                if (filtered.isEmpty) {
+                  return _buildEmptyState();
+                }
+
+                return ListView.separated(
+                  padding: const EdgeInsets.all(20),
+                  itemCount: filtered.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final record = filtered[index];
+                    return _buildRecordCard(record);
+                  },
+                );
+              },
+              loading: () => const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
+              error: (error, _) => Center(
+                child: Text('Error: $error'),
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.beranda),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.history_rounded,
+            size: 64,
+            color: AppColors.textHint.withValues(alpha: 0.4),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Belum ada data pengukuran',
+            style: AppTypography.bodyLarge.copyWith(
+              color: AppColors.textHint,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Input data pertumbuhan untuk melihat riwayat',
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textHint,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecordCard(GrowthDataModel record) {
+    final statusLabel = nutritionStatusLabel(record.nutritionalStatus ?? '');
+    final statusColor = _getStatusColor(record.nutritionalStatus);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Date header
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryContainer,
+                  borderRadius: BorderRadius.circular(100),
+                ),
+                child: Text(
+                  DateFormat('dd MMM yyyy').format(record.measuredAt),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              StatusChip(
+                label: statusLabel,
+                status: nutritionStatusToChip(record.nutritionalStatus ?? ''),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Measurements
+          Row(
+            children: [
+              Expanded(
+                child: _MeasurementItem(
+                  icon: Icons.monitor_weight_outlined,
+                  label: 'Berat',
+                  value: '${record.weightKg} kg',
+                  color: AppColors.secondary,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 40,
+                color: AppColors.divider,
+              ),
+              Expanded(
+                child: _MeasurementItem(
+                  icon: Icons.height_outlined,
+                  label: 'Tinggi',
+                  value: '${record.heightCm} cm',
+                  color: AppColors.primary,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 40,
+                color: AppColors.divider,
+              ),
+              Expanded(
+                child: _MeasurementItem(
+                  icon: Icons.trending_up_rounded,
+                  label: 'Z-Score',
+                  value: record.zscoreWfa?.toStringAsFixed(1) ?? '-',
+                  color: statusColor,
+                ),
+              ),
+            ],
+          ),
+
+          // Additional info
+          if (record.headCircCm != null) ...[
+            const SizedBox(height: 12),
+            const Divider(color: AppColors.divider),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.circle_outlined, size: 14, color: AppColors.textHint),
+                const SizedBox(width: 6),
+                Text(
+                  'Lingkar Kepala: ${record.headCircCm} cm',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textHint,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Color _getStatusColor(String? status) {
+    return switch (status) {
+      'good' => AppColors.success,
+      'under' => AppColors.warning,
+      'severe' => AppColors.error,
+      'over' => AppColors.warning,
+      'obese' => AppColors.error,
+      _ => AppColors.textHint,
+    };
+  }
+}
+
+class _MeasurementItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+
+  const _MeasurementItem({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, color: color, size: 20),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 10,
+            color: AppColors.textHint,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+}

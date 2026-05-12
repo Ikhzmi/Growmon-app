@@ -18,6 +18,11 @@ class Routes {
   static const devMode = '/dev-mode';
   static const editProfile = '/edit-profile';
   static const editChild = '/edit-child';
+  static const balancedNutritionMenu = '/nutrition-menu';
+  static const mpasiGuide = '/mpasi-guide';
+  static const growthHistory = '/growth-history';
 
   static String editChildWithId(String childId) => '/edit-child/$childId';
+  static String childDashboard(String childId) => '/child/$childId';
+  static String growthHistoryWithId(String childId) => '/growth-history/$childId';
 }

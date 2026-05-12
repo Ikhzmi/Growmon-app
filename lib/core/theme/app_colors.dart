@@ -49,6 +49,12 @@ class AppColors {
   static const Color textHint      = Color(0xFFA07080);
   static const Color textOnPrimary = Color(0xFFFFFFFF);
 
+  // ── Healthcare Facility ───────────────────────────────────────────────────
+  static const Color puskesmaColor  = Color(0xFF1565C0);
+  static const Color puskesmaBg      = Color(0xFFE3F2FD);
+  static const Color posyanduColor  = Color(0xFF00897B);
+  static const Color posyanduBg      = Color(0xFFE0F2F1);
+
   // ── Z-Score WHO Chart ─────────────────────────────────────────────────────
   static const Color zScoreMinus3 = Color(0xFFDC2626);
   static const Color zScoreMinus2 = Color(0xFFAD2B57);

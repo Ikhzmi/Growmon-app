@@ -4,9 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/route_names.dart';
+import '../../../../core/constants/location_constants.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -127,16 +126,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             final activeId =
                 selectedChildId ?? (hasChild ? children.first.id : null);
 
-            // Ambil ageMonths untuk section gizi
-            int activeAgeMonths = 6;
-            if (activeId != null) {
-              final summaryAsync = ref.watch(
-                dashboardSummaryProvider(activeId),
-              );
-              activeAgeMonths =
-                  summaryAsync.asData?.value?['child']?.ageMonths ?? 6;
-            }
-
             return FadeTransition(
               opacity: _fadeAnim,
               child: CustomScrollView(
@@ -194,31 +183,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                         const SizedBox(height: _R.lg),
 
-                        // ── Menu utama ─────────────────────────────
-                        _MenuSection(
-                          selectedChildId: activeId,
-                          onRequireChild: _showRequireChildSnack,
+                        // ── Child List (Vertical) ─────────────────────────────────────
+                        _ChildrenListSection(
+                          children: children,
+                          onChildTap: (childId) => context.push('/child/$childId'),
+                          onAddChild: () => context.push(Routes.childForm),
                         ),
 
                         const SizedBox(height: _R.lg),
 
                         // ── Tips Hari Ini ──────────────────────────
                         const _TipsHariIniCard(),
-
-                        const SizedBox(height: _R.lg),
-
-                        // ── Menu Gizi Seimbang ─────────────────────
-                        _NutritionMenuSection(ageMonths: activeAgeMonths),
-
-                        const SizedBox(height: _R.lg),
-
-                        // ── Panduan MPASI ──────────────────────────
-                        const _MpasiGuideSection(),
-
-                        const SizedBox(height: _R.lg),
-
-                        // ── Puskesmas / Posyandu ───────────────────
-                        const _PuskesmasSection(),
                       ]),
                     ),
                   ),
@@ -1146,6 +1121,154 @@ class _MetricCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Children List Section (Vertical) ─────────────────────────────────────
+class _ChildrenListSection extends StatelessWidget {
+  final List<ChildModel> children;
+  final ValueChanged<String> onChildTap;
+  final VoidCallback onAddChild;
+
+  const _ChildrenListSection({
+    required this.children,
+    required this.onChildTap,
+    required this.onAddChild,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionHeader(
+          label: 'ANAKKU',
+          accentColor: _Palette.rose600,
+        ),
+        const SizedBox(height: 14),
+        // Vertical list of children
+        ...children.map((child) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _ChildVerticalCard(
+            child: child,
+            onTap: () => onChildTap(child.id),
+          ),
+        )),
+        const SizedBox(height: 8),
+        // Add child button
+        GestureDetector(
+          onTap: onAddChild,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: _Palette.rose100.withOpacity(0.5),
+                style: BorderStyle.solid,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.add_circle_outline, color: _Palette.rose600, size: 22),
+                const SizedBox(width: 8),
+                Text(
+                  'Tambah Anak',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: _Palette.rose600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ChildVerticalCard extends StatelessWidget {
+  final ChildModel child;
+  final VoidCallback onTap;
+
+  const _ChildVerticalCard({
+    required this.child,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: _Palette.surface,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: _Palette.rose600.withOpacity(0.08),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  gradient: AppColors.primaryGradient,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Center(
+                  child: Text(
+                    child.name.isNotEmpty ? child.name[0].toUpperCase() : '?',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      child.name,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: _Palette.ink900,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Usia ${child.ageMonths} bulan',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: _Palette.ink300,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: _Palette.rose200, size: 26),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -2409,73 +2532,13 @@ class _PuskesmasSection extends StatefulWidget {
 class _PuskesmasSectionState extends State<_PuskesmasSection> {
   bool _showPosyandu = false;
 
-  static const _puskesmasList = [
-    _FacilityData(
-      name: 'Puskesmas Perbaungan',
-      address: 'Jl. T. Amir Hamzah No.1, Perbaungan',
-      phone: '061-7951234',
-      hours: 'Sen–Sab · 08.00–14.00',
-      distance: '0.8 km',
-      type: 'Puskesmas',
-      color: Color(0xFF1565C0),
-      bg: Color(0xFFE3F2FD),
-      icon: Icons.local_hospital_rounded,
-    ),
-    _FacilityData(
-      name: 'Puskesmas Pembantu Sei Buluh',
-      address: 'Jl. Sei Buluh, Kec. Perbaungan',
-      phone: '061-7952345',
-      hours: 'Sen–Jum · 08.00–12.00',
-      distance: '2.1 km',
-      type: 'Puskesmas',
-      color: Color(0xFF1565C0),
-      bg: Color(0xFFE3F2FD),
-      icon: Icons.local_hospital_rounded,
-    ),
-  ];
-
-  static const _posyanduList = [
-    _FacilityData(
-      name: 'Posyandu Melati I',
-      address: 'Dusun I, Kel. Tualang, Perbaungan',
-      phone: '-',
-      hours: 'Setiap tgl 10 · 09.00–11.00',
-      distance: '0.3 km',
-      type: 'Posyandu',
-      color: Color(0xFF00897B),
-      bg: Color(0xFFE0F2F1),
-      icon: Icons.child_care_rounded,
-    ),
-    _FacilityData(
-      name: 'Posyandu Anggrek II',
-      address: 'Dusun II, Kel. Bengkel, Perbaungan',
-      phone: '-',
-      hours: 'Setiap tgl 15 · 09.00–11.00',
-      distance: '1.2 km',
-      type: 'Posyandu',
-      color: Color(0xFF00897B),
-      bg: Color(0xFFE0F2F1),
-      icon: Icons.child_care_rounded,
-    ),
-    _FacilityData(
-      name: 'Posyandu Kenanga III',
-      address: 'Jl. Pasar Baru, Perbaungan',
-      phone: '-',
-      hours: 'Setiap tgl 20 · 08.30–10.30',
-      distance: '1.8 km',
-      type: 'Posyandu',
-      color: Color(0xFF00897B),
-      bg: Color(0xFFE0F2F1),
-      icon: Icons.child_care_rounded,
-    ),
-  ];
+  List<HealthcareFacility> get _facilityList =>
+      _showPosyandu ? LocationConstants.posyanduList : LocationConstants.puskesmasList;
 
   @override
   Widget build(BuildContext context) {
-    final list = _showPosyandu ? _posyanduList : _puskesmasList;
-    const puskColor = Color(0xFF1565C0);
-    const posyColor = Color(0xFF00897B);
-    final activeColor = _showPosyandu ? posyColor : puskColor;
+    final list = _facilityList;
+    final activeColor = _showPosyandu ? AppColors.posyanduColor : AppColors.puskesmaColor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2498,7 +2561,7 @@ class _PuskesmasSectionState extends State<_PuskesmasSection> {
                 child: _ToggleTab(
                   label: 'Puskesmas',
                   active: !_showPosyandu,
-                  activeColor: puskColor,
+                  activeColor: AppColors.puskesmaColor,
                   onTap: () => setState(() => _showPosyandu = false),
                 ),
               ),
@@ -2506,7 +2569,7 @@ class _PuskesmasSectionState extends State<_PuskesmasSection> {
                 child: _ToggleTab(
                   label: 'Posyandu',
                   active: _showPosyandu,
-                  activeColor: posyColor,
+                  activeColor: AppColors.posyanduColor,
                   onTap: () => setState(() => _showPosyandu = true),
                 ),
               ),
@@ -2587,25 +2650,8 @@ class _PuskesmasSectionState extends State<_PuskesmasSection> {
   }
 }
 
-class _FacilityData {
-  final String name, address, phone, hours, distance, type;
-  final Color color, bg;
-  final IconData icon;
-  const _FacilityData({
-    required this.name,
-    required this.address,
-    required this.phone,
-    required this.hours,
-    required this.distance,
-    required this.type,
-    required this.color,
-    required this.bg,
-    required this.icon,
-  });
-}
-
 class _FacilityCard extends StatelessWidget {
-  final _FacilityData data;
+  final HealthcareFacility data;
   const _FacilityCard({required this.data});
 
   @override

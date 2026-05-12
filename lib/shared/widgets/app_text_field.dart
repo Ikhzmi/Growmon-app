@@ -122,7 +122,7 @@ class _AppTextFieldState extends State<AppTextField>
         AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
-            color: widget.enabled ? AppColors.surfaceAlt : const Color(0xFFF5EFF2),
+            color: widget.enabled ? AppColors.surfaceAlt : AppColors.surfaceAlt,
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: borderColor,

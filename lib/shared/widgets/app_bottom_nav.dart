@@ -4,7 +4,7 @@ import '../../core/constants/route_names.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 
-enum BottomNavTab { beranda, grafik, kpsp, profil }
+enum BottomNavTab { beranda, nutrition, mpasi, profil }
 
 class AppBottomNav extends StatelessWidget {
   final BottomNavTab activeTab;
@@ -14,16 +14,16 @@ class AppBottomNav extends StatelessWidget {
   static const _items = [
     (Icons.home_rounded, Icons.home_outlined, 'Beranda', BottomNavTab.beranda),
     (
-      Icons.insights_rounded,
-      Icons.insights_outlined,
-      'Grafik',
-      BottomNavTab.grafik,
+      Icons.restaurant_menu_rounded,
+      Icons.restaurant_menu_outlined,
+      'Menu Gizi',
+      BottomNavTab.nutrition,
     ),
     (
-      Icons.assignment_turned_in_rounded,
-      Icons.assignment_outlined,
-      'KPSP',
-      BottomNavTab.kpsp,
+      Icons.child_care_rounded,
+      Icons.child_care_outlined,
+      'MPASI',
+      BottomNavTab.mpasi,
     ),
     (
       Icons.person_rounded,
@@ -38,11 +38,11 @@ class AppBottomNav extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        border: const Border(top: BorderSide(color: Color(0xFFFCE4EC))),
+        border: const Border(top: BorderSide(color: AppColors.divider)),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFF06292).withValues(alpha: 0.1),
+            color: AppColors.warning.withValues(alpha: 0.1),
             blurRadius: 15,
             offset: const Offset(0, -2),
           ),
@@ -66,7 +66,7 @@ class AppBottomNav extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: active
-                        ? const Color(0xFFFFF0F5)
+                        ? AppColors.surfaceAlt
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(AppRadius.xl),
                   ),
@@ -78,7 +78,7 @@ class AppBottomNav extends StatelessWidget {
                         size: 24,
                         color: active
                             ? AppColors.primary
-                            : const Color(0xFF9E9E9E),
+                            : AppColors.textHint,
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -91,7 +91,7 @@ class AppBottomNav extends StatelessWidget {
                               : FontWeight.w500,
                           color: active
                               ? AppColors.primary
-                              : const Color(0xFF9E9E9E),
+                              : AppColors.textHint,
                         ),
                       ),
                     ],
@@ -110,10 +110,10 @@ class AppBottomNav extends StatelessWidget {
     switch (tab) {
       case BottomNavTab.beranda:
         context.go(Routes.dashboard);
-      case BottomNavTab.grafik:
-        context.go(Routes.growthChart);
-      case BottomNavTab.kpsp:
-        context.go(Routes.kpsp);
+      case BottomNavTab.nutrition:
+        context.go(Routes.balancedNutritionMenu);
+      case BottomNavTab.mpasi:
+        context.go(Routes.mpasiGuide);
       case BottomNavTab.profil:
         context.go(Routes.profile);
     }
