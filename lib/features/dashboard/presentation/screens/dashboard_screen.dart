@@ -1,4 +1,5 @@
 // dashboard_screen.dart — Complete with all new sections
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 import '../../../../shared/models/child_model.dart';
+import '../../../../shared/models/growth_data_model.dart';
 import '../../../../shared/models/kpsp_result_model.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 
@@ -186,7 +188,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         // ── Child List (Vertical) ─────────────────────────────────────
                         _ChildrenListSection(
                           children: children,
-                          onChildTap: (childId) => context.push('/child/$childId'),
+                          onChildTap:
+                              (childId) => context.push('/child/$childId'),
                           onAddChild: () => context.push(Routes.childForm),
                         ),
 
@@ -308,7 +311,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   void _showRequireChildSnack() {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Silakan pilih atau tambah anak terlebih dahulu'),
+        content: const Text(
+          'Silakan pilih atau tambah data anak terlebih dahulu',
+        ),
         behavior: SnackBarBehavior.floating,
         backgroundColor: _Palette.rose800,
         shape: RoundedRectangleBorder(
@@ -705,6 +710,7 @@ class _ChildContentSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(dashboardSummaryProvider(childId));
     final kpspAsync = ref.watch(kpspResultProvider(childId));
+    final historyAsync = ref.watch(growthHistoryProvider(childId));
 
     return summaryAsync.when(
       loading: () => const _BodySkeleton(),
@@ -714,7 +720,6 @@ class _ChildContentSection extends ConsumerWidget {
         final child = summary['child'] as ChildModel;
         final hasRecord = summary['hasRecord'] as bool;
         final status = summary['weightStatus'] as String?;
-        final latest = hasRecord ? summary['latest'] : null;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -726,10 +731,12 @@ class _ChildContentSection extends ConsumerWidget {
               onEdit: () => onEdit(child.id),
               onDelete: () => onDelete(child),
             ),
-            if (hasRecord) ...[
-              const SizedBox(height: 16),
-              _MetricRow(latest: latest, kpspAsync: kpspAsync),
-            ],
+            const SizedBox(height: 16),
+            // ── Grafik Berat Badan ─────────────────────────
+            _WeightChartCard(historyAsync: historyAsync),
+            const SizedBox(height: 12),
+            // ── Ringkasan KPSP ────────────────────────────
+            _KpspSummaryCard(kpspAsync: kpspAsync, hasRecord: hasRecord),
           ],
         );
       },
@@ -973,85 +980,24 @@ class _ActionBtn extends StatelessWidget {
   );
 }
 
-// ─── Metric Row ──────────────────────────────────────────────────────────────
-class _MetricRow extends StatelessWidget {
-  final dynamic latest;
-  final AsyncValue<KpspResultModel?> kpspAsync;
-
-  const _MetricRow({required this.latest, required this.kpspAsync});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _MetricCard(
-            icon: Icons.monitor_weight_outlined,
-            iconColor: _Palette.rose600,
-            iconBg: _Palette.rose50,
-            label: 'Berat Badan',
-            value: '${latest?.weightKg ?? 0} kg',
-            badge: 'TERBARU',
-            badgeColor: _Palette.emerald,
-            badgeBg: _Palette.emeraldBg,
-            sparkColor: _Palette.rose600,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: kpspAsync.when(
-            data:
-                (kpsp) => _MetricCard(
-                  icon: Icons.psychology_outlined,
-                  iconColor: _Palette.violet500,
-                  iconBg: _Palette.violet100,
-                  label: 'KPSP Score',
-                  value: kpsp != null ? '${kpsp.score}/10' : '—',
-                  badge: kpsp?.interpretation.label ?? 'BELUM ISI',
-                  badgeColor: _Palette.violet500,
-                  badgeBg: _Palette.violet100,
-                  sparkColor: _Palette.violet500,
-                ),
-            loading: () => const SkeletonCard(height: 150),
-            error: (_, __) => const SizedBox(),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MetricCard extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor, iconBg;
-  final String label, value, badge;
-  final Color badgeColor, badgeBg, sparkColor;
-
-  const _MetricCard({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
-    required this.label,
-    required this.value,
-    required this.badge,
-    required this.badgeColor,
-    required this.badgeBg,
-    required this.sparkColor,
-  });
+// ─── Weight Chart Card ───────────────────────────────────────────────────────
+class _WeightChartCard extends StatelessWidget {
+  final AsyncValue<List<GrowthDataModel>> historyAsync;
+  const _WeightChartCard({required this.historyAsync});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _Palette.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _Palette.rose100),
         boxShadow: [
           BoxShadow(
-            color: _Palette.rose600.withOpacity(0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
+            color: _Palette.rose600.withOpacity(0.07),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -1059,71 +1005,441 @@ class _MetricCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(9),
+                  color: _Palette.rose50,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: iconColor, size: 17),
+                child: const Icon(
+                  Icons.monitor_weight_outlined,
+                  color: _Palette.rose600,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'GRAFIK BERAT BADAN',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: _Palette.ink300,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    Text(
+                      'Perkembangan berat badan',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: _Palette.ink900,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: badgeBg,
+                  color: _Palette.emeraldBg,
                   borderRadius: BorderRadius.circular(_R.pill),
                 ),
-                child: Text(
-                  badge,
+                child: const Text(
+                  'HISTORIS',
                   style: TextStyle(
                     fontSize: 8,
                     fontWeight: FontWeight.w800,
-                    color: badgeColor,
-                    letterSpacing: 0.4,
+                    color: _Palette.emerald,
+                    letterSpacing: 0.5,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Text(
-            label.toUpperCase(),
-            style: TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              color: _Palette.ink300,
-              letterSpacing: 0.6,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: _Palette.ink900,
-              letterSpacing: -0.5,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 28,
-            child: CustomPaint(
-              painter: _SparklinePainter(color: sparkColor),
-              size: const Size(double.infinity, 28),
-            ),
+          const SizedBox(height: 16),
+          historyAsync.when(
+            loading: () => const SkeletonCard(height: 130),
+            error: (_, __) => const SizedBox(height: 130),
+            data: (history) {
+              if (history.isEmpty) {
+                return SizedBox(
+                  height: 130,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.bar_chart_rounded,
+                          size: 36,
+                          color: _Palette.rose200,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Belum ada data pengukuran',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: _Palette.ink300,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              // Sort by date ascending
+              final sorted = List<GrowthDataModel>.from(history)
+                ..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
+              return SizedBox(
+                height: 160,
+                child: CustomPaint(
+                  painter: _WeightLinePainter(
+                    data: sorted,
+                    color: _Palette.rose600,
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              );
+            },
           ),
         ],
       ),
     );
   }
+}
+
+// ─── KPSP Summary Card ───────────────────────────────────────────────────────
+class _KpspSummaryCard extends StatelessWidget {
+  final AsyncValue<KpspResultModel?> kpspAsync;
+  final bool hasRecord;
+  const _KpspSummaryCard({
+    required this.kpspAsync,
+    required this.hasRecord,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return kpspAsync.when(
+      loading: () => const SkeletonCard(height: 100),
+      error: (_, __) => const SizedBox(),
+      data: (kpsp) {
+        final score = kpsp?.score ?? 0;
+        final total = 10;
+        final ratio = score / total;
+        final label = kpsp?.interpretation.label ?? 'BELUM ISI';
+        final isGood = kpsp != null && score >= 7;
+        final accentColor =
+            kpsp == null
+                ? _Palette.ink300
+                : (isGood ? _Palette.emerald : _Palette.amber);
+        final accentBg =
+            kpsp == null
+                ? const Color(0xFFF5F5F5)
+                : (isGood ? _Palette.emeraldBg : _Palette.amberBg);
+
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: _Palette.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: _Palette.violet100),
+            boxShadow: [
+              BoxShadow(
+                color: _Palette.violet500.withOpacity(0.07),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: _Palette.violet100,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.psychology_outlined,
+                      color: _Palette.violet500,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'KPSP SCORE',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: _Palette.ink300,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        Text(
+                          'Perkembangan anak',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: _Palette.ink900,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: accentBg,
+                      borderRadius: BorderRadius.circular(_R.pill),
+                    ),
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 8,
+                        fontWeight: FontWeight.w800,
+                        color: accentColor,
+                        letterSpacing: 0.5,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    kpsp != null ? '$score' : '—',
+                    style: TextStyle(
+                      fontSize: 38,
+                      fontWeight: FontWeight.w900,
+                      color: accentColor,
+                      letterSpacing: -1,
+                      height: 1,
+                    ),
+                  ),
+                  if (kpsp != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Text(
+                        '/$total',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: _Palette.ink300,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const Spacer(),
+                  // Visual progress bar
+                  if (kpsp != null)
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            '${(ratio * 100).toStringAsFixed(0)}%',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: accentColor,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LinearProgressIndicator(
+                              value: ratio,
+                              minHeight: 8,
+                              backgroundColor: accentBg,
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(accentColor),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: List.generate(
+                              total,
+                              (i) => Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color:
+                                      i < score
+                                          ? accentColor
+                                          : accentBg,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+              if (kpsp == null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Belum ada data KPSP. Isi kuesioner perkembangan anak sekarang.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: _Palette.ink300,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+// ─── Weight Line Painter ─────────────────────────────────────────────────────
+class _WeightLinePainter extends CustomPainter {
+  final List<GrowthDataModel> data;
+  final Color color;
+  const _WeightLinePainter({required this.data, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (data.isEmpty) return;
+
+    final weights = data.map((d) => d.weightKg).toList();
+    final minW = weights.reduce(math.min);
+    final maxW = weights.reduce(math.max);
+    final range = (maxW - minW).clamp(0.5, double.infinity);
+    final padV = size.height * 0.15;
+    final padH = 12.0;
+    final chartH = size.height - padV * 2;
+    final chartW = size.width - padH * 2;
+    final stepX = data.length > 1 ? chartW / (data.length - 1) : 0.0;
+
+    Offset toOffset(int i) {
+      final x = padH + i * stepX;
+      final norm = maxW == minW ? 0.5 : (weights[i] - minW) / range;
+      final y = padV + chartH * (1 - norm);
+      return Offset(x, y);
+    }
+
+    // Draw grid lines
+    final gridPaint =
+        Paint()
+          ..color = color.withOpacity(0.07)
+          ..strokeWidth = 1;
+    for (int i = 0; i <= 4; i++) {
+      final y = padV + chartH * i / 4;
+      canvas.drawLine(Offset(padH, y), Offset(size.width - padH, y), gridPaint);
+    }
+
+    // Build path
+    final pts = List.generate(data.length, toOffset);
+    final path = Path()..moveTo(pts[0].dx, pts[0].dy);
+    for (int i = 1; i < pts.length; i++) {
+      final cp1 = Offset((pts[i - 1].dx + pts[i].dx) / 2, pts[i - 1].dy);
+      final cp2 = Offset((pts[i - 1].dx + pts[i].dx) / 2, pts[i].dy);
+      path.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, pts[i].dx, pts[i].dy);
+    }
+
+    // Fill gradient
+    final fillPath =
+        Path.from(path)
+          ..lineTo(pts.last.dx, size.height)
+          ..lineTo(pts.first.dx, size.height)
+          ..close();
+    canvas.drawPath(
+      fillPath,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [color.withOpacity(0.18), color.withOpacity(0.0)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+        ..style = PaintingStyle.fill,
+    );
+
+    // Draw line
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    // Draw dots + labels
+    final dotFill = Paint()..color = color;
+    final dotBorder =
+        Paint()
+          ..color = Colors.white
+          ..strokeWidth = 2
+          ..style = PaintingStyle.stroke;
+    final labelStyle = TextStyle(
+      fontSize: 8,
+      fontWeight: FontWeight.w700,
+      color: color,
+    );
+    for (int i = 0; i < pts.length; i++) {
+      canvas.drawCircle(pts[i], 4, dotFill);
+      canvas.drawCircle(pts[i], 4, dotBorder);
+      // Weight label
+      final tp = TextPainter(
+        text: TextSpan(text: '${weights[i]}kg', style: labelStyle),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(
+        canvas,
+        Offset(pts[i].dx - tp.width / 2, pts[i].dy - tp.height - 5),
+      );
+    }
+
+    // Month labels at bottom
+    final monthStyle = TextStyle(
+      fontSize: 7.5,
+      color: const Color(0xFFB08090),
+      fontWeight: FontWeight.w600,
+    );
+    for (int i = 0; i < data.length; i++) {
+      final d = data[i].measuredAt;
+      final label = '${d.day}/${d.month}';
+      final tp = TextPainter(
+        text: TextSpan(text: label, style: monthStyle),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(
+        canvas,
+        Offset(pts[i].dx - tp.width / 2, size.height - tp.height),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WeightLinePainter old) => old.data != data;
 }
 
 // ─── Children List Section (Vertical) ─────────────────────────────────────
@@ -1143,19 +1459,18 @@ class _ChildrenListSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionHeader(
-          label: 'ANAKKU',
-          accentColor: _Palette.rose600,
-        ),
+        const _SectionHeader(label: 'ANAKKU', accentColor: _Palette.rose600),
         const SizedBox(height: 14),
         // Vertical list of children
-        ...children.map((child) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: _ChildVerticalCard(
-            child: child,
-            onTap: () => onChildTap(child.id),
+        ...children.map(
+          (child) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _ChildVerticalCard(
+              child: child,
+              onTap: () => onChildTap(child.id),
+            ),
           ),
-        )),
+        ),
         const SizedBox(height: 8),
         // Add child button
         GestureDetector(
@@ -1173,10 +1488,14 @@ class _ChildrenListSection extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.add_circle_outline, color: _Palette.rose600, size: 22),
+                Icon(
+                  Icons.add_circle_outline,
+                  color: _Palette.rose600,
+                  size: 22,
+                ),
                 const SizedBox(width: 8),
                 Text(
-                  'Tambah Anak',
+                  'Tambah Data Anak',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -1196,10 +1515,7 @@ class _ChildVerticalCard extends StatelessWidget {
   final ChildModel child;
   final VoidCallback onTap;
 
-  const _ChildVerticalCard({
-    required this.child,
-    required this.onTap,
-  });
+  const _ChildVerticalCard({required this.child, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1257,15 +1573,16 @@ class _ChildVerticalCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'Usia ${child.ageMonths} bulan',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: _Palette.ink300,
-                      ),
+                      style: TextStyle(fontSize: 13, color: _Palette.ink300),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: _Palette.rose200, size: 26),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: _Palette.rose200,
+                size: 26,
+              ),
             ],
           ),
         ),
@@ -2533,12 +2850,15 @@ class _PuskesmasSectionState extends State<_PuskesmasSection> {
   bool _showPosyandu = false;
 
   List<HealthcareFacility> get _facilityList =>
-      _showPosyandu ? LocationConstants.posyanduList : LocationConstants.puskesmasList;
+      _showPosyandu
+          ? LocationConstants.posyanduList
+          : LocationConstants.puskesmasList;
 
   @override
   Widget build(BuildContext context) {
     final list = _facilityList;
-    final activeColor = _showPosyandu ? AppColors.posyanduColor : AppColors.puskesmaColor;
+    final activeColor =
+        _showPosyandu ? AppColors.posyanduColor : AppColors.puskesmaColor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2863,19 +3183,12 @@ class _EmptyChildState extends StatelessWidget {
           const Text(
             'Tambah data anak pertamamu untuk mulai\nmemantau tumbuh kembangnya.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.white70,
-              height: 1.5,
-            ),
+            style: TextStyle(fontSize: 13, color: Colors.white70, height: 1.5),
           ),
           const SizedBox(height: _R.lg),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              vertical: 14,
-              horizontal: 24,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(_R.md),
@@ -2897,7 +3210,7 @@ class _EmptyChildState extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 const Text(
-                  'Tambah Anak Sekarang',
+                  'Tambah Data Anak Sekarang',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
