@@ -17,6 +17,7 @@ class Routes {
   static const profile = '/profile';
   static const devMode = '/dev-mode';
   static const editProfile = '/edit-profile';
+  static const completeProfile = '/complete-profile';
   static const editChild = '/edit-child';
   static const balancedNutritionMenu = '/nutrition-menu';
   static const mpasiGuide = '/mpasi-guide';

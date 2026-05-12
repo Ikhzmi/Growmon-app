@@ -107,35 +107,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       child: Scaffold(
         backgroundColor: _Palette.canvas,
         extendBodyBehindAppBar: true,
-        appBar: _buildAppBar(currentUserAsync),
-        body: Column(
-          children: [
-            // ── Profile Incomplete Banner ────────────────────────────────────
-            currentUserAsync.when(
-              data: (user) {
-                if (user != null && !user.isProfileComplete) {
-                  return _ProfileIncompleteBanner(
-                    onComplete: () => context.push(Routes.parentForm),
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-              loading: () => const SizedBox.shrink(),
-              error: (_, __) => const SizedBox.shrink(),
-            ),
-            // ── Main Body ────────────────────────────────────────────────────
-            Expanded(
-              child: childrenAsync.when(
-                loading: () => const _BodySkeleton(),
-                error: (e, _) => Center(child: Text('Error: $e')),
-                data: (children) => _buildDashboardBody(
-                  children,
-                  selectedChildId,
-                  currentUserAsync,
-                ),
-              ),
-            ),
-          ],
+        appBar: _buildAppBar(),
+        body: childrenAsync.when(
+          loading: () => const _BodySkeleton(),
+          error: (e, _) => Center(child: Text('Error: $e')),
+          data: (children) => _buildDashboardBody(children, selectedChildId),
         ),
         bottomNavigationBar: const AppBottomNav(
           activeTab: BottomNavTab.beranda,
@@ -145,11 +121,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   // ── Dashboard Body Builder ─────────────────────────────────────────────────
-  Widget _buildDashboardBody(
-    List<ChildModel> children,
-    String? selectedChildId,
-    AsyncValue<dynamic> currentUserAsync,
-  ) {
+  Widget _buildDashboardBody(List<ChildModel> children, String? selectedChildId) {
+    final currentUserAsync = ref.watch(currentUserProvider);
     final hasChild = children.isNotEmpty;
     final activeId = selectedChildId ?? (hasChild ? children.first.id : null);
 
@@ -189,6 +162,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ),
           ),
 
+          // ── Profile Incomplete Banner (between Hero and Child List) ─────
+          SliverToBoxAdapter(
+            child: currentUserAsync.when(
+              data: (user) {
+                if (user != null && !user.isProfileComplete) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: _R.md),
+                    child: _ProfileIncompleteBanner(
+                      onComplete: () => context.push(Routes.completeProfile),
+                    ),
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+              loading: () => const SizedBox.shrink(),
+              error: (_, __) => const SizedBox.shrink(),
+            ),
+          ),
+
           // ── Body ─────────────────────────────────────────
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(_R.md, 0, _R.md, 120),
@@ -201,9 +193,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     onEdit: (id) => context.push(Routes.editChildWithId(id)),
                     onDelete: _confirmDeleteChild,
                   ),
-                ] else ...[
-                  const SizedBox(height: 48),
-                  const _EmptyChildState(),
                 ],
 
                 const SizedBox(height: _R.lg),
@@ -228,19 +217,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   // ── AppBar ─────────────────────────────────────────────────────────────────
-  PreferredSizeWidget _buildAppBar(AsyncValue<dynamic> userAsync) {
-    final name = userAsync.asData?.value?.fullName ?? '';
-    final initials =
-        name.isNotEmpty
-            ? name
-                .trim()
-                .split(' ')
-                .take(2)
-                .map((w) => w[0])
-                .join()
-                .toUpperCase()
-            : 'G';
-
+  PreferredSizeWidget _buildAppBar() {
     return AppBar(
       backgroundColor: _Palette.rose900,
       elevation: 0,
@@ -251,70 +228,38 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         padding: const EdgeInsets.symmetric(horizontal: _R.lg),
         child: Row(
           children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.15),
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.35),
-                  width: 1.5,
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  initials,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    letterSpacing: 0.5,
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Growmon',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
                   ),
-                ),
+                  Text(
+                    'Tumbuh Kembang Si Kecil',
+                    style: TextStyle(
+                      color: Color(0xA6FFFFFF),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Growmon',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                Text(
-                  'Tumbuh Kembang Si Kecil',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.65),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-            GestureDetector(
-              onTap: () {},
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.12),
-                  border: Border.all(color: Colors.white.withOpacity(0.2)),
-                ),
-                child: const Icon(
-                  Icons.notifications_none_rounded,
-                  color: Colors.white,
-                  size: 18,
-                ),
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(
+                Icons.notifications_none_rounded,
+                color: Colors.white,
+                size: 24,
               ),
             ),
           ],
@@ -2830,107 +2775,6 @@ class _SectionHeader extends StatelessWidget {
       ),
     ],
   );
-}
-
-// ─── Empty State ──────────────────────────────────────────────────────────────
-class _EmptyChildState extends StatelessWidget {
-  const _EmptyChildState();
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: _R.md),
-      padding: const EdgeInsets.all(_R.lg),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [const Color(0xFFAD1457), const Color(0xFFE91E8C)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(_R.lg),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFE91E8C).withValues(alpha: 0.4),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.child_care_rounded,
-              color: Colors.white,
-              size: 32,
-            ),
-          ),
-          const SizedBox(height: _R.md),
-          const Text(
-            'Selamat Datang!',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Tambah data anak pertamamu untuk mulai\nmemantau tumbuh kembangnya.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.white70,
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: _R.lg),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              vertical: 14,
-              horizontal: 24,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(_R.md),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.add_circle_rounded,
-                  color: Color(0xFFE91E8C),
-                  size: 22,
-                ),
-                const SizedBox(width: 8),
-                const Text(
-                  'Tambah Anak Sekarang',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFFE91E8C),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 // ─── Profile Incomplete Banner ──────────────────────────────────────────────

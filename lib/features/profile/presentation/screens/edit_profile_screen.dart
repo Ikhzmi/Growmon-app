@@ -5,6 +5,7 @@ import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/data/indonesia_locations.dart';
 import '../../../../shared/models/parent_model.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
@@ -44,8 +45,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     '10-20 juta',
     '> 20 juta',
   ];
-  final _cities = ['Banda Aceh', 'Aceh Besar', 'Aceh Jaya', 'Lainnya'];
-  final _provinces = ['Aceh', 'Sumatera Utara', 'Lainnya'];
 
   @override
   void initState() {
@@ -242,19 +241,26 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   _buildDropdown(
-                    label: 'Kota/Kabupaten',
-                    icon: Icons.location_city_outlined,
-                    value: _selectedCity,
-                    items: _cities,
-                    onChanged: (v) => setState(() => _selectedCity = v),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _buildDropdown(
                     label: 'Provinsi',
                     icon: Icons.map_outlined,
                     value: _selectedProvince,
-                    items: _provinces,
-                    onChanged: (v) => setState(() => _selectedProvince = v),
+                    items: IndonesiaLocations.provinsiOptions,
+                    onChanged: (v) {
+                      setState(() {
+                        _selectedProvince = v;
+                        _selectedCity = null;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  _buildDropdown(
+                    label: 'Kota/Kabupaten',
+                    icon: Icons.location_city_outlined,
+                    value: _selectedCity,
+                    items: _selectedProvince != null
+                        ? (IndonesiaLocations.kotaByProvinsi[_selectedProvince] ?? [])
+                        : [],
+                    onChanged: (v) => setState(() => _selectedCity = v),
                   ),
                   const SizedBox(height: AppSpacing.xxl),
                   SizedBox(
