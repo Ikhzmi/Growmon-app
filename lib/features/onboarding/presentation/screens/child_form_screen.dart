@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import '../../../../core/constants/route_names.dart';
+import '../../../../core/data/indonesia_locations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -21,13 +22,16 @@ class ChildFormScreen extends ConsumerStatefulWidget {
 
 class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   final _namaCtrl = TextEditingController();
-  final _tempatLahirCtrl = TextEditingController();
   final _persalinanLainCtrl = TextEditingController();
 
   DateTime? _tanggalLahir;
   String? _jenisKelamin;
   String? _jenisPersalinan;
   final Set<String> _imunisasi = {};
+
+  // Dropdown untuk tempat lahir
+  String? _selectedProvince;
+  String? _selectedCity;
 
   // Foto profil
   File? _photoFile;
@@ -45,10 +49,14 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     'Campak',
   ];
 
+  List<String> get _kotaOptions {
+    if (_selectedProvince == null) return [];
+    return IndonesiaLocations.kotaByProvinsi[_selectedProvince] ?? [];
+  }
+
   @override
   void dispose() {
     _namaCtrl.dispose();
-    _tempatLahirCtrl.dispose();
     _persalinanLainCtrl.dispose();
     super.dispose();
   }
@@ -275,10 +283,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       name: _namaCtrl.text.trim(),
       birthDate: _tanggalLahir!,
       gender: _jenisKelamin!,
-      birthPlace:
-          _tempatLahirCtrl.text.trim().isEmpty
-              ? null
-              : _tempatLahirCtrl.text.trim(),
+      birthPlace: _selectedCity,
       deliveryType: _jenisPersalinan!,
       deliveryTypeOther:
           _jenisPersalinan == 'other' ? _persalinanLainCtrl.text.trim() : null,
@@ -480,10 +485,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           // ── Tempat Lahir ──────────────────────────────────────────────────
           _buildLabel('Tempat Lahir'),
           const SizedBox(height: AppSpacing.sm),
-          _buildTextField(
-            controller: _tempatLahirCtrl,
-            hint: 'Kota atau Kabupaten',
-          ),
+          _buildLocationDropdown(),
           const SizedBox(height: AppSpacing.lg),
 
           // ── Jenis Persalinan ──────────────────────────────────────────────
@@ -821,6 +823,73 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
               ),
             );
           }).toList(),
+    );
+  }
+
+  // ── Location Dropdown (Provinsi & Kota) ────────────────────────────────────────
+  Widget _buildLocationDropdown() {
+    return Column(
+      children: [
+        // Dropdown Provinsi
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceAlt,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+          ),
+          child: DropdownButtonFormField<String>(
+            value: _selectedProvince,
+            decoration: InputDecoration(
+              hintText: 'Pilih Provinsi',
+              hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textHint),
+              prefixIcon: const Icon(Icons.map_outlined, color: AppColors.primary),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            ),
+            items: IndonesiaLocations.provinsiOptions
+                .map((p) => DropdownMenuItem(value: p, child: Text(p)))
+                .toList(),
+            onChanged: (v) {
+              setState(() {
+                _selectedProvince = v;
+                _selectedCity = null; // Reset kota saat provinsi berubah
+              });
+            },
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        // Dropdown Kota
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceAlt,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+          ),
+          child: DropdownButtonFormField<String>(
+            value: _selectedCity,
+            decoration: InputDecoration(
+              hintText: _selectedProvince == null ? 'Pilih Kota/Kabupaten' : 'Pilih Kota/Kabupaten',
+              hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textHint),
+              prefixIcon: Icon(
+                Icons.location_city_outlined,
+                color: _selectedProvince == null ? AppColors.textHint : AppColors.primary,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            ),
+            items: _kotaOptions
+                .map((k) => DropdownMenuItem(value: k, child: Text(k)))
+                .toList(),
+            onChanged: _selectedProvince == null
+                ? null
+                : (v) => setState(() => _selectedCity = v),
+          ),
+        ),
+      ],
     );
   }
 
