@@ -51,7 +51,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!mounted) return;
 
     if (success) {
-      context.go(Routes.parentForm);
+      context.go(Routes.dashboard);
     } else {
       final error = ref.read(authNotifierProvider);
       final errorMsg =

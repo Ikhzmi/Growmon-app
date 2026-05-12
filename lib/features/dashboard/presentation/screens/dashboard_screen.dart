@@ -2816,27 +2816,101 @@ class _SectionHeader extends StatelessWidget {
 class _EmptyChildState extends StatelessWidget {
   const _EmptyChildState();
   @override
-  Widget build(BuildContext context) => Center(
-    child: Column(
-      children: [
-        const SizedBox(height: 20),
-        Text(
-          'Belum ada data anak',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: _Palette.ink900,
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: _R.md),
+      padding: const EdgeInsets.all(_R.lg),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [const Color(0xFFAD1457), const Color(0xFFE91E8C)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(_R.lg),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFE91E8C).withOpacity(0.4),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Tambah anak pertamamu untuk mulai\nmemantau tumbuh kembangnya.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13, color: _Palette.ink300, height: 1.5),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.child_care_rounded,
+              color: Colors.white,
+              size: 32,
+            ),
+          ),
+          const SizedBox(height: _R.md),
+          const Text(
+            'Selamat Datang!',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Tambah data anak pertamamu untuk mulai\nmemantau tumbuh kembangnya.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              color: Colors.white70,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: _R.lg),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              vertical: 14,
+              horizontal: 24,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(_R.md),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.add_circle_rounded,
+                  color: Color(0xFFE91E8C),
+                  size: 22,
+                ),
+                const SizedBox(width: 8),
+                const Text(
+                  'Tambah Anak Sekarang',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFE91E8C),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 // ─── Skeleton Loaders ─────────────────────────────────────────────────────────
