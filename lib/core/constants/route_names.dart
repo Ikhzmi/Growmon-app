@@ -6,6 +6,7 @@ class Routes {
   static const login = '/login';
   static const register = '/register';
   static const resetPassword = '/reset-password';
+  static const resetPasswordConfirm = '/reset-password/confirm';
   static const parentForm = '/parent-form';
   static const childForm = '/child-form';
   static const dashboard = '/dashboard';

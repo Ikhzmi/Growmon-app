@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/firebase/firestore_schema.dart';
@@ -152,17 +153,64 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
     }
   }
 
-  /// Delete account - hapus semua data user dan anak
-  Future<void> deleteAccount() async {
+  /// Cek apakah user saat ini login via Google
+  bool get isGoogleUser {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return false;
+    return user.providerData.any((p) => p.providerId == 'google.com');
+  }
+
+  /// Delete account dengan reauthentication terlebih dahulu
+  /// [password] diisi jika login via email/password, null jika via Google
+  Future<void> reauthenticateAndDeleteAccount({String? password}) async {
     state = const AsyncValue.loading();
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) throw AuthException('User tidak ditemukan');
 
+      // ─── Step 1: Reauthenticate ──────────────────────────────────────────
+      final providers = user.providerData.map((p) => p.providerId).toList();
+      final isGoogle = providers.contains('google.com');
+
+      if (isGoogle) {
+        // Reauthenticate via Google — coba silent dulu (tanpa popup pilih akun)
+        final googleSignIn = GoogleSignIn();
+        GoogleSignInAccount? googleUser = await googleSignIn.signInSilently();
+
+        // Jika silent gagal (token expired, dll), baru tampilkan popup
+        googleUser ??= await googleSignIn.signIn();
+
+        if (googleUser == null) {
+          throw AuthException('Login Google dibatalkan');
+        }
+        final googleAuth = await googleUser.authentication;
+        final credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+        await user.reauthenticateWithCredential(credential);
+        // Force-refresh token agar Firestore menggunakan token baru
+        await user.getIdToken(true);
+      } else {
+        // Reauthenticate via email/password
+        if (password == null || password.isEmpty) {
+          throw AuthException('Password diperlukan untuk konfirmasi');
+        }
+        final email = user.email;
+        if (email == null) throw AuthException('Email tidak ditemukan');
+        final credential = EmailAuthProvider.credential(
+          email: email,
+          password: password,
+        );
+        await user.reauthenticateWithCredential(credential);
+        // Force-refresh token agar Firestore menggunakan token baru
+        await user.getIdToken(true);
+      }
+
+      // ─── Step 2: Hapus semua data anak ─────────────────────────────────
       final uid = user.uid;
       final db = FirebaseFirestore.instance;
 
-      // 1. Hapus semua data anak
       final childrenSnapshot =
           await db
               .collection(AppConstants.colUsers)
@@ -189,10 +237,10 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
         await childDoc.reference.delete();
       }
 
-      // 2. Hapus user document
+      // ─── Step 3: Hapus user document ───────────────────────────────────
       await db.collection(AppConstants.colUsers).doc(uid).delete();
 
-      // 3. Hapus Firebase Auth account
+      // ─── Step 4: Hapus Firebase Auth account ───────────────────────────
       await user.delete();
 
       state = const AsyncValue.data(null);
@@ -209,7 +257,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
       rethrow;
     } catch (e) {
       state = AsyncValue.error(
-        AuthException('Gagal menghapus akun'),
+        AuthException('Gagal menghapus akun: ${e.toString()}'),
         StackTrace.current,
       );
       rethrow;

@@ -148,7 +148,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 activeChildId: activeId,
                 onChildTap: (id) =>
                     ref.read(selectedChildProvider.notifier).state = id,
-                onAddChild: () => context.push(Routes.childForm),
+                onAddChild: () {
+                  final currentUser = ref.read(currentUserProvider).value;
+                  final isProfileEmpty = currentUser == null ||
+                      currentUser.fullName.isEmpty ||
+                      (currentUser.phone.isEmpty);
+                  if (isProfileEmpty) {
+                    _showProfileRequiredDialog();
+                  } else {
+                    context.push(Routes.childForm);
+                  }
+                },
               ),
               loading: () => const _HeroSkeleton(),
               error: (_, __) => _HeroSection(
@@ -157,7 +167,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 activeChildId: activeId,
                 onChildTap: (id) =>
                     ref.read(selectedChildProvider.notifier).state = id,
-                onAddChild: () => context.push(Routes.childForm),
+                onAddChild: () {
+                  final currentUser = ref.read(currentUserProvider).value;
+                  final isProfileEmpty = currentUser == null ||
+                      currentUser.fullName.isEmpty ||
+                      (currentUser.phone.isEmpty);
+                  if (isProfileEmpty) {
+                    _showProfileRequiredDialog();
+                  } else {
+                    context.push(Routes.childForm);
+                  }
+                },
               ),
             ),
           ),
@@ -201,7 +221,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 _ChildrenListSection(
                   children: children,
                   onChildTap: (childId) => context.push('/child/$childId'),
-                  onAddChild: () => context.push(Routes.childForm),
+                  onAddChild: () {
+                    // Check if profile is complete before adding child
+                    final currentUser = ref.read(currentUserProvider).value;
+                    final isProfileEmpty = currentUser == null ||
+                        currentUser.fullName.isEmpty ||
+                        (currentUser.phone.isEmpty);
+
+                    if (isProfileEmpty) {
+                      _showProfileRequiredDialog();
+                    } else {
+                      context.push(Routes.childForm);
+                    }
+                  },
                 ),
 
                 const SizedBox(height: _R.lg),
@@ -276,6 +308,112 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         backgroundColor: _Palette.rose800,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_R.md),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showProfileRequiredDialog() async {
+    final currentUser = ref.read(currentUserProvider).value;
+    final isProfileEmpty = currentUser == null ||
+        currentUser.fullName.isEmpty ||
+        (currentUser.phone.isEmpty);
+
+    if (!isProfileEmpty) return; // Only show if profile is empty
+
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: _Palette.rose600.withValues(alpha: 0.15),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: _Palette.rose100,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.person_outline_rounded,
+                  color: _Palette.rose600,
+                  size: 36,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Lengkapi Profil',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: _Palette.ink900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Sebelum menambah data anak, silakan\nlengkapi profil orang tua terlebih dahulu.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: _Palette.ink600,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    context.go(Routes.completeProfile);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _Palette.rose600,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Lengkapi Profil Sekarang',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(
+                  'Nanti Saja',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: _Palette.ink300,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

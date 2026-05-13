@@ -30,7 +30,7 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
   // Tahap 1
   final _namaCtrl = TextEditingController();
   final _umurCtrl = TextEditingController();
-  final _sukuCtrl = TextEditingController();
+  String? _suku;
 
   // Tahap 2
   String? _pendidikan;
@@ -42,14 +42,28 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
   String? _provinsi;
   String? _kota;
 
+  static const _sukuOptions = [
+    'Jawa',
+    'Sunda',
+    'Batak',
+    'Minang',
+    'Bugis',
+    'Tionghoa',
+    'Arab',
+    'India',
+    'Lainnya',
+  ];
   static const _pendidikanOptions = [
-    'SD',
-    'SMP',
-    'SMA/SMK',
-    'D3',
-    'S1',
-    'S2',
-    'S3',
+    'Belum tamat SD/Sederajat',
+    'SD Sederajat',
+    'SMP Sederajat',
+    'SMA/SMK Sederajat',
+    'D1 Sederajat',
+    'D2 Sederajat',
+    'D3 Sederajat',
+    'S1 Sederajat',
+    'S2 Sederajat',
+    'S3 Sederajat',
   ];
   static const _penghasilanOptions = [
     '< Rp 535.547',
@@ -74,8 +88,10 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
       setState(() {
         _isEditMode = true;
         _namaCtrl.text = currentUser.fullName;
-        _umurCtrl.text = currentUser.age.toString();
-        _sukuCtrl.text = currentUser.ethnicity ?? '';
+        _umurCtrl.text = currentUser.age != null && currentUser.age! > 0
+            ? currentUser.age.toString()
+            : '';
+        _suku = currentUser.ethnicity;
         _pendidikan = currentUser.education;
         _pekerjaanCtrl.text = currentUser.occupation ?? '';
         _penghasilan = currentUser.incomeRange;
@@ -98,7 +114,6 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
     _pageController.dispose();
     _namaCtrl.dispose();
     _umurCtrl.dispose();
-    _sukuCtrl.dispose();
     _pekerjaanCtrl.dispose();
     _alamatCtrl.dispose();
     super.dispose();
@@ -128,7 +143,7 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
     // Validate all fields
     if (_namaCtrl.text.isEmpty ||
         _umurCtrl.text.isEmpty ||
-        _sukuCtrl.text.isEmpty ||
+        _suku == null ||
         _pendidikan == null ||
         _pekerjaanCtrl.text.isEmpty ||
         _penghasilan == null ||
@@ -174,7 +189,7 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
       fullName: _namaCtrl.text.trim(),
       phone: phone,
       age: int.tryParse(_umurCtrl.text) ?? 0,
-      ethnicity: _sukuCtrl.text.trim(),
+      ethnicity: _suku,
       education: _pendidikan!,
       occupation: _pekerjaanCtrl.text.trim(),
       incomeRange: _penghasilan!,
@@ -435,12 +450,12 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                AppTextField(
+                AppDropdown<String>(
                   label: 'Suku/Etnis',
-                  hint: 'Contoh: Jawa, Sunda, Batak...',
-                  controller: _sukuCtrl,
+                  items: _sukuOptions,
+                  value: _suku,
                   prefixIcon: Icons.people_outline_rounded,
-                  textInputAction: TextInputAction.done,
+                  onChanged: (v) => setState(() => _suku = v),
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 AppButton.primary(label: 'Lanjutkan →', onPressed: _nextPage),

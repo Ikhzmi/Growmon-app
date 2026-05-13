@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
-import '../../../../core/data/indonesia_locations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/data/indonesia_locations.dart';
+import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_text_field.dart';
+import '../../../../shared/widgets/app_dropdown.dart';
+import '../../../../shared/widgets/app_stepper.dart';
 import '../../../../shared/models/parent_model.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 class CompleteProfileScreen extends ConsumerStatefulWidget {
   const CompleteProfileScreen({super.key});
@@ -18,352 +22,597 @@ class CompleteProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
-  final _formKey = GlobalKey<FormState>();
+  final _pageController = PageController();
+  int _currentStep = 0;
+  bool _isLoading = true;
+  bool _isEditMode = false;
 
-  late TextEditingController _nameCtrl;
-  late TextEditingController _phoneCtrl;
-  late TextEditingController _ageCtrl;
-  late TextEditingController _addressCtrl;
+  // Step 1
+  final _namaCtrl = TextEditingController();
+  final _hpCtrl = TextEditingController();
+  final _umurCtrl = TextEditingController();
+  String? _suku;
 
-  String? _selectedEthnicity;
-  String? _selectedEducation;
-  String? _selectedOccupation;
-  String? _selectedIncome;
-  String? _selectedCity;
-  String? _selectedProvince;
+  // Step 2
+  String? _pendidikan;
+  final _pekerjaanCtrl = TextEditingController();
+  String? _penghasilan;
 
-  bool _isLoading = false;
-  bool _controllersPopulated = false;
+  // Step 3
+  final _alamatCtrl = TextEditingController();
+  String? _provinsi;
+  String? _kota;
 
-  final _ethnicities = ['Jawa', 'Sunda', 'Batak', 'Minang', 'Bugis', 'Lainnya'];
-  final _educations = ['SD', 'SMP', 'SMA', 'D3', 'S1', 'S2', 'S3'];
-  final _occupations = ['PNS', 'Swasta', 'Wiraswasta', 'IRT', 'Lainnya'];
-  final _incomes = [
-    '< 2 juta',
-    '2-5 juta',
-    '5-10 juta',
-    '10-20 juta',
-    '> 20 juta',
+  static const _sukuOptions = [
+    'Jawa',
+    'Sunda',
+    'Batak',
+    'Minang',
+    'Bugis',
+    'Tionghoa',
+    'Arab',
+    'India',
+    'Lainnya',
+  ];
+  static const _pendidikanOptions = [
+    'Belum tamat SD/Sederajat',
+    'SD Sederajat',
+    'SMP Sederajat',
+    'SMA/SMK Sederajat',
+    'D1 Sederajat',
+    'D2 Sederajat',
+    'D3 Sederajat',
+    'S1 Sederajat',
+    'S2 Sederajat',
+    'S3 Sederajat',
+  ];
+  static const _penghasilanOptions = [
+    '< Rp 535.547',
+    'Rp 535.548 – Rp 1,2 Juta',
+    'Rp 1,2 – Rp 3,5 Juta',
+    'Rp 3,5 – Rp 15 Juta',
+    '> Rp 15 Juta',
   ];
 
   @override
   void initState() {
     super.initState();
-    _nameCtrl = TextEditingController();
-    _phoneCtrl = TextEditingController();
-    _ageCtrl = TextEditingController();
-    _addressCtrl = TextEditingController();
+    _loadExistingData();
+  }
+
+  Future<void> _loadExistingData() async {
+    final currentUser = await ref.read(currentUserProvider.future);
+
+    if (currentUser != null && currentUser.fullName.isNotEmpty) {
+      setState(() {
+        _isEditMode = true;
+        _namaCtrl.text = currentUser.fullName;
+        _hpCtrl.text = currentUser.phone ?? '';
+        _umurCtrl.text = currentUser.age != null && currentUser.age! > 0
+            ? currentUser.age.toString()
+            : '';
+        _suku = currentUser.ethnicity;
+        _pendidikan = currentUser.education;
+        _pekerjaanCtrl.text = currentUser.occupation ?? '';
+        _penghasilan = currentUser.incomeRange;
+        _alamatCtrl.text = currentUser.address ?? '';
+        _provinsi = currentUser.province;
+        _kota = currentUser.city;
+        _isLoading = false;
+      });
+    } else {
+      setState(() {
+        _isEditMode = false;
+        _isLoading = false;
+      });
+    }
   }
 
   @override
   void dispose() {
-    _nameCtrl.dispose();
-    _phoneCtrl.dispose();
-    _ageCtrl.dispose();
-    _addressCtrl.dispose();
+    _pageController.dispose();
+    _namaCtrl.dispose();
+    _hpCtrl.dispose();
+    _umurCtrl.dispose();
+    _pekerjaanCtrl.dispose();
+    _alamatCtrl.dispose();
     super.dispose();
   }
 
-  void _populateControllers(ParentModel parent) {
-    if (_controllersPopulated) return;
-
-    _nameCtrl.text = parent.fullName;
-    _phoneCtrl.text = parent.phone ?? '';
-    _ageCtrl.text = parent.age?.toString() ?? '';
-    _addressCtrl.text = parent.address ?? '';
-    _selectedEthnicity = parent.ethnicity;
-    _selectedEducation = parent.education;
-    _selectedOccupation = parent.occupation;
-    _selectedIncome = parent.incomeRange;
-    _selectedCity = parent.city;
-    _selectedProvince = parent.province;
-
-    _controllersPopulated = true;
+  void _nextPage() {
+    if (_currentStep < 2) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOutCubic,
+      );
+      setState(() => _currentStep++);
+    }
   }
 
-  Future<void> _saveProfile() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _isLoading = true);
-
-    try {
-      final uid = ref.read(authStateProvider).value?.uid;
-      if (uid == null) throw Exception('User tidak ditemukan');
-
-      final updatedProfile = ParentModel(
-        uid: uid,
-        fullName: _nameCtrl.text.trim(),
-        phone: _phoneCtrl.text.trim(),
-        age: int.tryParse(_ageCtrl.text.trim()),
-        ethnicity: _selectedEthnicity,
-        education: _selectedEducation,
-        occupation: _selectedOccupation,
-        incomeRange: _selectedIncome,
-        address: _addressCtrl.text.trim(),
-        city: _selectedCity,
-        province: _selectedProvince,
+  void _prevPage() {
+    if (_currentStep > 0) {
+      _pageController.previousPage(
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOutCubic,
       );
+      setState(() => _currentStep--);
+    }
+  }
 
-      await ref
-          .read(onboardingNotifierProvider.notifier)
-          .saveParentProfile(updatedProfile, step: 3);
+  Future<void> _save() async {
+    if (_namaCtrl.text.isEmpty ||
+        _hpCtrl.text.isEmpty ||
+        _umurCtrl.text.isEmpty ||
+        _suku == null ||
+        _pendidikan == null ||
+        _pekerjaanCtrl.text.isEmpty ||
+        _penghasilan == null ||
+        _alamatCtrl.text.isEmpty ||
+        _kota == null ||
+        _provinsi == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Semua field harus diisi'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      );
+      return;
+    }
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Profil berhasil disimpan'),
-            backgroundColor: AppColors.success,
+    final uid = ref.read(onboardingNotifierProvider.notifier).uid;
+    if (uid.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('User tidak terautentikasi'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    final profile = ParentModel(
+      uid: uid,
+      fullName: _namaCtrl.text.trim(),
+      phone: _hpCtrl.text.trim(),
+      age: int.tryParse(_umurCtrl.text) ?? 0,
+      ethnicity: _suku,
+      education: _pendidikan!,
+      occupation: _pekerjaanCtrl.text.trim(),
+      incomeRange: _penghasilan!,
+      address: _alamatCtrl.text.trim(),
+      city: _kota!,
+      province: _provinsi!,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+
+    final success = await ref
+        .read(onboardingNotifierProvider.notifier)
+        .saveStep(profile, step: 3);
+
+    if (!mounted) return;
+
+    if (success) {
+      ref.invalidate(currentUserProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Profil berhasil disimpan'),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
-        );
-        context.go(Routes.dashboard);
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal menyimpan profil: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+        ),
+      );
+      context.go(Routes.dashboard);
+    } else {
+      final error = ref.read(onboardingNotifierProvider);
+      final errorMsg = error.hasError
+          ? error.error.toString().replaceAll('Exception: ', '')
+          : 'Gagal menyimpan data. Silakan coba lagi.';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMsg),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final parentAsync = ref.watch(currentUserProvider);
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        shadowColor: const Color(0x1AF06292),
-        surfaceTintColor: Colors.white,
-        leading: IconButton(
-          onPressed: () => context.go(Routes.dashboard),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
-        ),
-        title: Text(
-          'Lengkapi Profil',
-          style: AppTypography.headlineMedium.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
+    if (_isLoading) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFFFF0F4),
+        body: const Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
           ),
         ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: const Color(0xFFFCE4EC)),
-        ),
-      ),
-      body: parentAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
-        data: (parent) {
-          if (parent == null) {
-            return const Center(child: Text('Data tidak ditemukan'));
-          }
+      );
+    }
 
-          _populateControllers(parent);
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildTextField(
-                    controller: _nameCtrl,
-                    label: 'Nama Lengkap',
-                    icon: Icons.person_outline_rounded,
-                    validator:
-                        (v) => v?.isEmpty ?? true ? 'Nama wajib diisi' : null,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _buildTextField(
-                    controller: _phoneCtrl,
-                    label: 'No. HP',
-                    icon: Icons.phone_outlined,
-                    keyboardType: TextInputType.phone,
-                    validator:
-                        (v) => v?.isEmpty ?? true ? 'No. HP wajib diisi' : null,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _buildTextField(
-                    controller: _ageCtrl,
-                    label: 'Usia',
-                    icon: Icons.cake_outlined,
-                    keyboardType: TextInputType.number,
-                    suffix: 'tahun',
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _buildDropdown(
-                    label: 'Suku',
-                    icon: Icons.groups_outlined,
-                    value: _selectedEthnicity,
-                    items: _ethnicities,
-                    onChanged: (v) => setState(() => _selectedEthnicity = v),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _buildDropdown(
-                    label: 'Pendidikan',
-                    icon: Icons.school_outlined,
-                    value: _selectedEducation,
-                    items: _educations,
-                    onChanged: (v) => setState(() => _selectedEducation = v),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _buildDropdown(
-                    label: 'Pekerjaan',
-                    icon: Icons.work_outline_rounded,
-                    value: _selectedOccupation,
-                    items: _occupations,
-                    onChanged: (v) => setState(() => _selectedOccupation = v),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _buildDropdown(
-                    label: 'Penghasilan',
-                    icon: Icons.attach_money_rounded,
-                    value: _selectedIncome,
-                    items: _incomes,
-                    onChanged: (v) => setState(() => _selectedIncome = v),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _buildTextField(
-                    controller: _addressCtrl,
-                    label: 'Alamat',
-                    icon: Icons.home_outlined,
-                    maxLines: 3,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _buildDropdown(
-                    label: 'Provinsi',
-                    icon: Icons.map_outlined,
-                    value: _selectedProvince,
-                    items: IndonesiaLocations.provinsiOptions,
-                    onChanged: (v) {
-                      setState(() {
-                        _selectedProvince = v;
-                        _selectedCity = null;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  _buildDropdown(
-                    label: 'Kota/Kabupaten',
-                    icon: Icons.location_city_outlined,
-                    value: _selectedCity,
-                    items: _selectedProvince != null
-                        ? (IndonesiaLocations.kotaByProvinsi[_selectedProvince] ?? [])
-                        : [],
-                    onChanged: (v) => setState(() => _selectedCity = v),
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _saveProfile,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryDark,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.full),
-                        ),
-                      ),
-                      child:
-                          _isLoading
-                              ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                              : Text(
-                                'Simpan & Lanjutkan',
-                                style: AppTypography.headlineSmall.copyWith(
-                                  color: Colors.white,
-                                ),
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF0F4),
+      body: Stack(
+        children: [
+          _BackgroundDecor(),
+          SafeArea(
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () => context.go(Routes.dashboard),
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.primary.withValues(alpha: 0.12),
+                                    blurRadius: 8,
+                                  ),
+                                ],
                               ),
-                    ),
+                              child: const Icon(
+                                Icons.arrow_back_ios_rounded,
+                                size: 18,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Lengkapi Profil',
+                                  style: AppTypography.headlineMedium,
+                                ),
+                                Text(
+                                  'Langkah ${_currentStep + 1} dari 3',
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              gradient: AppColors.primaryGradient,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.primary.withValues(alpha: 0.30),
+                                  blurRadius: 10,
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              _currentStep == 0
+                                  ? Icons.person_outline_rounded
+                                  : _currentStep == 1
+                                      ? Icons.school_outlined
+                                      : Icons.location_on_outlined,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppStepper(
+                        currentStep: _currentStep,
+                        totalSteps: 3,
+                        labels: const ['Data Pribadi', 'Pendidikan', 'Alamat'],
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                Expanded(
+                  child: PageView(
+                    controller: _pageController,
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: [_buildStep1(), _buildStep2(), _buildStep3()],
+                  ),
+                ),
+              ],
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    TextInputType? keyboardType,
-    String? suffix,
-    int maxLines = 1,
-    String? Function(String?)? validator,
-  }) {
-    return TextFormField(
-      controller: controller,
-      keyboardType: keyboardType,
-      maxLines: maxLines,
-      validator: validator,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon, color: AppColors.primary),
-        suffixText: suffix,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
-        ),
+  Widget _buildFormCard(Widget child) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  Widget _buildStep1() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(top: 4, bottom: 30),
+      child: Column(
+        children: [
+          _buildFormCard(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Data Pribadi',
+                  style: AppTypography.headlineSmall.copyWith(color: AppColors.primary),
+                ),
+                Text(
+                  'Isi informasi dasar Anda',
+                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextField(
+                  label: 'Nama Lengkap',
+                  hint: 'Masukkan nama lengkap',
+                  controller: _namaCtrl,
+                  prefixIcon: Icons.person_outline_rounded,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  label: 'No. HP',
+                  hint: 'Contoh: 081234567890',
+                  controller: _hpCtrl,
+                  prefixIcon: Icons.phone_outlined,
+                  keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  label: 'Umur (tahun)',
+                  hint: 'Contoh: 28',
+                  controller: _umurCtrl,
+                  prefixIcon: Icons.cake_outlined,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppDropdown<String>(
+                  label: 'Suku/Etnis',
+                  items: _sukuOptions,
+                  value: _suku,
+                  prefixIcon: Icons.people_outline_rounded,
+                  onChanged: (v) => setState(() => _suku = v),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                AppButton.primary(label: 'Lanjutkan →', onPressed: _nextPage),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildDropdown({
-    required String label,
-    required IconData icon,
-    required String? value,
-    required List<String> items,
-    required void Function(String?) onChanged,
-  }) {
-    return DropdownButtonFormField<String>(
-      value: value,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon, color: AppColors.primary),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
-        ),
+  Widget _buildStep2() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(top: 4, bottom: 30),
+      child: Column(
+        children: [
+          _buildFormCard(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pendidikan & Pekerjaan',
+                  style: AppTypography.headlineSmall.copyWith(color: AppColors.primary),
+                ),
+                Text(
+                  'Informasi sosial ekonomi',
+                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppDropdown<String>(
+                  label: 'Pendidikan Terakhir',
+                  items: _pendidikanOptions,
+                  value: _pendidikan,
+                  prefixIcon: Icons.school_outlined,
+                  onChanged: (v) => setState(() => _pendidikan = v),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  label: 'Pekerjaan',
+                  hint: 'Contoh: Guru, Karyawan...',
+                  controller: _pekerjaanCtrl,
+                  prefixIcon: Icons.work_outline_rounded,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppDropdown<String>(
+                  label: 'Penghasilan per Bulan',
+                  items: _penghasilanOptions,
+                  value: _penghasilan,
+                  prefixIcon: Icons.account_balance_wallet_outlined,
+                  onChanged: (v) => setState(() => _penghasilan = v),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppButton.outlined(label: '← Kembali', onPressed: _prevPage),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: AppButton.primary(label: 'Lanjut →', onPressed: _nextPage),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
-      items:
-          items
-              .map((item) => DropdownMenuItem(value: item, child: Text(item)))
-              .toList(),
-      onChanged: onChanged,
     );
   }
+
+  Widget _buildStep3() {
+    final availableCities = _provinsi != null
+        ? (IndonesiaLocations.kotaByProvinsi[_provinsi!] ?? [])
+        : <String>[];
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(top: 4, bottom: 30),
+      child: Column(
+        children: [
+          _buildFormCard(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Alamat',
+                  style: AppTypography.headlineSmall.copyWith(color: AppColors.primary),
+                ),
+                Text(
+                  'Lokasi tempat tinggal Anda',
+                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppDropdown<String>(
+                  label: 'Provinsi',
+                  items: IndonesiaLocations.provinsiOptions,
+                  value: _provinsi,
+                  prefixIcon: Icons.map_outlined,
+                  onChanged: (v) {
+                    setState(() {
+                      _provinsi = v;
+                      _kota = null;
+                    });
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (_provinsi == null)
+                  Container(
+                    height: 56,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceAlt.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.location_city_outlined,
+                          color: AppColors.textHint.withValues(alpha: 0.5),
+                          size: 20,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            'Pilih provinsi terlebih dahulu',
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: AppColors.textHint,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  AppDropdown<String>(
+                    label: 'Kota/Kabupaten',
+                    items: availableCities,
+                    value: _kota,
+                    prefixIcon: Icons.location_city_outlined,
+                    onChanged: (v) => setState(() => _kota = v),
+                  ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  label: 'Alamat Lengkap',
+                  hint: 'Jl. Mawar No. 12, RT 03/RW 05...',
+                  controller: _alamatCtrl,
+                  prefixIcon: Icons.home_outlined,
+                  maxLines: 3,
+                  minLines: 3,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppButton.outlined(label: '← Kembali', onPressed: _prevPage),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Builder(
+                        builder: (context) {
+                          final onboardingState = ref.watch(onboardingNotifierProvider);
+                          final isLoading = onboardingState.isLoading;
+                          return AppButton.primary(
+                            label: 'Simpan ✓',
+                            onPressed: isLoading ? null : _save,
+                            isLoading: isLoading,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BackgroundDecor extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.expand(child: CustomPaint(painter: _DecorPainter()));
+  }
+}
+
+class _DecorPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..style = PaintingStyle.fill;
+    paint.color = AppColors.primary.withValues(alpha: 0.06);
+    canvas.drawCircle(Offset(size.width + 40, -40), 160, paint);
+    paint.color = const Color(0xFFFFB3C6).withValues(alpha: 0.20);
+    canvas.drawCircle(Offset(-50, size.height * 0.3), 120, paint);
+    paint.color = AppColors.primary.withValues(alpha: 0.04);
+    canvas.drawCircle(Offset(size.width * 0.6, size.height + 40), 140, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

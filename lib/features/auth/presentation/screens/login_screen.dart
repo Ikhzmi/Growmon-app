@@ -28,6 +28,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   final _passCtrl = TextEditingController();
   bool _obscure = true;
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
 
   late final AnimationController _bgCtrl;
   late final AnimationController _cardCtrl;
@@ -430,7 +431,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   Align(
                     alignment: Alignment.centerRight,
                     child: GestureDetector(
-                      onTap: () {},
+                      onTap: () => context.push(Routes.resetPassword),
                       child: const Text(
                         'Lupa Password?',
                         style: TextStyle(
@@ -468,26 +469,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   _socialButtonWithImage(
                     imagePath: 'assets/images/icon_google.png',
                     label: 'Masuk dengan Google',
-                    onTap: () async {
-                      try {
-                        await ref
-                            .read(authNotifierProvider.notifier)
-                            .signInWithGoogle();
-                        if (mounted) context.go(Routes.dashboard);
-                      } catch (e) {
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                e.toString().replaceAll('Exception: ', ''),
-                              ),
-                              backgroundColor: AppColors.error,
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
-                      }
-                    },
+                    isLoading: _isGoogleLoading,
+                    onTap: (_isLoading || _isGoogleLoading)
+                        ? null
+                        : () async {
+                            setState(() => _isGoogleLoading = true);
+                            try {
+                              await ref
+                                  .read(authNotifierProvider.notifier)
+                                  .signInWithGoogle();
+                              if (mounted) context.go(Routes.dashboard);
+                            } catch (e) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      e.toString().replaceAll('Exception: ', ''),
+                                    ),
+                                    backgroundColor: AppColors.error,
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              }
+                            } finally {
+                              if (mounted) setState(() => _isGoogleLoading = false);
+                            }
+                          },
                   ),
 
                   const SizedBox(height: 24),
@@ -679,43 +686,59 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   Widget _socialButtonWithImage({
     required String imagePath,
     required String label,
-    required VoidCallback onTap,
+    required VoidCallback? onTap,
+    bool isLoading = false,
   }) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
         height: 48,
         decoration: BoxDecoration(
-          color: _white,
+          color: isLoading ? const Color(0xFFF5F5F5) : _white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _fieldBorder, width: 1.2),
+          border: Border.all(
+            color: isLoading ? const Color(0xFFDDDDDD) : _fieldBorder,
+            width: 1.2,
+          ),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              imagePath,
-              width: 20,
-              height: 20,
-              errorBuilder:
-                  (_, __, ___) => const Icon(
-                    Icons.g_mobiledata_rounded,
-                    color: _textMed,
-                    size: 20,
+        child: isLoading
+            ? const Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    valueColor: AlwaysStoppedAnimation<Color>(_crimsonMid),
                   ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: _textMed,
+                ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Image.asset(
+                    imagePath,
+                    width: 20,
+                    height: 20,
+                    errorBuilder:
+                        (_, __, ___) => const Icon(
+                          Icons.g_mobiledata_rounded,
+                          color: _textMed,
+                          size: 20,
+                        ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _textMed,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }

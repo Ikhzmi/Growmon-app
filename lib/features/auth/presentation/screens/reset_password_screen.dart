@@ -42,10 +42,24 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
   }
 
   Future<void> _sendReset() async {
-    if (_emailCtrl.text.isEmpty) {
+    final email = _emailCtrl.text.trim();
+    if (email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Email/No. HP harus diisi'),
+          content: const Text('Email harus diisi'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      );
+      return;
+    }
+    if (!email.contains('@') || !email.contains('.')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Format email tidak valid'),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -59,7 +73,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     // Reset password via provider
     final success = await ref
         .read(authNotifierProvider.notifier)
-        .resetPassword(_emailCtrl.text.trim());
+        .resetPassword(email);
 
     if (!mounted) return;
 
@@ -308,7 +322,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Email / No. HP',
+                'Alamat Email',
                 style: AppTypography.labelMedium.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -316,7 +330,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
               const SizedBox(height: 8),
               AppTextField(
                 label: '',
-                hint: 'nama@email.com atau 08xxx',
+                hint: 'nama@email.com',
                 controller: _emailCtrl,
                 prefixIcon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,

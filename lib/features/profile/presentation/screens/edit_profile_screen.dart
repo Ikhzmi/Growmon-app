@@ -36,7 +36,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   bool _controllersPopulated = false;
 
   final _ethnicities = ['Jawa', 'Sunda', 'Batak', 'Minang', 'Bugis', 'Lainnya'];
-  final _educations = ['SD', 'SMP', 'SMA', 'D3', 'S1', 'S2', 'S3'];
+  final _educations = [
+    'Belum tamat SD/Sederajat',
+    'SD Sederajat',
+    'SMP Sederajat',
+    'SMA/SMK Sederajat',
+    'D1 Sederajat',
+    'D2 Sederajat',
+    'D3 Sederajat',
+    'S1 Sederajat',
+    'S2 Sederajat',
+    'S3 Sederajat',
+  ];
   final _occupations = ['PNS', 'Swasta', 'Wiraswasta', 'IRT', 'Lainnya'];
   final _incomes = [
     '< 2 juta',
@@ -69,7 +80,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
     _nameCtrl.text = parent.fullName;
     _phoneCtrl.text = parent.phone;
-    _ageCtrl.text = parent.age?.toString() ?? '';
+    _ageCtrl.text = parent.age != null && parent.age! > 0 ? parent.age.toString() : '';
     _addressCtrl.text = parent.address ?? '';
     _selectedEthnicity = parent.ethnicity;
     _selectedEducation = parent.education;
@@ -180,8 +191,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     controller: _nameCtrl,
                     label: 'Nama Lengkap',
                     icon: Icons.person_outline_rounded,
-                    validator:
-                        (v) => v?.isEmpty ?? true ? 'Nama wajib diisi' : null,
+                    validator: (v) => v?.isEmpty ?? true ? 'Nama wajib diisi' : null,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   _buildTextField(
@@ -189,8 +199,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     label: 'No. HP',
                     icon: Icons.phone_outlined,
                     keyboardType: TextInputType.phone,
-                    validator:
-                        (v) => v?.isEmpty ?? true ? 'No. HP wajib diisi' : null,
+                    validator: (v) => v?.isEmpty ?? true ? 'No. HP wajib diisi' : null,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   _buildTextField(
@@ -199,6 +208,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     icon: Icons.cake_outlined,
                     keyboardType: TextInputType.number,
                     suffix: 'tahun',
+                    hint: 'Contoh: 28',
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   _buildDropdown(
@@ -275,22 +285,21 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
                       ),
-                      child:
-                          _isLoading
-                              ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                              : Text(
-                                'Simpan Perubahan',
-                                style: AppTypography.headlineSmall.copyWith(
-                                  color: Colors.white,
-                                ),
+                      child: _isLoading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
                               ),
+                            )
+                          : Text(
+                              'Simpan Perubahan',
+                              style: AppTypography.headlineSmall.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -309,6 +318,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     TextInputType? keyboardType,
     String? suffix,
     int maxLines = 1,
+    String? hint,
     String? Function(String?)? validator,
   }) {
     return TextFormField(
@@ -318,6 +328,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       validator: validator,
       decoration: InputDecoration(
         labelText: label,
+        hintText: hint,
         prefixIcon: Icon(icon, color: AppColors.primary),
         suffixText: suffix,
         border: OutlineInputBorder(
@@ -359,10 +370,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
       ),
-      items:
-          items
-              .map((item) => DropdownMenuItem(value: item, child: Text(item)))
-              .toList(),
+      items: items.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
       onChanged: onChanged,
     );
   }

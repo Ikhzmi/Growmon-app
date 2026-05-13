@@ -25,6 +25,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _repassCtrl = TextEditingController();
   bool _obscure = true;
   bool _obscure2 = true;
+  bool _isGoogleLoading = false;
 
   @override
   void dispose() {
@@ -73,30 +74,35 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Future<void> _registerWithGoogle() async {
-    final success =
-        await ref.read(authNotifierProvider.notifier).signInWithGoogle();
+    setState(() => _isGoogleLoading = true);
+    try {
+      final success =
+          await ref.read(authNotifierProvider.notifier).signInWithGoogle();
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    if (success) {
-      context.go(Routes.dashboard);
-    } else {
-      final error = ref.read(authNotifierProvider);
-      final errorMsg =
-          error.hasError
-              ? error.error.toString().replaceAll('Exception: ', '')
-              : 'Daftar dengan Google gagal. Silakan coba lagi.';
+      if (success) {
+        context.go(Routes.dashboard);
+      } else {
+        final error = ref.read(authNotifierProvider);
+        final errorMsg =
+            error.hasError
+                ? error.error.toString().replaceAll('Exception: ', '')
+                : 'Daftar dengan Google gagal. Silakan coba lagi.';
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMsg),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: AppColors.error,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
           ),
-        ),
-      );
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isGoogleLoading = false);
     }
   }
 
@@ -441,45 +447,69 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     child: Builder(
                       builder: (context) {
                         final authState = ref.watch(authNotifierProvider);
-                        final isLoading = authState.isLoading;
+                        final isFormLoading = authState.isLoading;
+                        final isDisabled = isFormLoading || _isGoogleLoading;
                         return SizedBox(
                           width: double.infinity,
                           child: GestureDetector(
-                            onTap: isLoading ? () {} : _registerWithGoogle,
-                            child: Container(
+                            onTap: isDisabled ? null : _registerWithGoogle,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
                               padding: const EdgeInsets.symmetric(
                                 vertical: AppSpacing.md,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: _isGoogleLoading
+                                    ? const Color(0xFFF5F5F5)
+                                    : Colors.white,
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.xl,
                                 ),
-                                border: Border.all(color: AppColors.border),
+                                border: Border.all(
+                                  color: _isGoogleLoading
+                                      ? const Color(0xFFDDDDDD)
+                                      : AppColors.border,
+                                ),
                               ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    'assets/images/icon_google.png',
-                                    width: 24,
-                                    height: 24,
-                                    errorBuilder:
-                                        (_, __, ___) => const Icon(
-                                          Icons.g_mobiledata_rounded,
-                                          size: 24,
-                                          color: AppColors.textPrimary,
+                              child: _isGoogleLoading
+                                  ? const Center(
+                                      child: SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                            AppColors.primary,
+                                          ),
                                         ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Text(
-                                    'Daftar dengan Google',
-                                    style: AppTypography.labelMedium.copyWith(
-                                      color: AppColors.textPrimary,
+                                      ),
+                                    )
+                                  : Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Image.asset(
+                                          'assets/images/icon_google.png',
+                                          width: 24,
+                                          height: 24,
+                                          errorBuilder:
+                                              (_, __, ___) => const Icon(
+                                                Icons.g_mobiledata_rounded,
+                                                size: 24,
+                                                color: AppColors.textPrimary,
+                                              ),
+                                        ),
+                                        const SizedBox(width: AppSpacing.sm),
+                                        Text(
+                                          'Daftar dengan Google',
+                                          style:
+                                              AppTypography.labelMedium.copyWith(
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ],
-                              ),
                             ),
                           ),
                         );
