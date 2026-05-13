@@ -1,5 +1,4 @@
-// dashboard_screen.dart — Complete with all new sections
-import 'dart:math' as math;
+// dashboard_screen.dart Ã¢â‚¬â€ Complete with all new sections
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -13,16 +12,15 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 import '../../../../shared/models/child_model.dart';
-import '../../../../shared/models/growth_data_model.dart';
 import '../../../../shared/models/kpsp_result_model.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 
-// ─── Design Tokens ──────────────────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Design Tokens Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 class _Palette {
   static const rose900 = Color(0xFF880E4F);
   static const rose800 = Color(0xFFAD1457);
   static const rose600 = Color(0xFFE91E8C);
-  static const rose500 = Color(0xFFF06292);
+  // rose500 removed (unused)
   static const rose200 = Color(0xFFF48FB1);
   static const rose100 = Color(0xFFFCE4EC);
   static const rose50 = Color(0xFFFFF0F5);
@@ -43,16 +41,16 @@ class _Palette {
 }
 
 class _R {
-  static const xs = 8.0;
+  // xs removed (unused)
   static const sm = 12.0;
   static const md = 16.0;
   static const lg = 20.0;
   static const xl = 24.0;
-  static const xxl = 32.0;
+  // xxl removed (unused)
   static const pill = 100.0;
 }
 
-// ─── Screen ─────────────────────────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Screen Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
   @override
@@ -90,16 +88,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       data: (user) {
         if (user == null) {
           WidgetsBinding.instance.addPostFrameCallback((_) async {
+            final router = GoRouter.of(context);
             await ref.read(authNotifierProvider.notifier).logout();
-            if (mounted) context.go(Routes.welcome);
+            if (mounted) router.go(Routes.welcome);
           });
         }
       },
       loading: () {},
-      error: (_, __) {
+      error: (e, st) {
         WidgetsBinding.instance.addPostFrameCallback((_) async {
+          final router = GoRouter.of(context);
           await ref.read(authNotifierProvider.notifier).logout();
-          if (mounted) context.go(Routes.welcome);
+          if (mounted) router.go(Routes.welcome);
         });
       },
     );
@@ -109,101 +109,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       child: Scaffold(
         backgroundColor: _Palette.canvas,
         extendBodyBehindAppBar: true,
-        appBar: _buildAppBar(currentUserAsync),
+        appBar: _buildAppBar(),
         body: childrenAsync.when(
           loading: () => const _BodySkeleton(),
           error: (e, _) => Center(child: Text('Error: $e')),
-          data: (children) {
-            final hasChild = children.isNotEmpty;
-
-            if (hasChild && selectedChildId == null) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) {
-                  ref.read(selectedChildProvider.notifier).state =
-                      children.first.id;
-                }
-              });
-            }
-
-            final activeId =
-                selectedChildId ?? (hasChild ? children.first.id : null);
-
-            return FadeTransition(
-              opacity: _fadeAnim,
-              child: CustomScrollView(
-                physics: const BouncingScrollPhysics(),
-                slivers: [
-                  // ── Hero ─────────────────────────────────────────
-                  SliverToBoxAdapter(
-                    child: currentUserAsync.when(
-                      data:
-                          (user) => _HeroSection(
-                            name: user?.fullName ?? 'Bunda',
-                            children: children,
-                            activeChildId: activeId,
-                            onChildTap:
-                                (id) =>
-                                    ref
-                                        .read(selectedChildProvider.notifier)
-                                        .state = id,
-                            onAddChild: () => context.push(Routes.childForm),
-                          ),
-                      loading: () => const _HeroSkeleton(),
-                      error:
-                          (_, __) => _HeroSection(
-                            name: 'Bunda',
-                            children: children,
-                            activeChildId: activeId,
-                            onChildTap:
-                                (id) =>
-                                    ref
-                                        .read(selectedChildProvider.notifier)
-                                        .state = id,
-                            onAddChild: () => context.push(Routes.childForm),
-                          ),
-                    ),
-                  ),
-
-                  // ── Body ─────────────────────────────────────────
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(_R.md, 0, _R.md, 120),
-                    sliver: SliverList(
-                      delegate: SliverChildListDelegate([
-                        // ── Child section ──────────────────────────
-                        if (activeId != null) ...[
-                          _ChildContentSection(
-                            childId: activeId,
-                            onEdit:
-                                (id) =>
-                                    context.push(Routes.editChildWithId(id)),
-                            onDelete: _confirmDeleteChild,
-                          ),
-                        ] else ...[
-                          const SizedBox(height: 48),
-                          const _EmptyChildState(),
-                        ],
-
-                        const SizedBox(height: _R.lg),
-
-                        // ── Child List (Vertical) ─────────────────────────────────────
-                        _ChildrenListSection(
-                          children: children,
-                          onChildTap:
-                              (childId) => context.push('/child/$childId'),
-                          onAddChild: () => context.push(Routes.childForm),
-                        ),
-
-                        const SizedBox(height: _R.lg),
-
-                        // ── Tips Hari Ini ──────────────────────────
-                        const _TipsHariIniCard(),
-                      ]),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
+          data: (children) => _buildDashboardBody(children, selectedChildId),
         ),
         bottomNavigationBar: const AppBottomNav(
           activeTab: BottomNavTab.beranda,
@@ -212,20 +122,104 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  // ── AppBar ─────────────────────────────────────────────────────────────────
-  PreferredSizeWidget _buildAppBar(AsyncValue<dynamic> userAsync) {
-    final name = userAsync.asData?.value?.fullName ?? '';
-    final initials =
-        name.isNotEmpty
-            ? name
-                .trim()
-                .split(' ')
-                .take(2)
-                .map((w) => w[0])
-                .join()
-                .toUpperCase()
-            : 'G';
+  // Ã¢â€â‚¬Ã¢â€â‚¬ Dashboard Body Builder Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  Widget _buildDashboardBody(List<ChildModel> children, String? selectedChildId) {
+    final currentUserAsync = ref.watch(currentUserProvider);
+    final hasChild = children.isNotEmpty;
+    final activeId = selectedChildId ?? (hasChild ? children.first.id : null);
 
+    if (hasChild && selectedChildId == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(selectedChildProvider.notifier).state = children.first.id;
+        }
+      });
+    }
+
+    return FadeTransition(
+      opacity: _fadeAnim,
+      child: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          // Ã¢â€â‚¬Ã¢â€â‚¬ Hero Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+          SliverToBoxAdapter(
+            child: currentUserAsync.when(
+              data: (user) => _HeroSection(
+                name: user?.fullName ?? 'Bunda',
+                children: children,
+                activeChildId: activeId,
+                onChildTap: (id) =>
+                    ref.read(selectedChildProvider.notifier).state = id,
+                onAddChild: () => context.push(Routes.childForm),
+              ),
+              loading: () => const _HeroSkeleton(),
+              error: (e, st) => _HeroSection(
+                name: 'Bunda',
+                children: children,
+                activeChildId: activeId,
+                onChildTap: (id) =>
+                    ref.read(selectedChildProvider.notifier).state = id,
+                onAddChild: () => context.push(Routes.childForm),
+              ),
+            ),
+          ),
+
+          // Ã¢â€â‚¬Ã¢â€â‚¬ Profile Incomplete Banner (between Hero and Child List) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+          SliverToBoxAdapter(
+            child: currentUserAsync.when(
+              data: (user) {
+                if (user != null && !user.isProfileComplete) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: _R.md),
+                    child: _ProfileIncompleteBanner(
+                      onComplete: () => context.push(Routes.editProfile),
+                    ),
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+              loading: () => const SizedBox.shrink(),
+              error: (e, st) => const SizedBox.shrink(),
+            ),
+          ),
+
+          // Ã¢â€â‚¬Ã¢â€â‚¬ Body Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(_R.md, 0, _R.md, 120),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                // Ã¢â€â‚¬Ã¢â€â‚¬ Child section Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+                if (activeId != null) ...[
+                  _ChildContentSection(
+                    childId: activeId,
+                    onEdit: (id) => context.push(Routes.editChildWithId(id)),
+                    onDelete: _confirmDeleteChild,
+                  ),
+                ],
+
+                const SizedBox(height: _R.lg),
+
+                // Ã¢â€â‚¬Ã¢â€â‚¬ Child List (Vertical) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+                _ChildrenListSection(
+                  children: children,
+                  onChildTap: (childId) => context.push('/child/$childId'),
+                  onAddChild: () => context.push(Routes.childForm),
+                ),
+
+                const SizedBox(height: _R.lg),
+
+                // Ã¢â€â‚¬Ã¢â€â‚¬ Tips Hari Ini Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+                const _TipsHariIniCard(),
+              ]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Ã¢â€â‚¬Ã¢â€â‚¬ AppBar Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  PreferredSizeWidget _buildAppBar() {
     return AppBar(
       backgroundColor: _Palette.rose900,
       elevation: 0,
@@ -236,70 +230,38 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         padding: const EdgeInsets.symmetric(horizontal: _R.lg),
         child: Row(
           children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.15),
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.35),
-                  width: 1.5,
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  initials,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    letterSpacing: 0.5,
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Growmon',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
                   ),
-                ),
+                  Text(
+                    'Tumbuh Kembang Si Kecil',
+                    style: TextStyle(
+                      color: Color(0xA6FFFFFF),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Growmon',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                Text(
-                  'Tumbuh Kembang Si Kecil',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.65),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-            GestureDetector(
-              onTap: () {},
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.12),
-                  border: Border.all(color: Colors.white.withOpacity(0.2)),
-                ),
-                child: const Icon(
-                  Icons.notifications_none_rounded,
-                  color: Colors.white,
-                  size: 18,
-                ),
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(
+                Icons.notifications_none_rounded,
+                color: Colors.white,
+                size: 24,
               ),
             ),
           ],
@@ -308,25 +270,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  void _showRequireChildSnack() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text(
-          'Silakan pilih atau tambah data anak terlebih dahulu',
-        ),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: _Palette.rose800,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_R.md),
-        ),
-      ),
-    );
-  }
+
 
   Future<void> _confirmDeleteChild(ChildModel child) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.4),
+      barrierColor: Colors.black.withValues(alpha: 0.4),
       builder:
           (ctx) => Dialog(
             shape: RoundedRectangleBorder(
@@ -455,7 +404,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 }
 
-// ─── Hero Section ────────────────────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Hero Section Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 class _HeroSection extends StatelessWidget {
   final String name;
   final List<ChildModel> children;
@@ -486,17 +435,17 @@ class _HeroSection extends StatelessWidget {
           Positioned(
             top: 60,
             right: -30,
-            child: _Blob(size: 180, color: Colors.white.withOpacity(0.05)),
+            child: _Blob(size: 180, color: Colors.white.withValues(alpha: 0.05)),
           ),
           Positioned(
             top: 90,
             right: 40,
-            child: _Blob(size: 90, color: _Palette.rose600.withOpacity(0.35)),
+            child: _Blob(size: 90, color: _Palette.rose600.withValues(alpha: 0.35)),
           ),
           Positioned(
             bottom: 10,
             left: -20,
-            child: _Blob(size: 130, color: Colors.white.withOpacity(0.04)),
+            child: _Blob(size: 130, color: Colors.white.withValues(alpha: 0.04)),
           ),
           SafeArea(
             bottom: false,
@@ -517,7 +466,7 @@ class _HeroSection extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.15),
+                                color: Colors.white.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(_R.pill),
                               ),
                               child: Row(
@@ -535,7 +484,7 @@ class _HeroSection extends StatelessWidget {
                                   Text(
                                     'AKTIF SEKARANG',
                                     style: TextStyle(
-                                      color: Colors.white.withOpacity(0.9),
+                                      color: Colors.white.withValues(alpha: 0.9),
                                       fontSize: 9,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 1.0,
@@ -559,7 +508,7 @@ class _HeroSection extends StatelessWidget {
                             Text(
                               'Pantau tumbuh kembang si kecil hari ini.',
                               style: TextStyle(
-                                color: Colors.white.withOpacity(0.7),
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w400,
                               ),
@@ -591,13 +540,13 @@ class _HeroSection extends StatelessWidget {
                                   color:
                                       sel
                                           ? Colors.white
-                                          : Colors.white.withOpacity(0.12),
+                                          : Colors.white.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(_R.pill),
                                   border: Border.all(
                                     color:
                                         sel
                                             ? Colors.white
-                                            : Colors.white.withOpacity(0.25),
+                                            : Colors.white.withValues(alpha: 0.25),
                                     width: sel ? 2 : 1,
                                   ),
                                 ),
@@ -612,7 +561,7 @@ class _HeroSection extends StatelessWidget {
                                         color:
                                             sel
                                                 ? _Palette.rose100
-                                                : Colors.white.withOpacity(0.2),
+                                                : Colors.white.withValues(alpha: 0.2),
                                       ),
                                       child: Center(
                                         child: Text(
@@ -655,9 +604,9 @@ class _HeroSection extends StatelessWidget {
                             height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white.withOpacity(0.12),
+                              color: Colors.white.withValues(alpha: 0.12),
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.35),
+                                color: Colors.white.withValues(alpha: 0.35),
                                 width: 1.5,
                               ),
                             ),
@@ -694,7 +643,7 @@ class _Blob extends StatelessWidget {
   );
 }
 
-// ─── Child Content Section ───────────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Child Content Section Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 class _ChildContentSection extends ConsumerWidget {
   final String childId;
   final ValueChanged<String> onEdit;
@@ -710,7 +659,6 @@ class _ChildContentSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(dashboardSummaryProvider(childId));
     final kpspAsync = ref.watch(kpspResultProvider(childId));
-    final historyAsync = ref.watch(growthHistoryProvider(childId));
 
     return summaryAsync.when(
       loading: () => const _BodySkeleton(),
@@ -720,6 +668,7 @@ class _ChildContentSection extends ConsumerWidget {
         final child = summary['child'] as ChildModel;
         final hasRecord = summary['hasRecord'] as bool;
         final status = summary['weightStatus'] as String?;
+        final latest = hasRecord ? summary['latest'] : null;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -731,12 +680,10 @@ class _ChildContentSection extends ConsumerWidget {
               onEdit: () => onEdit(child.id),
               onDelete: () => onDelete(child),
             ),
-            const SizedBox(height: 16),
-            // ── Grafik Berat Badan ─────────────────────────
-            _WeightChartCard(historyAsync: historyAsync),
-            const SizedBox(height: 12),
-            // ── Ringkasan KPSP ────────────────────────────
-            _KpspSummaryCard(kpspAsync: kpspAsync, hasRecord: hasRecord),
+            if (hasRecord) ...[
+              const SizedBox(height: 16),
+              _MetricRow(latest: latest, kpspAsync: kpspAsync),
+            ],
           ],
         );
       },
@@ -744,7 +691,7 @@ class _ChildContentSection extends ConsumerWidget {
   }
 }
 
-// ─── Active Child Card ───────────────────────────────────────────────────────
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Active Child Card Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 class _ActiveChildCard extends StatelessWidget {
   final ChildModel child;
   final String statusLabel;
@@ -768,7 +715,7 @@ class _ActiveChildCard extends StatelessWidget {
         border: Border.all(color: _Palette.rose100),
         boxShadow: [
           BoxShadow(
-            color: _Palette.rose600.withOpacity(0.08),
+            color: _Palette.rose600.withValues(alpha: 0.08),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -790,7 +737,7 @@ class _ActiveChildCard extends StatelessWidget {
                             child.photoUrl!,
                             fit: BoxFit.cover,
                             errorBuilder:
-                                (_, __, ___) => _avatarFallback(child),
+                                (ctx, obj, err) => _avatarFallback(child),
                             loadingBuilder: (_, widget, progress) {
                               if (progress == null) return widget;
                               return Center(
@@ -980,24 +927,85 @@ class _ActionBtn extends StatelessWidget {
   );
 }
 
-// ─── Weight Chart Card ───────────────────────────────────────────────────────
-class _WeightChartCard extends StatelessWidget {
-  final AsyncValue<List<GrowthDataModel>> historyAsync;
-  const _WeightChartCard({required this.historyAsync});
+// 
+class _MetricRow extends StatelessWidget {
+  final dynamic latest;
+  final AsyncValue<KpspResultModel?> kpspAsync;
+
+  const _MetricRow({required this.latest, required this.kpspAsync});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _MetricCard(
+            icon: Icons.monitor_weight_outlined,
+            iconColor: _Palette.rose600,
+            iconBg: _Palette.rose50,
+            label: 'Berat Badan',
+            value: '${latest?.weightKg ?? 0} kg',
+            badge: 'TERBARU',
+            badgeColor: _Palette.emerald,
+            badgeBg: _Palette.emeraldBg,
+            sparkColor: _Palette.rose600,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: kpspAsync.when(
+            data:
+                (kpsp) => _MetricCard(
+                  icon: Icons.psychology_outlined,
+                  iconColor: _Palette.violet500,
+                  iconBg: _Palette.violet100,
+                  label: 'KPSP Score',
+                  value: kpsp != null ? '${kpsp.score}/10' : 'Ã¢â‚¬â€',
+                  badge: kpsp?.interpretation.label ?? 'BELUM ISI',
+                  badgeColor: _Palette.violet500,
+                  badgeBg: _Palette.violet100,
+                  sparkColor: _Palette.violet500,
+                ),
+            loading: () => const SkeletonCard(height: 150),
+            error: (e, st) => const SizedBox(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MetricCard extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor, iconBg;
+  final String label, value, badge;
+  final Color badgeColor, badgeBg, sparkColor;
+
+  const _MetricCard({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBg,
+    required this.label,
+    required this.value,
+    required this.badge,
+    required this.badgeColor,
+    required this.badgeBg,
+    required this.sparkColor,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: _Palette.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _Palette.rose100),
         boxShadow: [
           BoxShadow(
-            color: _Palette.rose600.withOpacity(0.07),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+            color: _Palette.rose600.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -1005,107 +1013,68 @@ class _WeightChartCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: 34,
-                height: 34,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
-                  color: _Palette.rose50,
-                  borderRadius: BorderRadius.circular(10),
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(9),
                 ),
-                child: const Icon(
-                  Icons.monitor_weight_outlined,
-                  color: _Palette.rose600,
-                  size: 18,
-                ),
-              ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'GRAFIK BERAT BADAN',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: _Palette.ink300,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                    Text(
-                      'Perkembangan berat badan',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: _Palette.ink900,
-                      ),
-                    ),
-                  ],
-                ),
+                child: Icon(icon, color: iconColor, size: 17),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                constraints: const BoxConstraints(maxWidth: 60),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: _Palette.emeraldBg,
+                  color: badgeBg,
                   borderRadius: BorderRadius.circular(_R.pill),
                 ),
-                child: const Text(
-                  'HISTORIS',
+                child: Text(
+                  badge,
                   style: TextStyle(
                     fontSize: 8,
                     fontWeight: FontWeight.w800,
-                    color: _Palette.emerald,
-                    letterSpacing: 0.5,
+                    color: badgeColor,
+                    letterSpacing: 0.4,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          historyAsync.when(
-            loading: () => const SkeletonCard(height: 130),
-            error: (_, __) => const SizedBox(height: 130),
-            data: (history) {
-              if (history.isEmpty) {
-                return SizedBox(
-                  height: 130,
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.bar_chart_rounded,
-                          size: 36,
-                          color: _Palette.rose200,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Belum ada data pengukuran',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: _Palette.ink300,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-              // Sort by date ascending
-              final sorted = List<GrowthDataModel>.from(history)
-                ..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
-              return SizedBox(
-                height: 160,
-                child: CustomPaint(
-                  painter: _WeightLinePainter(
-                    data: sorted,
-                    color: _Palette.rose600,
-                  ),
-                  child: const SizedBox.expand(),
-                ),
-              );
-            },
+          const SizedBox(height: 10),
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+              color: _Palette.ink300,
+              letterSpacing: 0.6,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: _Palette.ink900,
+              letterSpacing: -0.5,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 28,
+            child: CustomPaint(
+              painter: _SparklinePainter(color: sparkColor),
+              size: const Size(double.infinity, 28),
+            ),
           ),
         ],
       ),
@@ -1113,336 +1082,7 @@ class _WeightChartCard extends StatelessWidget {
   }
 }
 
-// ─── KPSP Summary Card ───────────────────────────────────────────────────────
-class _KpspSummaryCard extends StatelessWidget {
-  final AsyncValue<KpspResultModel?> kpspAsync;
-  final bool hasRecord;
-  const _KpspSummaryCard({
-    required this.kpspAsync,
-    required this.hasRecord,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return kpspAsync.when(
-      loading: () => const SkeletonCard(height: 100),
-      error: (_, __) => const SizedBox(),
-      data: (kpsp) {
-        final score = kpsp?.score ?? 0;
-        final total = 10;
-        final ratio = score / total;
-        final label = kpsp?.interpretation.label ?? 'BELUM ISI';
-        final isGood = kpsp != null && score >= 7;
-        final accentColor =
-            kpsp == null
-                ? _Palette.ink300
-                : (isGood ? _Palette.emerald : _Palette.amber);
-        final accentBg =
-            kpsp == null
-                ? const Color(0xFFF5F5F5)
-                : (isGood ? _Palette.emeraldBg : _Palette.amberBg);
-
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: _Palette.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: _Palette.violet100),
-            boxShadow: [
-              BoxShadow(
-                color: _Palette.violet500.withOpacity(0.07),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: _Palette.violet100,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.psychology_outlined,
-                      color: _Palette.violet500,
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'KPSP SCORE',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: _Palette.ink300,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                        Text(
-                          'Perkembangan anak',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: _Palette.ink900,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: accentBg,
-                      borderRadius: BorderRadius.circular(_R.pill),
-                    ),
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 8,
-                        fontWeight: FontWeight.w800,
-                        color: accentColor,
-                        letterSpacing: 0.5,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    kpsp != null ? '$score' : '—',
-                    style: TextStyle(
-                      fontSize: 38,
-                      fontWeight: FontWeight.w900,
-                      color: accentColor,
-                      letterSpacing: -1,
-                      height: 1,
-                    ),
-                  ),
-                  if (kpsp != null) ...[
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 5),
-                      child: Text(
-                        '/$total',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: _Palette.ink300,
-                        ),
-                      ),
-                    ),
-                  ],
-                  const Spacer(),
-                  // Visual progress bar
-                  if (kpsp != null)
-                    Expanded(
-                      flex: 3,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            '${(ratio * 100).toStringAsFixed(0)}%',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: accentColor,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: ratio,
-                              minHeight: 8,
-                              backgroundColor: accentBg,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(accentColor),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: List.generate(
-                              total,
-                              (i) => Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color:
-                                      i < score
-                                          ? accentColor
-                                          : accentBg,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-              if (kpsp == null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  'Belum ada data KPSP. Isi kuesioner perkembangan anak sekarang.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: _Palette.ink300,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-// ─── Weight Line Painter ─────────────────────────────────────────────────────
-class _WeightLinePainter extends CustomPainter {
-  final List<GrowthDataModel> data;
-  final Color color;
-  const _WeightLinePainter({required this.data, required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (data.isEmpty) return;
-
-    final weights = data.map((d) => d.weightKg).toList();
-    final minW = weights.reduce(math.min);
-    final maxW = weights.reduce(math.max);
-    final range = (maxW - minW).clamp(0.5, double.infinity);
-    final padV = size.height * 0.15;
-    final padH = 12.0;
-    final chartH = size.height - padV * 2;
-    final chartW = size.width - padH * 2;
-    final stepX = data.length > 1 ? chartW / (data.length - 1) : 0.0;
-
-    Offset toOffset(int i) {
-      final x = padH + i * stepX;
-      final norm = maxW == minW ? 0.5 : (weights[i] - minW) / range;
-      final y = padV + chartH * (1 - norm);
-      return Offset(x, y);
-    }
-
-    // Draw grid lines
-    final gridPaint =
-        Paint()
-          ..color = color.withOpacity(0.07)
-          ..strokeWidth = 1;
-    for (int i = 0; i <= 4; i++) {
-      final y = padV + chartH * i / 4;
-      canvas.drawLine(Offset(padH, y), Offset(size.width - padH, y), gridPaint);
-    }
-
-    // Build path
-    final pts = List.generate(data.length, toOffset);
-    final path = Path()..moveTo(pts[0].dx, pts[0].dy);
-    for (int i = 1; i < pts.length; i++) {
-      final cp1 = Offset((pts[i - 1].dx + pts[i].dx) / 2, pts[i - 1].dy);
-      final cp2 = Offset((pts[i - 1].dx + pts[i].dx) / 2, pts[i].dy);
-      path.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, pts[i].dx, pts[i].dy);
-    }
-
-    // Fill gradient
-    final fillPath =
-        Path.from(path)
-          ..lineTo(pts.last.dx, size.height)
-          ..lineTo(pts.first.dx, size.height)
-          ..close();
-    canvas.drawPath(
-      fillPath,
-      Paint()
-        ..shader = LinearGradient(
-          colors: [color.withOpacity(0.18), color.withOpacity(0.0)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-        ..style = PaintingStyle.fill,
-    );
-
-    // Draw line
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..strokeWidth = 2.5
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-
-    // Draw dots + labels
-    final dotFill = Paint()..color = color;
-    final dotBorder =
-        Paint()
-          ..color = Colors.white
-          ..strokeWidth = 2
-          ..style = PaintingStyle.stroke;
-    final labelStyle = TextStyle(
-      fontSize: 8,
-      fontWeight: FontWeight.w700,
-      color: color,
-    );
-    for (int i = 0; i < pts.length; i++) {
-      canvas.drawCircle(pts[i], 4, dotFill);
-      canvas.drawCircle(pts[i], 4, dotBorder);
-      // Weight label
-      final tp = TextPainter(
-        text: TextSpan(text: '${weights[i]}kg', style: labelStyle),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(
-        canvas,
-        Offset(pts[i].dx - tp.width / 2, pts[i].dy - tp.height - 5),
-      );
-    }
-
-    // Month labels at bottom
-    final monthStyle = TextStyle(
-      fontSize: 7.5,
-      color: const Color(0xFFB08090),
-      fontWeight: FontWeight.w600,
-    );
-    for (int i = 0; i < data.length; i++) {
-      final d = data[i].measuredAt;
-      final label = '${d.day}/${d.month}';
-      final tp = TextPainter(
-        text: TextSpan(text: label, style: monthStyle),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(
-        canvas,
-        Offset(pts[i].dx - tp.width / 2, size.height - tp.height),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_WeightLinePainter old) => old.data != data;
-}
-
-// ─── Children List Section (Vertical) ─────────────────────────────────────
+// 
 class _ChildrenListSection extends StatelessWidget {
   final List<ChildModel> children;
   final ValueChanged<String> onChildTap;
@@ -1459,18 +1099,19 @@ class _ChildrenListSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionHeader(label: 'ANAKKU', accentColor: _Palette.rose600),
+        const _SectionHeader(
+          label: 'ANAKKU',
+          accentColor: _Palette.rose600,
+        ),
         const SizedBox(height: 14),
         // Vertical list of children
-        ...children.map(
-          (child) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _ChildVerticalCard(
-              child: child,
-              onTap: () => onChildTap(child.id),
-            ),
+        ...children.map((child) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _ChildVerticalCard(
+            child: child,
+            onTap: () => onChildTap(child.id),
           ),
-        ),
+        )),
         const SizedBox(height: 8),
         // Add child button
         GestureDetector(
@@ -1481,21 +1122,17 @@ class _ChildrenListSection extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: _Palette.rose100.withOpacity(0.5),
+                color: _Palette.rose100.withValues(alpha: 0.5),
                 style: BorderStyle.solid,
               ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.add_circle_outline,
-                  color: _Palette.rose600,
-                  size: 22,
-                ),
+                Icon(Icons.add_circle_outline, color: _Palette.rose600, size: 22),
                 const SizedBox(width: 8),
                 Text(
-                  'Tambah Data Anak',
+                  'Tambah Anak',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -1515,7 +1152,10 @@ class _ChildVerticalCard extends StatelessWidget {
   final ChildModel child;
   final VoidCallback onTap;
 
-  const _ChildVerticalCard({required this.child, required this.onTap});
+  const _ChildVerticalCard({
+    required this.child,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1527,7 +1167,7 @@ class _ChildVerticalCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: _Palette.rose600.withOpacity(0.08),
+              color: _Palette.rose600.withValues(alpha: 0.08),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -1573,16 +1213,15 @@ class _ChildVerticalCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'Usia ${child.ageMonths} bulan',
-                      style: TextStyle(fontSize: 13, color: _Palette.ink300),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: _Palette.ink300,
+                      ),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: _Palette.rose200,
-                size: 26,
-              ),
+              Icon(Icons.chevron_right_rounded, color: _Palette.rose200, size: 26),
             ],
           ),
         ),
@@ -1591,209 +1230,8 @@ class _ChildVerticalCard extends StatelessWidget {
   }
 }
 
-// ─── Menu Section ─────────────────────────────────────────────────────────────
-class _MenuSection extends StatelessWidget {
-  final String? selectedChildId;
-  final VoidCallback onRequireChild;
 
-  const _MenuSection({
-    required this.selectedChildId,
-    required this.onRequireChild,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    void guard(VoidCallback fn) {
-      if (selectedChildId == null) {
-        onRequireChild();
-        return;
-      }
-      fn();
-    }
-
-    final items = [
-      _MenuItem(
-        icon: Icons.edit_note_rounded,
-        label: 'Input\nData',
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFF6BB0), Color(0xFFE91E8C)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        onTap: () => guard(() => context.push(Routes.growthInput)),
-      ),
-      _MenuItem(
-        icon: Icons.show_chart_rounded,
-        label: 'Grafik\nTumbuh',
-        gradient: const LinearGradient(
-          colors: [Color(0xFF7E57C2), Color(0xFF512DA8)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        onTap: () => guard(() => context.push(Routes.growthChart)),
-      ),
-      _MenuItem(
-        icon: Icons.fact_check_outlined,
-        label: 'Isi\nKPSP',
-        gradient: const LinearGradient(
-          colors: [Color(0xFF26C6DA), Color(0xFF00838F)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        onTap: () => guard(() => context.push(Routes.kpsp)),
-      ),
-      _MenuItem(
-        icon: Icons.lightbulb_outline_rounded,
-        label: 'Hasil &\nSaran',
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFFB74D), Color(0xFFF57C00)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        onTap: () => guard(() => context.push(Routes.result)),
-      ),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionHeader(label: 'LAYANAN UTAMA', accentColor: _Palette.rose600),
-        const SizedBox(height: 14),
-        GridView.count(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          childAspectRatio: 1.1,
-          children: items.map((item) => _MenuCardWidget(item: item)).toList(),
-        ),
-      ],
-    );
-  }
-}
-
-class _MenuItem {
-  final IconData icon;
-  final String label;
-  final Gradient gradient;
-  final VoidCallback onTap;
-  const _MenuItem({
-    required this.icon,
-    required this.label,
-    required this.gradient,
-    required this.onTap,
-  });
-}
-
-class _MenuCardWidget extends StatefulWidget {
-  final _MenuItem item;
-  const _MenuCardWidget({required this.item});
-  @override
-  State<_MenuCardWidget> createState() => _MenuCardWidgetState();
-}
-
-class _MenuCardWidgetState extends State<_MenuCardWidget>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  late final Animation<double> _scale;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 120),
-    );
-    _scale = Tween<double>(
-      begin: 1.0,
-      end: 0.95,
-    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => _ctrl.forward(),
-      onTapUp: (_) {
-        _ctrl.reverse();
-        widget.item.onTap();
-      },
-      onTapCancel: () => _ctrl.reverse(),
-      child: ScaleTransition(
-        scale: _scale,
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: widget.item.gradient,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: (widget.item.gradient as LinearGradient).colors.last
-                    .withOpacity(0.3),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(widget.item.icon, color: Colors.white, size: 24),
-              ),
-              const Spacer(),
-              Text(
-                widget.item.label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Text(
-                    'Buka',
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.7),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(width: 3),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.white.withOpacity(0.7),
-                    size: 11,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// SECTION BARU 1 — Tips Hari Ini
-// ══════════════════════════════════════════════════════════════════════════════
+// 
 class _TipsHariIniCard extends StatefulWidget {
   const _TipsHariIniCard();
   @override
@@ -1861,7 +1299,7 @@ class _TipsHariIniCardState extends State<_TipsHariIniCard> {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF880E4F).withOpacity(0.25),
+                  color: const Color(0xFF880E4F).withValues(alpha: 0.25),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),
@@ -1876,7 +1314,7 @@ class _TipsHariIniCardState extends State<_TipsHariIniCard> {
                   child: Icon(
                     tip.icon,
                     size: 90,
-                    color: Colors.white.withOpacity(0.05),
+                    color: Colors.white.withValues(alpha: 0.05),
                   ),
                 ),
                 Column(
@@ -1908,7 +1346,7 @@ class _TipsHariIniCardState extends State<_TipsHariIniCard> {
                           'Tips ${_idx + 1}/${_tips.length}',
                           style: TextStyle(
                             fontSize: 10,
-                            color: Colors.white.withOpacity(0.4),
+                            color: Colors.white.withValues(alpha: 0.4),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -1916,7 +1354,7 @@ class _TipsHariIniCardState extends State<_TipsHariIniCard> {
                         Icon(
                           Icons.touch_app_rounded,
                           size: 12,
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha: 0.3),
                         ),
                       ],
                     ),
@@ -1936,7 +1374,7 @@ class _TipsHariIniCardState extends State<_TipsHariIniCard> {
                       tip.body,
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: Colors.white.withOpacity(0.65),
+                        color: Colors.white.withValues(alpha: 0.65),
                         height: 1.5,
                       ),
                     ),
@@ -1954,7 +1392,7 @@ class _TipsHariIniCardState extends State<_TipsHariIniCard> {
                               color:
                                   i == _idx
                                       ? const Color(0xFFE91E8C)
-                                      : Colors.white.withOpacity(0.2),
+                                      : Colors.white.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(3),
                             ),
                           ),
@@ -1964,7 +1402,7 @@ class _TipsHariIniCardState extends State<_TipsHariIniCard> {
                           'Ketuk untuk tip berikutnya',
                           style: TextStyle(
                             fontSize: 10,
-                            color: Colors.white.withOpacity(0.4),
+                            color: Colors.white.withValues(alpha: 0.4),
                           ),
                         ),
                       ],
@@ -1994,9 +1432,7 @@ class _Tip {
   });
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// SECTION BARU 2 — Menu Gizi Seimbang
-// ══════════════════════════════════════════════════════════════════════════════
+// 
 class _NutritionMenuSection extends StatefulWidget {
   final int ageMonths;
   const _NutritionMenuSection({required this.ageMonths});
@@ -2010,8 +1446,8 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
   static _AgeGroup _getGroup(int months) {
     if (months < 6) {
       return _AgeGroup(
-        label: '0–5 Bulan',
-        note: 'ASI eksklusif — tidak diperlukan makanan tambahan.',
+        label: '0Ã¢â‚¬â€œ5 Bulan',
+        note: 'ASI eksklusif Ã¢â‚¬â€ tidak diperlukan makanan tambahan.',
         menus: [],
         color: const Color(0xFF00897B),
         bg: const Color(0xFFE0F2F1),
@@ -2019,8 +1455,8 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
       );
     } else if (months < 9) {
       return _AgeGroup(
-        label: '6–8 Bulan',
-        note: 'MPASI awal: tekstur halus/puree, 2–3× sehari.',
+        label: '6Ã¢â‚¬â€œ8 Bulan',
+        note: 'MPASI awal: tekstur halus/puree, 2Ã¢â‚¬â€œ3Ãƒâ€” sehari.',
         color: const Color(0xFFE91E8C),
         bg: const Color(0xFFFCE4EC),
         icon: Icons.blender_rounded,
@@ -2068,8 +1504,8 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
       );
     } else if (months < 12) {
       return _AgeGroup(
-        label: '9–11 Bulan',
-        note: 'Tekstur cincang halus, 3× makan + 1–2× snack.',
+        label: '9Ã¢â‚¬â€œ11 Bulan',
+        note: 'Tekstur cincang halus, 3Ãƒâ€” makan + 1Ã¢â‚¬â€œ2Ãƒâ€” snack.',
         color: const Color(0xFFF57C00),
         bg: const Color(0xFFFFF8E1),
         icon: Icons.restaurant_rounded,
@@ -2140,8 +1576,8 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
       );
     } else if (months < 24) {
       return _AgeGroup(
-        label: '12–23 Bulan',
-        note: 'Makanan keluarga tekstur lunak, 3× makan + 2× snack.',
+        label: '12Ã¢â‚¬â€œ23 Bulan',
+        note: 'Makanan keluarga tekstur lunak, 3Ãƒâ€” makan + 2Ãƒâ€” snack.',
         color: const Color(0xFF1565C0),
         bg: const Color(0xFFE3F2FD),
         icon: Icons.child_care_rounded,
@@ -2211,8 +1647,8 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
       );
     } else {
       return _AgeGroup(
-        label: '≥ 24 Bulan',
-        note: 'Makanan keluarga lengkap, 3× makan + 2× snack sehat.',
+        label: 'Ã¢â€°Â¥ 24 Bulan',
+        note: 'Makanan keluarga lengkap, 3Ãƒâ€” makan + 2Ãƒâ€” snack sehat.',
         color: const Color(0xFF558B2F),
         bg: const Color(0xFFF1F8E9),
         icon: Icons.dinner_dining_rounded,
@@ -2284,7 +1720,7 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
           decoration: BoxDecoration(
             color: group.bg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: group.color.withOpacity(0.2)),
+            border: Border.all(color: group.color.withValues(alpha: 0.2)),
           ),
           child: Row(
             children: [
@@ -2292,7 +1728,7 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: group.color.withOpacity(0.15),
+                  color: group.color.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(group.icon, color: group.color, size: 20),
@@ -2315,7 +1751,7 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
                       group.note,
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: group.color.withOpacity(0.75),
+                        color: group.color.withValues(alpha: 0.75),
                         height: 1.4,
                       ),
                     ),
@@ -2340,7 +1776,7 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
                 Icon(
                   Icons.water_drop_rounded,
                   size: 40,
-                  color: group.color.withOpacity(0.4),
+                  color: group.color.withValues(alpha: 0.4),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -2353,7 +1789,7 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Bayi usia 0–5 bulan cukup\nmendapat ASI eksklusif.',
+                  'Bayi usia 0Ã¢â‚¬â€œ5 bulan cukup\nmendapat ASI eksklusif.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12.5, color: Color(0xFF888888)),
                 ),
@@ -2404,7 +1840,7 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
               border: Border.all(color: const Color(0xFFF0E0E8)),
               boxShadow: [
                 BoxShadow(
-                  color: group.color.withOpacity(0.06),
+                  color: group.color.withValues(alpha: 0.06),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -2511,335 +1947,7 @@ class _Meal {
   final IconData icon;
   const _Meal(this.time, this.name, this.icon);
 }
-
-// ══════════════════════════════════════════════════════════════════════════════
-// SECTION BARU 3 — Panduan MPASI
-// ══════════════════════════════════════════════════════════════════════════════
-class _MpasiGuideSection extends StatelessWidget {
-  const _MpasiGuideSection();
-
-  static const _guides = [
-    _MpasiCard(
-      stage: '6 Bulan',
-      title: 'Bubur Labu Kuning Ayam',
-      duration: '20 menit',
-      difficulty: 'Mudah',
-      steps: [
-        '100g labu kuning, kukus hingga lunak (~10 mnt)',
-        '50g dada ayam, rebus & suwir halus',
-        'Blender labu + ayam + 2 sdm ASI/sufor',
-        'Saring hingga tekstur sangat halus',
-        'Sajikan hangat, porsi 2–3 sdm makan',
-      ],
-      nutrition: '~85 kkal · Protein 6g · Vit A tinggi',
-      color: Color(0xFFF57C00),
-      bg: Color(0xFFFFF8E1),
-      icon: Icons.soup_kitchen_rounded,
-    ),
-    _MpasiCard(
-      stage: '9 Bulan',
-      title: 'Tim Ikan Kakap Bayam',
-      duration: '25 menit',
-      difficulty: 'Mudah',
-      steps: [
-        '80g ikan kakap fillet, pastikan bebas duri',
-        '3 lembar daun bayam, cuci bersih',
-        '3 sdm nasi putih',
-        'Kukus ikan + bayam 8 menit hingga matang',
-        'Tumbuk kasar, campur nasi, sajikan hangat',
-      ],
-      nutrition: '~120 kkal · Protein 10g · Zat Besi tinggi',
-      color: Color(0xFF00897B),
-      bg: Color(0xFFE0F2F1),
-      icon: Icons.set_meal_rounded,
-    ),
-    _MpasiCard(
-      stage: '12 Bulan',
-      title: 'Nasi Tim Hati Ayam Wortel',
-      duration: '30 menit',
-      difficulty: 'Sedang',
-      steps: [
-        '50g hati ayam, rebus & haluskan',
-        '1 buah wortel sedang, parut halus',
-        '4 sdm nasi setengah matang',
-        'Tumis bawang putih, masukkan hati + wortel',
-        'Tambahkan nasi + 200ml kaldu, tim 10 mnt',
-      ],
-      nutrition: '~150 kkal · Zat Besi 7mg · Vit A sangat tinggi',
-      color: Color(0xFFE91E8C),
-      bg: Color(0xFFFCE4EC),
-      icon: Icons.ramen_dining_rounded,
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _SectionHeader(
-          label: 'PANDUAN RESEP MPASI',
-          accentColor: Color(0xFFE91E8C),
-        ),
-        const SizedBox(height: 14),
-        SizedBox(
-          height: 290,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: _guides.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (ctx, i) => _MpasiCardWidget(card: _guides[i]),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MpasiCard {
-  final String stage, title, duration, difficulty, nutrition;
-  final List<String> steps;
-  final Color color, bg;
-  final IconData icon;
-  const _MpasiCard({
-    required this.stage,
-    required this.title,
-    required this.duration,
-    required this.difficulty,
-    required this.steps,
-    required this.nutrition,
-    required this.color,
-    required this.bg,
-    required this.icon,
-  });
-}
-
-class _MpasiCardWidget extends StatefulWidget {
-  final _MpasiCard card;
-  const _MpasiCardWidget({required this.card});
-  @override
-  State<_MpasiCardWidget> createState() => _MpasiCardWidgetState();
-}
-
-class _MpasiCardWidgetState extends State<_MpasiCardWidget> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = widget.card;
-    return GestureDetector(
-      onTap: () => setState(() => _expanded = !_expanded),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeInOut,
-        width: 230,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: c.color.withOpacity(0.2)),
-          boxShadow: [
-            BoxShadow(
-              color: c.color.withOpacity(0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.all(15),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: c.bg,
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: Icon(c.icon, color: c.color, size: 20),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: c.bg,
-                              borderRadius: BorderRadius.circular(100),
-                            ),
-                            child: Text(
-                              c.stage,
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                                color: c.color,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            c.title,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1A0A12),
-                              height: 1.2,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.timer_outlined,
-                      size: 12,
-                      color: const Color(0xFF888888),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      c.duration,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF888888),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Icon(
-                      Icons.bar_chart_rounded,
-                      size: 12,
-                      color: const Color(0xFF888888),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      c.difficulty,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF888888),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                const Divider(height: 1, color: Color(0xFFF0E0E8)),
-                const SizedBox(height: 10),
-                ...c.steps
-                    .take(_expanded ? c.steps.length : 2)
-                    .toList()
-                    .asMap()
-                    .entries
-                    .map(
-                      (e) => Padding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: 18,
-                              height: 18,
-                              margin: const EdgeInsets.only(right: 6, top: 1),
-                              decoration: BoxDecoration(
-                                color: c.bg,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  '${e.key + 1}',
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w800,
-                                    color: c.color,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Text(
-                                e.value,
-                                style: const TextStyle(
-                                  fontSize: 11.5,
-                                  color: Color(0xFF4A2030),
-                                  height: 1.4,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                GestureDetector(
-                  onTap: () => setState(() => _expanded = !_expanded),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Row(
-                      children: [
-                        Text(
-                          _expanded ? 'Sembunyikan' : 'Lihat semua langkah',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: c.color,
-                          ),
-                        ),
-                        Icon(
-                          _expanded
-                              ? Icons.keyboard_arrow_up_rounded
-                              : Icons.keyboard_arrow_down_rounded,
-                          size: 14,
-                          color: c.color,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: c.bg,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    c.nutrition,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                      color: c.color,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// SECTION BARU 4 — Puskesmas / Posyandu
-// ══════════════════════════════════════════════════════════════════════════════
+// 
 class _PuskesmasSection extends StatefulWidget {
   const _PuskesmasSection();
   @override
@@ -2850,15 +1958,12 @@ class _PuskesmasSectionState extends State<_PuskesmasSection> {
   bool _showPosyandu = false;
 
   List<HealthcareFacility> get _facilityList =>
-      _showPosyandu
-          ? LocationConstants.posyanduList
-          : LocationConstants.puskesmasList;
+      _showPosyandu ? LocationConstants.posyanduList : LocationConstants.puskesmasList;
 
   @override
   Widget build(BuildContext context) {
     final list = _facilityList;
-    final activeColor =
-        _showPosyandu ? AppColors.posyanduColor : AppColors.puskesmaColor;
+    final activeColor = _showPosyandu ? AppColors.posyanduColor : AppColors.puskesmaColor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2902,7 +2007,7 @@ class _PuskesmasSectionState extends State<_PuskesmasSection> {
           decoration: BoxDecoration(
             color: const Color(0xFFFFF8E1),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFFFCC02).withOpacity(0.4)),
+            border: Border.all(color: const Color(0xFFFFCC02).withValues(alpha: 0.4)),
           ),
           child: Row(
             children: [
@@ -2980,10 +2085,10 @@ class _FacilityCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: data.color.withOpacity(0.15)),
+        border: Border.all(color: data.color.withValues(alpha: 0.15)),
         boxShadow: [
           BoxShadow(
-            color: data.color.withOpacity(0.06),
+            color: data.color.withValues(alpha: 0.06),
             blurRadius: 12,
             offset: const Offset(0, 3),
           ),
@@ -3101,7 +2206,7 @@ class _ToggleTab extends StatelessWidget {
   );
 }
 
-// ─── Shared Section Header ────────────────────────────────────────────────────
+// 
 class _SectionHeader extends StatelessWidget {
   final String label;
   final Color accentColor;
@@ -3132,89 +2237,145 @@ class _SectionHeader extends StatelessWidget {
   );
 }
 
-// ─── Empty State ──────────────────────────────────────────────────────────────
-class _EmptyChildState extends StatelessWidget {
-  const _EmptyChildState();
+//
+class _ProfileIncompleteBanner extends StatelessWidget {
+  final VoidCallback onComplete;
+
+  const _ProfileIncompleteBanner({required this.onComplete});
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: _R.md),
-      padding: const EdgeInsets.all(_R.lg),
+      margin: const EdgeInsets.all(_R.md),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [const Color(0xFFAD1457), const Color(0xFFE91E8C)],
+          colors: [
+            const Color(0xFF667EEA),
+            const Color(0xFF764BA2),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(_R.lg),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFE91E8C).withOpacity(0.4),
+            color: const Color(0xFF667EEA).withValues(alpha: 0.4),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
         ],
       ),
-      child: Column(
+      child: Stack(
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.child_care_rounded,
-              color: Colors.white,
-              size: 32,
-            ),
-          ),
-          const SizedBox(height: _R.md),
-          const Text(
-            'Selamat Datang!',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
+          // Decorative circles
+          Positioned(
+            right: -20,
+            top: -20,
+            child: Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.1),
+              ),
             ),
           ),
-          const SizedBox(height: 6),
-          const Text(
-            'Tambah data anak pertamamu untuk mulai\nmemantau tumbuh kembangnya.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: Colors.white70, height: 1.5),
-          ),
-          const SizedBox(height: _R.lg),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(_R.md),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+          Positioned(
+            left: -10,
+            bottom: -15,
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.08),
+              ),
             ),
+          ),
+          // Content
+          Padding(
+            padding: const EdgeInsets.all(_R.lg),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.add_circle_rounded,
-                  color: Color(0xFFE91E8C),
-                  size: 22,
+                // Icon Container
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Icon(
+                    Icons.person_outline_rounded,
+                    color: Colors.white,
+                    size: 28,
+                  ),
                 ),
-                const SizedBox(width: 8),
-                const Text(
-                  'Tambah Data Anak Sekarang',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFFE91E8C),
+                const SizedBox(width: _R.md),
+                // Text content
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Lengkapi Profil Anda',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Tambahkan informasi diri untuk\npengalaman terbaik.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.white.withValues(alpha: 0.85),
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: _R.sm),
+                // CTA Button
+                GestureDetector(
+                  onTap: onComplete,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.15),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Isi Sekarang',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF667EEA),
+                          ),
+                        ),
+                        SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          color: Color(0xFF667EEA),
+                          size: 16,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -3226,7 +2387,7 @@ class _EmptyChildState extends StatelessWidget {
   }
 }
 
-// ─── Skeleton Loaders ─────────────────────────────────────────────────────────
+//  Skeleton Loaders 
 class _HeroSkeleton extends StatelessWidget {
   const _HeroSkeleton();
   @override
@@ -3254,7 +2415,7 @@ class _BodySkeleton extends StatelessWidget {
   );
 }
 
-// ─── Sparkline Painter ────────────────────────────────────────────────────────
+//  Sparkline Painter 
 class _SparklinePainter extends CustomPainter {
   final Color color;
   const _SparklinePainter({required this.color});
@@ -3263,11 +2424,11 @@ class _SparklinePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final fillPaint =
         Paint()
-          ..color = color.withOpacity(0.08)
+          ..color = color.withValues(alpha: 0.08)
           ..style = PaintingStyle.fill;
     final linePaint =
         Paint()
-          ..color = color.withOpacity(0.85)
+          ..color = color.withValues(alpha: 0.85)
           ..strokeWidth = 2
           ..strokeCap = StrokeCap.round
           ..style = PaintingStyle.stroke;
