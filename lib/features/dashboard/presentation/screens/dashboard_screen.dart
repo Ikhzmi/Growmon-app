@@ -824,13 +824,12 @@ class _ChildContentSection extends ConsumerWidget {
             _ActiveChildCard(
               child: child,
               statusLabel: status ?? 'MENUNGGU PENGUKURAN',
+              hasRecord: hasRecord,
+              latest: latest,
+              kpspAsync: kpspAsync,
               onEdit: () => onEdit(child.id),
               onDelete: () => onDelete(child),
             ),
-            if (hasRecord) ...[
-              const SizedBox(height: 16),
-              _MetricRow(latest: latest, kpspAsync: kpspAsync),
-            ],
           ],
         );
       },
@@ -842,12 +841,18 @@ class _ChildContentSection extends ConsumerWidget {
 class _ActiveChildCard extends StatelessWidget {
   final ChildModel child;
   final String statusLabel;
+  final bool hasRecord;
+  final dynamic latest;
+  final AsyncValue<KpspResultModel?> kpspAsync;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _ActiveChildCard({
     required this.child,
     required this.statusLabel,
+    required this.hasRecord,
+    this.latest,
+    required this.kpspAsync,
     required this.onEdit,
     required this.onDelete,
   });
@@ -1014,6 +1019,13 @@ class _ActiveChildCard extends StatelessWidget {
               ),
             ],
           ),
+          // Status metrics inside card
+          if (hasRecord) ...[
+            const SizedBox(height: 16),
+            const Divider(color: _Palette.rose50, height: 1),
+            const SizedBox(height: 16),
+            _buildStatusMetrics(),
+          ],
         ],
       ),
     );
@@ -1041,6 +1053,143 @@ class _ActiveChildCard extends StatelessWidget {
             color: _Palette.rose800,
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildStatusMetrics() {
+    return Row(
+      children: [
+        Expanded(
+          child: _CompactMetricCard(
+            icon: Icons.monitor_weight_outlined,
+            iconColor: _Palette.rose600,
+            iconBg: _Palette.rose50,
+            label: 'Berat Badan',
+            value: '${latest?.weightKg ?? 0} kg',
+            badge: 'TERBARU',
+            badgeColor: _Palette.emerald,
+            badgeBg: _Palette.emeraldBg,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: kpspAsync.when(
+            data: (kpsp) => _CompactMetricCard(
+              icon: Icons.psychology_outlined,
+              iconColor: _Palette.violet500,
+              iconBg: _Palette.violet100,
+              label: 'KPSP Score',
+              value: kpsp != null ? '${kpsp.score}/10' : '—',
+              badge: kpsp?.interpretation.label ?? 'BELUM ISI',
+              badgeColor: _Palette.violet500,
+              badgeBg: _Palette.violet100,
+            ),
+            loading: () => _CompactMetricCard(
+              icon: Icons.psychology_outlined,
+              iconColor: _Palette.violet500,
+              iconBg: _Palette.violet100,
+              label: 'KPSP Score',
+              value: '...',
+              badge: 'LOADING',
+              badgeColor: _Palette.ink300,
+              badgeBg: _Palette.rose50,
+            ),
+            error: (_, __) => _CompactMetricCard(
+              icon: Icons.psychology_outlined,
+              iconColor: _Palette.violet500,
+              iconBg: _Palette.violet100,
+              label: 'KPSP Score',
+              value: '—',
+              badge: 'ERROR',
+              badgeColor: _Palette.ink300,
+              badgeBg: _Palette.rose50,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CompactMetricCard extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor, iconBg;
+  final String label, value, badge;
+  final Color badgeColor, badgeBg;
+
+  const _CompactMetricCard({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBg,
+    required this.label,
+    required this.value,
+    required this.badge,
+    required this.badgeColor,
+    required this.badgeBg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _Palette.rose50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _Palette.rose100),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: iconColor, size: 16),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: _Palette.ink300,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: _Palette.ink900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: badgeBg,
+              borderRadius: BorderRadius.circular(_R.pill),
+            ),
+            child: Text(
+              badge,
+              style: TextStyle(
+                fontSize: 8,
+                fontWeight: FontWeight.w800,
+                color: badgeColor,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

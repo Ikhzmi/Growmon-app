@@ -77,34 +77,45 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _loadExistingData();
+    // Data akan di-load dari currentUserProvider yang sudah di-watch
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadExistingData();
+    });
   }
 
   Future<void> _loadExistingData() async {
-    final currentUser = await ref.read(currentUserProvider.future);
+    // Get current value without making extra network request
+    final currentUserAsync = ref.read(currentUserProvider);
 
-    if (currentUser != null && currentUser.fullName.isNotEmpty) {
-      setState(() {
-        _isEditMode = true;
-        _namaCtrl.text = currentUser.fullName;
-        _hpCtrl.text = currentUser.phone ?? '';
-        _umurCtrl.text = currentUser.age != null && currentUser.age! > 0
-            ? currentUser.age.toString()
-            : '';
-        _suku = currentUser.ethnicity;
-        _pendidikan = currentUser.education;
-        _pekerjaanCtrl.text = currentUser.occupation ?? '';
-        _penghasilan = currentUser.incomeRange;
-        _alamatCtrl.text = currentUser.address ?? '';
-        _provinsi = currentUser.province;
-        _kota = currentUser.city;
-        _isLoading = false;
-      });
-    } else {
-      setState(() {
-        _isEditMode = false;
-        _isLoading = false;
-      });
+    currentUserAsync.whenData((currentUser) {
+      if (currentUser != null && currentUser.fullName.isNotEmpty && mounted) {
+        setState(() {
+          _isEditMode = true;
+          _namaCtrl.text = currentUser.fullName;
+          _hpCtrl.text = currentUser.phone ?? '';
+          _umurCtrl.text = currentUser.age != null && currentUser.age! > 0
+              ? currentUser.age.toString()
+              : '';
+          _suku = currentUser.ethnicity;
+          _pendidikan = currentUser.education;
+          _pekerjaanCtrl.text = currentUser.occupation ?? '';
+          _penghasilan = currentUser.incomeRange;
+          _alamatCtrl.text = currentUser.address ?? '';
+          _provinsi = currentUser.province;
+          _kota = currentUser.city;
+          _isLoading = false;
+        });
+      } else if (mounted) {
+        setState(() {
+          _isEditMode = false;
+          _isLoading = false;
+        });
+      }
+    });
+
+    // Still show loading for initial state
+    if (currentUserAsync.isLoading && mounted) {
+      // Keep _isLoading = true
     }
   }
 
