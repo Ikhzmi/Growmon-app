@@ -257,7 +257,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   Widget _buildMain(dynamic child, dynamic normalRange, String parentUid) {
     return Scaffold(
       backgroundColor: _deepPink,
-      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.nutrition),
       body: Stack(
         children: [
           _heroBg(),
@@ -1158,7 +1157,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
           ),
         ),
       ),
-      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.nutrition),
     );
   }
 
@@ -1290,170 +1288,120 @@ class _CleanInputCardState extends State<_CleanInputCard> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       decoration: BoxDecoration(
-        // Putih saat fokus, transparan (putih tipis) saat tidak fokus
         color: _focused ? _white : _white.withOpacity(0.92),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color:
-              _focused
-                  ? widget.accentColor.withOpacity(0.65)
-                  : const Color(0xFFE8D8E2),
-          width: _focused ? 1.8 : 1.2,
+          color: _focused
+              ? widget.accentColor.withOpacity(0.65)
+              : const Color(0xFFE8D8E2),
+          width: _focused ? 1.5 : 1.0,
         ),
-        boxShadow:
-            _focused
-                ? [
-                  BoxShadow(
-                    color: widget.accentColor.withOpacity(0.14),
-                    blurRadius: 18,
-                    offset: const Offset(0, 5),
-                  ),
-                ]
-                : [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Header row ──────────────────────────────────────────────────
-            Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: widget.iconBgColor,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(widget.icon, color: widget.accentColor, size: 18),
+        boxShadow: _focused
+            ? [
+                BoxShadow(
+                  color: widget.accentColor.withOpacity(0.12),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.label,
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: _textDark,
-                        ),
-                      ),
-                      Text(
-                        widget.description,
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 10.5,
-                          color: _textLight,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Unit badge
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: widget.accentColor.withOpacity(0.10),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: widget.accentColor.withOpacity(0.22),
-                    ),
-                  ),
-                  child: Text(
-                    widget.unit,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      color: widget.accentColor,
-                    ),
-                  ),
+              ]
+            : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
                 ),
               ],
-            ),
-
-            // ── Divider tipis ────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Divider(
-                color: widget.accentColor.withOpacity(0.12),
-                height: 1,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            // ── Icon ──────────────────────────────────────────────────
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: widget.iconBgColor,
+                borderRadius: BorderRadius.circular(10),
               ),
+              child: Icon(widget.icon, color: widget.accentColor, size: 20),
             ),
-
-            // ── Input angka besar ────────────────────────────────────────────
-            Focus(
-              onFocusChange: (f) => setState(() => _focused = f),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+            const SizedBox(width: 12),
+            
+            // ── Label & Desc ──────────────────────────────────────────
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: widget.controller,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^\d*\.?\d*'),
-                        ),
-                      ],
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 48,
-                        fontWeight: FontWeight.w800,
-                        color:
-                            _focused
-                                ? widget.accentColor
-                                : widget.accentColor.withOpacity(0.30),
-                        letterSpacing: -2,
-                        height: 1.1,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: '0.0',
-                        hintStyle: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 48,
-                          fontWeight: FontWeight.w800,
-                          color: widget.accentColor.withOpacity(0.15),
-                          letterSpacing: -2,
-                          height: 1.1,
-                        ),
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.only(
-                          top: 0,
-                          bottom: 0,
-                        ),
-                      ),
+                  Text(
+                    widget.label,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: _textDark,
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8, left: 4),
-                    child: Text(
-                      widget.unit,
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        color: widget.accentColor.withOpacity(0.45),
-                      ),
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.description,
+                    style: const TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 11,
+                      color: _textLight,
                     ),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(width: 8),
+
+            // ── Input Field ───────────────────────────────────────────
+            Container(
+              width: 100,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: widget.accentColor.withOpacity(0.06),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: _focused ? widget.accentColor.withOpacity(0.4) : Colors.transparent,
+                ),
+              ),
+              child: Focus(
+                onFocusChange: (f) => setState(() => _focused = f),
+                child: TextField(
+                  controller: widget.controller,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                  ],
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: widget.accentColor,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: '0.0',
+                    hintStyle: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: widget.accentColor.withOpacity(0.3),
+                    ),
+                    suffixText: ' ${widget.unit}',
+                    suffixStyle: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: widget.accentColor.withOpacity(0.7),
+                    ),
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
               ),
             ),
           ],

@@ -147,16 +147,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        action: retry
-            ? SnackBarAction(
-                label: 'Coba Lagi',
-                textColor: Colors.white,
-                onPressed: () async {
-                  setState(() => _isLoading = true);
-                  await _navigateByRole();
-                },
-              )
-            : null,
+        action:
+            retry
+                ? SnackBarAction(
+                  label: 'Coba Lagi',
+                  textColor: Colors.white,
+                  onPressed: () async {
+                    setState(() => _isLoading = true);
+                    await _navigateByRole();
+                  },
+                )
+                : null,
       ),
     );
   }
@@ -261,15 +262,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   duration: const Duration(milliseconds: 250),
                   curve: Curves.easeInOut,
                   child: SizedBox(
-                    height: keyboardVisible
-                        ? 0
-                        : MediaQuery.of(context).size.height * 0.22,
-                    child: keyboardVisible
-                        ? const SizedBox.shrink()
-                        : FadeTransition(
-                            opacity: _bgFade,
-                            child: _buildHeroZone(),
-                          ),
+                    height:
+                        keyboardVisible
+                            ? 0
+                            : MediaQuery.of(context).size.height * 0.22,
+                    child:
+                        keyboardVisible
+                            ? const SizedBox.shrink()
+                            : FadeTransition(
+                              opacity: _bgFade,
+                              child: _buildHeroZone(),
+                            ),
                   ),
                 ),
 
@@ -567,31 +570,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        child: _isLoading
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  color: _white,
-                                  strokeWidth: 2.5,
-                                ),
-                              )
-                            : const Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'Masuk Sekarang',
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.2,
-                                    ),
+                        child:
+                            _isLoading
+                                ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    color: _white,
+                                    strokeWidth: 2.5,
                                   ),
-                                  SizedBox(width: 8),
-                                  Icon(Icons.arrow_forward_rounded, size: 18),
-                                ],
-                              ),
+                                )
+                                : const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'Masuk Sekarang',
+                                      style: TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                    SizedBox(width: 8),
+                                    Icon(Icons.arrow_forward_rounded, size: 18),
+                                  ],
+                                ),
                       ),
                     ),
                   ),
@@ -625,31 +629,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       imagePath: 'assets/images/icon_google.png',
                       label: 'Masuk dengan Google',
                       isLoading: _isGoogleLoading,
-                      onTap: (_isLoading || _isGoogleLoading)
-                          ? null
-                          : () async {
-                              setState(() => _isGoogleLoading = true);
-                              try {
-                                final success = await ref
-                                    .read(authNotifierProvider.notifier)
-                                    .signInWithGoogle();
-                                if (mounted && success) await _navigateByRole();
-                              } catch (e) {
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        e.toString().replaceAll('Exception: ', ''),
+                      onTap:
+                          (_isLoading || _isGoogleLoading)
+                              ? null
+                              : () async {
+                                setState(() => _isGoogleLoading = true);
+                                try {
+                                  final success =
+                                      await ref
+                                          .read(authNotifierProvider.notifier)
+                                          .signInWithGoogle();
+                                  if (mounted && success)
+                                    await _navigateByRole();
+                                } catch (e) {
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          e.toString().replaceAll(
+                                            'Exception: ',
+                                            '',
+                                          ),
+                                        ),
+                                        backgroundColor: AppColors.error,
+                                        behavior: SnackBarBehavior.floating,
                                       ),
-                                      backgroundColor: AppColors.error,
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
-                                  );
+                                    );
+                                  }
+                                } finally {
+                                  if (mounted)
+                                    setState(() => _isGoogleLoading = false);
                                 }
-                              } finally {
-                                if (mounted) setState(() => _isGoogleLoading = false);
-                              }
-                            },
+                              },
                     ),
 
                     const SizedBox(height: 24),
@@ -780,43 +791,44 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             width: 1.2,
           ),
         ),
-        child: isLoading
-            ? const Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(_crimsonMid),
-                  ),
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    imagePath,
+        child:
+            isLoading
+                ? const Center(
+                  child: SizedBox(
                     width: 20,
                     height: 20,
-                    errorBuilder:
-                        (_, __, ___) => const Icon(
-                          Icons.g_mobiledata_rounded,
-                          color: _textMed,
-                          size: 20,
-                        ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: _textMed,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      valueColor: AlwaysStoppedAnimation<Color>(_crimsonMid),
                     ),
                   ),
-                ],
-              ),
+                )
+                : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset(
+                      imagePath,
+                      width: 20,
+                      height: 20,
+                      errorBuilder:
+                          (_, __, ___) => const Icon(
+                            Icons.g_mobiledata_rounded,
+                            color: _textMed,
+                            size: 20,
+                          ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: _textMed,
+                      ),
+                    ),
+                  ],
+                ),
       ),
     );
   }

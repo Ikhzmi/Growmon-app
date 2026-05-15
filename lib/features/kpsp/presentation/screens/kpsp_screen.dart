@@ -135,7 +135,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && mounted) {
-          context.go(Routes.dashboard);
+          context.go('/child/$selectedChild');
         }
       },
       child: Scaffold(
@@ -147,7 +147,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
           shadowColor: const Color(0x1AF06292),
           surfaceTintColor: Colors.white,
           leading: IconButton(
-            onPressed: () => context.go(Routes.dashboard),
+            onPressed: () => context.go('/child/$selectedChild'),
             icon: const Icon(
               Icons.arrow_back_rounded,
               color: AppColors.primary,

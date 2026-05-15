@@ -25,7 +25,6 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   final _pageController = PageController();
   int _currentStep = 0;
   bool _isLoading = true;
-  bool _isEditMode = false;
 
   // Step 1
   final _namaCtrl = TextEditingController();
@@ -90,12 +89,10 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     currentUserAsync.whenData((currentUser) {
       if (currentUser != null && currentUser.fullName.isNotEmpty && mounted) {
         setState(() {
-          _isEditMode = true;
           _namaCtrl.text = currentUser.fullName;
-          _hpCtrl.text = currentUser.phone ?? '';
-          _umurCtrl.text = currentUser.age != null && currentUser.age! > 0
-              ? currentUser.age.toString()
-              : '';
+          _hpCtrl.text = currentUser.phone;
+          final age = currentUser.age;
+          _umurCtrl.text = (age != null && age > 0) ? age.toString() : '';
           _suku = currentUser.ethnicity;
           _pendidikan = currentUser.education;
           _pekerjaanCtrl.text = currentUser.occupation ?? '';
@@ -107,7 +104,6 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
         });
       } else if (mounted) {
         setState(() {
-          _isEditMode = false;
           _isLoading = false;
         });
       }

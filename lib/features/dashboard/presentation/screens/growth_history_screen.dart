@@ -170,7 +170,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.beranda),
     );
   }
 

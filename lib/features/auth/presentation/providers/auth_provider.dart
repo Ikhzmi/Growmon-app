@@ -303,8 +303,9 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
       state = AsyncValue.error(e, StackTrace.current);
       return false;
     } catch (e) {
+      final msg = e.toString().replaceAll('Exception: ', '');
       state = AsyncValue.error(
-        AuthException('Google Sign In gagal'),
+        AuthException(msg),
         StackTrace.current,
       );
       return false;

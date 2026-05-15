@@ -20,8 +20,8 @@ class AppBottomNav extends StatelessWidget {
       BottomNavTab.nutrition,
     ),
     (
-      Icons.child_care_rounded,
-      Icons.child_care_outlined,
+      Icons.soup_kitchen_rounded,
+      Icons.soup_kitchen_outlined,
       'MPASI',
       BottomNavTab.mpasi,
     ),

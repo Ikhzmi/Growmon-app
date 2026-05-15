@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -84,22 +85,28 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       if (success) {
         context.go(Routes.dashboard);
       } else {
-        final error = ref.read(authNotifierProvider);
-        final errorMsg =
-            error.hasError
-                ? error.error.toString().replaceAll('Exception: ', '')
-                : 'Daftar dengan Google gagal. Silakan coba lagi.';
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(errorMsg),
-            backgroundColor: AppColors.error,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-          ),
+        // Cek apakah error (jika tidak error berarti user cancel)
+        final authState = ref.read(authNotifierProvider);
+        final errorMsg = authState.maybeWhen(
+          error: (e, _) {
+            if (e is AppException) return e.message;
+            return e.toString().replaceAll('Exception: ', '');
+          },
+          orElse: () => null,
         );
+
+        if (errorMsg != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: AppColors.error,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+            ),
+          );
+        }
       }
     } finally {
       if (mounted) setState(() => _isGoogleLoading = false);

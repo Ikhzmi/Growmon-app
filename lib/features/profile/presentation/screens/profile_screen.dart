@@ -13,12 +13,6 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
-  // ── Gradient header ───────────────────────────────────────────────────────────
-  static const _headerGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFC2185B), Color(0xFFE91E8C), Color(0xFFF06292)],
-  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,7 +20,7 @@ class ProfileScreen extends ConsumerWidget {
 
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
+      onPopInvokedWithResult: (didPop, result) {
         if (!didPop) context.go(Routes.dashboard);
       },
       child: Scaffold(
@@ -229,24 +223,16 @@ class _SliverProfileHeader extends StatelessWidget {
     return SliverAppBar(
       expandedHeight: 260,
       pinned: true,
-      backgroundColor: const Color(0xFFC2185B),
+      backgroundColor: const Color(0xFF880E4F),
       automaticallyImplyLeading: false,
       flexibleSpace: FlexibleSpaceBar(
         collapseMode: CollapseMode.pin,
         background: Stack(
           children: [
-            // Gradient background
+            // Solid background
             Container(
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFFC2185B),
-                    Color(0xFFE91E8C),
-                    Color(0xFFF06292),
-                  ],
-                ),
+                color: Color(0xFF880E4F),
               ),
             ),
             // Decorative circles
@@ -349,7 +335,7 @@ class _ProfileAvatar extends StatelessWidget {
                 ? Image.network(
                   photoUrl!,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => _avatarFallback(size),
+                  errorBuilder: (context, error, stackTrace) => _avatarFallback(size),
                 )
                 : _avatarFallback(size),
       ),
@@ -360,7 +346,7 @@ class _ProfileAvatar extends StatelessWidget {
     color: const Color(0xFFFCE4EC),
     child: Icon(
       Icons.person_rounded,
-      color: const Color(0xFFC2185B),
+      color: const Color(0xFF880E4F),
       size: size * 0.55,
     ),
   );
@@ -391,64 +377,6 @@ class _VerifiedBadge extends StatelessWidget {
   }
 }
 
-class _StatsRow extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        _StatChip(value: '3', label: 'Anak'),
-        const SizedBox(width: 8),
-        _StatChip(value: '12', label: 'Pemeriksaan'),
-        const SizedBox(width: 8),
-        _StatChip(value: '98%', label: 'Lengkap'),
-      ],
-    );
-  }
-}
-
-class _StatChip extends StatelessWidget {
-  const _StatChip({required this.value, required this.label});
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFC2185B).withValues(alpha: 0.15),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            Text(
-              value,
-              style: AppTypography.headlineSmall.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class _IconButtonCircle extends StatelessWidget {
   const _IconButtonCircle({
@@ -517,7 +445,7 @@ class _InfoCard extends StatelessWidget {
       children: [
         _InfoRow(
           iconBg: const Color(0xFFFCE4EC),
-          iconColor: const Color(0xFFC2185B),
+          iconColor: const Color(0xFF880E4F),
           icon: Icons.badge_outlined,
           label: 'Nama Lengkap',
           value: fullName.isEmpty ? '-' : fullName,
@@ -689,23 +617,23 @@ class _LogoutButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFF0F3),
+          color: const Color(0xFF880E4F).withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFFFD0DA)),
+          border: Border.all(color: const Color(0xFF880E4F).withValues(alpha: 0.15)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(
               Icons.logout_rounded,
-              color: Color(0xFFC62828),
+              color: Color(0xFF880E4F),
               size: 18,
             ),
             const SizedBox(width: 8),
             Text(
               'Keluar dari Akun',
               style: AppTypography.labelLarge.copyWith(
-                color: const Color(0xFFC62828),
+                color: const Color(0xFF880E4F),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -726,15 +654,11 @@ class _TipsCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFE91E8C), Color(0xFFC2185B)],
-        ),
+        color: const Color(0xFF880E4F),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFC2185B).withValues(alpha: 0.3),
+            color: const Color(0xFF880E4F).withValues(alpha: 0.3),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),

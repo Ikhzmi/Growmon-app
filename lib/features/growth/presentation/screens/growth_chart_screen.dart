@@ -41,71 +41,65 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     // Watch growth history
     final growthHistoryAsync = ref.watch(growthHistoryProvider(selectedChild));
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && mounted) {
-          context.go(Routes.dashboard);
-        }
-      },
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        // ── AppBar ─────────────────────────────────────────────────────────────
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          scrolledUnderElevation: 1,
-          shadowColor: const Color(0x1AF06292),
-          surfaceTintColor: Colors.white,
-          automaticallyImplyLeading: false,
-          title: Text(
-            'Grafik Pertumbuhan',
-            style: AppTypography.headlineMedium.copyWith(
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      // ── AppBar ─────────────────────────────────────────────────────────────
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        shadowColor: const Color(0x1AF06292),
+        surfaceTintColor: Colors.white,
+        automaticallyImplyLeading: false,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
+          onPressed: () => context.pop(),
+        ),
+        title: Text(
+          'Grafik Pertumbuhan',
+          style: AppTypography.headlineMedium.copyWith(
+            color: AppColors.primary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(
+              Icons.filter_list_rounded,
               color: AppColors.primary,
-              fontWeight: FontWeight.w600,
             ),
           ),
-          actions: [
-            IconButton(
-              onPressed: () {},
-              icon: const Icon(
-                Icons.filter_list_rounded,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Container(height: 1, color: const Color(0xFFFCE4EC)),
-          ),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: const Color(0xFFFCE4EC)),
         ),
+      ),
 
-        body: childDetailAsync.when(
-          loading: () => _buildLoadingSkeleton(),
-          error: (error, stack) => _buildError(context, error.toString()),
-          data: (child) {
-            if (child == null) {
-              return _buildEmpty(context);
-            }
+      body: childDetailAsync.when(
+        loading: () => _buildLoadingSkeleton(),
+        error: (error, stack) => _buildError(context, error.toString()),
+        data: (child) {
+          if (child == null) {
+            return _buildEmpty(context);
+          }
 
-            return growthHistoryAsync.when(
-              loading: () => _buildLoadingSkeleton(),
-              error: (error, stack) => _buildError(context, error.toString()),
-              data: (records) {
-                if (records.isEmpty) {
-                  return _buildEmpty(context);
-                }
+          return growthHistoryAsync.when(
+            loading: () => _buildLoadingSkeleton(),
+            error: (error, stack) => _buildError(context, error.toString()),
+            data: (records) {
+              if (records.isEmpty) {
+                return _buildEmpty(context);
+              }
 
-                // Filter records based on selected filter
-                final filteredRecords = _filterRecords(records);
+              // Filter records based on selected filter
+              final filteredRecords = _filterRecords(records);
 
-                return _buildContent(context, child, filteredRecords);
-              },
-            );
-          },
-        ),
-
-        bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.nutrition),
+              return _buildContent(context, child, filteredRecords);
+            },
+          );
+        },
       ),
     );
   }
