@@ -12,6 +12,7 @@ import '../../../../core/firebase/firestore_schema.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/avatar_utils.dart';
 import '../../../../shared/widgets/app_footer.dart';
 import '../../domain/admin_models.dart';
 import '../providers/admin_provider.dart';
@@ -1276,6 +1277,15 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
   }
 
   Widget _buildRow(AdminChildEntry entry, int no, bool isAlt) {
+    final avatarWidget = AvatarUtils.childAvatar(
+      ageMonths: entry.ageMonths,
+      width: 36,
+      height: 36,
+      placeholder: Text(
+        entry.gender == 'L' ? '♂' : '♀',
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      ),
+    );
     return GestureDetector(
       onTap: () => context.go('/admin/child/${entry.childId}?parentUid=${entry.parentUid}'),
       child: Container(
@@ -1286,97 +1296,98 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
             bottom: BorderSide(color: AppColors.border, width: 0.5),
           ),
         ),
-        child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              SizedBox(
-                width: 28,
-                child: Text(
-                  '$no.',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textHint,
-                  ),
-                ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF0F5),
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.2), width: 1.5),
               ),
-              Expanded(
-                child: Text(
-                  entry.childName,
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Text(
-                entry.gender == 'L' ? '♂' : '♀',
-                style: AppTypography.bodyMedium.copyWith(
-                  color:
-                      entry.gender == 'L'
-                          ? const Color(0xFF3B82F6)
-                          : AppColors.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Padding(
-            padding: const EdgeInsets.only(left: 28),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Ibu: ${entry.parentName}',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (entry.city != null && entry.city!.isNotEmpty)
-                  Text(
-                    '📍 ${entry.city}',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.textHint,
-                    ),
-                  ),
-              ],
+              child: ClipOval(child: avatarWidget),
             ),
-          ),
-          const SizedBox(height: 6),
-          Padding(
-            padding: const EdgeInsets.only(left: 28),
-            child: Row(
-              children: [
-                Text(
-                  '${entry.ageMonths} bln',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          entry.childName,
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Text(
+                        entry.gender == 'L' ? '♂' : '♀',
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: entry.gender == 'L'
+                              ? const Color(0xFF3B82F6)
+                              : AppColors.primary,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                _StatusBadge(
-                  label: entry.nutritionLabel,
-                  color: _nutritionColor(entry.nutritionalStatus),
-                  bgColor: _nutritionBgColor(entry.nutritionalStatus),
-                ),
-                const SizedBox(width: 6),
-                _StatusBadge(
-                  label: entry.kpspLabel,
-                  color: _kpspColor(entry.kpspInterpretation),
-                  bgColor: _kpspBgColor(entry.kpspInterpretation),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Ibu: ${entry.parentName}',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (entry.city != null && entry.city!.isNotEmpty)
+                        Text(
+                          '📍 ${entry.city}',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.textHint,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Text(
+                        '${entry.ageMonths} bln',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _StatusBadge(
+                        label: entry.nutritionLabel,
+                        color: _nutritionColor(entry.nutritionalStatus),
+                        bgColor: _nutritionBgColor(entry.nutritionalStatus),
+                      ),
+                      const SizedBox(width: 6),
+                      _StatusBadge(
+                        label: entry.kpspLabel,
+                        color: _kpspColor(entry.kpspInterpretation),
+                        bgColor: _kpspBgColor(entry.kpspInterpretation),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 

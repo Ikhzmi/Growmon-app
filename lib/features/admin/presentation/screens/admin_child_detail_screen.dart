@@ -7,6 +7,7 @@ import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/firebase/firestore_schema.dart';
+import '../../../../core/utils/avatar_utils.dart';
 
 class AdminChildDetailScreen extends ConsumerStatefulWidget {
   final String childId;
@@ -375,8 +376,19 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         children: [
           Container(
             width: 52, height: 52,
-            decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle),
-            child: Icon(_childGender == 'L' ? Icons.child_care_rounded : Icons.child_friendly_rounded, color: Colors.white, size: 28),
+            decoration: BoxDecoration(
+              color: Colors.white24,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white30, width: 1.5),
+            ),
+            child: ClipOval(
+              child: AvatarUtils.childAvatar(
+                ageMonths: _ageMonths ?? 0,
+                width: 52,
+                height: 52,
+                placeholder: Icon(_childGender == 'L' ? Icons.child_care_rounded : Icons.child_friendly_rounded, color: Colors.white, size: 28),
+              ),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(

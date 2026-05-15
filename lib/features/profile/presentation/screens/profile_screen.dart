@@ -6,6 +6,7 @@ import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/avatar_utils.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -342,12 +343,16 @@ class _ProfileAvatar extends StatelessWidget {
     );
   }
 
-  Widget _avatarFallback(double size) => Container(
-    color: const Color(0xFFFCE4EC),
-    child: Icon(
-      Icons.person_rounded,
-      color: const Color(0xFF880E4F),
-      size: size * 0.55,
+  Widget _avatarFallback(double size) => AvatarUtils.momAvatar(
+    width: size,
+    height: size,
+    placeholder: Container(
+      color: const Color(0xFFFCE4EC),
+      child: Icon(
+        Icons.person_rounded,
+        color: const Color(0xFF880E4F),
+        size: size * 0.55,
+      ),
     ),
   );
 }

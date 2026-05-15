@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/avatar_utils.dart';
 import '../../../../shared/models/child_model.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
@@ -201,20 +202,22 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
             width: 70,
             height: 70,
             decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
+              color: const Color(0xFFFFF0F5),
               shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Text(
-                child.name.isNotEmpty
-                    ? child.name[0].toUpperCase()
-                    : '?',
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.2),
+                width: 2,
               ),
+            ),
+            child: ClipOval(
+              child: child.photoUrl != null && child.photoUrl!.isNotEmpty
+                  ? Image.network(
+                      child.photoUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) =>
+                          AvatarUtils.childAvatar(ageMonths: child.ageMonths),
+                    )
+                  : AvatarUtils.childAvatar(ageMonths: child.ageMonths),
             ),
           ),
           const SizedBox(width: 16),

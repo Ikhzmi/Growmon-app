@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/constants/location_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/avatar_utils.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -771,20 +772,23 @@ class _ChildVerticalCard extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  gradient: AppColors.primaryGradient,
+                  color: _Palette.rose50,
                   borderRadius: BorderRadius.circular(16),
-                ),
-                child: Center(
-                  child: Text(
-                    child.name.isNotEmpty
-                        ? child.name[0].toUpperCase()
-                        : '?',
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
+                  border: Border.all(
+                    color: _Palette.rose100,
+                    width: 1.5,
                   ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: child.photoUrl != null && child.photoUrl!.isNotEmpty
+                      ? Image.network(
+                          child.photoUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              AvatarUtils.childAvatar(ageMonths: child.ageMonths),
+                        )
+                      : AvatarUtils.childAvatar(ageMonths: child.ageMonths),
                 ),
               ),
               const SizedBox(width: 16),

@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -10,6 +9,7 @@ import '../../../../core/data/indonesia_locations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/avatar_utils.dart';
 import '../../../../shared/models/child_model.dart';
 import '../providers/onboarding_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -548,48 +548,49 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                             ),
                           )
                           : _isUploadingPhoto
-                          ? const Padding(
-                            padding: EdgeInsets.all(26),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: AppColors.primary,
-                            ),
-                          )
-                          : ClipOval(
-                            child: _ChildAvatarSvg(
-                              gender: _jenisKelamin,
-                              size: 88,
-                            ),
-                          ),
-                ),
-                // Camera badge
-                Positioned(
-                  right: -2,
-                  bottom: -2,
-                  child: Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.4),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.camera_alt_rounded,
-                      color: Colors.white,
-                      size: 14,
-                    ),
+                              ? const Padding(
+                                  padding: EdgeInsets.all(26),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: AppColors.primary,
+                                  ),
+                                )
+                              : ClipOval(
+                                  child: AvatarUtils.childAvatar(
+                                    ageMonths: 0, // default, dob belum dipilih
+                                    width: 88,
+                                    height: 88,
+                                  ),
+                                ),
+                  ), // closes Container
+              // Camera badge
+              Positioned(
+                right: -2,
+                bottom: -2,
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.4),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.camera_alt_rounded,
+                    color: Colors.white,
+                    size: 14,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
             const SizedBox(height: 12),
             Text(
               _photoFile != null
@@ -1091,370 +1092,4 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       ),
     );
   }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// _ChildAvatarSvg — Ilustrasi anak profesional dengan CustomPainter
-// gender: 'L' = laki-laki (rambut pendek, baju biru), 'P' = perempuan (rambut pita, baju pink)
-// ─────────────────────────────────────────────────────────────────────────────
-class _ChildAvatarSvg extends StatelessWidget {
-  final String? gender;
-  final double size;
-
-  const _ChildAvatarSvg({this.gender, this.size = 88});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _ChildAvatarPainter(gender: gender),
-        size: Size(size, size),
-      ),
-    );
-  }
-}
-
-class _ChildAvatarPainter extends CustomPainter {
-  final String? gender;
-
-  const _ChildAvatarPainter({this.gender});
-
-  bool get _isFemale => gender == 'P';
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    final cy = size.height / 2;
-    final scale = size.width / 88;
-
-    // ── Warna ──
-    final skinColor = const Color(0xFFFFCDD8);
-    final skinDark = const Color(0xFFFFBCCA);
-    final hairColor =
-        _isFemale ? const Color(0xFF5D3317) : const Color(0xFF3E2210);
-    final shirtColor =
-        _isFemale ? const Color(0xFFE8436A) : const Color(0xFF2979E8);
-    final shirtLight =
-        _isFemale ? const Color(0xFFFF8FA8) : const Color(0xFF66A3FF);
-    final cheekColor = const Color(0xFFFF9DB0).withValues(alpha: 0.55);
-    final lipColor = const Color(0xFFC0546A);
-    final eyeColor = const Color(0xFF2A1506);
-    final white = Colors.white;
-
-    void drawCircle(Offset c, double r, Color color) {
-      canvas.drawCircle(c, r, Paint()..color = color);
-    }
-
-    void drawOval(Rect rect, Color color) {
-      canvas.drawOval(rect, Paint()..color = color);
-    }
-
-    // ── Body / shirt ──────────────────────────────────────────────────────────
-    final bodyPaint =
-        Paint()
-          ..shader = LinearGradient(
-            colors: [shirtLight, shirtColor],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ).createShader(
-            Rect.fromLTWH(
-              cx - 20 * scale,
-              cy + 14 * scale,
-              40 * scale,
-              24 * scale,
-            ),
-          );
-
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: Offset(cx, cy + 26 * scale),
-          width: 44 * scale,
-          height: 26 * scale,
-        ),
-        const Radius.circular(12),
-      ),
-      bodyPaint,
-    );
-
-    // Collar V-shape
-    final collarPath =
-        Path()
-          ..moveTo(cx - 5 * scale, cy + 14 * scale)
-          ..lineTo(cx, cy + 19 * scale)
-          ..lineTo(cx + 5 * scale, cy + 14 * scale);
-    canvas.drawPath(
-      collarPath,
-      Paint()
-        ..color = white.withValues(alpha: 0.6)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5 * scale
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Neck
-    drawOval(
-      Rect.fromCenter(
-        center: Offset(cx, cy + 11 * scale),
-        width: 10 * scale,
-        height: 9 * scale,
-      ),
-      skinDark,
-    );
-
-    // ── Ears ──────────────────────────────────────────────────────────────────
-    drawOval(
-      Rect.fromCenter(
-        center: Offset(cx - 14.5 * scale, cy - 3 * scale),
-        width: 5 * scale,
-        height: 7 * scale,
-      ),
-      skinDark,
-    );
-    drawOval(
-      Rect.fromCenter(
-        center: Offset(cx + 14.5 * scale, cy - 3 * scale),
-        width: 5 * scale,
-        height: 7 * scale,
-      ),
-      skinDark,
-    );
-
-    // ── Head ──────────────────────────────────────────────────────────────────
-    drawCircle(Offset(cx, cy - 2 * scale), 15 * scale, skinColor);
-
-    // ── Hair ──────────────────────────────────────────────────────────────────
-    if (_isFemale) {
-      // Rambut panjang perempuan
-      final hairPaint = Paint()..color = hairColor;
-
-      // Bagian atas kepala
-      final hairPath =
-          Path()..addOval(
-            Rect.fromCenter(
-              center: Offset(cx, cy - 7 * scale),
-              width: 30 * scale,
-              height: 17 * scale,
-            ),
-          );
-      canvas.drawPath(hairPath, hairPaint);
-
-      // Sisi kanan
-      drawOval(
-        Rect.fromCenter(
-          center: Offset(cx + 14 * scale, cy + 4 * scale),
-          width: 7 * scale,
-          height: 18 * scale,
-        ),
-        hairColor,
-      );
-      // Sisi kiri
-      drawOval(
-        Rect.fromCenter(
-          center: Offset(cx - 14 * scale, cy + 4 * scale),
-          width: 7 * scale,
-          height: 18 * scale,
-        ),
-        hairColor,
-      );
-
-      // Pita rambut (bow)
-      final bowPaint = Paint()..color = const Color(0xFFFF4D79);
-      // Kiri bow
-      final leftBow =
-          Path()
-            ..moveTo(cx - 3 * scale, cy - 16 * scale)
-            ..quadraticBezierTo(
-              cx - 10 * scale,
-              cy - 22 * scale,
-              cx - 7 * scale,
-              cy - 14 * scale,
-            )
-            ..quadraticBezierTo(
-              cx - 10 * scale,
-              cy - 20 * scale,
-              cx - 3 * scale,
-              cy - 16 * scale,
-            );
-      canvas.drawPath(leftBow, bowPaint);
-      // Kanan bow
-      final rightBow =
-          Path()
-            ..moveTo(cx + 3 * scale, cy - 16 * scale)
-            ..quadraticBezierTo(
-              cx + 10 * scale,
-              cy - 22 * scale,
-              cx + 7 * scale,
-              cy - 14 * scale,
-            )
-            ..quadraticBezierTo(
-              cx + 10 * scale,
-              cy - 20 * scale,
-              cx + 3 * scale,
-              cy - 16 * scale,
-            );
-      canvas.drawPath(rightBow, bowPaint);
-      // Knot tengah
-      drawCircle(
-        Offset(cx, cy - 16 * scale),
-        2.5 * scale,
-        const Color(0xFFFF4D79),
-      );
-    } else {
-      // Rambut pendek laki-laki
-      final hairPath =
-          Path()..addOval(
-            Rect.fromCenter(
-              center: Offset(cx, cy - 8 * scale),
-              width: 28 * scale,
-              height: 15 * scale,
-            ),
-          );
-      canvas.drawPath(hairPath, Paint()..color = hairColor);
-
-      // Sideburns
-      drawOval(
-        Rect.fromCenter(
-          center: Offset(cx - 13 * scale, cy - 3 * scale),
-          width: 5 * scale,
-          height: 8 * scale,
-        ),
-        hairColor,
-      );
-      drawOval(
-        Rect.fromCenter(
-          center: Offset(cx + 13 * scale, cy - 3 * scale),
-          width: 5 * scale,
-          height: 8 * scale,
-        ),
-        hairColor,
-      );
-    }
-
-    // ── Eyebrows ──────────────────────────────────────────────────────────────
-    final browPaint =
-        Paint()
-          ..color = hairColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4 * scale
-          ..strokeCap = StrokeCap.round;
-    // Left brow
-    canvas.drawArc(
-      Rect.fromCenter(
-        center: Offset(cx - 5.5 * scale, cy - 7 * scale),
-        width: 8 * scale,
-        height: 4 * scale,
-      ),
-      3.4,
-      2.6,
-      false,
-      browPaint,
-    );
-    // Right brow
-    canvas.drawArc(
-      Rect.fromCenter(
-        center: Offset(cx + 5.5 * scale, cy - 7 * scale),
-        width: 8 * scale,
-        height: 4 * scale,
-      ),
-      3.4,
-      2.6,
-      false,
-      browPaint,
-    );
-
-    // ── Eyes ──────────────────────────────────────────────────────────────────
-    // Whites
-    drawOval(
-      Rect.fromCenter(
-        center: Offset(cx - 5.5 * scale, cy - 3.5 * scale),
-        width: 6.5 * scale,
-        height: 7 * scale,
-      ),
-      white,
-    );
-    drawOval(
-      Rect.fromCenter(
-        center: Offset(cx + 5.5 * scale, cy - 3.5 * scale),
-        width: 6.5 * scale,
-        height: 7 * scale,
-      ),
-      white,
-    );
-    // Pupils
-    drawCircle(Offset(cx - 5.5 * scale, cy - 3 * scale), 2.4 * scale, eyeColor);
-    drawCircle(Offset(cx + 5.5 * scale, cy - 3 * scale), 2.4 * scale, eyeColor);
-    // Shine
-    drawCircle(Offset(cx - 4.6 * scale, cy - 4.2 * scale), 0.9 * scale, white);
-    drawCircle(Offset(cx + 6.4 * scale, cy - 4.2 * scale), 0.9 * scale, white);
-
-    // ── Cheeks ────────────────────────────────────────────────────────────────
-    drawOval(
-      Rect.fromCenter(
-        center: Offset(cx - 11 * scale, cy + 1 * scale),
-        width: 8 * scale,
-        height: 5 * scale,
-      ),
-      cheekColor,
-    );
-    drawOval(
-      Rect.fromCenter(
-        center: Offset(cx + 11 * scale, cy + 1 * scale),
-        width: 8 * scale,
-        height: 5 * scale,
-      ),
-      cheekColor,
-    );
-
-    // ── Nose ──────────────────────────────────────────────────────────────────
-    canvas.drawPath(
-      Path()
-        ..moveTo(cx - 2 * scale, cy + 2 * scale)
-        ..quadraticBezierTo(
-          cx,
-          cy + 4.5 * scale,
-          cx + 2 * scale,
-          cy + 2 * scale,
-        ),
-      Paint()
-        ..color = skinDark
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2 * scale
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // ── Smile ─────────────────────────────────────────────────────────────────
-    canvas.drawArc(
-      Rect.fromCenter(
-        center: Offset(cx, cy + 3.5 * scale),
-        width: 10 * scale,
-        height: 6 * scale,
-      ),
-      0.3,
-      2.5,
-      false,
-      Paint()
-        ..color = lipColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5 * scale
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Dimples
-    drawCircle(
-      Offset(cx - 7 * scale, cy + 5.5 * scale),
-      1 * scale,
-      cheekColor.withValues(alpha: 0.8),
-    );
-    drawCircle(
-      Offset(cx + 7 * scale, cy + 5.5 * scale),
-      1 * scale,
-      cheekColor.withValues(alpha: 0.8),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ChildAvatarPainter old) => old.gender != gender;
 }
