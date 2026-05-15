@@ -1,8 +1,13 @@
+import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/route_names.dart';
+import '../../../../core/firebase/firestore_schema.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../providers/auth_provider.dart';
 
@@ -84,6 +89,78 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     super.dispose();
   }
 
+  /// Fetch role dari Firestore lalu navigate ke dashboard yang sesuai.
+  /// Timeout 8 detik — jika gagal tampilkan snackbar dengan opsi retry.
+  Future<void> _navigateByRole() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || !mounted) return;
+
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection(AppConstants.colUsers)
+          .doc(user.uid)
+          .get()
+          .timeout(const Duration(seconds: 8));
+
+      if (!mounted) return;
+
+      final role = doc.data()?[FirestoreSchema.fRole] as String? ?? 'parent';
+      if (role == AppConstants.roleAdmin) {
+        context.go(Routes.adminDashboard);
+      } else {
+        context.go(Routes.dashboard);
+      }
+    } on TimeoutException {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        _showNavigationError(
+          'Koneksi lambat atau terputus. Silakan coba lagi.',
+          retry: true,
+        );
+      }
+    } on FirebaseException catch (e) {
+      if (mounted) {
+        // Jika Firestore error tapi sudah login, fallback ke parent dashboard
+        if (e.code == 'permission-denied') {
+          context.go(Routes.dashboard);
+        } else {
+          setState(() => _isLoading = false);
+          _showNavigationError(
+            'Gagal memuat data akun: ${e.message ?? "Coba lagi"}',
+            retry: true,
+          );
+        }
+      }
+    } catch (_) {
+      // Fallback ke parent dashboard jika Firestore gagal
+      if (mounted) context.go(Routes.dashboard);
+    }
+  }
+
+  /// Tampilkan snackbar error navigasi, opsional dengan tombol retry.
+  void _showNavigationError(String message, {bool retry = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.error,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        action: retry
+            ? SnackBarAction(
+                label: 'Coba Lagi',
+                textColor: Colors.white,
+                onPressed: () async {
+                  setState(() => _isLoading = true);
+                  await _navigateByRole();
+                },
+              )
+            : null,
+      ),
+    );
+  }
+
   Future<void> _submit() async {
     if (_emailCtrl.text.trim().isEmpty || _passCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -100,7 +177,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     setState(() => _isLoading = true);
 
     try {
-      await ref
+      final success = await ref
           .read(authNotifierProvider.notifier)
           .login(
             emailOrPhone: _emailCtrl.text.trim(),
@@ -109,27 +186,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
       if (!mounted) return;
 
-      // Check if login successful by checking auth state
-      final authState = ref.read(authStateProvider);
-      authState.when(
-        data: (user) {
-          if (user != null) {
-            // Login successful, navigate to dashboard
-            context.go(Routes.dashboard);
-          }
-        },
-        loading: () {},
-        error: (error, _) {
-          // Show error
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(error.toString().replaceAll('Exception: ', '')),
-              backgroundColor: AppColors.error,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        },
-      );
+      if (success) {
+        await _navigateByRole();
+      } else {
+        // Show error from notifier state
+        final authState = ref.read(authNotifierProvider);
+        authState.whenOrNull(
+          error: (error, _) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(error.toString().replaceAll('Exception: ', '')),
+                backgroundColor: AppColors.error,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          },
+        );
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -147,9 +220,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
+    final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
+
     return Scaffold(
       backgroundColor: _crimson,
-      resizeToAvoidBottomInset: true,
+      // Kita kelola sendiri keyboard inset agar bisa menyembunyikan hero
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           // ── Background ──────────────────────────────────────────────────
@@ -157,6 +233,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
           // ── Main layout ─────────────────────────────────────────────────
           SafeArea(
+            bottom: false,
             child: Column(
               children: [
                 // Back button
@@ -178,23 +255,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
                 ),
 
-                // Hero zone — logo / wordmark only, no text clutter
-                Expanded(
-                  flex: 3,
-                  child: FadeTransition(
-                    opacity: _bgFade,
-                    child: _buildHeroZone(),
+                // Hero zone — dikecilkan agar form card lebih naik ke atas.
+                // Tinggi dikunci ~22% layar sehingga form muncul lebih awal.
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeInOut,
+                  child: SizedBox(
+                    height: keyboardVisible
+                        ? 0
+                        : MediaQuery.of(context).size.height * 0.22,
+                    child: keyboardVisible
+                        ? const SizedBox.shrink()
+                        : FadeTransition(
+                            opacity: _bgFade,
+                            child: _buildHeroZone(),
+                          ),
                   ),
                 ),
 
-                // Form sheet — scrollable region
+                // Form sheet — mengisi sisa ruang & ikut naik dengan keyboard
                 Expanded(
-                  flex: 7,
                   child: SlideTransition(
                     position: _cardSlide,
                     child: FadeTransition(
                       opacity: _cardFade,
-                      child: _buildSheet(),
+                      child: _buildSheet(keyboardVisible: keyboardVisible),
                     ),
                   ),
                 ),
@@ -332,7 +417,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   }
 
   // ── Sheet ──────────────────────────────────────────────────────────────────
-  Widget _buildSheet() {
+  Widget _buildSheet({bool keyboardVisible = false}) {
+    final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
@@ -351,24 +437,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       ),
       child: Column(
         children: [
-          // Drag handle
-          Padding(
-            padding: const EdgeInsets.only(top: 10, bottom: 4),
-            child: Container(
-              width: 36,
-              height: 3.5,
-              decoration: BoxDecoration(
-                color: _divider,
-                borderRadius: BorderRadius.circular(2),
+          // Drag handle — sembunyikan saat keyboard tampil untuk hemat ruang
+          if (!keyboardVisible)
+            Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 4),
+              child: Container(
+                width: 36,
+                height: 3.5,
+                decoration: BoxDecoration(
+                  color: _divider,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
-          ),
 
-          // Scrollable form content
+          // Seluruh konten form + tombol dalam satu scroll view
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+              padding: EdgeInsets.fromLTRB(
+                24,
+                keyboardVisible ? 14 : 20,
+                24,
+                bottomPad + 24,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -393,7 +485,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       fontWeight: FontWeight.w400,
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 24),
 
                   // Email field
                   _fieldLabel('Email'),
@@ -404,7 +496,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: Icons.alternate_email_rounded,
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
 
                   // Password field
                   _fieldLabel('Password'),
@@ -425,7 +517,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
 
                   // Forgot password
                   Align(
@@ -443,174 +535,160 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
-
-                  // Divider with "atau"
-                  Row(
-                    children: [
-                      Expanded(child: Divider(color: _divider, thickness: 1)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: const Text(
-                          'atau lanjutkan dengan',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 11.5,
-                            color: _textLight,
-                          ),
-                        ),
-                      ),
-                      Expanded(child: Divider(color: _divider, thickness: 1)),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Social login button - Google only
-                  _socialButtonWithImage(
-                    imagePath: 'assets/images/icon_google.png',
-                    label: 'Masuk dengan Google',
-                    isLoading: _isGoogleLoading,
-                    onTap: (_isLoading || _isGoogleLoading)
-                        ? null
-                        : () async {
-                            setState(() => _isGoogleLoading = true);
-                            try {
-                              await ref
-                                  .read(authNotifierProvider.notifier)
-                                  .signInWithGoogle();
-                              if (mounted) context.go(Routes.dashboard);
-                            } catch (e) {
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      e.toString().replaceAll('Exception: ', ''),
-                                    ),
-                                    backgroundColor: AppColors.error,
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                              }
-                            } finally {
-                              if (mounted) setState(() => _isGoogleLoading = false);
-                            }
-                          },
-                  ),
-
                   const SizedBox(height: 24),
 
-                  // Register link
-                  Center(
-                    child: RichText(
-                      text: TextSpan(
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 13,
-                          color: _textLight,
+                  // ── Tombol Masuk Sekarang ─────────────────────────────────
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [_crimsonMid, _roseVivid],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
                         ),
-                        children: [
-                          const TextSpan(text: 'Belum punya akun? '),
-                          WidgetSpan(
-                            child: GestureDetector(
-                              onTap: () => context.go(Routes.register),
-                              child: const Text(
-                                'Daftar Sekarang',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: _roseVivid,
-                                ),
-                              ),
-                            ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _roseVivid.withValues(alpha: 0.36),
+                            blurRadius: 18,
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _submit,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          foregroundColor: _white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  color: _white,
+                                  strokeWidth: 2.5,
+                                ),
+                              )
+                            : const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'Masuk Sekarang',
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.2,
+                                    ),
+                                  ),
+                                  SizedBox(width: 8),
+                                  Icon(Icons.arrow_forward_rounded, size: 18),
+                                ],
+                              ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+
+                  // Sembunyikan social login & register link saat keyboard tampil
+                  if (!keyboardVisible) ...[
+                    const SizedBox(height: 28),
+
+                    // Divider with "atau"
+                    Row(
+                      children: [
+                        Expanded(child: Divider(color: _divider, thickness: 1)),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            'atau lanjutkan dengan',
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 11.5,
+                              color: _textLight,
+                            ),
+                          ),
+                        ),
+                        Expanded(child: Divider(color: _divider, thickness: 1)),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Social login button - Google only
+                    _socialButtonWithImage(
+                      imagePath: 'assets/images/icon_google.png',
+                      label: 'Masuk dengan Google',
+                      isLoading: _isGoogleLoading,
+                      onTap: (_isLoading || _isGoogleLoading)
+                          ? null
+                          : () async {
+                              setState(() => _isGoogleLoading = true);
+                              try {
+                                final success = await ref
+                                    .read(authNotifierProvider.notifier)
+                                    .signInWithGoogle();
+                                if (mounted && success) await _navigateByRole();
+                              } catch (e) {
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        e.toString().replaceAll('Exception: ', ''),
+                                      ),
+                                      backgroundColor: AppColors.error,
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                }
+                              } finally {
+                                if (mounted) setState(() => _isGoogleLoading = false);
+                              }
+                            },
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Register link
+                    Center(
+                      child: RichText(
+                        text: TextSpan(
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13,
+                            color: _textLight,
+                          ),
+                          children: [
+                            const TextSpan(text: 'Belum punya akun? '),
+                            WidgetSpan(
+                              child: GestureDetector(
+                                onTap: () => context.go(Routes.register),
+                                child: const Text(
+                                  'Daftar Sekarang',
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: _roseVivid,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
-
-          // ── Fixed Footer CTA — never scrolls ──────────────────────────────
-          _buildFixedFooter(),
         ],
-      ),
-    );
-  }
-
-  // ── Fixed Footer ───────────────────────────────────────────────────────────
-  Widget _buildFixedFooter() {
-    return Container(
-      decoration: BoxDecoration(
-        color: _cream,
-        border: Border(top: BorderSide(color: _divider, width: 1)),
-      ),
-      padding: EdgeInsets.only(
-        left: 24,
-        right: 24,
-        top: 14,
-        bottom: MediaQuery.of(context).padding.bottom + 14,
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 54,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [_crimsonMid, _roseVivid],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: _roseVivid.withOpacity(0.36),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: ElevatedButton(
-            onPressed: _isLoading ? null : _submit,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
-              foregroundColor: _white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-            child:
-                _isLoading
-                    ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        color: _white,
-                        strokeWidth: 2.5,
-                      ),
-                    )
-                    : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        Text(
-                          'Masuk Sekarang',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                        SizedBox(width: 8),
-                        Icon(Icons.arrow_forward_rounded, size: 18),
-                      ],
-                    ),
-          ),
-        ),
       ),
     );
   }

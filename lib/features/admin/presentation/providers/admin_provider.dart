@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -155,7 +154,15 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
 
   // ─── Private ──────────────────────────────────────────────────
 
-  Future<void> _loadFirstPage() => _fetchPage();
+  /// Load page pertama lalu langsung lazy-load health data.
+  /// Ini memastikan nutritional status tersedia sebelum stats dirender.
+  Future<void> _loadFirstPage() async {
+    await _fetchPage();
+    if (mounted && state.entries.isNotEmpty) {
+      debugPrint('🔵 [AdminPaginationNotifier] Auto lazy-load after first page...');
+      await lazyLoadHealthData();
+    }
+  }
 
   Future<void> _fetchPage({bool isLoadMore = false}) async {
     if (state.isLoading) return;
@@ -181,7 +188,7 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
 
       state = state.copyWith(
         entries: newEntries,
-        lastDocument: result.lastDoc as DocumentSnapshot?,
+        lastDocument: result.lastDoc, // int offset, not DocumentSnapshot
         hasMore: result.hasMore,
         isLoading: false,
       );

@@ -18,6 +18,7 @@ import '../../features/result/presentation/screens/result_screen.dart';
 // import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 // import '../../features/admin/presentation/screens/admin_dashboard_screen_simple.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
+import '../../features/admin/presentation/screens/admin_child_detail_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/complete_profile_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
@@ -119,6 +120,14 @@ final appRouter = GoRouter(
       path: Routes.adminDashboard,
       pageBuilder:
           (ctx, state) => _slideTransition(state, const AdminDashboardScreen()),
+    ),
+    GoRoute(
+      path: '/admin/child/:childId',
+      pageBuilder: (ctx, state) {
+        final childId = state.pathParameters['childId'] ?? '';
+        final parentUid = state.uri.queryParameters['parentUid'] ?? '';
+        return _slideTransition(state, AdminChildDetailScreen(childId: childId, parentUid: parentUid));
+      },
     ),
     GoRoute(
       path: Routes.profile,

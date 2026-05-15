@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+// admin_models.dart
 
 /// Data untuk card statistik admin dashboard
 class AdminStats {
@@ -145,7 +145,7 @@ class AdminListState {
   });
 
   final List<AdminChildEntry> entries;
-  final DocumentSnapshot? lastDocument;
+  final dynamic lastDocument; // int offset (page cursor)
   final bool hasMore;
   final bool isLoading;
   final String searchQuery;
@@ -155,7 +155,7 @@ class AdminListState {
 
   AdminListState copyWith({
     List<AdminChildEntry>? entries,
-    DocumentSnapshot? lastDocument,
+    dynamic lastDocument,
     bool clearLastDoc = false,
     bool? hasMore,
     bool? isLoading,

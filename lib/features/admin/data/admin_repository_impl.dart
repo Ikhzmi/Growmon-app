@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -64,23 +63,44 @@ class AdminRepositoryImpl implements AdminRepository {
         '🔵 [AdminRepository] lastDoc: $lastDoc, search: $searchQuery, status: $statusFilter, city: $cityFilter',
       );
 
-      // Note: Collection group query without orderBy to avoid index requirement
-      // We'll sort in memory after fetching
-      var query = _db.collectionGroup(FirestoreSchema.children);
+      // ⚠️ PENTING: collectionGroup + orderBy membutuhkan Firestore Composite Index.
+      // Untuk menghindari error FAILED_PRECONDITION (index belum dibuat),
+      // kita ambil semua dokumen tanpa orderBy lalu sort in-memory.
+      debugPrint('🔵 [AdminRepository] Executing Firestore collectionGroup query (no orderBy — sort in-memory)...');
+      final snap = await _db
+          .collectionGroup(FirestoreSchema.children)
+          .get();
 
-      if (lastDoc != null && lastDoc is DocumentSnapshot) {
-        query = query.startAfterDocument(lastDoc);
+      debugPrint('✅ [AdminRepository] Fetched ${snap.docs.length} child docs total');
+
+      if (snap.docs.isEmpty) {
+        debugPrint('⚠️ [AdminRepository] No documents found in collectionGroup children');
+        return (entries: <AdminChildEntry>[], lastDoc: null, hasMore: false);
       }
-      query = query.limit(11);
 
-      debugPrint('🔵 [AdminRepository] Executing Firestore query...');
-      final snap = await query.get();
-      debugPrint('✅ [AdminRepository] Fetched ${snap.docs.length} child docs');
-      final hasMore = snap.docs.length > 10;
-      final docs = hasMore ? snap.docs.take(10).toList() : snap.docs;
+      // Sort in-memory by created_at ascending
+      final allDocs = List.of(snap.docs)
+        ..sort((a, b) {
+          final aTs = a.data()[FirestoreSchema.fCreatedAt];
+          final bTs = b.data()[FirestoreSchema.fCreatedAt];
+          if (aTs is Timestamp && bTs is Timestamp) {
+            return aTs.compareTo(bTs);
+          }
+          return 0;
+        });
+
+      // Client-side pagination using offset
+      final pageSize = 20;
+      final offset = lastDoc is int ? lastDoc : 0;
+      final paginatedDocs = allDocs.skip(offset).take(pageSize + 1).toList();
+      final hasMore = paginatedDocs.length > pageSize;
+      final docs = paginatedDocs.take(hasMore ? pageSize : paginatedDocs.length).toList();
+      final nextOffset = offset + docs.length;
+
+      debugPrint('✅ [AdminRepository] Paginated: offset=$offset, showing ${docs.length} of ${allDocs.length}');
 
       if (docs.isEmpty) {
-        debugPrint('⚠️ [AdminRepository] No documents found');
+        debugPrint('⚠️ [AdminRepository] No documents in this page');
         return (entries: <AdminChildEntry>[], lastDoc: null, hasMore: false);
       }
 
@@ -132,23 +152,20 @@ class AdminRepositoryImpl implements AdminRepository {
         '✅ [AdminRepository] Built ${entries.length} entries (fast mode)',
       );
 
-      // Sort by child name in memory
-      entries.sort((a, b) => a.childName.compareTo(b.childName));
+      // NOTE: server-side filter by status/city is skipped because nutritionalStatus
+      // and city are not loaded yet (null) at this stage.
+      // Client-side filtering is handled in _applyClientFilters in the UI instead.
 
-      // Sort by name in memory
-      entries.sort((a, b) => a.childName.compareTo(b.childName));
-
-      final filtered = _filter(
-        entries,
-        searchQuery: searchQuery,
-        statusFilter: statusFilter,
-        cityFilter: cityFilter,
-      );
-
-      return (entries: filtered, lastDoc: docs.last, hasMore: hasMore);
+      debugPrint('✅ [AdminRepository] Returning ${entries.length} entries (hasMore=$hasMore)');
+      return (entries: entries, lastDoc: nextOffset, hasMore: hasMore);
     } on FirebaseException catch (e) {
-      debugPrint('[Admin] ERROR: ${e.code} ${e.message}');
+      debugPrint('❌ [AdminRepository] FirebaseException: code=${e.code}, msg=${e.message}');
+      debugPrint('❌ [AdminRepository] stackTrace: ${e.stackTrace}');
       throw NetworkException('Gagal mengambil data: ${e.message}');
+    } catch (e, st) {
+      debugPrint('❌ [AdminRepository] Unexpected error: $e');
+      debugPrint('❌ [AdminRepository] stackTrace: $st');
+      throw NetworkException('Terjadi kesalahan: $e');
     }
   }
 
@@ -317,69 +334,172 @@ class AdminRepositoryImpl implements AdminRepository {
 
   // ─── Export Excel ─────────────────────────────────────────────
 
+  /// Helper: thin border with hex color string
+  xl.Border _border([String color = 'FF000000']) =>
+      xl.Border(borderColorHex: color.excelColor);
+
   @override
   Future<List<int>> exportExcel(List<AdminChildEntry> data) async {
     final excel = xl.Excel.createExcel();
     final sheet = excel['Data Anak Growmon'];
     excel.delete('Sheet1');
 
+    // ── Title ───────────────────────────────────────────────────
     sheet.appendRow([xl.TextCellValue('LAPORAN DATA ANAK — GROWMON')]);
     sheet.appendRow([
       xl.TextCellValue(
-        'Dicetak: ${DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.now())}',
+        'Dicetak: ${DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.now())}  •  Growmon — Pemantauan Tumbuh Kembang',
       ),
     ]);
     sheet.appendRow([]);
 
-    final h = [
-      'No',
-      'Nama Anak',
-      'Nama Ibu',
-      'Kota/Kabupaten',
-      'Jenis Kelamin',
-      'Usia (bulan)',
-      'Status Gizi',
-      'Hasil KPSP',
+    // ── Header row ─────────────────────────────────────────────
+    final headers = [
+      'No', 'Nama Anak', 'Jenis Kelamin', 'Usia (bulan)', 'Nama Ibu',
+      'Kota/Kabupaten', 'Status Gizi', 'Hasil KPSP', 'Terakhir Diukur',
     ];
-    sheet.appendRow(h.map((x) => xl.TextCellValue(x)).toList());
+    final headerRowIdx = sheet.maxRows;
+
+    // Style for header
+    final hdrBorder = _border('FFFFFFFF');
+    sheet.appendRow(headers.map((h) => xl.TextCellValue(h)).toList());
+    for (var col = 0; col < headers.length; col++) {
+      sheet.updateCell(
+        xl.CellIndex.indexByColumnRow(columnIndex: col, rowIndex: headerRowIdx),
+        xl.TextCellValue(headers[col]),
+        cellStyle: xl.CellStyle(
+          bold: true,
+          fontSize: 11,
+          fontColorHex: xl.ExcelColor.white,
+          backgroundColorHex: xl.ExcelColor.fromHexString('FFAD2B57'),
+          // semua header rata tengah
+          horizontalAlign: xl.HorizontalAlign.Center,
+          verticalAlign: xl.VerticalAlign.Center,
+          topBorder: hdrBorder,
+          bottomBorder: hdrBorder,
+          leftBorder: hdrBorder,
+          rightBorder: hdrBorder,
+        ),
+      );
+    }
+
+    // ── Data rows ──────────────────────────────────────────────
+    int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
+    final borderGray = _border('FFE5E7EB');
 
     for (var i = 0; i < data.length; i++) {
       final c = data[i];
-      sheet.appendRow([
+
+      switch (c.nutritionalStatus) {
+        case 'good': gb++;
+        case 'under': gk++;
+        case 'severe': gbr++;
+        case 'over' || 'obese' || 'risk': gl++;
+        default: bd++;
+      }
+
+      String lastMeasured = '-';
+      if (c.lastMeasuredAt != null) {
+        lastMeasured = DateFormat('dd/MM/yyyy').format(c.lastMeasuredAt!);
+      }
+
+      final rowIdx = sheet.maxRows;
+      final List<xl.CellValue?> values = [
         xl.IntCellValue(i + 1),
         xl.TextCellValue(c.childName),
-        xl.TextCellValue(c.parentName),
-        xl.TextCellValue(c.city ?? '-'),
         xl.TextCellValue(c.gender == 'L' ? 'Laki-laki' : 'Perempuan'),
         xl.IntCellValue(c.ageMonths),
+        xl.TextCellValue(c.parentName),
+        xl.TextCellValue(c.city ?? '-'),
         xl.TextCellValue(c.nutritionLabel),
         xl.TextCellValue(c.kpspLabel),
-      ]);
-    }
+        xl.TextCellValue(lastMeasured),
+      ];
+      sheet.appendRow(values);
 
-    int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
-    for (final e in data) {
-      switch (e.nutritionalStatus) {
-        case 'good':
-          gb++;
-        case 'under':
-          gk++;
-        case 'severe':
-          gbr++;
-        case 'over' || 'obese' || 'risk':
-          gl++;
-        default:
-          bd++;
+      // updateCell with rowIndex: rowIdx (= index of newly appended row)
+      for (var col = 0; col < values.length; col++) {
+        sheet.updateCell(
+          xl.CellIndex.indexByColumnRow(columnIndex: col, rowIndex: rowIdx),
+          values[col],
+          cellStyle: xl.CellStyle(
+            fontSize: 10,
+            horizontalAlign: col == 0 ? xl.HorizontalAlign.Center : xl.HorizontalAlign.Left,
+            verticalAlign: xl.VerticalAlign.Center,
+            topBorder: borderGray,
+            bottomBorder: borderGray,
+            leftBorder: borderGray,
+            rightBorder: borderGray,
+          ),
+        );
       }
     }
-    sheet.appendRow([]);
-    sheet.appendRow([xl.TextCellValue('RINGKASAN')]);
-    sheet.appendRow([xl.TextCellValue('Total'), xl.IntCellValue(data.length)]);
-    sheet.appendRow([xl.TextCellValue('Gizi Baik'), xl.IntCellValue(gb)]);
-    sheet.appendRow([xl.TextCellValue('Gizi Kurang'), xl.IntCellValue(gk)]);
-    sheet.appendRow([xl.TextCellValue('Gizi Buruk'), xl.IntCellValue(gbr)]);
-    sheet.appendRow([xl.TextCellValue('Gizi Lebih'), xl.IntCellValue(gl)]);
-    sheet.appendRow([xl.TextCellValue('Belum Diukur'), xl.IntCellValue(bd)]);
+
+    // ── Ringkasan di samping kanan data (col 10–11) ────────────
+    // Ditempatkan sejajar dengan baris header — tanpa warna latar.
+    const sumLabelCol = 10;
+    const sumValueCol = 11;
+    final borderSum = _border('FFD1D5DB');
+
+    final summaryRows = [
+      ('Ringkasan Status Gizi', null),
+      ('Total Anak',   data.length),
+      ('Gizi Baik',    gb),
+      ('Gizi Kurang',  gk),
+      ('Gizi Buruk',   gbr),
+      ('Gizi Lebih',   gl),
+      ('Belum Diukur', bd),
+    ];
+
+    for (var si = 0; si < summaryRows.length; si++) {
+      final (label, count) = summaryRows[si];
+      final isTitle = si == 0;
+      final row = headerRowIdx + si;
+
+      sheet.updateCell(
+        xl.CellIndex.indexByColumnRow(columnIndex: sumLabelCol, rowIndex: row),
+        xl.TextCellValue(label),
+        cellStyle: xl.CellStyle(
+          bold: isTitle,
+          fontSize: isTitle ? 11 : 10,
+          horizontalAlign: xl.HorizontalAlign.Left,
+          verticalAlign: xl.VerticalAlign.Center,
+          topBorder: borderSum,
+          bottomBorder: borderSum,
+          leftBorder: borderSum,
+          rightBorder: borderSum,
+        ),
+      );
+
+      sheet.updateCell(
+        xl.CellIndex.indexByColumnRow(columnIndex: sumValueCol, rowIndex: row),
+        count != null ? xl.IntCellValue(count) : xl.TextCellValue(''),
+        cellStyle: xl.CellStyle(
+          bold: false,
+          fontSize: 10,
+          horizontalAlign: xl.HorizontalAlign.Center,
+          verticalAlign: xl.VerticalAlign.Center,
+          topBorder: borderSum,
+          bottomBorder: borderSum,
+          leftBorder: borderSum,
+          rightBorder: borderSum,
+        ),
+      );
+    }
+
+    // ── Column widths ──────────────────────────────────────────
+    sheet.setColumnWidth(0, 6);
+    sheet.setColumnWidth(1, 22);
+    sheet.setColumnWidth(2, 14);
+    sheet.setColumnWidth(3, 12);
+    sheet.setColumnWidth(4, 22);
+    sheet.setColumnWidth(5, 20);
+    sheet.setColumnWidth(6, 16);
+    sheet.setColumnWidth(7, 14);
+    sheet.setColumnWidth(8, 16);
+    sheet.setColumnWidth(9, 4);   // spacer
+    sheet.setColumnWidth(10, 22); // label ringkasan
+    sheet.setColumnWidth(11, 10); // nilai ringkasan
 
     return excel.encode() ?? [];
   }
@@ -404,8 +524,9 @@ class AdminRepositoryImpl implements AdminRepository {
               )
               .toList();
     }
-    if (statusFilter != null)
+    if (statusFilter != null) {
       r = r.where((x) => x.nutritionalStatus == statusFilter).toList();
+    }
     if (cityFilter != null && cityFilter.isNotEmpty) {
       r =
           r
