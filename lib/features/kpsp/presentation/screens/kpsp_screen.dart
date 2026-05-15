@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/kpsp_engine.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../providers/kpsp_provider.dart';
@@ -134,7 +135,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && mounted) {
-          context.go(Routes.dashboard);
+          context.go('/child/$selectedChild');
         }
       },
       child: Scaffold(
@@ -146,7 +147,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
           shadowColor: const Color(0x1AF06292),
           surfaceTintColor: Colors.white,
           leading: IconButton(
-            onPressed: () => context.go(Routes.dashboard),
+            onPressed: () => context.go('/child/$selectedChild'),
             icon: const Icon(
               Icons.arrow_back_rounded,
               color: AppColors.primary,
@@ -174,7 +175,18 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
           ),
         ),
         body: childDetailAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const Padding(
+            padding: EdgeInsets.all(20),
+            child: Column(
+              children: [
+                SkeletonCard(height: 200),
+                SizedBox(height: 20),
+                SkeletonCard(height: 80),
+                SizedBox(height: 12),
+                SkeletonCard(height: 80),
+              ],
+            ),
+          ),
           error: (error, _) => Center(child: Text('Error: $error')),
           data: (child) {
             if (child == null) {
@@ -200,6 +212,21 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildLoading() {
+    return const Padding(
+      padding: EdgeInsets.all(20),
+      child: Column(
+        children: [
+          SkeletonCard(height: 200),
+          SizedBox(height: 20),
+          SkeletonCard(height: 80),
+          SizedBox(height: 12),
+          SkeletonCard(height: 80),
+        ],
       ),
     );
   }

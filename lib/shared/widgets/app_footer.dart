@@ -93,7 +93,7 @@ class _LogoBadge extends StatelessWidget {
       height: height,
       fit: BoxFit.contain,
       errorBuilder:
-          (_, __, ___) => Container(
+          (context, error, stackTrace) => Container(
             height: height,
             width: height,
             decoration: BoxDecoration(

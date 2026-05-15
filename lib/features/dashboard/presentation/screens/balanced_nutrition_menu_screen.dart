@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/constants/route_names.dart';
 
 class BalancedNutritionMenuScreen extends StatefulWidget {
   const BalancedNutritionMenuScreen({super.key});
@@ -159,7 +161,7 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.go(Routes.dashboard),
         ),
         title: Text(
           'Menu Gizi Seimbang',

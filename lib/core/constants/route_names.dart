@@ -6,6 +6,7 @@ class Routes {
   static const login = '/login';
   static const register = '/register';
   static const resetPassword = '/reset-password';
+  static const resetPasswordConfirm = '/reset-password/confirm';
   static const parentForm = '/parent-form';
   static const childForm = '/child-form';
   static const dashboard = '/dashboard';
@@ -17,6 +18,7 @@ class Routes {
   static const profile = '/profile';
   static const devMode = '/dev-mode';
   static const editProfile = '/edit-profile';
+  static const completeProfile = '/complete-profile';
   static const editChild = '/edit-child';
   static const balancedNutritionMenu = '/nutrition-menu';
   static const mpasiGuide = '/mpasi-guide';

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -13,6 +14,26 @@ import '../../../../shared/models/child_model.dart';
 import '../providers/onboarding_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Warna & constants lokal (selaras dengan tema app)
+// ─────────────────────────────────────────────────────────────────────────────
+class _C {
+  static const primaryLight = Color(0xFFFFF0F3);
+  static const primaryMid = Color(0xFFFFD6DE);
+  static const bg = Color(0xFFFFF8FA);
+  static const surface = Color(0xFFFFFFFF);
+  static const border = Color(0xFFF0E2E7);
+  static const fieldBg = Color(0xFFFAF4F6);
+  static const greenBg = Color(0xFFE6FAF3);
+  static const green = Color(0xFF1B9E6E);
+  static const textSec = Color(0xFF705868);
+  static const textHint = Color(0xFFB09AA4);
+  static const checkedGreen = Color(0xFF1B9E6E);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ChildFormScreen
+// ─────────────────────────────────────────────────────────────────────────────
 class ChildFormScreen extends ConsumerStatefulWidget {
   const ChildFormScreen({super.key});
 
@@ -29,11 +50,9 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   String? _jenisPersalinan;
   final Set<String> _imunisasi = {};
 
-  // Dropdown untuk tempat lahir
   String? _selectedProvince;
   String? _selectedCity;
 
-  // Foto profil
   File? _photoFile;
   bool _isUploadingPhoto = false;
 
@@ -49,10 +68,10 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     'Campak',
   ];
 
-  List<String> get _kotaOptions {
-    if (_selectedProvince == null) return [];
-    return IndonesiaLocations.kotaByProvinsi[_selectedProvince] ?? [];
-  }
+  List<String> get _kotaOptions =>
+      _selectedProvince == null
+          ? []
+          : IndonesiaLocations.kotaByProvinsi[_selectedProvince] ?? [];
 
   @override
   void dispose() {
@@ -61,6 +80,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     super.dispose();
   }
 
+  // ── Photo ───────────────────────────────────────────────────────────────────
   Future<void> _pickPhoto(ImageSource source) async {
     try {
       final picker = ImagePicker();
@@ -74,15 +94,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         setState(() => _photoFile = File(picked.path));
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal membuka kamera/galeri: $e'),
-            backgroundColor: AppColors.error,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      if (mounted) _showSnack('Gagal membuka kamera/galeri: $e', isError: true);
     }
   }
 
@@ -91,106 +103,110 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder:
           (ctx) => SafeArea(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Handle bar
+                // Handle
                 Container(
-                  margin: const EdgeInsets.only(top: 12, bottom: 8),
-                  width: 40,
+                  margin: const EdgeInsets.only(top: 10, bottom: 6),
+                  width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: _C.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
-                    vertical: 8,
+                    vertical: 10,
                   ),
                   child: Text(
                     'Foto Profil Anak',
                     style: AppTypography.headlineSmall.copyWith(
                       color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryContainer,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.camera_alt_rounded,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text('Kamera'),
-                  subtitle: const Text('Ambil foto langsung'),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _pickPhoto(ImageSource.camera);
-                  },
+                const Divider(height: 1, color: _C.border),
+                _photoSheetTile(
+                  ctx: ctx,
+                  icon: Icons.camera_alt_rounded,
+                  title: 'Kamera',
+                  subtitle: 'Ambil foto langsung',
+                  onTap: () => _pickPhoto(ImageSource.camera),
                 ),
-                ListTile(
-                  leading: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryContainer,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.photo_library_rounded,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: const Text('Galeri Foto'),
-                  subtitle: const Text('Pilih dari galeri'),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _pickPhoto(ImageSource.gallery);
-                  },
+                _photoSheetTile(
+                  ctx: ctx,
+                  icon: Icons.photo_library_rounded,
+                  title: 'Galeri Foto',
+                  subtitle: 'Pilih dari galeri',
+                  onTap: () => _pickPhoto(ImageSource.gallery),
                 ),
                 if (_photoFile != null)
-                  ListTile(
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFEBEE),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.delete_outline_rounded,
-                        color: AppColors.error,
-                      ),
-                    ),
-                    title: Text(
-                      'Hapus Foto',
-                      style: TextStyle(color: AppColors.error),
-                    ),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      setState(() => _photoFile = null);
-                    },
+                  _photoSheetTile(
+                    ctx: ctx,
+                    icon: Icons.delete_outline_rounded,
+                    title: 'Hapus Foto',
+                    subtitle: 'Kembali ke ilustrasi default',
+                    iconColor: AppColors.error,
+                    titleColor: AppColors.error,
+                    onTap: () => setState(() => _photoFile = null),
                   ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
               ],
             ),
           ),
     );
   }
 
+  Widget _photoSheetTile({
+    required BuildContext ctx,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+    Color? iconColor,
+    Color? titleColor,
+  }) {
+    return ListTile(
+      leading: Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          color:
+              iconColor != null
+                  ? AppColors.error.withValues(alpha: 0.08)
+                  : _C.primaryLight,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, color: iconColor ?? AppColors.primary, size: 22),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 14,
+          color: titleColor ?? AppColors.textPrimary,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: const TextStyle(fontSize: 12, color: _C.textHint),
+      ),
+      onTap: () {
+        Navigator.pop(ctx);
+        onTap();
+      },
+    );
+  }
+
+  // ── Date ────────────────────────────────────────────────────────────────────
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -213,73 +229,48 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   }
 
   String _formatDate(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+      '${d.day.toString().padLeft(2, '0')}/'
+      '${d.month.toString().padLeft(2, '0')}/${d.year}';
 
+  // ── Save ────────────────────────────────────────────────────────────────────
   Future<void> _save() async {
     if (_namaCtrl.text.isEmpty ||
         _tanggalLahir == null ||
         _jenisKelamin == null ||
         _jenisPersalinan == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Lengkapi semua data anak terlebih dahulu'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-        ),
-      );
+      _showSnack('Lengkapi semua data anak terlebih dahulu', isError: true);
       return;
     }
 
-    // Get parentUid from auth
-    final authState = ref.read(authStateProvider);
-    final parentUid = authState.asData?.value?.uid;
-    if (parentUid == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('User tidak terautentikasi'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-        ),
-      );
+    final uid = ref.read(authStateProvider).asData?.value?.uid;
+    if (uid == null) {
+      _showSnack('User tidak terautentikasi', isError: true);
       return;
     }
 
-    // Upload foto ke Firebase Storage (jika ada)
     String? photoUrl;
     if (_photoFile != null) {
       setState(() => _isUploadingPhoto = true);
       try {
-        final timestamp = DateTime.now().millisecondsSinceEpoch;
-        final storageRef = FirebaseStorage.instance.ref().child(
-          'children_photos/$parentUid/$timestamp.jpg',
+        final ts = DateTime.now().millisecondsSinceEpoch;
+        final ref = FirebaseStorage.instance.ref().child(
+          'children_photos/$uid/$ts.jpg',
         );
-        final uploadTask = await storageRef.putFile(
+        final task = await ref.putFile(
           _photoFile!,
           SettableMetadata(contentType: 'image/jpeg'),
         );
-        photoUrl = await uploadTask.ref.getDownloadURL();
-        debugPrint('✅ Photo uploaded successfully!');
-        debugPrint('📸 Photo URL: $photoUrl');
+        photoUrl = await task.ref.getDownloadURL();
       } catch (e) {
-        debugPrint('❌ Photo upload failed: $e');
-        // Lanjut simpan tanpa foto
+        debugPrint('Photo upload failed: $e');
       } finally {
         if (mounted) setState(() => _isUploadingPhoto = false);
       }
-    } else {
-      debugPrint('ℹ️ No photo selected, skipping upload');
     }
 
-    // Create child model
     final child = ChildModel(
-      id: '', // Will be generated by Firestore
-      parentUid: parentUid,
+      id: '',
+      parentUid: uid,
       name: _namaCtrl.text.trim(),
       birthDate: _tanggalLahir!,
       gender: _jenisKelamin!,
@@ -292,120 +283,123 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       createdAt: DateTime.now(),
     );
 
-    // Save via provider
-    final childId = await ref
+    final childId = await this.ref
         .read(childNotifierProvider.notifier)
         .addChild(child);
 
     if (!mounted) return;
 
     if (childId != null) {
-      // Set as selected child
-      ref.read(selectedChildProvider.notifier).state = childId;
-
-      // Navigate to dashboard
+      this.ref.read(selectedChildProvider.notifier).state = childId;
       context.go(Routes.dashboard);
     } else {
-      // Show error from provider
-      final error = ref.read(childNotifierProvider);
-      final errorMsg =
-          error.hasError
-              ? error.error.toString().replaceAll('Exception: ', '')
-              : 'Gagal menyimpan data anak. Silakan coba lagi.';
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMsg),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-        ),
+      final err = this.ref.read(childNotifierProvider);
+      _showSnack(
+        err.hasError
+            ? err.error.toString().replaceAll('Exception: ', '')
+            : 'Gagal menyimpan data anak. Silakan coba lagi.',
+        isError: true,
       );
     }
   }
 
-  // ── Build ────────────────────────────────────────────────────────────────────
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFF8FA),
-      // ── AppBar ──────────────────────────────────────────────────────────────
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.white,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
-        ),
-        title: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: Image.asset(
-                'assets/images/icon.png',
-                width: 22,
-                height: 22,
-                fit: BoxFit.cover,
-                errorBuilder:
-                    (_, __, ___) => const Icon(
-                      Icons.child_care_rounded,
-                      color: AppColors.primary,
-                      size: 22,
-                    ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'Data Anak',
-              style: AppTypography.headlineMedium.copyWith(
-                color: AppColors.primary,
-              ),
-            ),
-          ],
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: AppColors.border),
-        ),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // ── Progress Indicator ────────────────────────────────────
-                  _buildProgressSection(),
-                  const SizedBox(height: AppSpacing.xl),
-
-                  // ── Form Card ─────────────────────────────────────────────
-                  _buildFormCard(),
-                  const SizedBox(height: AppSpacing.xl),
-
-                  // ── Info Card ─────────────────────────────────────────────
-                  _buildInfoCard(),
-                  const SizedBox(height: AppSpacing.xxl),
-
-                  // ── Submit Button ─────────────────────────────────────────
-                  _buildSubmitButton(),
-                  const SizedBox(height: AppSpacing.huge),
-                ],
-              ),
-            ),
-          ),
-        ],
+  void _showSnack(String msg, {bool isError = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: isError ? AppColors.error : _C.green,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
   }
 
-  // ── Progress ─────────────────────────────────────────────────────────────────
-  Widget _buildProgressSection() {
+  // ── Build ───────────────────────────────────────────────────────────────────
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _C.bg,
+      appBar: _buildAppBar(),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildProgress(),
+            const SizedBox(height: 20),
+            _buildFormCard(),
+            const SizedBox(height: 14),
+            _buildInfoCard(),
+            const SizedBox(height: 20),
+            _buildSubmitButton(),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── AppBar ──────────────────────────────────────────────────────────────────
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      backgroundColor: Colors.white,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.white,
+      leading: Padding(
+        padding: const EdgeInsets.all(8),
+        child: GestureDetector(
+          onTap: () => context.pop(),
+          child: Container(
+            decoration: BoxDecoration(
+              color: _C.primaryLight,
+              borderRadius: BorderRadius.circular(50),
+            ),
+            child: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.primary,
+              size: 20,
+            ),
+          ),
+        ),
+      ),
+      title: Row(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFFF8FA8), AppColors.primary],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.favorite_rounded,
+              color: Colors.white,
+              size: 15,
+            ),
+          ),
+          const SizedBox(width: 9),
+          Text(
+            'Data Anak',
+            style: AppTypography.headlineMedium.copyWith(
+              color: AppColors.primary,
+            ),
+          ),
+        ],
+      ),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Container(height: 1, color: _C.border),
+      ),
+    );
+  }
+
+  // ── Progress bar ────────────────────────────────────────────────────────────
+  Widget _buildProgress() {
     return Column(
       children: [
         Row(
@@ -413,26 +407,24 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           children: [
             Text(
               'Identitas Dasar',
-              style: AppTypography.labelMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: AppTypography.labelMedium.copyWith(color: _C.textSec),
             ),
             Text(
-              '1/2',
+              '1 / 2',
               style: AppTypography.labelMedium.copyWith(
                 color: AppColors.primary,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.full),
+          borderRadius: BorderRadius.circular(100),
           child: LinearProgressIndicator(
             value: 0.5,
-            minHeight: 8,
-            backgroundColor: const Color(0xFFFFE8EC),
+            minHeight: 7,
+            backgroundColor: _C.primaryMid,
             valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
           ),
         ),
@@ -440,14 +432,14 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Form Card ─────────────────────────────────────────────────────────────────
+  // ── Form card ───────────────────────────────────────────────────────────────
   Widget _buildFormCard() {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: AppColors.border),
+        color: _C.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _C.border),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0DAD2B57),
@@ -456,51 +448,44 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Illustration ──────────────────────────────────────────────────
-          _buildIllustration(),
-          const SizedBox(height: AppSpacing.xxl),
+          _buildPhotoPicker(),
+          const SizedBox(height: 20),
 
-          // ── Nama Anak ─────────────────────────────────────────────────────
-          _buildLabel('Nama Anak'),
-          const SizedBox(height: AppSpacing.sm),
+          _buildFieldLabel('Nama Anak'),
+          const SizedBox(height: 7),
           _buildTextField(controller: _namaCtrl, hint: 'Masukkan nama lengkap'),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: 16),
 
-          // ── Tanggal Lahir ─────────────────────────────────────────────────
-          _buildLabel('Tanggal Lahir'),
-          const SizedBox(height: AppSpacing.sm),
+          _buildFieldLabel('Tanggal Lahir'),
+          const SizedBox(height: 7),
           _buildDateField(),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: 16),
 
-          // ── Jenis Kelamin ─────────────────────────────────────────────────
-          _buildLabel('Jenis Kelamin'),
-          const SizedBox(height: AppSpacing.sm),
+          _buildFieldLabel('Jenis Kelamin'),
+          const SizedBox(height: 7),
           _buildGenderPills(),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: 16),
 
-          // ── Tempat Lahir ──────────────────────────────────────────────────
-          _buildLabel('Tempat Lahir'),
-          const SizedBox(height: AppSpacing.sm),
-          _buildLocationDropdown(),
-          const SizedBox(height: AppSpacing.lg),
+          _buildFieldLabel('Tempat Lahir'),
+          const SizedBox(height: 7),
+          _buildLocationDropdowns(),
+          const SizedBox(height: 16),
 
-          // ── Jenis Persalinan ──────────────────────────────────────────────
-          _buildLabel('Jenis Persalinan'),
-          const SizedBox(height: AppSpacing.sm),
+          _buildFieldLabel('Jenis Persalinan'),
+          const SizedBox(height: 7),
           _buildPersalinanChips(),
 
-          // ── Persalinan Lain (conditional) ─────────────────────────────────
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
             child:
                 _jenisPersalinan == 'other'
                     ? Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.md),
+                      padding: const EdgeInsets.only(top: 12),
                       child: _buildTextField(
                         controller: _persalinanLainCtrl,
                         hint: 'Contoh: Vakum, Forceps...',
@@ -509,71 +494,28 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                     : const SizedBox.shrink(),
           ),
 
-          // ── Status Imunisasi ──────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Divider(color: Color(0xFFF5D0DC), height: 1),
-                const SizedBox(height: AppSpacing.lg),
-                Row(
-                  children: [
-                    Text(
-                      'Status Imunisasi Dasar',
-                      style: AppTypography.labelLarge.copyWith(
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFD9E1),
-                        borderRadius: BorderRadius.circular(AppRadius.full),
-                      ),
-                      child: Text(
-                        'Wajib',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs + 2),
-                Text(
-                  'Centang vaksinasi yang sudah dilakukan:',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textHint,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _buildImunisasiGrid(),
-              ],
-            ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 18),
+            child: Divider(color: _C.border, height: 1),
           ),
+          _buildImunisasiSection(),
         ],
       ),
     );
   }
 
-  // ── Illustration (Photo Picker) ────────────────────────────────────────────────
-  Widget _buildIllustration() {
+  // ── Photo picker ────────────────────────────────────────────────────────────
+  Widget _buildPhotoPicker() {
     return GestureDetector(
       onTap: _showPhotoOptions,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 20),
+        padding: const EdgeInsets.symmetric(vertical: 22),
         decoration: BoxDecoration(
-          color: AppColors.surfaceAlt,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          color: _C.primaryLight,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: AppColors.border.withValues(alpha: 0.5),
+            color: _C.primaryMid,
             style: BorderStyle.solid,
             width: 1.5,
           ),
@@ -583,16 +525,16 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                // Avatar
+                // Avatar circle
                 Container(
-                  width: 84,
-                  height: 84,
+                  width: 88,
+                  height: 88,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFD9E1),
+                    color: _C.primaryMid,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.3),
-                      width: 2,
+                      color: AppColors.primary.withValues(alpha: 0.25),
+                      width: 2.5,
                     ),
                   ),
                   child:
@@ -600,23 +542,24 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                           ? ClipOval(
                             child: Image.file(
                               _photoFile!,
-                              width: 84,
-                              height: 84,
+                              width: 88,
+                              height: 88,
                               fit: BoxFit.cover,
                             ),
                           )
                           : _isUploadingPhoto
                           ? const Padding(
-                            padding: EdgeInsets.all(24),
+                            padding: EdgeInsets.all(26),
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
                               color: AppColors.primary,
                             ),
                           )
-                          : const Icon(
-                            Icons.face_3_rounded,
-                            color: AppColors.primary,
-                            size: 42,
+                          : ClipOval(
+                            child: _ChildAvatarSvg(
+                              gender: _jenisKelamin,
+                              size: 88,
+                            ),
                           ),
                 ),
                 // Camera badge
@@ -624,16 +567,16 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                   right: -2,
                   bottom: -2,
                   child: Container(
-                    width: 28,
-                    height: 28,
+                    width: 30,
+                    height: 30,
                     decoration: BoxDecoration(
                       color: AppColors.primary,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(color: Colors.white, width: 2.5),
                       boxShadow: [
                         BoxShadow(
                           color: AppColors.primary.withValues(alpha: 0.4),
-                          blurRadius: 6,
+                          blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
                       ],
@@ -641,22 +584,21 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                     child: const Icon(
                       Icons.camera_alt_rounded,
                       color: Colors.white,
-                      size: 13,
+                      size: 14,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: 12),
             Text(
               _photoFile != null
                   ? 'Tap untuk ganti foto'
                   : 'Tap untuk tambah foto (opsional)',
-              style: AppTypography.labelSmall.copyWith(
-                color:
-                    _photoFile != null
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: _photoFile != null ? AppColors.primary : _C.textSec,
               ),
             ),
           ],
@@ -665,48 +607,69 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Text field ────────────────────────────────────────────────────────────────
+  // ── Field label ─────────────────────────────────────────────────────────────
+  Widget _buildFieldLabel(String text) {
+    return Text(
+      text.toUpperCase(),
+      style: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w800,
+        color: _C.textSec,
+        letterSpacing: 0.7,
+      ),
+    );
+  }
+
+  // ── Text field ──────────────────────────────────────────────────────────────
   Widget _buildTextField({
     required TextEditingController controller,
     required String hint,
   }) {
     return TextField(
       controller: controller,
-      style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+      style: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimary,
+      ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textHint),
+        hintStyle: const TextStyle(
+          fontSize: 14,
+          color: _C.textHint,
+          fontWeight: FontWeight.w500,
+        ),
         filled: true,
-        fillColor: AppColors.surfaceAlt,
+        fillColor: _C.fieldBg,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Colors.transparent),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          borderSide: const BorderSide(color: AppColors.primaryLight, width: 2),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
-          vertical: 14,
+          vertical: 13,
         ),
       ),
     );
   }
 
-  // ── Date field ────────────────────────────────────────────────────────────────
+  // ── Date field ──────────────────────────────────────────────────────────────
   Widget _buildDateField() {
     return GestureDetector(
       onTap: _pickDate,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         decoration: BoxDecoration(
-          color: AppColors.surfaceAlt,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          color: _C.fieldBg,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
@@ -714,21 +677,20 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
               child: Text(
                 _tanggalLahir != null
                     ? _formatDate(_tanggalLahir!)
-                    : 'Pilih tanggal',
-                style: AppTypography.bodyMedium.copyWith(
+                    : 'Pilih tanggal lahir',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
                   color:
                       _tanggalLahir != null
                           ? AppColors.textPrimary
-                          : AppColors.textHint,
+                          : _C.textHint,
                 ),
               ),
             ),
             Icon(
               Icons.calendar_month_rounded,
-              color:
-                  _tanggalLahir != null
-                      ? AppColors.primary
-                      : AppColors.textHint,
+              color: _tanggalLahir != null ? AppColors.primary : _C.textHint,
               size: 20,
             ),
           ],
@@ -737,13 +699,13 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Gender pills ──────────────────────────────────────────────────────────────
+  // ── Gender pills ────────────────────────────────────────────────────────────
   Widget _buildGenderPills() {
     return Row(
       children: [
-        Expanded(child: _genderPill('L', Icons.boy_rounded, 'Laki-laki')),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(child: _genderPill('P', Icons.girl_rounded, 'Perempuan')),
+        Expanded(child: _genderPill('L', Icons.male_rounded, 'Laki-laki')),
+        const SizedBox(width: 10),
+        Expanded(child: _genderPill('P', Icons.female_rounded, 'Perempuan')),
       ],
     );
   }
@@ -751,16 +713,19 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   Widget _genderPill(String value, IconData icon, String label) {
     final selected = _jenisKelamin == value;
     return GestureDetector(
-      onTap: () => setState(() => _jenisKelamin = value),
+      onTap:
+          () => setState(() {
+            _jenisKelamin = value;
+          }),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFFFD9E1) : Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          color: selected ? _C.primaryMid : Colors.white,
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
-            width: selected ? 2 : 1,
+            color: selected ? AppColors.primary : _C.border,
+            width: selected ? 1.8 : 1,
           ),
         ),
         child: Row(
@@ -768,14 +733,16 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           children: [
             Icon(
               icon,
-              color: selected ? AppColors.primary : AppColors.textSecondary,
-              size: 20,
+              color: selected ? AppColors.primary : _C.textSec,
+              size: 22,
             ),
             const SizedBox(width: 6),
             Text(
               label,
-              style: AppTypography.labelLarge.copyWith(
-                color: selected ? AppColors.primary : AppColors.textSecondary,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: selected ? AppColors.primary : _C.textSec,
               ),
             ),
           ],
@@ -784,7 +751,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Persalinan chips ──────────────────────────────────────────────────────────
+  // ── Persalinan chips ────────────────────────────────────────────────────────
   Widget _buildPersalinanChips() {
     const options = [
       ('normal', 'Normal'),
@@ -802,22 +769,23 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
+                  horizontal: 18,
+                  vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color: selected ? const Color(0xFFFFD9E1) : Colors.white,
-                  borderRadius: BorderRadius.circular(AppRadius.full),
+                  color: selected ? _C.primaryMid : Colors.white,
+                  borderRadius: BorderRadius.circular(100),
                   border: Border.all(
-                    color: selected ? AppColors.primary : AppColors.border,
-                    width: selected ? 2 : 1,
+                    color: selected ? AppColors.primary : _C.border,
+                    width: selected ? 1.8 : 1,
                   ),
                 ),
                 child: Text(
                   o.$2,
-                  style: AppTypography.labelMedium.copyWith(
-                    color:
-                        selected ? AppColors.primary : AppColors.textSecondary,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? AppColors.primary : _C.textSec,
                   ),
                 ),
               ),
@@ -826,170 +794,244 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Location Dropdown (Provinsi & Kota) ────────────────────────────────────────
-  Widget _buildLocationDropdown() {
+  // ── Location dropdowns ──────────────────────────────────────────────────────
+  Widget _buildLocationDropdowns() {
     return Column(
       children: [
-        // Dropdown Provinsi
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.surfaceAlt,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-          ),
-          child: DropdownButtonFormField<String>(
-            value: _selectedProvince,
-            decoration: InputDecoration(
-              hintText: 'Pilih Provinsi',
-              hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textHint),
-              prefixIcon: const Icon(Icons.map_outlined, color: AppColors.primary),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppRadius.xl),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            ),
-            items: IndonesiaLocations.provinsiOptions
-                .map((p) => DropdownMenuItem(value: p, child: Text(p)))
-                .toList(),
-            onChanged: (v) {
-              setState(() {
+        _buildStyledDropdown<String>(
+          value: _selectedProvince,
+          hint: 'Pilih Provinsi',
+          icon: Icons.map_outlined,
+          items: IndonesiaLocations.provinsiOptions,
+          onChanged:
+              (v) => setState(() {
                 _selectedProvince = v;
-                _selectedCity = null; // Reset kota saat provinsi berubah
-              });
-            },
-          ),
+                _selectedCity = null;
+              }),
         ),
-        const SizedBox(height: AppSpacing.md),
-        // Dropdown Kota
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.surfaceAlt,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-          ),
-          child: DropdownButtonFormField<String>(
-            value: _selectedCity,
-            decoration: InputDecoration(
-              hintText: _selectedProvince == null ? 'Pilih Kota/Kabupaten' : 'Pilih Kota/Kabupaten',
-              hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textHint),
-              prefixIcon: Icon(
-                Icons.location_city_outlined,
-                color: _selectedProvince == null ? AppColors.textHint : AppColors.primary,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppRadius.xl),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            ),
-            items: _kotaOptions
-                .map((k) => DropdownMenuItem(value: k, child: Text(k)))
-                .toList(),
-            onChanged: _selectedProvince == null
-                ? null
-                : (v) => setState(() => _selectedCity = v),
-          ),
+        const SizedBox(height: 10),
+        _buildStyledDropdown<String>(
+          value: _selectedCity,
+          hint: 'Pilih Kota/Kabupaten',
+          icon: Icons.location_city_outlined,
+          items: _kotaOptions,
+          onChanged:
+              _selectedProvince == null
+                  ? null
+                  : (v) => setState(() => _selectedCity = v),
+          disabled: _selectedProvince == null,
         ),
       ],
     );
   }
 
-  // ── Imunisasi grid ────────────────────────────────────────────────────────────
-  Widget _buildImunisasiGrid() {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 1.0,
+  Widget _buildStyledDropdown<T>({
+    required T? value,
+    required String hint,
+    required IconData icon,
+    required List<T> items,
+    required void Function(T?)? onChanged,
+    bool disabled = false,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: _C.fieldBg,
+        borderRadius: BorderRadius.circular(12),
       ),
-      itemCount: _imunisasiItems.length,
-      itemBuilder: (ctx, i) {
-        final item = _imunisasiItems[i];
-        final checked = _imunisasi.contains(item);
-        return GestureDetector(
-          onTap: () {
-            setState(() {
-              if (checked) {
-                _imunisasi.remove(item);
-              } else {
-                _imunisasi.add(item);
-              }
-            });
-          },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Checkbox visual
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color:
-                        checked ? const Color(0xFF4CAF50) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color:
-                          checked ? const Color(0xFF4CAF50) : AppColors.border,
-                      width: 2,
-                    ),
-                  ),
-                  child:
-                      checked
-                          ? const Icon(
-                            Icons.check_rounded,
-                            color: Colors.white,
-                            size: 14,
-                          )
-                          : null,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  item,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
+      child: DropdownButtonFormField<T>(
+        value: value,
+        isExpanded: true,
+        icon: Icon(
+          Icons.keyboard_arrow_down_rounded,
+          color: disabled ? _C.textHint : AppColors.primary,
+        ),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: _C.textHint,
           ),
-        );
-      },
+          prefixIcon: Icon(
+            icon,
+            color: disabled ? _C.textHint : AppColors.primary,
+            size: 20,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 13,
+          ),
+          filled: false,
+        ),
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+        items:
+            items
+                .map(
+                  (item) => DropdownMenuItem<T>(
+                    value: item,
+                    child: Text(item.toString()),
+                  ),
+                )
+                .toList(),
+        onChanged: onChanged,
+        dropdownColor: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
     );
   }
 
-  // ── Info Card ─────────────────────────────────────────────────────────────────
+  // ── Imunisasi ───────────────────────────────────────────────────────────────
+  Widget _buildImunisasiSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Text(
+              'Status Imunisasi Dasar',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: _C.primaryMid,
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: const Text(
+                'Opsional',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Centang vaksinasi yang sudah dilakukan:',
+          style: TextStyle(
+            fontSize: 12,
+            color: _C.textHint,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 14),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 1.05,
+          ),
+          itemCount: _imunisasiItems.length,
+          itemBuilder: (_, i) {
+            final item = _imunisasiItems[i];
+            final checked = _imunisasi.contains(item);
+            return GestureDetector(
+              onTap:
+                  () => setState(() {
+                    checked ? _imunisasi.remove(item) : _imunisasi.add(item);
+                  }),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                decoration: BoxDecoration(
+                  color: checked ? _C.greenBg : Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: checked ? _C.checkedGreen : _C.border,
+                    width: checked ? 1.5 : 1,
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: checked ? _C.checkedGreen : Colors.transparent,
+                        borderRadius: BorderRadius.circular(7),
+                        border: Border.all(
+                          color: checked ? _C.checkedGreen : _C.border,
+                          width: 2,
+                        ),
+                      ),
+                      child:
+                          checked
+                              ? const Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 15,
+                              )
+                              : null,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      item,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: checked ? _C.checkedGreen : _C.textSec,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  // ── Info card ───────────────────────────────────────────────────────────────
   Widget _buildInfoCard() {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.secondaryContainer.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.2)),
+        color: _C.greenBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _C.green.withValues(alpha: 0.2)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.info_outline_rounded,
-            color: AppColors.secondary,
-            size: 20,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
+          const Icon(Icons.info_outline_rounded, color: _C.green, size: 20),
+          const SizedBox(width: 10),
+          const Expanded(
             child: Text(
               'Data ini digunakan untuk menghitung standar Z-Score sesuai pedoman Kemenkes/WHO.',
-              style: AppTypography.bodySmall.copyWith(
-                color: const Color(0xFF007152),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF0D6E4A),
+                height: 1.5,
               ),
             ),
           ),
@@ -998,24 +1040,22 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Submit Button ─────────────────────────────────────────────────────────────
+  // ── Submit button ───────────────────────────────────────────────────────────
   Widget _buildSubmitButton() {
-    // Watch child notifier state for loading
-    final childState = ref.watch(childNotifierProvider);
-    final isLoading = childState.isLoading;
+    final isLoading = ref.watch(childNotifierProvider).isLoading;
 
     return SizedBox(
       width: double.infinity,
-      height: 56,
+      height: 54,
       child: ElevatedButton(
         onPressed: isLoading ? null : _save,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          elevation: 4,
+          elevation: 0,
           shadowColor: AppColors.primary.withValues(alpha: 0.35),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.full),
+            borderRadius: BorderRadius.circular(100),
           ),
         ),
         child:
@@ -1028,29 +1068,393 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                     strokeWidth: 2.5,
                   ),
                 )
-                : Row(
+                : const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      'Simpan Data Anak',
-                      style: AppTypography.headlineSmall.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(
+                    Icon(
                       Icons.check_circle_outline_rounded,
                       color: Colors.white,
                       size: 20,
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      'Simpan Data Anak',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: 0.2,
+                      ),
                     ),
                   ],
                 ),
       ),
     );
   }
+}
 
-  Widget _buildLabel(String text) => Text(
-    text,
-    style: AppTypography.labelLarge.copyWith(color: AppColors.textPrimary),
-  );
+// ─────────────────────────────────────────────────────────────────────────────
+// _ChildAvatarSvg — Ilustrasi anak profesional dengan CustomPainter
+// gender: 'L' = laki-laki (rambut pendek, baju biru), 'P' = perempuan (rambut pita, baju pink)
+// ─────────────────────────────────────────────────────────────────────────────
+class _ChildAvatarSvg extends StatelessWidget {
+  final String? gender;
+  final double size;
+
+  const _ChildAvatarSvg({this.gender, this.size = 88});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _ChildAvatarPainter(gender: gender),
+        size: Size(size, size),
+      ),
+    );
+  }
+}
+
+class _ChildAvatarPainter extends CustomPainter {
+  final String? gender;
+
+  const _ChildAvatarPainter({this.gender});
+
+  bool get _isFemale => gender == 'P';
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final scale = size.width / 88;
+
+    // ── Warna ──
+    final skinColor = const Color(0xFFFFCDD8);
+    final skinDark = const Color(0xFFFFBCCA);
+    final hairColor =
+        _isFemale ? const Color(0xFF5D3317) : const Color(0xFF3E2210);
+    final shirtColor =
+        _isFemale ? const Color(0xFFE8436A) : const Color(0xFF2979E8);
+    final shirtLight =
+        _isFemale ? const Color(0xFFFF8FA8) : const Color(0xFF66A3FF);
+    final cheekColor = const Color(0xFFFF9DB0).withValues(alpha: 0.55);
+    final lipColor = const Color(0xFFC0546A);
+    final eyeColor = const Color(0xFF2A1506);
+    final white = Colors.white;
+
+    void drawCircle(Offset c, double r, Color color) {
+      canvas.drawCircle(c, r, Paint()..color = color);
+    }
+
+    void drawOval(Rect rect, Color color) {
+      canvas.drawOval(rect, Paint()..color = color);
+    }
+
+    // ── Body / shirt ──────────────────────────────────────────────────────────
+    final bodyPaint =
+        Paint()
+          ..shader = LinearGradient(
+            colors: [shirtLight, shirtColor],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ).createShader(
+            Rect.fromLTWH(
+              cx - 20 * scale,
+              cy + 14 * scale,
+              40 * scale,
+              24 * scale,
+            ),
+          );
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset(cx, cy + 26 * scale),
+          width: 44 * scale,
+          height: 26 * scale,
+        ),
+        const Radius.circular(12),
+      ),
+      bodyPaint,
+    );
+
+    // Collar V-shape
+    final collarPath =
+        Path()
+          ..moveTo(cx - 5 * scale, cy + 14 * scale)
+          ..lineTo(cx, cy + 19 * scale)
+          ..lineTo(cx + 5 * scale, cy + 14 * scale);
+    canvas.drawPath(
+      collarPath,
+      Paint()
+        ..color = white.withValues(alpha: 0.6)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5 * scale
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Neck
+    drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, cy + 11 * scale),
+        width: 10 * scale,
+        height: 9 * scale,
+      ),
+      skinDark,
+    );
+
+    // ── Ears ──────────────────────────────────────────────────────────────────
+    drawOval(
+      Rect.fromCenter(
+        center: Offset(cx - 14.5 * scale, cy - 3 * scale),
+        width: 5 * scale,
+        height: 7 * scale,
+      ),
+      skinDark,
+    );
+    drawOval(
+      Rect.fromCenter(
+        center: Offset(cx + 14.5 * scale, cy - 3 * scale),
+        width: 5 * scale,
+        height: 7 * scale,
+      ),
+      skinDark,
+    );
+
+    // ── Head ──────────────────────────────────────────────────────────────────
+    drawCircle(Offset(cx, cy - 2 * scale), 15 * scale, skinColor);
+
+    // ── Hair ──────────────────────────────────────────────────────────────────
+    if (_isFemale) {
+      // Rambut panjang perempuan
+      final hairPaint = Paint()..color = hairColor;
+
+      // Bagian atas kepala
+      final hairPath =
+          Path()..addOval(
+            Rect.fromCenter(
+              center: Offset(cx, cy - 7 * scale),
+              width: 30 * scale,
+              height: 17 * scale,
+            ),
+          );
+      canvas.drawPath(hairPath, hairPaint);
+
+      // Sisi kanan
+      drawOval(
+        Rect.fromCenter(
+          center: Offset(cx + 14 * scale, cy + 4 * scale),
+          width: 7 * scale,
+          height: 18 * scale,
+        ),
+        hairColor,
+      );
+      // Sisi kiri
+      drawOval(
+        Rect.fromCenter(
+          center: Offset(cx - 14 * scale, cy + 4 * scale),
+          width: 7 * scale,
+          height: 18 * scale,
+        ),
+        hairColor,
+      );
+
+      // Pita rambut (bow)
+      final bowPaint = Paint()..color = const Color(0xFFFF4D79);
+      // Kiri bow
+      final leftBow =
+          Path()
+            ..moveTo(cx - 3 * scale, cy - 16 * scale)
+            ..quadraticBezierTo(
+              cx - 10 * scale,
+              cy - 22 * scale,
+              cx - 7 * scale,
+              cy - 14 * scale,
+            )
+            ..quadraticBezierTo(
+              cx - 10 * scale,
+              cy - 20 * scale,
+              cx - 3 * scale,
+              cy - 16 * scale,
+            );
+      canvas.drawPath(leftBow, bowPaint);
+      // Kanan bow
+      final rightBow =
+          Path()
+            ..moveTo(cx + 3 * scale, cy - 16 * scale)
+            ..quadraticBezierTo(
+              cx + 10 * scale,
+              cy - 22 * scale,
+              cx + 7 * scale,
+              cy - 14 * scale,
+            )
+            ..quadraticBezierTo(
+              cx + 10 * scale,
+              cy - 20 * scale,
+              cx + 3 * scale,
+              cy - 16 * scale,
+            );
+      canvas.drawPath(rightBow, bowPaint);
+      // Knot tengah
+      drawCircle(
+        Offset(cx, cy - 16 * scale),
+        2.5 * scale,
+        const Color(0xFFFF4D79),
+      );
+    } else {
+      // Rambut pendek laki-laki
+      final hairPath =
+          Path()..addOval(
+            Rect.fromCenter(
+              center: Offset(cx, cy - 8 * scale),
+              width: 28 * scale,
+              height: 15 * scale,
+            ),
+          );
+      canvas.drawPath(hairPath, Paint()..color = hairColor);
+
+      // Sideburns
+      drawOval(
+        Rect.fromCenter(
+          center: Offset(cx - 13 * scale, cy - 3 * scale),
+          width: 5 * scale,
+          height: 8 * scale,
+        ),
+        hairColor,
+      );
+      drawOval(
+        Rect.fromCenter(
+          center: Offset(cx + 13 * scale, cy - 3 * scale),
+          width: 5 * scale,
+          height: 8 * scale,
+        ),
+        hairColor,
+      );
+    }
+
+    // ── Eyebrows ──────────────────────────────────────────────────────────────
+    final browPaint =
+        Paint()
+          ..color = hairColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4 * scale
+          ..strokeCap = StrokeCap.round;
+    // Left brow
+    canvas.drawArc(
+      Rect.fromCenter(
+        center: Offset(cx - 5.5 * scale, cy - 7 * scale),
+        width: 8 * scale,
+        height: 4 * scale,
+      ),
+      3.4,
+      2.6,
+      false,
+      browPaint,
+    );
+    // Right brow
+    canvas.drawArc(
+      Rect.fromCenter(
+        center: Offset(cx + 5.5 * scale, cy - 7 * scale),
+        width: 8 * scale,
+        height: 4 * scale,
+      ),
+      3.4,
+      2.6,
+      false,
+      browPaint,
+    );
+
+    // ── Eyes ──────────────────────────────────────────────────────────────────
+    // Whites
+    drawOval(
+      Rect.fromCenter(
+        center: Offset(cx - 5.5 * scale, cy - 3.5 * scale),
+        width: 6.5 * scale,
+        height: 7 * scale,
+      ),
+      white,
+    );
+    drawOval(
+      Rect.fromCenter(
+        center: Offset(cx + 5.5 * scale, cy - 3.5 * scale),
+        width: 6.5 * scale,
+        height: 7 * scale,
+      ),
+      white,
+    );
+    // Pupils
+    drawCircle(Offset(cx - 5.5 * scale, cy - 3 * scale), 2.4 * scale, eyeColor);
+    drawCircle(Offset(cx + 5.5 * scale, cy - 3 * scale), 2.4 * scale, eyeColor);
+    // Shine
+    drawCircle(Offset(cx - 4.6 * scale, cy - 4.2 * scale), 0.9 * scale, white);
+    drawCircle(Offset(cx + 6.4 * scale, cy - 4.2 * scale), 0.9 * scale, white);
+
+    // ── Cheeks ────────────────────────────────────────────────────────────────
+    drawOval(
+      Rect.fromCenter(
+        center: Offset(cx - 11 * scale, cy + 1 * scale),
+        width: 8 * scale,
+        height: 5 * scale,
+      ),
+      cheekColor,
+    );
+    drawOval(
+      Rect.fromCenter(
+        center: Offset(cx + 11 * scale, cy + 1 * scale),
+        width: 8 * scale,
+        height: 5 * scale,
+      ),
+      cheekColor,
+    );
+
+    // ── Nose ──────────────────────────────────────────────────────────────────
+    canvas.drawPath(
+      Path()
+        ..moveTo(cx - 2 * scale, cy + 2 * scale)
+        ..quadraticBezierTo(
+          cx,
+          cy + 4.5 * scale,
+          cx + 2 * scale,
+          cy + 2 * scale,
+        ),
+      Paint()
+        ..color = skinDark
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2 * scale
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // ── Smile ─────────────────────────────────────────────────────────────────
+    canvas.drawArc(
+      Rect.fromCenter(
+        center: Offset(cx, cy + 3.5 * scale),
+        width: 10 * scale,
+        height: 6 * scale,
+      ),
+      0.3,
+      2.5,
+      false,
+      Paint()
+        ..color = lipColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5 * scale
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Dimples
+    drawCircle(
+      Offset(cx - 7 * scale, cy + 5.5 * scale),
+      1 * scale,
+      cheekColor.withValues(alpha: 0.8),
+    );
+    drawCircle(
+      Offset(cx + 7 * scale, cy + 5.5 * scale),
+      1 * scale,
+      cheekColor.withValues(alpha: 0.8),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChildAvatarPainter old) => old.gender != gender;
 }

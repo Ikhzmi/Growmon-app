@@ -290,7 +290,8 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       throw AuthException.fromFirebaseCode(e.code);
     } catch (e) {
-      throw AuthException('Google Sign In gagal: ${e.toString()}');
+      final msg = e.toString().replaceAll('Exception: ', '');
+      throw AuthException(msg);
     }
   }
 }

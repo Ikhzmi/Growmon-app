@@ -33,8 +33,8 @@ service cloud.firestore {
                        !('uid' in request.resource.data.diff(resource.data).affectedKeys()) &&
                        !('role' in request.resource.data.diff(resource.data).affectedKeys());
 
-      // Delete: tidak diizinkan dari client
-      allow delete: if false;
+      // Delete: hanya owner yang bisa hapus
+      allow delete: if isOwner(uid);
 
       // ─── /users/{uid}/children/{childId} — Data Anak ──────────────────────
       match /children/{childId} {

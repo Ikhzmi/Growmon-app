@@ -8,8 +8,23 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/models/child_model.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/onboarding_provider.dart';
+
+// ── Local colour constants ───────────────────────────────────────────────────
+class _C {
+  static const bg          = Color(0xFFFFF8FA);
+  static const surface     = Color(0xFFFFFFFF);
+  static const border      = Color(0xFFF0E2E7);
+  static const fieldBg     = Color(0xFFFAF4F6);
+  static const primaryMid  = Color(0xFFFFD6DE);
+  static const primaryLight = Color(0xFFFFF0F3);
+  static const greenBg     = Color(0xFFE6FAF3);
+  static const green       = Color(0xFF1B9E6E);
+  static const textSec     = Color(0xFF705868);
+  static const textHint    = Color(0xFFB09AA4);
+}
 
 class EditChildScreen extends ConsumerStatefulWidget {
   final String childId;
@@ -32,14 +47,19 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   bool _isLoading = false;
   bool _isInitialized = false;
 
-  // Dropdown untuk tempat lahir
   String? _selectedProvince;
   String? _selectedCity;
 
-  List<String> get _kotaOptions {
-    if (_selectedProvince == null) return [];
-    return IndonesiaLocations.kotaByProvinsi[_selectedProvince] ?? [];
-  }
+  // ── Imunisasi ──
+  final Set<String> _immunizations = {};
+  static const _imunisasiItems = [
+    'BCG', 'Hepatitis B', 'DPT', 'Polio', 'Campak',
+  ];
+
+  List<String> get _kotaOptions =>
+      _selectedProvince == null
+          ? []
+          : IndonesiaLocations.kotaByProvinsi[_selectedProvince] ?? [];
 
   @override
   void initState() {
@@ -64,10 +84,13 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     _selectedGender = child.gender;
     _selectedDeliveryType = child.deliveryType;
 
-    // Cari provinsi dan kota dari birthPlace
+    // Pre-fill imunisasi dari data yang sudah ada
+    _immunizations
+      ..clear()
+      ..addAll(child.immunizations);
+
     if (child.birthPlace != null) {
       _selectedCity = child.birthPlace;
-      // Cari provinsi yang memiliki kota ini
       for (final entry in IndonesiaLocations.kotaByProvinsi.entries) {
         if (entry.value.contains(child.birthPlace)) {
           _selectedProvince = entry.key;
@@ -111,12 +134,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   Future<void> _saveChild() async {
     if (!_formKey.currentState!.validate()) return;
     if (_birthDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tanggal lahir wajib diisi'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      _showSnack('Tanggal lahir wajib diisi', isError: true);
       return;
     }
 
@@ -134,31 +152,31 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         gender: _selectedGender,
         birthPlace: _selectedCity,
         deliveryType: _selectedDeliveryType,
+        immunizations: _immunizations.toList(),
       );
 
       await ref.read(childNotifierProvider.notifier).updateChild(updatedChild);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Data anak berhasil diperbarui'),
-            backgroundColor: AppColors.success,
-          ),
-        );
+        _showSnack('Data anak berhasil diperbarui');
         context.go(Routes.dashboard);
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal memperbarui data anak: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
+      if (mounted) _showSnack('Gagal memperbarui data anak: $e', isError: true);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _showSnack(String msg, {bool isError = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: isError ? AppColors.error : _C.green,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    );
   }
 
   Future<void> _deleteChild() async {
@@ -166,6 +184,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       context: context,
       builder:
           (context) => AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             title: const Text('Hapus Data Anak?'),
             content: const Text(
               'Semua data terkait anak ini akan dihapus. Tindakan ini tidak dapat dibatalkan.',
@@ -174,12 +193,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
-                ),
                 child: const Text('Batal'),
               ),
               ElevatedButton(
@@ -187,9 +200,8 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.error,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: const Text('Hapus'),
@@ -211,23 +223,11 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           .deleteChild(uid, widget.childId);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Data anak berhasil dihapus'),
-            backgroundColor: AppColors.success,
-          ),
-        );
+        _showSnack('Data anak berhasil dihapus');
         context.go(Routes.dashboard);
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal menghapus data anak: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
+      if (mounted) _showSnack('Gagal menghapus data anak: $e', isError: true);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -241,46 +241,28 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        shadowColor: const Color(0x1AF06292),
-        surfaceTintColor: Colors.white,
-        leading: IconButton(
-          onPressed: () => context.go(Routes.dashboard),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
-        ),
-        title: Text(
-          'Edit Data Anak',
-          style: AppTypography.headlineMedium.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: _isLoading ? null : _deleteChild,
-            icon: const Icon(
-              Icons.delete_outline_rounded,
-              color: AppColors.error,
-            ),
-            tooltip: 'Hapus Anak',
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: const Color(0xFFFCE4EC)),
-        ),
-      ),
+      backgroundColor: _C.bg,
+      appBar: _buildAppBar(),
       body: FutureBuilder<ChildModel?>(
         future: ref
             .read(childNotifierProvider.notifier)
             .getChild(uid, widget.childId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Padding(
+              padding: EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  SkeletonCard(height: 60),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 60),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 60),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 120),
+                ],
+              ),
+            );
           }
 
           if (snapshot.hasError) {
@@ -295,208 +277,22 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           _initializeWithData(child);
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TextFormField(
-                    controller: _nameCtrl,
-                    decoration: InputDecoration(
-                      labelText: 'Nama Anak',
-                      prefixIcon: const Icon(
-                        Icons.child_care_rounded,
-                        color: AppColors.primary,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(
-                          color: AppColors.primary,
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                    validator:
-                        (v) => v?.isEmpty ?? true ? 'Nama wajib diisi' : null,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  TextFormField(
-                    controller: _birthDateCtrl,
-                    readOnly: true,
-                    onTap: _selectBirthDate,
-                    decoration: InputDecoration(
-                      labelText: 'Tanggal Lahir',
-                      prefixIcon: const Icon(
-                        Icons.calendar_today_rounded,
-                        color: AppColors.primary,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(
-                          color: AppColors.primary,
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                    validator:
-                        (v) =>
-                            v?.isEmpty ?? true
-                                ? 'Tanggal lahir wajib diisi'
-                                : null,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  DropdownButtonFormField<String>(
-                    value: _selectedProvince,
-                    decoration: InputDecoration(
-                      labelText: 'Provinsi',
-                      prefixIcon: const Icon(Icons.map_outlined, color: AppColors.primary),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(color: AppColors.primary, width: 2),
-                      ),
-                    ),
-                    items: IndonesiaLocations.provinsiOptions
-                        .map((p) => DropdownMenuItem(value: p, child: Text(p)))
-                        .toList(),
-                    onChanged: (v) {
-                      setState(() {
-                        _selectedProvince = v;
-                        _selectedCity = null;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  DropdownButtonFormField<String>(
-                    value: _selectedCity,
-                    decoration: InputDecoration(
-                      labelText: 'Kota/Kabupaten',
-                      prefixIcon: const Icon(Icons.location_city_outlined, color: AppColors.primary),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(color: AppColors.primary, width: 2),
-                      ),
-                    ),
-                    items: _kotaOptions
-                        .map((k) => DropdownMenuItem(value: k, child: Text(k)))
-                        .toList(),
-                    onChanged: _selectedProvince == null ? null : (v) => setState(() => _selectedCity = v),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    'Jenis Kelamin',
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: RadioListTile<String>(
-                          value: 'L',
-                          groupValue: _selectedGender,
-                          onChanged:
-                              (v) => setState(() => _selectedGender = v!),
-                          title: const Text('Laki-laki'),
-                          activeColor: AppColors.primary,
-                        ),
-                      ),
-                      Expanded(
-                        child: RadioListTile<String>(
-                          value: 'P',
-                          groupValue: _selectedGender,
-                          onChanged:
-                              (v) => setState(() => _selectedGender = v!),
-                          title: const Text('Perempuan'),
-                          activeColor: AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    'Jenis Persalinan',
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  RadioListTile<String>(
-                    value: 'normal',
-                    groupValue: _selectedDeliveryType,
-                    onChanged:
-                        (v) => setState(() => _selectedDeliveryType = v!),
-                    title: const Text('Normal'),
-                    activeColor: AppColors.primary,
-                  ),
-                  RadioListTile<String>(
-                    value: 'caesar',
-                    groupValue: _selectedDeliveryType,
-                    onChanged:
-                        (v) => setState(() => _selectedDeliveryType = v!),
-                    title: const Text('Caesar'),
-                    activeColor: AppColors.primary,
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _saveChild,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryDark,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.full),
-                        ),
-                      ),
-                      child:
-                          _isLoading
-                              ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                              : Text(
-                                'Simpan Perubahan',
-                                style: AppTypography.headlineSmall.copyWith(
-                                  color: Colors.white,
-                                ),
-                              ),
-                    ),
-                  ),
+                  // ── Form Card ───────────────────────────────────────────────
+                  _buildFormCard(),
+                  const SizedBox(height: 14),
+
+                  // ── Imunisasi Card ──────────────────────────────────────────
+                  _buildImunisasiCard(),
+                  const SizedBox(height: 20),
+
+                  // ── Save Button ─────────────────────────────────────────────
+                  _buildSaveButton(),
                 ],
               ),
             ),
@@ -505,4 +301,527 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       ),
     );
   }
+
+  // ── AppBar ───────────────────────────────────────────────────────────────────
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      backgroundColor: Colors.white,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.white,
+      leading: Padding(
+        padding: const EdgeInsets.all(8),
+        child: GestureDetector(
+          onTap: () => context.go(Routes.dashboard),
+          child: Container(
+            decoration: BoxDecoration(
+              color: _C.primaryLight,
+              borderRadius: BorderRadius.circular(50),
+            ),
+            child: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.primary,
+              size: 20,
+            ),
+          ),
+        ),
+      ),
+      title: Row(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFFF8FA8), AppColors.primary],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(Icons.edit_rounded, color: Colors.white, size: 15),
+          ),
+          const SizedBox(width: 9),
+          Text(
+            'Edit Data Anak',
+            style: AppTypography.headlineMedium.copyWith(
+              color: AppColors.primary,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        IconButton(
+          onPressed: _isLoading ? null : _deleteChild,
+          icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
+          tooltip: 'Hapus Anak',
+        ),
+      ],
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Container(height: 1, color: _C.border),
+      ),
+    );
+  }
+
+  // ── Form Card ────────────────────────────────────────────────────────────────
+  Widget _buildFormCard() {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: _C.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _C.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0DAD2B57),
+            blurRadius: 12,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Nama
+          _fieldLabel('NAMA ANAK'),
+          const SizedBox(height: 7),
+          _buildTextField(controller: _nameCtrl, hint: 'Nama lengkap anak'),
+          const SizedBox(height: 16),
+
+          // Tanggal Lahir
+          _fieldLabel('TANGGAL LAHIR'),
+          const SizedBox(height: 7),
+          _buildDateField(),
+          const SizedBox(height: 16),
+
+          // Provinsi
+          _fieldLabel('PROVINSI'),
+          const SizedBox(height: 7),
+          _buildDropdown<String>(
+            value: _selectedProvince,
+            hint: 'Pilih Provinsi',
+            icon: Icons.map_outlined,
+            items: IndonesiaLocations.provinsiOptions,
+            onChanged: (v) => setState(() {
+              _selectedProvince = v;
+              _selectedCity = null;
+            }),
+          ),
+          const SizedBox(height: 16),
+
+          // Kota
+          _fieldLabel('KOTA / KABUPATEN'),
+          const SizedBox(height: 7),
+          _buildDropdown<String>(
+            value: _selectedCity,
+            hint: 'Pilih Kota/Kabupaten',
+            icon: Icons.location_city_outlined,
+            items: _kotaOptions,
+            onChanged: _selectedProvince == null
+                ? null
+                : (v) => setState(() => _selectedCity = v),
+            disabled: _selectedProvince == null,
+          ),
+          const SizedBox(height: 16),
+
+          // Jenis Kelamin
+          _fieldLabel('JENIS KELAMIN'),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: _genderPill('L', Icons.male_rounded, 'Laki-laki')),
+              const SizedBox(width: 10),
+              Expanded(child: _genderPill('P', Icons.female_rounded, 'Perempuan')),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Jenis Persalinan
+          _fieldLabel('JENIS PERSALINAN'),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              _persalinanChip('normal', 'Normal'),
+              _persalinanChip('caesar', 'Caesar'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Imunisasi Card ───────────────────────────────────────────────────────────
+  Widget _buildImunisasiCard() {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: _C.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _C.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0DAD2B57),
+            blurRadius: 12,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'Status Imunisasi Dasar',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(
+                  color: _C.primaryMid,
+                  borderRadius: BorderRadius.circular(100),
+                ),
+                child: Text(
+                  '${_immunizations.length}/${_imunisasiItems.length}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Centang vaksinasi yang sudah dilakukan:',
+            style: TextStyle(
+              fontSize: 12,
+              color: _C.textHint,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 14),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 1.05,
+            ),
+            itemCount: _imunisasiItems.length,
+            itemBuilder: (_, i) {
+              final item = _imunisasiItems[i];
+              final checked = _immunizations.contains(item);
+              return GestureDetector(
+                onTap: () => setState(() {
+                  checked ? _immunizations.remove(item) : _immunizations.add(item);
+                }),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  decoration: BoxDecoration(
+                    color: checked ? _C.greenBg : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: checked ? _C.green : _C.border,
+                      width: checked ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: checked ? _C.green : Colors.transparent,
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(
+                            color: checked ? _C.green : _C.border,
+                            width: 2,
+                          ),
+                        ),
+                        child: checked
+                            ? const Icon(Icons.check_rounded, color: Colors.white, size: 15)
+                            : null,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        item,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: checked ? _C.green : _C.textSec,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Save Button ──────────────────────────────────────────────────────────────
+  Widget _buildSaveButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: ElevatedButton(
+        onPressed: _isLoading ? null : _saveChild,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(100),
+          ),
+        ),
+        child: _isLoading
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white,
+                ),
+              )
+            : const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.check_circle_outline_rounded, size: 20),
+                  SizedBox(width: 8),
+                  Text(
+                    'Simpan Perubahan',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────────────────────
+  Widget _fieldLabel(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w800,
+        color: _C.textSec,
+        letterSpacing: 0.7,
+      ),
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String hint,
+    bool readOnly = false,
+    VoidCallback? onTap,
+  }) {
+    return TextFormField(
+      controller: controller,
+      readOnly: readOnly,
+      onTap: onTap,
+      style: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimary,
+      ),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(fontSize: 14, color: _C.textHint),
+        filled: true,
+        fillColor: _C.fieldBg,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Colors.transparent),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      ),
+      validator: (v) => (v?.isEmpty ?? true) ? 'Wajib diisi' : null,
+    );
+  }
+
+  Widget _buildDateField() {
+    return GestureDetector(
+      onTap: _selectBirthDate,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        decoration: BoxDecoration(
+          color: _C.fieldBg,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                _birthDate != null
+                    ? DateFormat('dd/MM/yyyy').format(_birthDate!)
+                    : 'Pilih tanggal lahir',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: _birthDate != null ? AppColors.textPrimary : _C.textHint,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.calendar_month_rounded,
+              color: _birthDate != null ? AppColors.primary : _C.textHint,
+              size: 20,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDropdown<T>({
+    required T? value,
+    required String hint,
+    required IconData icon,
+    required List<T> items,
+    required void Function(T?)? onChanged,
+    bool disabled = false,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: _C.fieldBg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: DropdownButtonFormField<T>(
+        initialValue: value,
+        isExpanded: true,
+        icon: Icon(
+          Icons.keyboard_arrow_down_rounded,
+          color: disabled ? _C.textHint : AppColors.primary,
+        ),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(fontSize: 14, color: _C.textHint),
+          prefixIcon: Icon(icon, color: disabled ? _C.textHint : AppColors.primary, size: 20),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+          filled: false,
+        ),
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+        items: items
+            .map((item) => DropdownMenuItem<T>(
+                  value: item,
+                  child: Text(item.toString()),
+                ))
+            .toList(),
+        onChanged: onChanged,
+        dropdownColor: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+    );
+  }
+
+  Widget _genderPill(String value, IconData icon, String label) {
+    final selected = _selectedGender == value;
+    return GestureDetector(
+      onTap: () => setState(() => _selectedGender = value),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? _C.primaryMid : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? AppColors.primary : _C.border,
+            width: selected ? 1.8 : 1,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: selected ? AppColors.primary : _C.textSec, size: 22),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: selected ? AppColors.primary : _C.textSec,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _persalinanChip(String value, String label) {
+    final selected = _selectedDeliveryType == value;
+    return GestureDetector(
+      onTap: () => setState(() => _selectedDeliveryType = value),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        decoration: BoxDecoration(
+          color: selected ? _C.primaryMid : Colors.white,
+          borderRadius: BorderRadius.circular(100),
+          border: Border.all(
+            color: selected ? AppColors.primary : _C.border,
+            width: selected ? 1.8 : 1,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: selected ? AppColors.primary : _C.textSec,
+          ),
+        ),
+      ),
+    );
+  }
 }
+

@@ -19,6 +19,7 @@ import '../../features/result/presentation/screens/result_screen.dart';
 // import '../../features/admin/presentation/screens/admin_dashboard_screen_simple.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/complete_profile_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/developer/presentation/screens/dev_mode_screen.dart';
 import '../../features/dashboard/presentation/screens/balanced_nutrition_menu_screen.dart';
@@ -133,6 +134,11 @@ final appRouter = GoRouter(
       path: Routes.editProfile,
       pageBuilder:
           (ctx, state) => _slideTransition(state, const EditProfileScreen()),
+    ),
+    GoRoute(
+      path: Routes.completeProfile,
+      pageBuilder:
+          (ctx, state) => _slideTransition(state, const CompleteProfileScreen()),
     ),
     GoRoute(
       path: '/edit-child/:childId',

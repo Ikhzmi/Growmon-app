@@ -18,7 +18,7 @@ class SocialAuthService {
       // Trigger Google Sign In flow with account picker
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
       if (googleUser == null) {
-        // User cancelled the sign-in
+        // User cancelled the sign-in — return null (bukan throw)
         return null;
       }
 
@@ -34,8 +34,22 @@ class SocialAuthService {
 
       // Sign in to Firebase
       return await FirebaseAuth.instance.signInWithCredential(credential);
+    } on FirebaseAuthException {
+      // Lempar langsung agar AuthRepositoryImpl bisa tangkap sebagai FirebaseAuthException
+      rethrow;
     } catch (e) {
-      throw Exception('Google Sign In failed: $e');
+      // Tangkap PlatformException (sign_in_canceled, network_error, dll)
+      final msg = e.toString();
+      if (msg.contains('sign_in_canceled') || msg.contains('canceled')) {
+        return null; // treat cancel sebagai null
+      }
+      if (msg.contains('network_error')) {
+        throw Exception('Koneksi internet tidak stabil.');
+      }
+      if (msg.contains('sign_in_failed') || msg.contains('ApiException: 10')) {
+        throw Exception('Konfigurasi Google belum lengkap (SHA-1/Client ID).');
+      }
+      throw Exception('Gagal menghubungi layanan Google.');
     }
   }
 

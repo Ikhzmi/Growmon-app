@@ -1,4 +1,4 @@
-// dashboard_screen.dart Ã¢â‚¬â€ Complete with all new sections
+// dashboard_screen.dart — Complete with all new sections
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -12,16 +12,13 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 import '../../../../shared/models/child_model.dart';
-import '../../../../shared/models/kpsp_result_model.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Design Tokens Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ─── Design Tokens ──────────────────────────────────────────────────────────
 class _Palette {
   static const rose900 = Color(0xFF880E4F);
-  static const rose800 = Color(0xFFAD1457);
+
   static const rose600 = Color(0xFFE91E8C);
-  // rose500 removed (unused)
-  static const rose200 = Color(0xFFF48FB1);
   static const rose100 = Color(0xFFFCE4EC);
   static const rose50 = Color(0xFFFFF0F5);
 
@@ -36,21 +33,18 @@ class _Palette {
 
   static const emerald = Color(0xFF00897B);
   static const emeraldBg = Color(0xFFE0F2F1);
-  static const amber = Color(0xFFFF8F00);
-  static const amberBg = Color(0xFFFFF8E1);
+
 }
 
 class _R {
-  // xs removed (unused)
   static const sm = 12.0;
   static const md = 16.0;
   static const lg = 20.0;
   static const xl = 24.0;
-  // xxl removed (unused)
   static const pill = 100.0;
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Screen Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ─── Screen ─────────────────────────────────────────────────────────────────
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
   @override
@@ -88,18 +82,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       data: (user) {
         if (user == null) {
           WidgetsBinding.instance.addPostFrameCallback((_) async {
-            final router = GoRouter.of(context);
             await ref.read(authNotifierProvider.notifier).logout();
-            if (mounted) router.go(Routes.welcome);
+            if (mounted) context.go(Routes.welcome);
           });
         }
       },
       loading: () {},
-      error: (e, st) {
+      error: (e, s) {
         WidgetsBinding.instance.addPostFrameCallback((_) async {
-          final router = GoRouter.of(context);
           await ref.read(authNotifierProvider.notifier).logout();
-          if (mounted) router.go(Routes.welcome);
+          if (mounted) context.go(Routes.welcome);
         });
       },
     );
@@ -122,11 +114,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ Dashboard Body Builder Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── Dashboard Body Builder ─────────────────────────────────────────────────
   Widget _buildDashboardBody(List<ChildModel> children, String? selectedChildId) {
     final currentUserAsync = ref.watch(currentUserProvider);
     final hasChild = children.isNotEmpty;
-    final activeId = selectedChildId ?? (hasChild ? children.first.id : null);
 
     if (hasChild && selectedChildId == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -141,30 +132,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          // Ã¢â€â‚¬Ã¢â€â‚¬ Hero Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+          // ── Hero ─────────────────────────────────────────
           SliverToBoxAdapter(
             child: currentUserAsync.when(
               data: (user) => _HeroSection(
                 name: user?.fullName ?? 'Bunda',
-                children: children,
-                activeChildId: activeId,
-                onChildTap: (id) =>
-                    ref.read(selectedChildProvider.notifier).state = id,
-                onAddChild: () => context.push(Routes.childForm),
               ),
               loading: () => const _HeroSkeleton(),
-              error: (e, st) => _HeroSection(
+              error: (e, s) => _HeroSection(
                 name: 'Bunda',
-                children: children,
-                activeChildId: activeId,
-                onChildTap: (id) =>
-                    ref.read(selectedChildProvider.notifier).state = id,
-                onAddChild: () => context.push(Routes.childForm),
               ),
             ),
           ),
 
-          // Ã¢â€â‚¬Ã¢â€â‚¬ Profile Incomplete Banner (between Hero and Child List) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+          // ── Profile Incomplete Banner (between Hero and Child List) ─────
           SliverToBoxAdapter(
             child: currentUserAsync.when(
               data: (user) {
@@ -172,43 +153,84 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: _R.md),
                     child: _ProfileIncompleteBanner(
-                      onComplete: () => context.push(Routes.editProfile),
+                      onComplete: () => context.push(Routes.completeProfile),
                     ),
                   );
                 }
                 return const SizedBox.shrink();
               },
               loading: () => const SizedBox.shrink(),
-              error: (e, st) => const SizedBox.shrink(),
+              error: (e, s) => const SizedBox.shrink(),
             ),
           ),
 
-          // Ã¢â€â‚¬Ã¢â€â‚¬ Body Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+          // ── Body ─────────────────────────────────────────
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(_R.md, 0, _R.md, 120),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                // Ã¢â€â‚¬Ã¢â€â‚¬ Child section Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-                if (activeId != null) ...[
-                  _ChildContentSection(
-                    childId: activeId,
-                    onEdit: (id) => context.push(Routes.editChildWithId(id)),
-                    onDelete: _confirmDeleteChild,
-                  ),
-                ],
 
-                const SizedBox(height: _R.lg),
-
-                // Ã¢â€â‚¬Ã¢â€â‚¬ Child List (Vertical) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+                // ── Child List (Vertical) ─────────────────────────────────────
                 _ChildrenListSection(
                   children: children,
-                  onChildTap: (childId) => context.push('/child/$childId'),
-                  onAddChild: () => context.push(Routes.childForm),
+                  onChildTap: (childId) {
+                    ref.read(selectedChildProvider.notifier).state = childId;
+                    context.push('/child/$childId');
+                  },
+                  onEdit: (id) => context.push(Routes.editChildWithId(id)),
+                  onDelete: _confirmDeleteChild,
+                  onAddChild: () {
+                    // Check if profile is complete before adding child
+                    final currentUser = ref.read(currentUserProvider).value;
+                    final isProfileEmpty = currentUser == null ||
+                        currentUser.fullName.isEmpty ||
+                        (currentUser.phone.isEmpty);
+
+                    if (isProfileEmpty) {
+                      _showProfileRequiredDialog();
+                    } else {
+                      context.push(Routes.childForm);
+                    }
+                  },
                 ),
 
                 const SizedBox(height: _R.lg),
 
-                // Ã¢â€â‚¬Ã¢â€â‚¬ Tips Hari Ini Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+                // ── Age-based MPASI & Gizi guide ────────────────────────
+                if (children.isNotEmpty)
+                  ...children.map((child) => Padding(
+                    padding: const EdgeInsets.only(bottom: _R.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12, left: 4),
+                          child: Row(
+                            children: [
+                              Icon(Icons.child_care_rounded, color: _Palette.rose600, size: 20),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'PANDUAN UNTUK ${child.name.toUpperCase()}',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: _Palette.ink900,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        _AgeBasedGuideSection(childId: child.id),
+                      ],
+                    ),
+                  )),
+
+                const SizedBox(height: _R.lg),
+
+                // ── Tips Hari Ini ──────────────────────────
                 const _TipsHariIniCard(),
               ]),
             ),
@@ -218,7 +240,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  // Ã¢â€â‚¬Ã¢â€â‚¬ AppBar Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+  // ── AppBar ─────────────────────────────────────────────────────────────────
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       backgroundColor: _Palette.rose900,
@@ -270,7 +292,111 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
+  Future<void> _showProfileRequiredDialog() async {
+    final currentUser = ref.read(currentUserProvider).value;
+    final isProfileEmpty = currentUser == null ||
+        currentUser.fullName.isEmpty ||
+        (currentUser.phone.isEmpty);
 
+    if (!isProfileEmpty) return; // Only show if profile is empty
+
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.5),
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: _Palette.rose600.withValues(alpha: 0.15),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: _Palette.rose100,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.person_outline_rounded,
+                  color: _Palette.rose600,
+                  size: 36,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Lengkapi Profil',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: _Palette.ink900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Sebelum menambah data anak, silakan\nlengkapi profil orang tua terlebih dahulu.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: _Palette.ink600,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    context.go(Routes.completeProfile);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _Palette.rose600,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Lengkapi Profil Sekarang',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(
+                  'Nanti Saja',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: _Palette.ink300,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _confirmDeleteChild(ChildModel child) async {
     final confirmed = await showDialog<bool>(
@@ -404,20 +530,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Hero Section Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ─── Hero Section ────────────────────────────────────────────────────────────
 class _HeroSection extends StatelessWidget {
   final String name;
-  final List<ChildModel> children;
-  final String? activeChildId;
-  final ValueChanged<String> onChildTap;
-  final VoidCallback onAddChild;
 
   const _HeroSection({
     required this.name,
-    required this.children,
-    required this.activeChildId,
-    required this.onChildTap,
-    required this.onAddChild,
   });
 
   @override
@@ -518,108 +636,6 @@ class _HeroSection extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    height: 40,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        ...children.map((child) {
-                          final sel = child.id == activeChildId;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: GestureDetector(
-                              onTap: () => onChildTap(child.id),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                curve: Curves.easeOutCubic,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                ),
-                                decoration: BoxDecoration(
-                                  color:
-                                      sel
-                                          ? Colors.white
-                                          : Colors.white.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(_R.pill),
-                                  border: Border.all(
-                                    color:
-                                        sel
-                                            ? Colors.white
-                                            : Colors.white.withValues(alpha: 0.25),
-                                    width: sel ? 2 : 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 22,
-                                      height: 22,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color:
-                                            sel
-                                                ? _Palette.rose100
-                                                : Colors.white.withValues(alpha: 0.2),
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          child.name.isNotEmpty
-                                              ? child.name[0].toUpperCase()
-                                              : '?',
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w800,
-                                            color:
-                                                sel
-                                                    ? _Palette.rose800
-                                                    : Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 7),
-                                    Text(
-                                      child.name,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color:
-                                            sel
-                                                ? _Palette.rose800
-                                                : Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
-                        GestureDetector(
-                          onTap: onAddChild,
-                          child: Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: 0.12),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.35),
-                                width: 1.5,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.add_rounded,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -643,454 +659,22 @@ class _Blob extends StatelessWidget {
   );
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Child Content Section Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-class _ChildContentSection extends ConsumerWidget {
-  final String childId;
-  final ValueChanged<String> onEdit;
-  final ValueChanged<ChildModel> onDelete;
 
-  const _ChildContentSection({
-    required this.childId,
-    required this.onEdit,
-    required this.onDelete,
-  });
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final summaryAsync = ref.watch(dashboardSummaryProvider(childId));
-    final kpspAsync = ref.watch(kpspResultProvider(childId));
 
-    return summaryAsync.when(
-      loading: () => const _BodySkeleton(),
-      error: (e, _) => Text('Error: $e'),
-      data: (summary) {
-        if (summary == null) return const SizedBox();
-        final child = summary['child'] as ChildModel;
-        final hasRecord = summary['hasRecord'] as bool;
-        final status = summary['weightStatus'] as String?;
-        final latest = hasRecord ? summary['latest'] : null;
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 20),
-            _ActiveChildCard(
-              child: child,
-              statusLabel: status ?? 'MENUNGGU PENGUKURAN',
-              onEdit: () => onEdit(child.id),
-              onDelete: () => onDelete(child),
-            ),
-            if (hasRecord) ...[
-              const SizedBox(height: 16),
-              _MetricRow(latest: latest, kpspAsync: kpspAsync),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Active Child Card Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
-class _ActiveChildCard extends StatelessWidget {
-  final ChildModel child;
-  final String statusLabel;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  const _ActiveChildCard({
-    required this.child,
-    required this.statusLabel,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isWaiting = statusLabel == 'MENUNGGU PENGUKURAN';
-    return Container(
-      decoration: BoxDecoration(
-        color: _Palette.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _Palette.rose100),
-        boxShadow: [
-          BoxShadow(
-            color: _Palette.rose600.withValues(alpha: 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: SizedBox(
-                  width: 72,
-                  height: 72,
-                  child:
-                      child.photoUrl != null && child.photoUrl!.isNotEmpty
-                          ? Image.network(
-                            child.photoUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder:
-                                (ctx, obj, err) => _avatarFallback(child),
-                            loadingBuilder: (_, widget, progress) {
-                              if (progress == null) return widget;
-                              return Center(
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  value:
-                                      progress.expectedTotalBytes != null
-                                          ? progress.cumulativeBytesLoaded /
-                                              progress.expectedTotalBytes!
-                                          : null,
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                        _Palette.rose600,
-                                      ),
-                                ),
-                              );
-                            },
-                          )
-                          : _avatarFallback(child),
-                ),
-              ),
-              Positioned(
-                right: 2,
-                bottom: 2,
-                child: Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF69F0AE),
-                    border: Border.all(color: _Palette.surface, width: 2),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  child.name,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: _Palette.ink900,
-                    letterSpacing: -0.3,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 3),
-                Row(
-                  children: [
-                    Icon(Icons.cake_rounded, size: 12, color: _Palette.ink300),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${child.ageMonths} bulan',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: _Palette.ink300,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 7),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isWaiting ? _Palette.amberBg : _Palette.emeraldBg,
-                    borderRadius: BorderRadius.circular(_R.pill),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 5,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isWaiting ? _Palette.amber : _Palette.emerald,
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: Text(
-                          statusLabel,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.3,
-                            color:
-                                isWaiting
-                                    ? const Color(0xFFE65100)
-                                    : const Color(0xFF00695C),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _ActionBtn(
-                icon: Icons.edit_rounded,
-                bg: _Palette.rose50,
-                color: _Palette.rose600,
-                onTap: onEdit,
-              ),
-              const SizedBox(height: 8),
-              _ActionBtn(
-                icon: Icons.delete_outline_rounded,
-                bg: const Color(0xFFFFEBEE),
-                color: const Color(0xFFE53935),
-                onTap: onDelete,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _avatarFallback(ChildModel child) {
-    final initials =
-        child.name.isNotEmpty
-            ? child.name
-                .trim()
-                .split(' ')
-                .take(2)
-                .map((w) => w[0])
-                .join()
-                .toUpperCase()
-            : '?';
-    return Container(
-      color: _Palette.rose100,
-      child: Center(
-        child: Text(
-          initials,
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: _Palette.rose800,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionBtn extends StatelessWidget {
-  final IconData icon;
-  final Color bg;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _ActionBtn({
-    required this.icon,
-    required this.bg,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      width: 34,
-      height: 34,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(_R.sm),
-      ),
-      child: Icon(icon, color: color, size: 16),
-    ),
-  );
-}
-
-// 
-class _MetricRow extends StatelessWidget {
-  final dynamic latest;
-  final AsyncValue<KpspResultModel?> kpspAsync;
-
-  const _MetricRow({required this.latest, required this.kpspAsync});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _MetricCard(
-            icon: Icons.monitor_weight_outlined,
-            iconColor: _Palette.rose600,
-            iconBg: _Palette.rose50,
-            label: 'Berat Badan',
-            value: '${latest?.weightKg ?? 0} kg',
-            badge: 'TERBARU',
-            badgeColor: _Palette.emerald,
-            badgeBg: _Palette.emeraldBg,
-            sparkColor: _Palette.rose600,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: kpspAsync.when(
-            data:
-                (kpsp) => _MetricCard(
-                  icon: Icons.psychology_outlined,
-                  iconColor: _Palette.violet500,
-                  iconBg: _Palette.violet100,
-                  label: 'KPSP Score',
-                  value: kpsp != null ? '${kpsp.score}/10' : 'Ã¢â‚¬â€',
-                  badge: kpsp?.interpretation.label ?? 'BELUM ISI',
-                  badgeColor: _Palette.violet500,
-                  badgeBg: _Palette.violet100,
-                  sparkColor: _Palette.violet500,
-                ),
-            loading: () => const SkeletonCard(height: 150),
-            error: (e, st) => const SizedBox(),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MetricCard extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor, iconBg;
-  final String label, value, badge;
-  final Color badgeColor, badgeBg, sparkColor;
-
-  const _MetricCard({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
-    required this.label,
-    required this.value,
-    required this.badge,
-    required this.badgeColor,
-    required this.badgeBg,
-    required this.sparkColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: _Palette.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _Palette.rose100),
-        boxShadow: [
-          BoxShadow(
-            color: _Palette.rose600.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Icon(icon, color: iconColor, size: 17),
-              ),
-              Container(
-                constraints: const BoxConstraints(maxWidth: 60),
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  borderRadius: BorderRadius.circular(_R.pill),
-                ),
-                child: Text(
-                  badge,
-                  style: TextStyle(
-                    fontSize: 8,
-                    fontWeight: FontWeight.w800,
-                    color: badgeColor,
-                    letterSpacing: 0.4,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            label.toUpperCase(),
-            style: TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              color: _Palette.ink300,
-              letterSpacing: 0.6,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: _Palette.ink900,
-              letterSpacing: -0.5,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 28,
-            child: CustomPaint(
-              painter: _SparklinePainter(color: sparkColor),
-              size: const Size(double.infinity, 28),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// 
+// ─── Children List Section (Vertical) ─────────────────────────────────────
 class _ChildrenListSection extends StatelessWidget {
   final List<ChildModel> children;
   final ValueChanged<String> onChildTap;
+  final ValueChanged<String> onEdit;
+  final ValueChanged<ChildModel> onDelete;
   final VoidCallback onAddChild;
 
   const _ChildrenListSection({
     required this.children,
     required this.onChildTap,
+    required this.onEdit,
+    required this.onDelete,
     required this.onAddChild,
   });
 
@@ -1110,6 +694,8 @@ class _ChildrenListSection extends StatelessWidget {
           child: _ChildVerticalCard(
             child: child,
             onTap: () => onChildTap(child.id),
+            onEdit: () => onEdit(child.id),
+            onDelete: () => onDelete(child),
           ),
         )),
         const SizedBox(height: 8),
@@ -1151,10 +737,14 @@ class _ChildrenListSection extends StatelessWidget {
 class _ChildVerticalCard extends StatelessWidget {
   final ChildModel child;
   final VoidCallback onTap;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   const _ChildVerticalCard({
     required this.child,
     required this.onTap,
+    required this.onEdit,
+    required this.onDelete,
   });
 
   @override
@@ -1174,28 +764,30 @@ class _ChildVerticalCard extends StatelessWidget {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               Container(
-                width: 52,
-                height: 52,
+                width: 56,
+                height: 56,
                 decoration: BoxDecoration(
                   gradient: AppColors.primaryGradient,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Center(
                   child: Text(
-                    child.name.isNotEmpty ? child.name[0].toUpperCase() : '?',
+                    child.name.isNotEmpty
+                        ? child.name[0].toUpperCase()
+                        : '?',
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 24,
                       fontWeight: FontWeight.w800,
                       color: Colors.white,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1203,7 +795,7 @@ class _ChildVerticalCard extends StatelessWidget {
                     Text(
                       child.name,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: _Palette.ink900,
                       ),
@@ -1214,14 +806,18 @@ class _ChildVerticalCard extends StatelessWidget {
                     Text(
                       'Usia ${child.ageMonths} bulan',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         color: _Palette.ink300,
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: _Palette.rose200, size: 26),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: _Palette.ink300,
+                size: 28,
+              ),
             ],
           ),
         ),
@@ -1231,7 +827,10 @@ class _ChildVerticalCard extends StatelessWidget {
 }
 
 
-// 
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SECTION BARU 1 — Tips Hari Ini
+// ══════════════════════════════════════════════════════════════════════════════
 class _TipsHariIniCard extends StatefulWidget {
   const _TipsHariIniCard();
   @override
@@ -1432,7 +1031,370 @@ class _Tip {
   });
 }
 
-// 
+// ══════════════════════════════════════════════════════════════════════════════
+// AGE-BASED GUIDE SECTION — Ditampilkan di Beranda sesuai usia anak aktif
+// ══════════════════════════════════════════════════════════════════════════════
+class _AgeBasedGuideSection extends ConsumerWidget {
+  final String childId;
+  const _AgeBasedGuideSection({required this.childId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final summaryAsync = ref.watch(dashboardSummaryProvider(childId));
+    return summaryAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (e, _) => const SizedBox.shrink(),
+      data: (summary) {
+        if (summary == null) return const SizedBox.shrink();
+        final child = summary['child'] as ChildModel;
+        final ageMonths = child.ageMonths;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Menu Gizi Seimbang sesuai usia ──────────────────────────────
+            _NutritionMenuSection(ageMonths: ageMonths),
+            const SizedBox(height: 24),
+            // ── Panduan MPASI sesuai usia ────────────────────────────────────
+            _AgeFilteredMpasiSection(ageMonths: ageMonths),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// AGE-FILTERED MPASI SECTION — Resep MPASI difilter per usia anak
+// ══════════════════════════════════════════════════════════════════════════════
+class _AgeFilteredMpasiSection extends StatelessWidget {
+  final int ageMonths;
+  const _AgeFilteredMpasiSection({required this.ageMonths});
+
+  // Semua resep per kelompok usia
+  static const _allGuides = {
+    '0–5 Bulan': <_MpasiCard>[],
+    '6–8 Bulan': [
+      _MpasiCard(
+        stage: '6–8 Bulan',
+        title: 'Bubur Labu Kuning Ayam',
+        duration: '20 menit',
+        difficulty: 'Mudah',
+        steps: [
+          '100g labu kuning, kukus hingga lunak (~10 mnt)',
+          '50g dada ayam, rebus & suwir halus',
+          'Blender labu + ayam + 2 sdm ASI/sufor',
+          'Saring hingga tekstur sangat halus',
+          'Sajikan hangat, porsi 2–3 sdm makan',
+        ],
+        nutrition: '~85 kkal · Protein 6g · Vit A tinggi',
+        color: Color(0xFFF57C00),
+        bg: Color(0xFFFFF8E1),
+        icon: Icons.soup_kitchen_rounded,
+      ),
+      _MpasiCard(
+        stage: '6–8 Bulan',
+        title: 'Puree Pisang Alpukat',
+        duration: '10 menit',
+        difficulty: 'Mudah',
+        steps: [
+          '½ buah pisang matang, haluskan',
+          '¼ buah alpukat matang, keruk dagingnya',
+          'Campur & blender halus',
+          'Tambahkan 1 sdm ASI jika terlalu kental',
+          'Sajikan segera, porsi 2–4 sdm',
+        ],
+        nutrition: '~110 kkal · Lemak baik · Kalium tinggi',
+        color: Color(0xFF2E7D32),
+        bg: Color(0xFFE8F5E9),
+        icon: Icons.eco_rounded,
+      ),
+      _MpasiCard(
+        stage: '6–8 Bulan',
+        title: 'Bubur Beras Merah Tempe',
+        duration: '25 menit',
+        difficulty: 'Mudah',
+        steps: [
+          '3 sdm beras merah, masak menjadi bubur',
+          '30g tempe, kukus & haluskan',
+          'Campurkan tempe halus ke bubur panas',
+          'Tambahkan 1 sdt minyak kelapa murni',
+          'Saring atau blender, sajikan hangat',
+        ],
+        nutrition: '~95 kkal · Protein nabati · Serat tinggi',
+        color: Color(0xFF795548),
+        bg: Color(0xFFEFEBE9),
+        icon: Icons.grain_rounded,
+      ),
+    ],
+    '9–11 Bulan': [
+      _MpasiCard(
+        stage: '9–11 Bulan',
+        title: 'Tim Ikan Kakap Bayam',
+        duration: '25 menit',
+        difficulty: 'Mudah',
+        steps: [
+          '80g ikan kakap fillet, pastikan bebas duri',
+          '3 lembar daun bayam, cuci bersih',
+          '3 sdm nasi putih',
+          'Kukus ikan + bayam 8 menit hingga matang',
+          'Tumbuk kasar, campur nasi, sajikan hangat',
+        ],
+        nutrition: '~120 kkal · Protein 10g · Zat Besi tinggi',
+        color: Color(0xFF00897B),
+        bg: Color(0xFFE0F2F1),
+        icon: Icons.set_meal_rounded,
+      ),
+      _MpasiCard(
+        stage: '9–11 Bulan',
+        title: 'Finger Food Kukis Oat Pisang',
+        duration: '20 menit',
+        difficulty: 'Mudah',
+        steps: [
+          '50g oatmeal, haluskan',
+          '1 buah pisang matang, lumatkan',
+          'Campur oatmeal + pisang hingga adonan rata',
+          'Bentuk kecil-kecil, panggang 180°C 15 mnt',
+          'Dinginkan sebelum diberikan ke bayi',
+        ],
+        nutrition: '~85 kkal · Karbohidrat kompleks · Kalium',
+        color: Color(0xFFF57C00),
+        bg: Color(0xFFFFF8E1),
+        icon: Icons.cookie_outlined,
+      ),
+      _MpasiCard(
+        stage: '9–11 Bulan',
+        title: 'Nasi Tim Tahu Wortel',
+        duration: '20 menit',
+        difficulty: 'Mudah',
+        steps: [
+          '50g tahu putih, potong kecil-kecil',
+          '1 buah wortel sedang, parut kasar',
+          '4 sdm nasi setengah matang',
+          'Tim semua bahan + 150ml kaldu ayam',
+          'Tim hingga matang & bertekstur lembut',
+        ],
+        nutrition: '~105 kkal · Protein nabati · Beta-karoten',
+        color: Color(0xFFE91E8C),
+        bg: Color(0xFFFCE4EC),
+        icon: Icons.restaurant_rounded,
+      ),
+    ],
+    '12–23 Bulan': [
+      _MpasiCard(
+        stage: '12–23 Bulan',
+        title: 'Nasi Tim Hati Ayam Wortel',
+        duration: '30 menit',
+        difficulty: 'Sedang',
+        steps: [
+          '50g hati ayam, rebus & haluskan',
+          '1 buah wortel sedang, parut halus',
+          '4 sdm nasi setengah matang',
+          'Tumis bawang putih, masukkan hati + wortel',
+          'Tambahkan nasi + 200ml kaldu, tim 10 mnt',
+        ],
+        nutrition: '~150 kkal · Zat Besi 7mg · Vit A sangat tinggi',
+        color: Color(0xFFE91E8C),
+        bg: Color(0xFFFCE4EC),
+        icon: Icons.ramen_dining_rounded,
+      ),
+      _MpasiCard(
+        stage: '12–23 Bulan',
+        title: 'Sup Ayam Sayuran Lembut',
+        duration: '35 menit',
+        difficulty: 'Sedang',
+        steps: [
+          '80g dada ayam, potong kecil-kecil',
+          '1 buah wortel, potong dadu kecil',
+          '2 kuntum brokoli, potong kecil',
+          '3 sdm kentang potong kecil',
+          'Rebus semua bahan + kaldu hingga lunak',
+        ],
+        nutrition: '~140 kkal · Protein 12g · Multi-vitamin',
+        color: Color(0xFF1565C0),
+        bg: Color(0xFFE3F2FD),
+        icon: Icons.soup_kitchen_rounded,
+      ),
+      _MpasiCard(
+        stage: '12–23 Bulan',
+        title: 'Telur Dadar Sayuran',
+        duration: '15 menit',
+        difficulty: 'Mudah',
+        steps: [
+          '2 butir telur, kocok rata',
+          '2 sdm bayam cincang halus',
+          '2 sdm wortel parut halus',
+          'Campur sayuran dengan kocokan telur',
+          'Goreng tipis dengan sedikit minyak kelapa',
+        ],
+        nutrition: '~130 kkal · Protein lengkap · Zat Besi',
+        color: Color(0xFF558B2F),
+        bg: Color(0xFFF1F8E9),
+        icon: Icons.egg_alt_rounded,
+      ),
+    ],
+    '≥ 24 Bulan': [
+      _MpasiCard(
+        stage: '≥ 24 Bulan',
+        title: 'Nasi + Ayam Kecap + Sayur',
+        duration: '30 menit',
+        difficulty: 'Sedang',
+        steps: [
+          '100g ayam, potong & marinasi kecap + bawang',
+          'Goreng ayam hingga matang & kekuningan',
+          'Tumis sayur (wortel, buncis, jagung)',
+          '1 porsi nasi putih hangat',
+          'Sajikan lengkap dengan sup/soto bening',
+        ],
+        nutrition: '~280 kkal · Protein 22g · Multi-mineral',
+        color: Color(0xFF558B2F),
+        bg: Color(0xFFF1F8E9),
+        icon: Icons.dinner_dining_rounded,
+      ),
+      _MpasiCard(
+        stage: '≥ 24 Bulan',
+        title: 'Oatmeal Susu Buah Segar',
+        duration: '10 menit',
+        difficulty: 'Mudah',
+        steps: [
+          '5 sdm oatmeal instant',
+          '200ml susu UHT full cream',
+          'Masak hingga kental & creamy',
+          'Tambahkan potongan stroberi/mangga/pisang',
+          'Beri 1 sdt madu untuk anak >1 tahun',
+        ],
+        nutrition: '~250 kkal · Serat tinggi · Kalsium · Vit C',
+        color: Color(0xFFE91E8C),
+        bg: Color(0xFFFCE4EC),
+        icon: Icons.breakfast_dining_rounded,
+      ),
+      _MpasiCard(
+        stage: '≥ 24 Bulan',
+        title: 'Soto Ayam Bening',
+        duration: '45 menit',
+        difficulty: 'Sedang',
+        steps: [
+          '150g ayam, rebus dengan bumbu',
+          'Saring kaldu, suwir ayam halus',
+          'Rebus bihun, tauge, & kol sebentar',
+          'Tata bihun + ayam dalam mangkuk',
+          'Siram kaldu panas, taburi bawang goreng',
+        ],
+        nutrition: '~220 kkal · Protein 18g · Elektrolit alami',
+        color: Color(0xFF1565C0),
+        bg: Color(0xFFE3F2FD),
+        icon: Icons.ramen_dining_rounded,
+      ),
+    ],
+  };
+
+  static String _getAgeKey(int months) {
+    if (months < 6) return '0–5 Bulan';
+    if (months < 9) return '6–8 Bulan';
+    if (months < 12) return '9–11 Bulan';
+    if (months < 24) return '12–23 Bulan';
+    return '≥ 24 Bulan';
+  }
+
+  static Color _getAgeColor(int months) {
+    if (months < 6) return const Color(0xFF00897B);
+    if (months < 9) return const Color(0xFFF57C00);
+    if (months < 12) return const Color(0xFF00897B);
+    if (months < 24) return const Color(0xFFE91E8C);
+    return const Color(0xFF558B2F);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final key = _getAgeKey(ageMonths);
+    final guides = _allGuides[key] ?? [];
+    final color = _getAgeColor(ageMonths);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionHeader(
+          label: 'PANDUAN RESEP MPASI',
+          accentColor: color,
+        ),
+        const SizedBox(height: 8),
+        // Age badge
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(100),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.child_care_rounded, size: 12, color: color),
+              const SizedBox(width: 5),
+              Text(
+                'Usia $key · ${guides.isEmpty ? "ASI Eksklusif" : "${guides.length} resep"}',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        if (guides.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 32),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE0E0E0)),
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.water_drop_rounded,
+                  size: 48,
+                  color: color.withValues(alpha: 0.4),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'ASI Eksklusif',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: color,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Bayi usia 0–5 bulan cukup\nmendapat ASI eksklusif tanpa\nmakanan tambahan apapun.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: const Color(0xFF888888),
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          SizedBox(
+            height: 300,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: guides.length,
+              separatorBuilder: (_, i) => const SizedBox(width: 12),
+              itemBuilder: (ctx, i) => _MpasiCardWidget(card: guides[i]),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+
 class _NutritionMenuSection extends StatefulWidget {
   final int ageMonths;
   const _NutritionMenuSection({required this.ageMonths});
@@ -1446,8 +1408,8 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
   static _AgeGroup _getGroup(int months) {
     if (months < 6) {
       return _AgeGroup(
-        label: '0Ã¢â‚¬â€œ5 Bulan',
-        note: 'ASI eksklusif Ã¢â‚¬â€ tidak diperlukan makanan tambahan.',
+        label: '0–5 Bulan',
+        note: 'ASI eksklusif — tidak diperlukan makanan tambahan.',
         menus: [],
         color: const Color(0xFF00897B),
         bg: const Color(0xFFE0F2F1),
@@ -1455,8 +1417,8 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
       );
     } else if (months < 9) {
       return _AgeGroup(
-        label: '6Ã¢â‚¬â€œ8 Bulan',
-        note: 'MPASI awal: tekstur halus/puree, 2Ã¢â‚¬â€œ3Ãƒâ€” sehari.',
+        label: '6–8 Bulan',
+        note: 'MPASI awal: tekstur halus/puree, 2–3× sehari.',
         color: const Color(0xFFE91E8C),
         bg: const Color(0xFFFCE4EC),
         icon: Icons.blender_rounded,
@@ -1504,8 +1466,8 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
       );
     } else if (months < 12) {
       return _AgeGroup(
-        label: '9Ã¢â‚¬â€œ11 Bulan',
-        note: 'Tekstur cincang halus, 3Ãƒâ€” makan + 1Ã¢â‚¬â€œ2Ãƒâ€” snack.',
+        label: '9–11 Bulan',
+        note: 'Tekstur cincang halus, 3× makan + 1–2× snack.',
         color: const Color(0xFFF57C00),
         bg: const Color(0xFFFFF8E1),
         icon: Icons.restaurant_rounded,
@@ -1576,8 +1538,8 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
       );
     } else if (months < 24) {
       return _AgeGroup(
-        label: '12Ã¢â‚¬â€œ23 Bulan',
-        note: 'Makanan keluarga tekstur lunak, 3Ãƒâ€” makan + 2Ãƒâ€” snack.',
+        label: '12–23 Bulan',
+        note: 'Makanan keluarga tekstur lunak, 3× makan + 2× snack.',
         color: const Color(0xFF1565C0),
         bg: const Color(0xFFE3F2FD),
         icon: Icons.child_care_rounded,
@@ -1647,8 +1609,8 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
       );
     } else {
       return _AgeGroup(
-        label: 'Ã¢â€°Â¥ 24 Bulan',
-        note: 'Makanan keluarga lengkap, 3Ãƒâ€” makan + 2Ãƒâ€” snack sehat.',
+        label: '≥ 24 Bulan',
+        note: 'Makanan keluarga lengkap, 3× makan + 2× snack sehat.',
         color: const Color(0xFF558B2F),
         bg: const Color(0xFFF1F8E9),
         icon: Icons.dinner_dining_rounded,
@@ -1789,7 +1751,7 @@ class _NutritionMenuSectionState extends State<_NutritionMenuSection> {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Bayi usia 0Ã¢â‚¬â€œ5 bulan cukup\nmendapat ASI eksklusif.',
+                  'Bayi usia 0–5 bulan cukup\nmendapat ASI eksklusif.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12.5, color: Color(0xFF888888)),
                 ),
@@ -1947,7 +1909,253 @@ class _Meal {
   final IconData icon;
   const _Meal(this.time, this.name, this.icon);
 }
-// 
+
+
+
+class _MpasiCard {
+  final String stage, title, duration, difficulty, nutrition;
+  final List<String> steps;
+  final Color color, bg;
+  final IconData icon;
+  const _MpasiCard({
+    required this.stage,
+    required this.title,
+    required this.duration,
+    required this.difficulty,
+    required this.steps,
+    required this.nutrition,
+    required this.color,
+    required this.bg,
+    required this.icon,
+  });
+}
+
+class _MpasiCardWidget extends StatefulWidget {
+  final _MpasiCard card;
+  const _MpasiCardWidget({required this.card});
+  @override
+  State<_MpasiCardWidget> createState() => _MpasiCardWidgetState();
+}
+
+class _MpasiCardWidgetState extends State<_MpasiCardWidget> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.card;
+    return GestureDetector(
+      onTap: () => setState(() => _expanded = !_expanded),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeInOut,
+        width: 230,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: c.color.withValues(alpha: 0.2)),
+          boxShadow: [
+            BoxShadow(
+              color: c.color.withValues(alpha: 0.08),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: c.bg,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Icon(c.icon, color: c.color, size: 20),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: c.bg,
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Text(
+                              c.stage,
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                color: c.color,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            c.title,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF1A0A12),
+                              height: 1.2,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.timer_outlined,
+                      size: 12,
+                      color: const Color(0xFF888888),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      c.duration,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF888888),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Icon(
+                      Icons.bar_chart_rounded,
+                      size: 12,
+                      color: const Color(0xFF888888),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      c.difficulty,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF888888),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                const Divider(height: 1, color: Color(0xFFF0E0E8)),
+                const SizedBox(height: 10),
+                ...c.steps
+                    .take(_expanded ? c.steps.length : 2)
+                    .toList()
+                    .asMap()
+                    .entries
+                    .map(
+                      (e) => Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 18,
+                              height: 18,
+                              margin: const EdgeInsets.only(right: 6, top: 1),
+                              decoration: BoxDecoration(
+                                color: c.bg,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '${e.key + 1}',
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w800,
+                                    color: c.color,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                e.value,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: Color(0xFF4A2030),
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                GestureDetector(
+                  onTap: () => setState(() => _expanded = !_expanded),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Text(
+                          _expanded ? 'Sembunyikan' : 'Lihat semua langkah',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: c.color,
+                          ),
+                        ),
+                        Icon(
+                          _expanded
+                              ? Icons.keyboard_arrow_up_rounded
+                              : Icons.keyboard_arrow_down_rounded,
+                          size: 14,
+                          color: c.color,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.bg,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    c.nutrition,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: c.color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SECTION BARU 4 — Puskesmas / Posyandu
+// ══════════════════════════════════════════════════════════════════════════════
 class _PuskesmasSection extends StatefulWidget {
   const _PuskesmasSection();
   @override
@@ -2206,7 +2414,7 @@ class _ToggleTab extends StatelessWidget {
   );
 }
 
-// 
+// ─── Shared Section Header ────────────────────────────────────────────────────
 class _SectionHeader extends StatelessWidget {
   final String label;
   final Color accentColor;
@@ -2237,7 +2445,7 @@ class _SectionHeader extends StatelessWidget {
   );
 }
 
-//
+// ─── Profile Incomplete Banner ──────────────────────────────────────────────
 class _ProfileIncompleteBanner extends StatelessWidget {
   final VoidCallback onComplete;
 
@@ -2387,7 +2595,7 @@ class _ProfileIncompleteBanner extends StatelessWidget {
   }
 }
 
-//  Skeleton Loaders 
+// ─── Skeleton Loaders ─────────────────────────────────────────────────────────
 class _HeroSkeleton extends StatelessWidget {
   const _HeroSkeleton();
   @override
@@ -2413,63 +2621,4 @@ class _BodySkeleton extends StatelessWidget {
       ],
     ),
   );
-}
-
-//  Sparkline Painter 
-class _SparklinePainter extends CustomPainter {
-  final Color color;
-  const _SparklinePainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final fillPaint =
-        Paint()
-          ..color = color.withValues(alpha: 0.08)
-          ..style = PaintingStyle.fill;
-    final linePaint =
-        Paint()
-          ..color = color.withValues(alpha: 0.85)
-          ..strokeWidth = 2
-          ..strokeCap = StrokeCap.round
-          ..style = PaintingStyle.stroke;
-
-    final pts = [
-      Offset(0, size.height * 0.85),
-      Offset(size.width * 0.2, size.height * 0.65),
-      Offset(size.width * 0.4, size.height * 0.75),
-      Offset(size.width * 0.6, size.height * 0.45),
-      Offset(size.width * 0.8, size.height * 0.30),
-      Offset(size.width, size.height * 0.38),
-    ];
-
-    final path = Path()..moveTo(pts[0].dx, pts[0].dy);
-    for (int i = 1; i < pts.length; i++) {
-      final cp = Offset(
-        (pts[i - 1].dx + pts[i].dx) / 2,
-        (pts[i - 1].dy + pts[i].dy) / 2,
-      );
-      path.quadraticBezierTo(pts[i - 1].dx, pts[i - 1].dy, cp.dx, cp.dy);
-    }
-    path.lineTo(pts.last.dx, pts.last.dy);
-
-    final fillPath =
-        Path.from(path)
-          ..lineTo(size.width, size.height)
-          ..lineTo(0, size.height)
-          ..close();
-    canvas.drawPath(fillPath, fillPaint);
-    canvas.drawPath(path, linePaint);
-    canvas.drawCircle(pts.last, 3.5, Paint()..color = color);
-    canvas.drawCircle(
-      pts.last,
-      3.5,
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SparklinePainter old) => old.color != color;
 }

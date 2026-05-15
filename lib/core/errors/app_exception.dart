@@ -56,11 +56,17 @@ class AuthException extends AppException {
     code: 'phone-not-found',
   );
 
+  factory AuthException.invalidCredential() => const AuthException(
+    'Email/Nomor HP atau password salah.',
+    code: 'invalid-credential',
+  );
+
   factory AuthException.fromFirebaseCode(String code) {
     return switch (code) {
       'invalid-email' => AuthException.invalidEmail(),
       'wrong-password' => AuthException.wrongPassword(),
       'user-not-found' => AuthException.userNotFound(),
+      'invalid-credential' => AuthException.invalidCredential(),
       'user-disabled' => AuthException.userDisabled(),
       'email-already-in-use' => AuthException.emailAlreadyInUse(),
       'weak-password' => AuthException.weakPassword(),

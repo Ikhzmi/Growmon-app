@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../shared/widgets/status_chip.dart';
 import '../../../../shared/models/growth_data_model.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
@@ -150,8 +151,17 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                   },
                 );
               },
-              loading: () => const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
+              loading: () => Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    SkeletonCard(height: 100),
+                    const SizedBox(height: 12),
+                    SkeletonCard(height: 100),
+                    const SizedBox(height: 12),
+                    SkeletonCard(height: 100),
+                  ],
+                ),
               ),
               error: (error, _) => Center(
                 child: Text('Error: $error'),
@@ -160,7 +170,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: const AppBottomNav(activeTab: BottomNavTab.beranda),
     );
   }
 

@@ -119,8 +119,9 @@ class _SplashScreenState extends State<SplashScreen>
       debugPrint('🔴 [Splash] StackTrace: $stackTrace');
       // On error, logout and redirect to welcome (safer than guessing role)
       if (mounted) {
+        final router = GoRouter.of(context);
         await FirebaseAuth.instance.signOut();
-        context.go(Routes.welcome);
+        router.go(Routes.welcome);
       }
     }
   }
@@ -150,8 +151,8 @@ class _SplashScreenState extends State<SplashScreen>
 
     return Scaffold(
       backgroundColor: const Color(
-        0xFFFFF0F5,
-      ), // Soft pink background matching WelcomeScreen
+        0xFF880E4F,
+      ), // Dark background matching Dashboard
       body: LayoutBuilder(
         builder: (context, constraints) {
           return Center(
@@ -197,7 +198,7 @@ class _SplashScreenState extends State<SplashScreen>
                         Text(
                           'Growmon',
                           style: AppTypography.displaySmall.copyWith(
-                            color: AppColors.primary,
+                            color: Colors.white,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.2,
                           ),
@@ -209,7 +210,7 @@ class _SplashScreenState extends State<SplashScreen>
                           child: Text(
                             'Pantau Tumbuh Kembang Anak',
                             style: AppTypography.bodyLarge.copyWith(
-                              color: AppColors.textSecondary,
+                              color: Colors.white.withValues(alpha: 0.85),
                               fontWeight: FontWeight.w500,
                             ),
                             textAlign: TextAlign.center,
