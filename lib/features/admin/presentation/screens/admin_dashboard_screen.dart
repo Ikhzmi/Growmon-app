@@ -156,79 +156,6 @@ void _checkUserData() {
     });
   }
 
-  /// Logout aman — pakai go_router, bukan Navigator named routes
-Future<void> _handleLogout() async {
-  if (!mounted) return;
-
-  final confirm = await showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF1F2),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(Icons.logout_rounded, color: AppColors.error, size: 20),
-          ),
-          const SizedBox(width: 12),
-          const Text('Konfirmasi Logout'),
-        ],
-      ),
-      content: const Text('Yakin ingin keluar dari akun admin?'),
-      actionsAlignment: MainAxisAlignment.center,
-      actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-      actions: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: AppColors.border),
-                ),
-              ),
-              child: const Text('Batal'),
-            ),
-            const SizedBox(width: 12),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: const Text('Logout'),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
-
-  if (confirm != true) return;
-  if (!mounted) return;
-
-  // ✅ Navigasi DULU, baru signOut di background
-  // Ini mencegah provider/stream masih aktif saat signOut trigger auth state change
-  context.go(Routes.welcome);
-
-  // signOut setelah navigate — tidak perlu mounted check lagi
-  try {
-    await FirebaseAuth.instance.signOut();
-  } catch (e) {
-    debugPrint('🔴 [AdminDashboard] signOut error: $e');
-  }
-}
   Future<void> _exportPdf() async {
     if (_exporting) return;
     setState(() => _exporting = true);
@@ -289,6 +216,58 @@ Future<void> _handleLogout() async {
     );
   }
 
+  Future<void> _showLogoutDialog(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF1F2),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.logout_rounded, color: AppColors.primaryDark, size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Text('Logout'),
+          ],
+        ),
+        content: const Text('Apakah Anda yakin ingin keluar dari akun admin?'),
+        actions: <Widget>[
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Batal'),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryDark,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text('Logout'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      await FirebaseAuth.instance.signOut();
+      if (mounted) context.go(Routes.welcome);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final adminState = ref.watch(adminChildrenProvider);
@@ -328,33 +307,30 @@ Future<void> _handleLogout() async {
           ],
         ),
         actions: [
-          if (_exporting)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-              child: SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.2, color: AppColors.primary),
-              ),
-            ),
-          // Logout button — top right
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Tooltip(
-              message: 'Logout',
-              child: Material(
-                color: const Color(0xFFFFF1F2),
-                borderRadius: BorderRadius.circular(10),
-                child: InkWell(
-                  onTap: _handleLogout,
-                  borderRadius: BorderRadius.circular(10),
-                  child: const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Icon(Icons.logout_rounded, color: AppColors.error, size: 20),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_exporting)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.2, color: AppColors.primary),
+                  ),
+                ),
+              IconButton(
+                onPressed: () => _showLogoutDialog(context),
+                icon: const Icon(Icons.logout_rounded, color: AppColors.primaryDark),
+                tooltip: 'Logout',
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0xFFFFF0F4),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ],
         bottom: PreferredSize(
