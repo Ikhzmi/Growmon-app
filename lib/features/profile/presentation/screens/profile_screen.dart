@@ -228,65 +228,71 @@ class _SliverProfileHeader extends StatelessWidget {
       automaticallyImplyLeading: false,
       flexibleSpace: FlexibleSpaceBar(
         collapseMode: CollapseMode.pin,
-        background: Stack(
-          children: [
-            // Solid background
-            Container(
-              decoration: const BoxDecoration(
-                color: Color(0xFF880E4F),
-              ),
-            ),
-            // Decorative circles
-            Positioned(
-              top: -30,
-              right: -30,
-              child: Container(
-                width: 130,
-                height: 130,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.08),
+        background: ClipRRect(
+          borderRadius: const BorderRadius.only(
+            bottomLeft: Radius.circular(32),
+            bottomRight: Radius.circular(32),
+          ),
+          child: Stack(
+            children: [
+              // Solid background
+              Container(
+                decoration: const BoxDecoration(
+                  color: Color(0xFF880E4F),
                 ),
               ),
-            ),
-            Positioned(
-              bottom: 30,
-              left: -20,
-              child: Container(
-                width: 90,
-                height: 90,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.06),
+              // Decorative circles
+              Positioned(
+                top: -30,
+                right: -30,
+                child: Container(
+                  width: 130,
+                  height: 130,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.08),
+                  ),
                 ),
               ),
-            ),
-            // Content
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: 48), // Space for appbar
-                    // Avatar
-                    Center(child: _ProfileAvatar(photoUrl: photoUrl, size: 88)),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Bunda ${fullName.isEmpty ? '-' : fullName}',
-                      style: AppTypography.displayMedium.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
+              Positioned(
+                bottom: 30,
+                left: -20,
+                child: Container(
+                  width: 90,
+                  height: 90,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.06),
+                  ),
+                ),
+              ),
+              // Content
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const SizedBox(height: 48), // Space for appbar
+                      // Avatar
+                      Center(child: _ProfileAvatar(photoUrl: photoUrl, size: 88)),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Bunda ${fullName.isEmpty ? '-' : fullName}',
+                        style: AppTypography.displayMedium.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 6),
-                    _VerifiedBadge(),
-                  ],
+                      const SizedBox(height: 6),
+                      _VerifiedBadge(),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       title: Text(
@@ -848,7 +854,6 @@ class _ConfirmDialog extends StatelessWidget {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-      contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
       actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
       title: Row(
         children: [
@@ -876,43 +881,53 @@ class _ConfirmDialog extends StatelessWidget {
           color: AppColors.textSecondary,
         ),
       ),
+      contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
       actions: [
-        SizedBox(
-          width: 100,
-          child: TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 100,
+              child: TextButton(
+                onPressed: () => Navigator.pop(context),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                    side: BorderSide(color: AppColors.textSecondary.withValues(alpha: 0.3)),
+                  ),
+                ),
+                child: Text(
+                  'Batal',
+                  style: AppTypography.labelLarge.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ),
             ),
-            child: Text(
-              'Batal',
-              style: AppTypography.labelLarge.copyWith(
-                color: AppColors.textSecondary,
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 100,
+              child: ElevatedButton(
+                onPressed: onConfirm,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: confirmColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                child: Text(
+                  confirmLabel,
+                  style: AppTypography.labelLarge.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        ElevatedButton(
-          onPressed: onConfirm,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: confirmColor,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
-            ),
-          ),
-          child: Text(
-            confirmLabel,
-            style: AppTypography.labelLarge.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          ],
         ),
       ],
     );
