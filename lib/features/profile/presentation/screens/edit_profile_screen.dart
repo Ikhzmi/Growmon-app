@@ -48,6 +48,23 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     'S2 Sederajat',
     'S3 Sederajat',
   ];
+
+  // Mapping nilai lama Firestore → nilai dropdown yang benar
+  // Mencegah crash DropdownButton saat nilai tidak ada di list items
+  static const _educationAliasMap = <String, String>{
+    'Belum tamat SD': 'Belum tamat SD/Sederajat',
+    'SD': 'SD Sederajat',
+    'SMP': 'SMP Sederajat',
+    'SMA': 'SMA/SMK Sederajat',
+    'SMK': 'SMA/SMK Sederajat',
+    'SMA/SMK': 'SMA/SMK Sederajat',
+    'D1': 'D1 Sederajat',
+    'D2': 'D2 Sederajat',
+    'D3': 'D3 Sederajat',
+    'S1': 'S1 Sederajat',
+    'S2': 'S2 Sederajat',
+    'S3': 'S3 Sederajat',
+  };
   final _occupations = ['PNS', 'Swasta', 'Wiraswasta', 'IRT', 'Lainnya'];
   final _incomes = [
     '< 2 juta',
@@ -75,6 +92,23 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     super.dispose();
   }
 
+  /// Normalisasi nilai string dari dropdown, pastikan ada di dalam [validList].
+  /// Jika tidak ditemukan (termasuk alias lama), coba map via [aliasMap], lalu return null.
+  String? _normalizeValue(
+    String? raw,
+    List<String> validList, {
+    Map<String, String>? aliasMap,
+  }) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final trimmed = raw.trim();
+    if (validList.contains(trimmed)) return trimmed;
+    if (aliasMap != null) {
+      final mapped = aliasMap[trimmed];
+      if (mapped != null && validList.contains(mapped)) return mapped;
+    }
+    return null; // nilai tidak dikenal → set null agar dropdown tampil kosong (aman)
+  }
+
   void _populateControllers(ParentModel parent) {
     if (_controllersPopulated) return;
 
@@ -82,12 +116,29 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _phoneCtrl.text = parent.phone;
     _ageCtrl.text = parent.age != null && parent.age! > 0 ? parent.age.toString() : '';
     _addressCtrl.text = parent.address ?? '';
-    _selectedEthnicity = parent.ethnicity;
-    _selectedEducation = parent.education;
-    _selectedOccupation = parent.occupation;
-    _selectedIncome = parent.incomeRange;
-    _selectedCity = parent.city;
-    _selectedProvince = parent.province;
+
+    _selectedEthnicity = _normalizeValue(parent.ethnicity, _ethnicities);
+    _selectedEducation = _normalizeValue(
+      parent.education,
+      _educations,
+      aliasMap: _educationAliasMap,
+    );
+    _selectedOccupation = _normalizeValue(parent.occupation, _occupations);
+    _selectedIncome = _normalizeValue(parent.incomeRange, _incomes);
+
+    // Provinsi & kota: validasi setelah list di-load
+    final normalizedProvince = _normalizeValue(
+      parent.province,
+      IndonesiaLocations.provinsiOptions,
+    );
+    _selectedProvince = normalizedProvince;
+    if (normalizedProvince != null) {
+      final kotaList =
+          IndonesiaLocations.kotaByProvinsi[normalizedProvince] ?? [];
+      _selectedCity = _normalizeValue(parent.city, kotaList);
+    } else {
+      _selectedCity = null;
+    }
 
     _controllersPopulated = true;
   }
@@ -353,8 +404,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     required List<String> items,
     required void Function(String?) onChanged,
   }) {
+    // Pastikan value valid: jika tidak ada di items, set null
+    // (mencegah assertion error Flutter saat nilai Firestore tidak cocok)
+    final safeValue = (value != null && items.contains(value)) ? value : null;
+
     return DropdownButtonFormField<String>(
-      initialValue: value,
+      initialValue: safeValue,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon, color: AppColors.primary),
@@ -370,7 +425,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
       ),
-      items: items.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
+      items: items
+          .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+          .toList(),
       onChanged: onChanged,
     );
   }

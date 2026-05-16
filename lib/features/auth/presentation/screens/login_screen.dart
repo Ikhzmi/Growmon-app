@@ -34,6 +34,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   bool _obscure = true;
   bool _isLoading = false;
   bool _isGoogleLoading = false;
+  String? _errorMessage; // pesan error inline (password salah, dll)
 
   late final AnimationController _bgCtrl;
   late final AnimationController _cardCtrl;
@@ -163,19 +164,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   }
 
   Future<void> _submit() async {
+    // Validasi inline — tidak pakai SnackBar agar tetap tampil saat keyboard aktif
     if (_emailCtrl.text.trim().isEmpty || _passCtrl.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Email dan password harus diisi'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      setState(() => _errorMessage = 'Email dan password harus diisi');
       return;
     }
 
     HapticFeedback.mediumImpact();
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null; // bersihkan error sebelumnya
+    });
 
     try {
       final success = await ref
@@ -190,28 +189,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       if (success) {
         await _navigateByRole();
       } else {
-        // Show error from notifier state
+        // Tampilkan error dari notifier state secara inline
         final authState = ref.read(authNotifierProvider);
+        String msg = 'Email atau password salah. Periksa kembali.';
         authState.whenOrNull(
           error: (error, _) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(error.toString().replaceAll('Exception: ', '')),
-                backgroundColor: AppColors.error,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
+            msg = error.toString().replaceAll('Exception: ', '');
           },
         );
+        setState(() => _errorMessage = msg);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: AppColors.error,
-            behavior: SnackBarBehavior.floating,
-          ),
+        setState(
+          () =>
+              _errorMessage = e.toString().replaceAll('Exception: ', ''),
         );
       }
     } finally {
@@ -540,6 +532,54 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
                   const SizedBox(height: 24),
 
+                  // ── Error Banner Inline ───────────────────────────────────
+                  // Selalu tampil di dalam scroll — tidak disembunyikan keyboard
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeInOut,
+                    child:
+                        _errorMessage != null
+                            ? Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFF0F0),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: const Color(0xFFFFCDD2),
+                                  width: 1.2,
+                                ),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(
+                                    Icons.error_outline_rounded,
+                                    color: Color(0xFFD32F2F),
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      _errorMessage!,
+                                      style: const TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(0xFFB71C1C),
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                            : const SizedBox.shrink(),
+                  ),
+
                   // ── Tombol Masuk Sekarang ─────────────────────────────────
                   SizedBox(
                     width: double.infinity,
@@ -601,6 +641,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
 
                   // Sembunyikan social login & register link saat keyboard tampil
+                  // (user bisa scroll ke bawah untuk akses jika diperlukan)
                   if (!keyboardVisible) ...[
                     const SizedBox(height: 28),
 
@@ -639,8 +680,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                       await ref
                                           .read(authNotifierProvider.notifier)
                                           .signInWithGoogle();
-                                  if (mounted && success)
+                                  if (mounted && success) {
                                     await _navigateByRole();
+                                  }
                                 } catch (e) {
                                   if (mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -657,8 +699,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                     );
                                   }
                                 } finally {
-                                  if (mounted)
+                                  if (mounted) {
                                     setState(() => _isGoogleLoading = false);
+                                  }
                                 }
                               },
                     ),
