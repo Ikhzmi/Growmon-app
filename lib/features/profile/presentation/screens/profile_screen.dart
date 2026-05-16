@@ -876,20 +876,22 @@ class _ConfirmDialog extends StatelessWidget {
           color: AppColors.textSecondary,
         ),
       ),
-      actionsAlignment: MainAxisAlignment.end,
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
+        SizedBox(
+          width: 100,
+          child: TextButton(
+            onPressed: () => Navigator.pop(context),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(30),
+              ),
             ),
-          ),
-          child: Text(
-            'Batal',
-            style: AppTypography.labelLarge.copyWith(
-              color: AppColors.textSecondary,
+            child: Text(
+              'Batal',
+              style: AppTypography.labelLarge.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
           ),
         ),

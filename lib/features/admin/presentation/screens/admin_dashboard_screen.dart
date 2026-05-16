@@ -1,4 +1,4 @@
-
+﻿
 import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -49,18 +49,6 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
   int _currentPage = 0;
   static const _kPageSize = 10;
 
-  // (icon, label, fieldKey, color)
-  static const _statCardDefs = [
-    (Icons.child_care_rounded,       'Total Anak',   'total',       Color(0xFF6366F1)),
-    (Icons.check_circle_rounded,    'Gizi Baik',    'gizibaik',    Color(0xFF16A34A)),
-    (Icons.warning_amber_rounded,    'Gizi Kurang',  'gizikurang',  Color(0xFFD97706)),
-    (Icons.heart_broken_rounded,     'Gizi Buruk',   'giziburuk',   Color(0xFFDC2626)),
-    (Icons.trending_up_rounded,      'Gizi Lebih',   'gizilebih',   Color(0xFFE11D48)),
-    (Icons.help_outline_rounded,     'Belum Diukur', 'belumDiukur', Color(0xFF64748B)),
-  ];
-
-// Client-side filtering
-
   @override
   void initState() {
     super.initState();
@@ -72,7 +60,9 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
     });
   }
 
-  void _checkUserData() async {
+void _checkUserData() {
+  // Jangan async void langsung — wrap dengan unawaited future
+  Future.microtask(() async {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
@@ -81,14 +71,14 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
         return;
       }
 
-      final doc =
-          await FirebaseFirestore.instance
-              .collection(FirestoreSchema.users)
-              .doc(user.uid)
-              .get();
+      final doc = await FirebaseFirestore.instance
+          .collection(FirestoreSchema.users)
+          .doc(user.uid)
+          .get(const GetOptions(source: Source.serverAndCache)); // ✅ pakai cache dulu
+
+      if (!mounted) return;
 
       if (!doc.exists) {
-        debugPrint('🔴 [AdminDashboard] User document deleted, logging out');
         await FirebaseAuth.instance.signOut();
         if (mounted) context.go(Routes.welcome);
         return;
@@ -96,14 +86,13 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
 
       final role = doc.data()?[FirestoreSchema.fRole] as String? ?? 'parent';
       if (role != 'admin') {
-        debugPrint('🔴 [AdminDashboard] User is not admin, redirecting');
         if (mounted) context.go(Routes.dashboard);
       }
     } catch (e) {
       debugPrint('🔴 [AdminDashboard] Error checking user data: $e');
     }
-  }
-
+  });
+}
 
   @override
   void dispose() {
@@ -167,92 +156,79 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
     });
   }
 
-  /// Logout aman — tidak bergantung pada context drawer yang bisa stale
-  Future<void> _handleLogout() async {
-    final navigator = Navigator.of(context);
+  /// Logout aman — pakai go_router, bukan Navigator named routes
+Future<void> _handleLogout() async {
+  if (!mounted) return;
 
-    final confirm = await showDialog<bool>(
-      context: navigator.context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF1F2),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.logout_rounded, color: AppColors.error, size: 20),
+  final confirm = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF1F2),
+              borderRadius: BorderRadius.circular(10),
             ),
-            const SizedBox(width: 12),
-            const Text('Konfirmasi Logout'),
-          ],
-        ),
-        content: const Text('Yakin ingin keluar dari akun admin?'),
-        actionsAlignment: MainAxisAlignment.center,
-        actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-        actions: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.textSecondary,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: AppColors.border),
-                  ),
-                ),
-                child: const Text('Batal'),
-              ),
-              const SizedBox(width: 12),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.error,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: const Text('Logout'),
-              ),
-            ],
+            child: const Icon(Icons.logout_rounded, color: AppColors.error, size: 20),
           ),
+          const SizedBox(width: 12),
+          const Text('Konfirmasi Logout'),
         ],
       ),
-    );
+      content: const Text('Yakin ingin keluar dari akun admin?'),
+      actionsAlignment: MainAxisAlignment.center,
+      actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+      actions: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.textSecondary,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: const BorderSide(color: AppColors.border),
+                ),
+              ),
+              child: const Text('Batal'),
+            ),
+            const SizedBox(width: 12),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.error,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Logout'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 
-    if (!mounted) return;
+  if (confirm != true) return;
+  if (!mounted) return;
 
-    if (confirm == true) {
-      // Clear any pending callbacks first
-      WidgetsBinding.instance.addPostFrameCallback((_) {});
+  // ✅ Navigasi DULU, baru signOut di background
+  // Ini mencegah provider/stream masih aktif saat signOut trigger auth state change
+  context.go(Routes.welcome);
 
-      try {
-        // SignOut on background - don't await
-        FirebaseAuth.instance.signOut().then((_) {
-          if (mounted) {
-            context.go(Routes.welcome);
-          }
-        }).catchError((e) {
-          debugPrint('🔴 [AdminDashboard] signOut error: $e');
-          if (mounted) {
-            context.go(Routes.welcome);
-          }
-        });
-      } catch (e) {
-        debugPrint('🔴 [AdminDashboard] Logout error: $e');
-        if (mounted) {
-          context.go(Routes.welcome);
-        }
-      }
-    }
+  // signOut setelah navigate — tidak perlu mounted check lagi
+  try {
+    await FirebaseAuth.instance.signOut();
+  } catch (e) {
+    debugPrint('🔴 [AdminDashboard] signOut error: $e');
   }
-
+}
   Future<void> _exportPdf() async {
     if (_exporting) return;
     setState(() => _exporting = true);

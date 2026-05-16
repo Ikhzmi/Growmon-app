@@ -1,4 +1,3 @@
-// dashboard_screen.dart — Complete with all new sections
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -194,40 +193,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     }
                   },
                 ),
-
-                const SizedBox(height: _R.lg),
-
-                // ── Age-based MPASI & Gizi guide ────────────────────────
-                if (children.isNotEmpty)
-                  ...children.map((child) => Padding(
-                    padding: const EdgeInsets.only(bottom: _R.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12, left: 4),
-                          child: Row(
-                            children: [
-                              Icon(Icons.child_care_rounded, color: _Palette.rose600, size: 20),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'PANDUAN UNTUK ${child.name.toUpperCase()}',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: _Palette.ink900,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        _AgeBasedGuideSection(childId: child.id),
-                      ],
-                    ),
-                  )),
 
                 const SizedBox(height: _R.lg),
 
@@ -569,7 +534,7 @@ class _HeroSection extends StatelessWidget {
           SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(_R.lg, _R.sm, _R.lg, 28),
+              padding: const EdgeInsets.fromLTRB(_R.lg, 50, _R.lg, 60),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -681,25 +646,27 @@ class _ChildrenListSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _SectionHeader(
-          label: 'ANAKKU',
-          accentColor: _Palette.rose600,
-        ),
-        const SizedBox(height: 14),
-        // Vertical list of children
-        ...children.map((child) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: _ChildVerticalCard(
-            child: child,
-            onTap: () => onChildTap(child.id),
-            onEdit: () => onEdit(child.id),
-            onDelete: () => onDelete(child),
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _SectionHeader(
+            label: 'ANAKKU',
+            accentColor: _Palette.rose600,
           ),
-        )),
-        const SizedBox(height: 8),
+          const SizedBox(height: 14),
+          // Vertical list of children
+          ...children.map((child) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _ChildVerticalCard(
+              child: child,
+              onTap: () => onChildTap(child.id),
+              onEdit: () => onEdit(child.id),
+              onDelete: () => onDelete(child),
+            ),
+          )),
+          const SizedBox(height: 8),
         // Add child button
         GestureDetector(
           onTap: onAddChild,
@@ -731,6 +698,7 @@ class _ChildrenListSection extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }
@@ -773,14 +741,13 @@ class _ChildVerticalCard extends StatelessWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   color: _Palette.rose50,
-                  borderRadius: BorderRadius.circular(16),
+                  shape: BoxShape.circle,
                   border: Border.all(
                     color: _Palette.rose100,
                     width: 1.5,
                   ),
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
+                child: ClipOval(
                   child: child.photoUrl != null && child.photoUrl!.isNotEmpty
                       ? Image.network(
                           child.photoUrl!,
