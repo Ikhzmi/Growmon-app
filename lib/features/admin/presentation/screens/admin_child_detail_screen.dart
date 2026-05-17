@@ -31,11 +31,12 @@ class _VaccineInfo {
   final String disease;
   final IconData icon;
   final Color color;
-  const _VaccineInfo(this.name, this.doses, this.disease, this.icon, this.color);
+  final String? dbKey;
+  const _VaccineInfo(this.name, this.doses, this.disease, this.icon, this.color, {this.dbKey});
 }
 
 class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final TabController _tabCtrl;
   bool _isLoading = true;
   String? _childName;
@@ -45,30 +46,37 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
 
   List<Map<String, dynamic>> _growthRecords = [];
   List<Map<String, dynamic>> _kpspRecords = [];
+  List<String> _childImmunizations = [];
+  late AnimationController _shimmerCtrl;
 
-  // Vaccine definitions based on IDAI 2023 schedule
+  // Vaccine definitions matching database immunization items
   static final List<_VaccineInfo> _vaccines = [
-    _VaccineInfo('HepB', [0, 1, 6], 'Hepatitis B', Icons.vaccines_rounded, const Color(0xFFFFB74D)),
-    _VaccineInfo('BCG', [1], 'Tuberkulosis', Icons.security_rounded, const Color(0xFF4FC3F7)),
-    _VaccineInfo('Polio', [1, 2, 3, 4], 'Polio', Icons.local_pharmacy_rounded, const Color(0xFF9575CD)),
-    _VaccineInfo('DPT-HB-Hib', [2, 3, 4, 18], 'Difteria, Pertusis, Tetanus, Hepatitis B, Hib', Icons.medical_services_rounded, const Color(0xFFE57373)),
-    _VaccineInfo('PCV', [2, 3, 4, 15], 'Pneumonia, Otitis Media', Icons.air_rounded, const Color(0xFF81C784)),
-    _VaccineInfo('Rotavirus', [2, 3, 4], 'Diare Rotavirus', Icons.water_drop_rounded, const Color(0xFFFFD54F)),
-    _VaccineInfo('MR', [9, 18], 'Campak, Rubella', Icons.thermostat_rounded, const Color(0xFFFF8A65)),
-    _VaccineInfo('Varicella', [12], 'Cacar Air', Icons.bubble_chart_rounded, const Color(0xFFFFD54F)),
-    _VaccineInfo('Tifoid', [24], 'Demam Tifoid', Icons.thermostat_auto_rounded, const Color(0xFF4DB6AC)),
+    _VaccineInfo('BCG', [1], 'Tuberkulosis', Icons.security_rounded, const Color(0xFF4FC3F7), dbKey: 'BCG'),
+    _VaccineInfo('DPT 1', [2], 'Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, const Color(0xFFE57373), dbKey: 'DPT 1'),
+    _VaccineInfo('DPT 2', [3], 'Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, const Color(0xFFE57373), dbKey: 'DPT 2'),
+    _VaccineInfo('DPT 3', [4], 'Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, const Color(0xFFE57373), dbKey: 'DPT 3'),
+    _VaccineInfo('DPT 4', [18], 'Booster Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, const Color(0xFFE57373), dbKey: 'DPT 4'),
+    _VaccineInfo('Polio 1', [1], 'Polio', Icons.local_pharmacy_rounded, const Color(0xFF9575CD), dbKey: 'Polio 1'),
+    _VaccineInfo('Polio 2', [2], 'Polio', Icons.local_pharmacy_rounded, const Color(0xFF9575CD), dbKey: 'Polio 2'),
+    _VaccineInfo('Polio 3', [3], 'Polio', Icons.local_pharmacy_rounded, const Color(0xFF9575CD), dbKey: 'Polio 3'),
+    _VaccineInfo('Campak', [9], 'Campak, Rubella', Icons.thermostat_rounded, const Color(0xFFFF8A65), dbKey: 'Campak'),
   ];
 
   @override
   void initState() {
     super.initState();
     _tabCtrl = TabController(length: 2, vsync: this);
+    _shimmerCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadData());
   }
 
   @override
   void dispose() {
     _tabCtrl.dispose();
+    _shimmerCtrl.dispose();
     super.dispose();
   }
 
@@ -101,15 +109,20 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
       final results = await Future.wait([
         base.collection(FirestoreSchema.growthRecords)
             .orderBy(FirestoreSchema.fMeasuredAt, descending: true)
-            .get(),
+            .get() as Future,
         base.collection(FirestoreSchema.kpspResults)
             .orderBy(FirestoreSchema.fEvaluatedAt, descending: true)
-            .get(),
+            .get() as Future,
+        db.collection(FirestoreSchema.users).doc(widget.parentUid).get(),
       ]);
 
       if (!mounted) return;
 
-      _growthRecords = results[0].docs.map((doc) {
+      final growthSnap = results[0] as QuerySnapshot<Map<String, dynamic>>;
+      final kpspSnap = results[1] as QuerySnapshot<Map<String, dynamic>>;
+      final parentDoc = results[2] as DocumentSnapshot<Map<String, dynamic>>;
+
+      _growthRecords = growthSnap.docs.map((doc) {
         final data = doc.data();
         return {
           'date': data[FirestoreSchema.fMeasuredAt],
@@ -123,7 +136,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         };
       }).toList();
 
-      _kpspRecords = results[1].docs.map((doc) {
+      _kpspRecords = kpspSnap.docs.map((doc) {
         final data = doc.data();
         return {
           'date': data[FirestoreSchema.fEvaluatedAt],
@@ -132,10 +145,19 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         };
       }).toList();
 
+      String? parentCity;
+      if (parentDoc.exists) {
+        final parentData = parentDoc.data();
+        if (parentData != null) {
+          parentCity = parentData[FirestoreSchema.fCity] as String?;
+        }
+      }
+
       setState(() {
+        _childImmunizations = List<String>.from(d[FirestoreSchema.fImmunizations] ?? []);
         _childName = d[FirestoreSchema.fName] as String? ?? '-';
         _childGender = d[FirestoreSchema.fGender] as String? ?? 'L';
-        _city = d[FirestoreSchema.fCity] as String?;
+        _city = (d[FirestoreSchema.fCity] as String?) ?? parentCity;
         _ageMonths = age;
         _isLoading = false;
       });
@@ -183,34 +205,17 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
   };
 
   String _kpspLabel(String? i) => switch (i) {
-    'S' => 'Sesuai',
-    'M' => 'Meragukan',
-    'P' => 'Penyimpangan',
+    'appropriate' => 'Sesuai',
+    'doubtful' => 'Meragukan',
+    'deviation' => 'Penyimpangan',
     _ => '-',
   };
 
-  Color _kpspColor(String? i) => switch (i) {
-    'S' => AppColors.success,
-    'M' => AppColors.warning,
-    'P' => AppColors.error,
-    _ => AppColors.textHint,
-  };
-
-  Color _kpspBg(String? i) => switch (i) {
-    'S' => const Color(0xFFECFDF5),
-    'M' => const Color(0xFFFFFBEB),
-    'P' => const Color(0xFFFEF2F2),
-    _ => const Color(0xFFF3F4F6),
-  };
-
-  // Determine vaccine dose status
-  Color _getDoseColor(int doseAge, int currentAge) {
-    if (currentAge >= doseAge) {
-      return AppColors.success; // Done
-    } else if (currentAge >= doseAge - 1) {
-      return const Color(0xFFF59E0B); // Soon (<1 month)
-    }
-    return AppColors.textHint; // Not yet
+  bool _isImmunizationGiven(_VaccineInfo vaccine) {
+    if (_childImmunizations.isEmpty) return false;
+    final dbKey = vaccine.dbKey;
+    if (dbKey == null) return false;
+    return _childImmunizations.contains(dbKey);
   }
 
   @override
@@ -243,11 +248,56 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+          ? _buildLoadingSkeleton()
           : TabBarView(
               controller: _tabCtrl,
               children: [_buildGrowthTab(), _buildKpspTab()],
             ),
+    );
+  }
+
+  Widget _buildLoadingSkeleton() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Profile card skeleton (larger to match new layout with z-score badges)
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: double.infinity,
+            height: 210,
+            borderRadius: 24,
+          ),
+          const SizedBox(height: 20),
+          // Immunization card skeleton
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: double.infinity,
+            height: 120,
+            borderRadius: 16,
+          ),
+          const SizedBox(height: 24),
+          // Title skeleton
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 150,
+            height: 20,
+            borderRadius: 8,
+          ),
+          const SizedBox(height: 12),
+          // Growth record skeletons
+          ...List.generate(3, (i) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _ShimmerBox(
+              controller: _shimmerCtrl,
+              width: double.infinity,
+              height: 140,
+              borderRadius: 16,
+            ),
+          )),
+        ],
+      ),
     );
   }
 
@@ -392,9 +442,59 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                   ),
                 ),
                 const SizedBox(height: 12),
-                // Badges row
-                Row(
+                // All badges (Z-Scores, Statuses, Location) in a single Wrap
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
+                    if (latestRecord?['weightForAge'] != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.monitor_weight_outlined, color: Colors.white, size: 14),
+                            const SizedBox(width: 6),
+                            Text(
+                              'BB/U',
+                              style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _formatZScore(latestRecord!['weightForAge'] as String),
+                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (latestRecord?['heightForAge'] != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.height_rounded, color: Colors.white, size: 14),
+                            const SizedBox(width: 6),
+                            Text(
+                              'TB/U',
+                              style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _formatZScore(latestRecord!['heightForAge'] as String),
+                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                      ),
                     if (latestRecord?['nutritionalStatus'] != null)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -414,7 +514,25 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                           ],
                         ),
                       ),
-                    if (latestRecord?['nutritionalStatus'] != null) const SizedBox(width: 8),
+                    if (latestRecord?['heightForAge'] != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.height_rounded, color: Colors.white, size: 14),
+                            const SizedBox(width: 6),
+                            Text(
+                              _getHeightStatus(latestRecord!['heightForAge'] as String?),
+                              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
+                      ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
@@ -541,30 +659,9 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                           color: Colors.white,
                         ),
                       ),
-                      Text(
-                        'Jadwal IDAI 2023',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.8),
-                        ),
-                      ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-          // Legend
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildLegendDot(AppColors.success, 'Sudah'),
-                const SizedBox(width: 16),
-                _buildLegendDot(const Color(0xFFF59E0B), 'Segera (<1 bulan)'),
-                const SizedBox(width: 16),
-                _buildLegendDot(AppColors.textHint, 'Belum'),
               ],
             ),
           ),
@@ -581,40 +678,8 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
               return _buildVaccineRow(vaccine);
             },
           ),
-          // Note
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              '* Jadwal berdasarkan usia anak saat ini',
-              style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textHint,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ),
         ],
       ),
-    );
-  }
-
-  Widget _buildLegendDot(Color color, String label) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: AppTypography.labelSmall,
-        ),
-      ],
     );
   }
 
@@ -655,26 +720,46 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
           ),
           Row(
             mainAxisSize: MainAxisSize.min,
-            children: vaccine.doses.map((doseAge) {
-              final color = _getDoseColor(doseAge, _ageMonths ?? 0);
-              return Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: color, width: 1.5),
-                  ),
-                  child: Icon(
-                    color == AppColors.success ? Icons.check : Icons.circle,
-                    size: 12,
-                    color: color,
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: _isImmunizationGiven(vaccine)
+                      ? AppColors.success.withValues(alpha: 0.15)
+                      : AppColors.textHint.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: _isImmunizationGiven(vaccine)
+                        ? AppColors.success
+                        : AppColors.textHint,
+                    width: 1.5,
                   ),
                 ),
-              );
-            }).toList(),
+                child: Center(
+                  child: Text(
+                    _isImmunizationGiven(vaccine) ? '✓' : '✗',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: _isImmunizationGiven(vaccine)
+                          ? AppColors.success
+                          : AppColors.textHint,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                _isImmunizationGiven(vaccine) ? 'Sudah' : 'Belum',
+                style: AppTypography.labelSmall.copyWith(
+                  color: _isImmunizationGiven(vaccine)
+                      ? AppColors.success
+                      : AppColors.textHint,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -740,9 +825,8 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                       ],
                     ),
                     const Divider(height: 20),
-                    _buildZScoreRow('BB/U', r['weightForAge'] as String?),
-                    _buildZScoreRow('TB/U', r['heightForAge'] as String?),
-                    _buildZScoreRow('BB/TB', r['weightForHeight'] as String?),
+                    _buildZScoreRow('BB/U', r['weightForAge'] as String?, _getWeightStatus(r['weightForAge'] as String?)),
+                    _buildZScoreRow('TB/U', r['heightForAge'] as String?, _getHeightStatus(r['heightForAge'] as String?)),
                   ],
                 ),
               );
@@ -769,14 +853,48 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     );
   }
 
-  Widget _buildZScoreRow(String label, String? value) {
+  String _formatZScore(String? val) {
+    if (val == null) return '-';
+    final d = double.tryParse(val);
+    if (d == null) return val;
+    return d.toStringAsFixed(2);
+  }
+
+  String _getWeightStatus(String? zscoreStr) {
+    if (zscoreStr == null) return '-';
+    final z = double.tryParse(zscoreStr);
+    if (z == null) return '-';
+    if (z < -3.0) return 'Sangat Kurang';
+    if (z < -2.0) return 'Kurang';
+    if (z <= 1.0) return 'Normal';
+    return 'Risiko Lebih';
+  }
+
+  String _getHeightStatus(String? zscoreStr) {
+    if (zscoreStr == null) return '-';
+    final z = double.tryParse(zscoreStr);
+    if (z == null) return '-';
+    if (z < -3.0) return 'Sangat Pendek';
+    if (z < -2.0) return 'Pendek';
+    if (z <= 3.0) return 'Normal';
+    return 'Tinggi';
+  }
+
+  Widget _buildZScoreRow(String label, String? zscoreVal, String? statusVal) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$label:', style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary)),
-          const SizedBox(width: 8),
-          Text(value ?? '-', style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+          SizedBox(
+            width: 50,
+            child: Text('$label:', style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary)),
+          ),
+          Text(_formatZScore(zscoreVal), style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+          if (statusVal != null) ...[
+             const SizedBox(width: 8),
+             Text('($statusVal)', style: AppTypography.bodySmall.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
+          ]
         ],
       ),
     );
@@ -798,38 +916,317 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
             ...List.generate(_kpspRecords.length, (i) {
               final r = _kpspRecords[i];
               final interp = r['interpretation'] as String? ?? '';
-              return Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 48, height: 48,
-                      decoration: BoxDecoration(color: _kpspBg(interp), shape: BoxShape.circle),
-                      child: Center(child: Text('${r['score'] ?? '-'}', style: AppTypography.headlineSmall.copyWith(color: _kpspColor(interp), fontWeight: FontWeight.w800))),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(_formatDate(r['date']), style: AppTypography.labelMedium.copyWith(color: AppColors.textSecondary)),
-                          const SizedBox(height: 4),
-                          Text('Skor: ${r['score'] ?? '-'} dari 10', style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(color: _kpspBg(interp), borderRadius: BorderRadius.circular(12)),
-                            child: Text(_kpspLabel(interp), style: AppTypography.labelSmall.copyWith(color: _kpspColor(interp), fontWeight: FontWeight.w700)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              );
+              final score = r['score'] as int? ?? 0;
+              return _buildKpspCard(r, interp, score, i);
             }),
+          const SizedBox(height: 20),
+          _buildKpspLegend(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKpspCard(Map<String, dynamic> r, String interp, int score, int index) {
+    final colors = _getKpspColors(interp);
+    final progress = score / 10;
+    final label = _kpspLabel(interp);
+    final icon = _getKpspIcon(interp);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 400 + index * 100),
+      curve: Curves.easeOutCubic,
+      builder: (context, animValue, child) {
+        return Transform.translate(
+          offset: Offset(0, 15 * (1 - animValue)),
+          child: Opacity(opacity: animValue.clamp(0.0, 1.0), child: child),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: colors.$1.withValues(alpha: 0.3), width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: colors.$1.withValues(alpha: 0.15),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            // TOP SECTION - Gradient Header with Status
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [colors.$1, colors.$1.withValues(alpha: 0.85)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(14),
+                  topRight: Radius.circular(14),
+                ),
+              ),
+              child: Row(
+                children: [
+                  // Date info
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.calendar_today_rounded, color: Colors.white.withValues(alpha: 0.9), size: 14),
+                            const SizedBox(width: 6),
+                            Text(
+                              _formatDate(r['date']),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(Icons.child_care_rounded, color: Colors.white.withValues(alpha: 0.8), size: 14),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Usia ${_ageMonths ?? 0} bulan',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.white.withValues(alpha: 0.85),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  // STATUS BADGE - Large and Prominent
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(25),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.15),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(icon, color: colors.$1, size: 22),
+                        const SizedBox(width: 8),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: colors.$1,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // BOTTOM SECTION - Score and Progress
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      // Score Circle
+                      Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [colors.$1, colors.$1.withValues(alpha: 0.7)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: colors.$1.withValues(alpha: 0.4),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '$score',
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              Text(
+                                '/10',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      // Progress Bar
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Skor Perkembangan',
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween(begin: 0, end: progress),
+                                duration: Duration(milliseconds: 600 + index * 100),
+                                curve: Curves.easeOutCubic,
+                                builder: (context, value, _) {
+                                  return LinearProgressIndicator(
+                                    value: value,
+                                    backgroundColor: colors.$1.withValues(alpha: 0.15),
+                                    valueColor: AlwaysStoppedAnimation<Color>(colors.$1),
+                                    minHeight: 12,
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _getKpspHint(interp),
+                              style: AppTypography.labelSmall.copyWith(
+                                color: colors.$1,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _getKpspHint(String interp) {
+    return switch (interp) {
+      'appropriate' => 'Perkembangan baik',
+      'doubtful' => 'Perlu stimulasi',
+      'deviation' => 'Segera rujuk',
+      _ => 'Tidak tersedia',
+    };
+  }
+
+  (Color, Color) _getKpspColors(String interp) {
+    return switch (interp) {
+      'appropriate' => (const Color.fromARGB(255, 36, 135, 72), const Color(0xFFECFDF5)),
+      'doubtful' => (const Color.fromARGB(255, 222, 168, 5), const Color(0xFFFFFBEB)),
+      'deviation' => (const Color.fromARGB(255, 181, 29, 29), const Color(0xFFFEE2E2)),
+      _ => (AppColors.textHint, const Color(0xFFF3F4F6)),
+    };
+  }
+
+  IconData _getKpspIcon(String interp) {
+    return switch (interp) {
+      'appropriate' => Icons.check_circle_rounded,
+      'doubtful' => Icons.help_rounded,
+      'deviation' => Icons.warning_rounded,
+      _ => Icons.help_outline_rounded,
+    };
+  }
+
+  Widget _buildKpspLegend() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Keterangan Hasil KPSP',
+            style: AppTypography.labelMedium.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          _buildLegendItem(const Color(0xFF22C55E), 'Sesuai', 'Skor 9-10'),
+          _buildLegendItem(const Color(0xFFF59E0B), 'Meragukan', 'Skor 7-8'),
+          _buildLegendItem(const Color(0xFFDC2626), 'Penyimpangan', 'Skor <6'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLegendItem(Color color, String title, String subtitle) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            title,
+            style: AppTypography.bodySmall.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '- $subtitle',
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
@@ -848,6 +1245,47 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
           ],
         ),
       ),
+    );
+  }
+}
+
+// Shimmer effect widget for loading skeleton
+class _ShimmerBox extends StatelessWidget {
+  final AnimationController controller;
+  final double width;
+  final double height;
+  final double borderRadius;
+
+  const _ShimmerBox({
+    required this.controller,
+    required this.width,
+    required this.height,
+    required this.borderRadius,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, child) {
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(borderRadius),
+            gradient: LinearGradient(
+              begin: Alignment(-1.0 + (2.0 * controller.value), 0),
+              end: Alignment(1.0 + (2.0 * controller.value), 0),
+              colors: [
+                AppColors.skeleton.withValues(alpha: 0.5),
+                AppColors.skeleton,
+                AppColors.skeleton.withValues(alpha: 0.5),
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ),
+          ),
+        );
+      },
     );
   }
 }

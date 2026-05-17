@@ -39,7 +39,8 @@ class AppColors {
   // ── Neutral ──────────────────────────────────────────────────────────────────
   static const Color background = Color(0xFFFCF9F8); 
   static const Color surface    = Color(0xFFFFFFFF);
-  static const Color surfaceAlt = Color(0xFFFFF0F5); 
+  static const Color surfaceAlt = Color(0xFFFFF0F5);
+  static const Color skeleton   = Color(0xFFE8D0DC);
   static const Color divider    = Color(0xFFF2D6E0);
   static const Color border     = Color(0xFFE8C4D0);
 

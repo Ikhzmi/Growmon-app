@@ -1,8 +1,9 @@
-﻿
+
 import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart' as pp;
 import 'package:firebase_auth/firebase_auth.dart';
@@ -25,6 +26,7 @@ const _statusOptions = [
   'Gizi Buruk',
   'Gizi Lebih',
   'Belum Diukur',
+  'TB/U',
 ];
 
 const _navItems = [
@@ -55,7 +57,6 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       debugPrint('🔵 [AdminDashboard] Initializing provider...');
       ref.read(adminChildrenProvider); // ensure provider is alive
-      // Check if user data exists
       _checkUserData();
     });
   }
@@ -156,6 +157,46 @@ void _checkUserData() {
     });
   }
 
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Row(
+          children: [
+            Icon(Icons.logout_rounded, color: AppColors.primary, size: 28),
+            SizedBox(width: 12),
+            Text('Logout', style: TextStyle(fontWeight: FontWeight.w700)),
+          ],
+        ),
+        content: const Text(
+          'Apakah Anda yakin ingin keluar dari akun admin?',
+          style: TextStyle(fontSize: 15),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await FirebaseAuth.instance.signOut();
+              if (context.mounted) context.go(Routes.welcome);
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _exportPdf() async {
     if (_exporting) return;
     setState(() => _exporting = true);
@@ -216,58 +257,6 @@ void _checkUserData() {
     );
   }
 
-  Future<void> _showLogoutDialog(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF1F2),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.logout_rounded, color: AppColors.primaryDark, size: 20),
-            ),
-            const SizedBox(width: 12),
-            const Text('Logout'),
-          ],
-        ),
-        content: const Text('Apakah Anda yakin ingin keluar dari akun admin?'),
-        actions: <Widget>[
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Batal'),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryDark,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text('Logout'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && mounted) {
-      await FirebaseAuth.instance.signOut();
-      if (mounted) context.go(Routes.welcome);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final adminState = ref.watch(adminChildrenProvider);
@@ -275,68 +264,57 @@ void _checkUserData() {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F0F4),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        toolbarHeight: 70, // Lebih panjang
+        backgroundColor: AppColors.primary,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 4,
         shadowColor: const Color(0x1AF06292),
-        surfaceTintColor: Colors.white,
+        surfaceTintColor: AppColors.primary,
         automaticallyImplyLeading: false,
-        title: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF8B1A4A), Color(0xFFD4246E)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.admin_panel_settings_rounded, color: Colors.white, size: 18),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            bottom: Radius.circular(24),
+          ),
+        ),
+        title: Padding(
+          padding: const EdgeInsets.only(left: 8.0),
+          child: Text(
+            'Growmon Admin',
+            style: AppTypography.headlineLarge.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 22,
             ),
-            const SizedBox(width: 10),
-            Text(
-              'Growmon Admin',
-              style: AppTypography.headlineLarge.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
+          ),
         ),
         actions: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_exporting)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                  child: SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2.2, color: AppColors.primary),
-                  ),
-                ),
-              IconButton(
-                onPressed: () => _showLogoutDialog(context),
-                icon: const Icon(Icons.logout_rounded, color: AppColors.primaryDark),
-                tooltip: 'Logout',
-                style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFFFFF0F4),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+          if (_exporting)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
               ),
-            ],
+            ),
+          Container(
+            margin: const EdgeInsets.only(right: 8.0),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+            ),
+            child: IconButton(
+              onPressed: () => _showLogoutDialog(context),
+              icon: const Icon(Icons.logout_rounded, color: Colors.white, size: 22),
+              tooltip: 'Logout',
+              style: IconButton.styleFrom(
+                padding: const EdgeInsets.all(10),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
           ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: AppColors.border),
-        ),
       ),
       body: IndexedStack(
         index: _navIdx,
@@ -359,6 +337,7 @@ void _checkUserData() {
     final pageEntries = filtered.skip(safePage * _kPageSize).take(_kPageSize).toList();
 
     return RefreshIndicator(
+      color: AppColors.primary,
       onRefresh: () async {
         await ref.read(adminChildrenProvider.notifier).refresh();
       },
@@ -449,176 +428,31 @@ void _checkUserData() {
     );
   }
 
-  Widget _buildStatistikTab() {
+  // ── Helper methods (shared) ──────────────────────────────
+  List<String> _userCities() {
     final entries = ref.watch(adminChildrenProvider).entries;
+    final cities = entries.map((e) => e.city).whereType<String>().toSet().toList();
+    cities.sort();
+    return cities;
+  }
 
-    // Count by status
-    int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
-    for (final e in entries) {
-      switch (e.nutritionalStatus) {
-        case 'good': gb++;
-        case 'under': gk++;
-        case 'severe': gbr++;
-        case 'over' || 'obese': gl++;
-        default: bd++;
-      }
-    }
-
-    final statusData = [
-      ('Gizi Baik',    gb,  const Color(0xFF22C55E)),
-      ('Gizi Kurang',  gk,  const Color(0xFFF59E0B)),
-      ('Gizi Buruk',   gbr, const Color(0xFFDC2626)),
-      ('Gizi Lebih',   gl,  const Color(0xFFE11D48)),
-      ('Belum Diukur', bd,  const Color(0xFF94A3B8)),
-    ];
-
-    // Count status by city
-    final cityStatusMap = <String, Map<String, int>>{};
-    for (final e in entries) {
-      final city = e.city ?? 'Lainnya';
-      cityStatusMap[city] ??= {'good': 0, 'under': 0, 'severe': 0, 'over': 0, 'other': 0};
-      switch (e.nutritionalStatus) {
-        case 'good': cityStatusMap[city]!['good'] = (cityStatusMap[city]!['good'] ?? 0) + 1;
-        case 'under': cityStatusMap[city]!['under'] = (cityStatusMap[city]!['under'] ?? 0) + 1;
-        case 'severe': cityStatusMap[city]!['severe'] = (cityStatusMap[city]!['severe'] ?? 0) + 1;
-        case 'over' || 'obese': cityStatusMap[city]!['over'] = (cityStatusMap[city]!['over'] ?? 0) + 1;
-        default: cityStatusMap[city]!['other'] = (cityStatusMap[city]!['other'] ?? 0) + 1;
-      }
-    }
-
+  Widget _buildStatistikTab() {
+    final cities = _userCities();
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Statistik Growmon', style: AppTypography.displayMedium),
+          Text('Statistik Gizi', style: AppTypography.displayMedium),
           const SizedBox(height: 4),
-          Text('Total ${entries.length} anak terdaftar',
+          Text('Analisis status gizi anak berdasarkan data Growmon',
               style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary)),
           const SizedBox(height: 20),
-
-          // ── Summary chips (horizontal scroll) ──────────────────
-          SizedBox(
-            height: 100,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: statusData.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (ctx, i) {
-                final d = statusData[i];
-                final pct = entries.isEmpty ? 0.0 : (d.$2 / entries.length * 100);
-                return TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: 1),
-                  duration: Duration(milliseconds: 600 + (i * 100)),
-                  curve: Curves.elasticOut,
-                  builder: (context, animValue, child) {
-                    return Transform.scale(
-                      scale: animValue,
-                      child: Opacity(
-                        opacity: animValue.clamp(0.0, 1.0),
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: Container(
-                    width: 110,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [d.$3, d.$3.withValues(alpha: 0.72)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(color: d.$3.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 3)),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text('${d.$2}',
-                            style: AppTypography.headlineLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
-                        Text(d.$1,
-                            style: AppTypography.labelSmall.copyWith(color: Colors.white.withValues(alpha: 0.9)),
-                            maxLines: 1, overflow: TextOverflow.ellipsis),
-                        Text('${pct.toStringAsFixed(1)}%',
-                            style: AppTypography.labelSmall.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+          _PieDonutChartWrapper(cities: cities),
           const SizedBox(height: 16),
-
-          // ── Donut chart card ────────────────────────────────────
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 800),
-            curve: Curves.easeOutCubic,
-            builder: (context, animValue, child) {
-              return Transform.scale(
-                scale: 0.95 + (0.05 * animValue),
-                child: Opacity(opacity: animValue, child: child),
-              );
-            },
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 8)),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF7C3AED), Color(0xFFA855F7)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: [BoxShadow(color: const Color(0xFF7C3AED).withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 3))],
-                      ),
-                      child: const Icon(Icons.donut_large_rounded, color: Colors.white, size: 24),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Distribusi Status Gizi', style: AppTypography.headlineSmall),
-                          Text('Presentase berdasarkan data keseluruhan',
-                              style: AppTypography.labelSmall.copyWith(color: AppColors.textSecondary)),
-                        ],
-                      ),
-                    ),
-                  ]),
-                  const SizedBox(height: 24),
-                  _AnimatedDonutChart(data: statusData, total: entries.length),
-                ],
-              ),
-            ),
-          ),
+          _BarStatusPerKota(cities: cities),
           const SizedBox(height: 16),
-
-          // ── Status Gizi per Kota/Kabupaten ──────────────────────
-          _CityNutritionChart(cityStatusMap: cityStatusMap, statusColors: {
-            'good': const Color(0xFF22C55E),
-            'under': const Color(0xFFF59E0B),
-            'severe': const Color(0xFFDC2626),
-            'over': const Color(0xFFE11D48),
-            'other': const Color(0xFF94A3B8),
-          }),
+          _HorizontalBarComparison(cities: cities),
         ],
       ),
     );
@@ -835,7 +669,7 @@ void _checkUserData() {
     Widget skeletonCard() => Container(
       height: 90,
       decoration: BoxDecoration(
-        color: const Color(0xFFE2E8F0),
+        color: AppColors.skeleton,
         borderRadius: BorderRadius.circular(16),
       ),
     );
@@ -1241,7 +1075,7 @@ void _checkUserData() {
       ),
     );
     return GestureDetector(
-      onTap: () => context.go('/admin/child/${entry.childId}?parentUid=${entry.parentUid}'),
+      onTap: () => context.push('/admin/child/${entry.childId}?parentUid=${entry.parentUid}'),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
@@ -1401,779 +1235,942 @@ class _AnimatedStatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final pct = data.total == 0 ? 0.0 : (data.value / data.total).clamp(0.0, 1.0);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [data.gradStart, data.gradEnd],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [data.gradStart, data.gradEnd],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: data.gradStart.withValues(alpha: 0.30),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
           ),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: data.gradStart.withValues(alpha: 0.30),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            // Decorative circle — top right
-            Positioned(
-              top: -16,
-              right: -12,
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.13),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(data.icon, color: Colors.white, size: 14),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '${(pct * 100).toStringAsFixed(0)}%',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 7),
-                TweenAnimationBuilder<int>(
-                  tween: IntTween(begin: 0, end: data.value),
-                  duration: Duration(milliseconds: 650 + index * 100),
-                  curve: Curves.easeOutCubic,
-                  builder: (_, val, __) => Text(
-                    '$val',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w900,
-                      height: 1.0,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  data.label,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 8),
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: pct),
-                  duration: Duration(milliseconds: 850 + index * 100),
-                  curve: Curves.easeOutCubic,
-                  builder: (_, val, __) => ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: Stack(
-                      children: [
-                        Container(height: 4, width: double.infinity, color: Colors.white.withValues(alpha: 0.22)),
-                        FractionallySizedBox(
-                          widthFactor: val,
-                          child: Container(
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(4),
-                              boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: 0.45), blurRadius: 4)],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+        ],
       ),
-    );
-  }
-}
-
-
-
-class _AnimatedDonutChart extends StatefulWidget {
-  final List<(String, int, Color)> data;
-  final int total;
-
-  const _AnimatedDonutChart({required this.data, required this.total});
-
-  @override
-  State<_AnimatedDonutChart> createState() => _AnimatedDonutChartState();
-}
-
-class _AnimatedDonutChartState extends State<_AnimatedDonutChart>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 1200),
-      vsync: this,
-    );
-    _animation = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.total == 0) {
-      return const SizedBox(
-        height: 200,
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.pie_chart_outline_rounded, size: 48, color: AppColors.textHint),
-              SizedBox(height: 8),
-              Text('Belum ada data'),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      children: [
-        AnimatedBuilder(
-          animation: _animation,
-          builder: (context, child) {
-            return SizedBox(
-              height: 220,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CustomPaint(
-                    size: const Size(200, 200),
-                    painter: _AnimatedDonutPainter(
-                      slices: widget.data.map((e) => (e.$2 / widget.total, e.$3)).toList(),
-                      progress: _animation.value,
-                    ),
-                  ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TweenAnimationBuilder<int>(
-                        tween: IntTween(begin: 0, end: widget.total),
-                        duration: const Duration(milliseconds: 1000),
-                        builder: (context, value, child) {
-                          return Text(
-                            '$value',
-                            style: AppTypography.headlineMedium.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
-                            ),
-                          );
-                        },
-                      ),
-                      Text('anak', style: AppTypography.labelSmall.copyWith(color: AppColors.textSecondary)),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: 20),
-        // Legend
-        Wrap(
-          spacing: 16,
-          runSpacing: 8,
-          alignment: WrapAlignment.center,
-          children: widget.data.map((d) {
-            return _LegendItem(color: d.$3, label: d.$1, value: d.$2);
-          }).toList(),
-        ),
-      ],
-    );
-  }
-}
-
-class _LegendItem extends StatefulWidget {
-  final Color color;
-  final String label;
-  final int value;
-
-  const _LegendItem({required this.color, required this.label, required this.value});
-
-  @override
-  State<_LegendItem> createState() => _LegendItemState();
-}
-
-class _LegendItemState extends State<_LegendItem> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 300),
-      vsync: this,
-    );
-    _scaleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-    );
-    Future.delayed(const Duration(milliseconds: 800), () {
-      if (mounted) _controller.forward();
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _scaleAnimation,
-      builder: (context, child) {
-        return Transform.scale(
-          scale: _scaleAnimation.value,
-          child: child,
-        );
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: widget.color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: widget.color.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 10,
-              height: 10,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: -20,
+            right: -16,
+            child: Container(
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
-                color: widget.color,
+                color: Colors.white.withValues(alpha: 0.13),
                 shape: BoxShape.circle,
               ),
             ),
-            const SizedBox(width: 6),
-            Text(
-              '${widget.label}: ${widget.value}',
-              style: AppTypography.labelSmall.copyWith(
-                color: widget.color,
-                fontWeight: FontWeight.w600,
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(data.icon, color: Colors.white, size: 14),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${(pct * 100).toStringAsFixed(0)}%',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
+              const SizedBox(height: 7),
+              TweenAnimationBuilder<int>(
+                tween: IntTween(begin: 0, end: data.value),
+                duration: Duration(milliseconds: 650 + index * 100),
+                curve: Curves.easeOutCubic,
+                builder: (_, val, __) => Text(
+                  '$val',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    height: 1.0,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                data.label,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 8),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: pct),
+                duration: Duration(milliseconds: 850 + index * 100),
+                curve: Curves.easeOutCubic,
+                builder: (_, val, __) => ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: Stack(
+                    children: [
+                      Container(height: 4, width: double.infinity, color: Colors.white.withValues(alpha: 0.22)),
+                      FractionallySizedBox(
+                        widthFactor: val,
+                        child: Container(
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(4),
+                            boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: 0.45), blurRadius: 4)],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-class _AnimatedDonutPainter extends CustomPainter {
-  final List<(double, Color)> slices;
-  final double progress;
 
-  _AnimatedDonutPainter({required this.slices, required this.progress});
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (slices.isEmpty) return;
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
-    const gap = 0.04;
-    var startAngle = -3.14159 / 2;
-    for (final slice in slices) {
-      if (slice.$1 <= 0) { startAngle += slice.$1 * 2 * 3.14159; continue; }
-      final sweepAngle = ((slice.$1 * 2 * 3.14159 - gap) * progress).clamp(0.01, 2 * 3.14159);
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..color = slice.$2
-        ..strokeWidth = radius * 0.28
-        ..strokeCap = StrokeCap.round;
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius * 0.72),
-        startAngle + gap / 2,
-        sweepAngle,
-        false,
-        paint,
-      );
-      startAngle += slice.$1 * 2 * 3.14159;
-    }
-  }
+// ═══════════════════════════════════════════════════════════
+// CHART 1 — Komposisi Status Gizi (PieDonutChart)
+// ═══════════════════════════════════════════════════════════
+class _PieDonutChart extends StatefulWidget {
+  final List<String> cities;
+
+  const _PieDonutChart({required this.cities});
 
   @override
-  bool shouldRepaint(covariant _AnimatedDonutPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+  State<_PieDonutChart> createState() => _PieDonutChartState();
 }
 
-// ── City Nutrition Chart Widget ─────────────────────────────
-class _CityNutritionChart extends StatefulWidget {
-  final Map<String, Map<String, int>> cityStatusMap;
-  final Map<String, Color> statusColors;
+class _PieDonutChartState extends State<_PieDonutChart> {
+  static const _keys   = ['good', 'under', 'severe', 'over', 'other'];
+  static const _labels = ['Gizi Baik', 'Gizi Kurang', 'Gizi Buruk', 'Gizi Lebih', 'Belum Diukur'];
+  static const _colors = [
+    Color(0xFF639922),
+    Color(0xFFBA7517),
+    Color(0xFFE24B4A),
+    Color(0xFFD85A30),
+    Color(0xFF888780),
+  ];
 
-  const _CityNutritionChart({
-    required this.cityStatusMap,
-    required this.statusColors,
-  });
-
-  @override
-  State<_CityNutritionChart> createState() => _CityNutritionChartState();
-}
-
-class _CityNutritionChartState extends State<_CityNutritionChart>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
-  int? _selectedCityIndex;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 1500),
-      vsync: this,
-    );
-    _animation = CurvedAnimation(parent: _controller, curve: Curves.easeOutQuart);
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  int _touchedIndex = -1;
 
   @override
   Widget build(BuildContext context) {
-    final cities = widget.cityStatusMap.keys.toList();
-    if (cities.isEmpty) {
-      return _buildEmptyChart();
-    }
+    final bg = Colors.white;
 
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeOutCubic,
-      builder: (context, animValue, child) {
-        return Transform.translate(
-          offset: Offset(0, 20 * (1 - animValue)),
-          child: Opacity(opacity: animValue, child: child),
-        );
-      },
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.white, const Color(0xFFFAFBFF)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 8)),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF3B82F6), Color(0xFF60A5FA)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [BoxShadow(color: const Color(0xFF3B82F6).withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 3))],
-                ),
-                child: const Icon(Icons.map_rounded, color: Colors.white, size: 24),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Status Gizi per Kota/Kabupaten', style: AppTypography.headlineSmall),
-                    Text('Klik kota untuk melihat detail',
-                        style: AppTypography.labelSmall.copyWith(color: AppColors.textSecondary)),
-                  ],
-                ),
-              ),
-            ]),
-            const SizedBox(height: 24),
-            // Legend
-            _buildChartLegend(),
-            const SizedBox(height: 20),
-            // Interactive chart
-            AnimatedBuilder(
-              animation: _animation,
-              builder: (context, child) {
-                return _buildGroupedBarChart(cities, _animation.value);
-              },
-            ),
-            // Detail card when city is selected
-            if (_selectedCityIndex != null)
-              _buildDetailCard(cities[_selectedCityIndex!]),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyChart() {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, 4))],
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200, width: 0.5),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEEF2FF),
-              shape: BoxShape.circle,
+          Text('Komposisi Status Gizi', style: AppTypography.headlineSmall),
+          const SizedBox(height: 20),
+          AspectRatio(
+            aspectRatio: 1.3,
+            child: PieChart(
+              PieChartData(
+                centerSpaceRadius: 50,
+                centerSpaceColor: Colors.transparent,
+                sectionsSpace: 2,
+                pieTouchData: PieTouchData(
+                  touchCallback: (event, response) {
+                    setState(() {
+                      if (!event.isInterestedForInteractions ||
+                          response == null ||
+                          response.touchedSection == null) {
+                        _touchedIndex = -1;
+                      } else {
+                        _touchedIndex = response.touchedSection!.touchedSectionIndex;
+                      }
+                    });
+                  },
+                ),
+                sections: _buildSections(),
+              ),
             ),
-            child: const Icon(Icons.map_outlined, color: Color(0xFF6366F1), size: 32),
           ),
           const SizedBox(height: 16),
-          Text('Belum ada data kota', style: AppTypography.bodyMedium),
-          const SizedBox(height: 4),
-          Text('Data akan muncul setelah anak memiliki informasi kota',
-              style: AppTypography.labelSmall.copyWith(color: AppColors.textSecondary),
-              textAlign: TextAlign.center),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: List.generate(_labels.length, (i) {
+              return _LegendDot(label: _labels[i], color: _colors[i]);
+            }),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildChartLegend() {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 8,
-      children: [
-        _buildLegendDot('Gizi Baik', widget.statusColors['good']!),
-        _buildLegendDot('Gizi Kurang', widget.statusColors['under']!),
-        _buildLegendDot('Gizi Buruk', widget.statusColors['severe']!),
-        _buildLegendDot('Gizi Lebih', widget.statusColors['over']!),
-        _buildLegendDot('Belum Diukur', widget.statusColors['other']!),
-      ],
+  List<PieChartSectionData> _buildSections() {
+    final entries = _getEntries();
+    final total = entries.fold<int>(0, (sum, e) => sum + e['count'] as int);
+    if (total == 0) {
+      return [
+        PieChartSectionData(
+          value: 1,
+          color: Colors.grey.shade200,
+          title: '',
+          radius: 65,
+        ),
+      ];
+    }
+    return List.generate(_keys.length, (i) {
+      final count = entries.fold<int>(0, (sum, e) {
+        return sum + (e['key'] == _keys[i] ? e['count'] as int : 0);
+      });
+      final isTouched = _touchedIndex == i;
+      return PieChartSectionData(
+        value: count.toDouble(),
+        color: _colors[i],
+        title: count > 0 ? '${(count / total * 100).toStringAsFixed(1)}%' : '',
+        radius: isTouched ? 75 : 65,
+        titleStyle: TextStyle(
+          fontSize: isTouched ? 13 : 11,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+        titlePositionPercentageOffset: 0.55,
+      );
+    });
+  }
+
+  List<Map<String, dynamic>> _getEntries() {
+    return [];
+  }
+}
+
+class _PieDonutChartWithData extends StatefulWidget {
+  final List<String> cities;
+  final List<AdminChildEntry> entries;
+
+  const _PieDonutChartWithData({required this.cities, required this.entries});
+
+  @override
+  State<_PieDonutChartWithData> createState() => _PieDonutChartWithDataState();
+}
+
+class _PieDonutChartWithDataState extends State<_PieDonutChartWithData> {
+  static const _keys   = ['good', 'under', 'severe', 'over', 'other'];
+  static const _labels = ['Gizi Baik', 'Gizi Kurang', 'Gizi Buruk', 'Gizi Lebih', 'Belum Diukur'];
+  static const _colors = [
+    Color(0xFF639922),
+    Color(0xFFBA7517),
+    Color(0xFFE24B4A),
+    Color(0xFFD85A30),
+    Color(0xFF888780),
+  ];
+
+  int _touchedIndex = -1;
+
+  Map<String, int> _counts() {
+    final c = <String, int>{'good': 0, 'under': 0, 'severe': 0, 'over': 0, 'other': 0};
+    for (final e in widget.entries) {
+      switch (e.nutritionalStatus) {
+        case 'good': c['good'] = (c['good'] ?? 0) + 1;
+        case 'under': c['under'] = (c['under'] ?? 0) + 1;
+        case 'severe': c['severe'] = (c['severe'] ?? 0) + 1;
+        case 'over' || 'obese': c['over'] = (c['over'] ?? 0) + 1;
+        default: c['other'] = (c['other'] ?? 0) + 1;
+      }
+    }
+    return c;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = Colors.white;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200, width: 0.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Komposisi Status Gizi', style: AppTypography.headlineSmall),
+          const SizedBox(height: 20),
+          AspectRatio(
+            aspectRatio: 1.3,
+            child: PieChart(
+              PieChartData(
+                centerSpaceRadius: 50,
+                centerSpaceColor: Colors.transparent,
+                sectionsSpace: 2,
+                pieTouchData: PieTouchData(
+                  touchCallback: (event, response) {
+                    setState(() {
+                      if (!event.isInterestedForInteractions ||
+                          response == null ||
+                          response.touchedSection == null) {
+                        _touchedIndex = -1;
+                      } else {
+                        _touchedIndex = response.touchedSection!.touchedSectionIndex;
+                      }
+                    });
+                  },
+                ),
+                sections: _buildSections(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _buildLegend(),
+          const SizedBox(height: 8),
+          // Total anak di tengah donut
+          Center(
+            child: Text(
+              '${widget.entries.length} anak',
+              style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildLegendDot(String label, Color color) {
+  List<PieChartSectionData> _buildSections() {
+    final counts = _counts();
+    final total = widget.entries.length;
+    if (total == 0) {
+      return [
+        PieChartSectionData(
+          value: 1,
+          color: Colors.grey.shade200,
+          title: '',
+          radius: 65,
+        ),
+      ];
+    }
+    return List.generate(_keys.length, (i) {
+      final count = counts[_keys[i]] ?? 0;
+      final isTouched = _touchedIndex == i;
+      return PieChartSectionData(
+        value: count.toDouble(),
+        color: _colors[i],
+        title: count > 0 ? '${(count / total * 100).toStringAsFixed(1)}%' : '',
+        radius: isTouched ? 75 : 65,
+        titleStyle: TextStyle(
+          fontSize: isTouched ? 13 : 11,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+        titlePositionPercentageOffset: 0.55,
+      );
+    });
+  }
+
+  Widget _buildLegend() {
+    final counts = _counts();
+    final total = widget.entries.length;
+    return Center(
+      child: Wrap(
+        spacing: 16,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
+        children: List.generate(_labels.length, (i) {
+          final count = counts[_keys[i]] ?? 0;
+          final pct = total == 0 ? 0.0 : (count / total * 100);
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: _colors[i].withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: _colors[i].withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 10, height: 10,
+                  decoration: BoxDecoration(
+                    color: _colors[i],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${_labels[i]}',
+                  style: AppTypography.labelSmall.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: _colors[i],
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '${pct.toStringAsFixed(1)}%',
+                  style: AppTypography.labelSmall.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: _colors[i],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+// Consumer bridge so _PieDonutChart can access provider data
+class _PieDonutChartWrapper extends ConsumerWidget {
+  final List<String> cities;
+
+  const _PieDonutChartWrapper({required this.cities});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final entries = ref.watch(adminChildrenProvider).entries;
+    return _PieDonutChartWithData(cities: cities, entries: entries);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// CHART 2 — Status Gizi per Kota (BarChart)
+// ═══════════════════════════════════════════════════════════
+class _BarStatusPerKota extends ConsumerStatefulWidget {
+  final List<String> cities;
+
+  const _BarStatusPerKota({required this.cities});
+
+  @override
+  ConsumerState<_BarStatusPerKota> createState() => _BarStatusPerKotaState();
+}
+
+class _BarStatusPerKotaState extends ConsumerState<_BarStatusPerKota> {
+  String _selectedCity = 'Semua Kota';
+  String _chartType = 'Grouped';
+
+  static const _keys   = ['good', 'under', 'severe', 'over', 'other'];
+  static const _labels = ['Gizi Baik', 'Gizi Kurang', 'Gizi Buruk', 'Gizi Lebih', 'Belum Diukur'];
+  static const _colors = [
+    Color(0xFF639922),
+    Color(0xFFBA7517),
+    Color(0xFFE24B4A),
+    Color(0xFFD85A30),
+    Color(0xFF888780),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = Colors.white;
+    final entries = ref.watch(adminChildrenProvider).entries;
+    final cityList = ['Semua Kota', ...widget.cities];
+    final safeCity = cityList.contains(_selectedCity) ? _selectedCity : 'Semua Kota';
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200, width: 0.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Status Gizi per Kota', style: AppTypography.headlineSmall),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _buildDropdown(
+                  value: safeCity,
+                  items: cityList,
+                  onChanged: (v) => setState(() => _selectedCity = v!),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildDropdown(
+                  value: _chartType,
+                  items: const ['Grouped', 'Stacked'],
+                  onChanged: (v) => setState(() => _chartType = v!),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _buildLegendRow(),
+          const SizedBox(height: 12),
+          AspectRatio(
+            aspectRatio: 1.6,
+            child: _buildBarChart(entries),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDropdown({required String value, required List<String> items, required ValueChanged<String?> onChanged}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: value,
+          isExpanded: true,
+          icon: const Icon(Icons.arrow_drop_down, size: 20),
+          style: AppTypography.bodySmall,
+          items: items.map((item) => DropdownMenuItem(value: item, child: Text(item, style: AppTypography.bodySmall))).toList(),
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLegendRow() {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 6,
+      children: List.generate(_labels.length, (i) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 10, height: 10, decoration: BoxDecoration(color: _colors[i], borderRadius: BorderRadius.circular(2))),
+            const SizedBox(width: 4),
+            Text(_labels[i], style: AppTypography.labelSmall),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _buildBarChart(List<AdminChildEntry> allEntries) {
+    final filtered = _selectedCity == 'Semua Kota'
+        ? allEntries
+        : allEntries.where((e) => e.city == _selectedCity).toList();
+
+    if (filtered.isEmpty) {
+      return Center(child: Text('Belum ada data', style: AppTypography.bodyMedium.copyWith(color: Colors.grey)));
+    }
+
+    if (_chartType == 'Stacked') {
+      return _buildStackedBarChart(filtered);
+    }
+    return _buildGroupedBarChart(filtered);
+  }
+
+  Widget _buildGroupedBarChart(List<AdminChildEntry> entries) {
+    final counts = _counts(entries);
+    final total = entries.length;
+
+    final barGroups = List.generate(_keys.length, (i) {
+      final val = counts[_keys[i]] ?? 0;
+      return BarChartGroupData(
+        x: i,
+        barRods: [
+          BarChartRodData(
+            toY: val.toDouble(),
+            color: _colors[i],
+            width: 20,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+          ),
+        ],
+      );
+    });
+
+    return BarChart(
+      BarChartData(
+        alignment: BarChartAlignment.spaceAround,
+        maxY: (total == 0 ? 1 : total).toDouble() * 1.2,
+        barGroups: barGroups,
+        titlesData: FlTitlesData(
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 40,
+              getTitlesWidget: (value, meta) {
+                if (value == 0 || value == meta.max) return const SizedBox();
+                return Text(
+                  value.toInt().toString(),
+                  style: AppTypography.labelSmall.copyWith(fontSize: 9),
+                );
+              },
+            ),
+          ),
+          rightTitles: AxisTitles(axisNameWidget: const SizedBox()),
+          topTitles: AxisTitles(axisNameWidget: const SizedBox()),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              getTitlesWidget: (value, meta) {
+                final idx = value.toInt();
+                if (idx < 0 || idx >= _labels.length) return const SizedBox();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(_labels[idx], style: AppTypography.labelSmall.copyWith(fontSize: 9), maxLines: 1, overflow: TextOverflow.ellipsis),
+                );
+              },
+              reservedSize: 30,
+            ),
+          ),
+        ),
+        borderData: FlBorderData(show: false),
+        gridData: FlGridData(
+          show: true,
+          drawHorizontalLine: true,
+          drawVerticalLine: false,
+          getDrawingHorizontalLine: (value) => FlLine(
+            color: Colors.grey.shade200,
+            strokeWidth: 1,
+          ),
+        ),
+        barTouchData: BarTouchData(
+          touchTooltipData: BarTouchTooltipData(
+            getTooltipItem: (group, groupIndex, rod, rodIndex) {
+              return BarTooltipItem(
+                '${_labels[group.x]}\n${rod.toY.toString()} anak',
+                const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 11),
+              );
+            },
+          ),
+        ),
+      ),
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOutQuart,
+    );
+  }
+
+  Widget _buildStackedBarChart(List<AdminChildEntry> entries) {
+    final counts = _counts(entries);
+    final total = entries.length;
+    final maxY = total == 0 ? 1.0 : total.toDouble();
+
+    final barGroups = List.generate(_keys.length, (i) {
+      double accumulated = 0;
+      for (int j = 0; j < i; j++) {
+        accumulated += (counts[_keys[j]] ?? 0).toDouble();
+      }
+      final val = counts[_keys[i]] ?? 0;
+      return BarChartGroupData(
+        x: i,
+        barRods: [
+          BarChartRodData(
+            fromY: accumulated,
+            toY: accumulated + val.toDouble(),
+            color: _colors[i],
+            width: 24,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+          ),
+        ],
+      );
+    });
+
+    return BarChart(
+      BarChartData(
+        alignment: BarChartAlignment.spaceAround,
+        maxY: maxY * 1.2,
+        barGroups: barGroups,
+        titlesData: FlTitlesData(
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 40,
+              getTitlesWidget: (value, meta) {
+                if (value == 0 || value == meta.max) return const SizedBox();
+                return Text(
+                  value.toInt().toString(),
+                  style: AppTypography.labelSmall.copyWith(fontSize: 9),
+                );
+              },
+            ),
+          ),
+          rightTitles: AxisTitles(axisNameWidget: const SizedBox()),
+          topTitles: AxisTitles(axisNameWidget: const SizedBox()),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              getTitlesWidget: (value, meta) {
+                final idx = value.toInt();
+                if (idx < 0 || idx >= _labels.length) return const SizedBox();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(_labels[idx], style: AppTypography.labelSmall.copyWith(fontSize: 9), maxLines: 1, overflow: TextOverflow.ellipsis),
+                );
+              },
+              reservedSize: 30,
+            ),
+          ),
+        ),
+        borderData: FlBorderData(show: false),
+        gridData: FlGridData(
+          show: true,
+          drawHorizontalLine: true,
+          drawVerticalLine: false,
+          getDrawingHorizontalLine: (value) => FlLine(
+            color: Colors.grey.shade200,
+            strokeWidth: 1,
+          ),
+        ),
+        barTouchData: BarTouchData(
+          touchTooltipData: BarTouchTooltipData(
+            getTooltipItem: (group, groupIndex, rod, rodIndex) {
+              return BarTooltipItem(
+                '${_labels[group.x]}\n${rod.toY.toStringAsFixed(0)} anak',
+                const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 11),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Map<String, int> _counts(List<AdminChildEntry> entries) {
+    final c = <String, int>{'good': 0, 'under': 0, 'severe': 0, 'over': 0, 'other': 0};
+    for (final e in entries) {
+      switch (e.nutritionalStatus) {
+        case 'good': c['good'] = (c['good'] ?? 0) + 1;
+        case 'under': c['under'] = (c['under'] ?? 0) + 1;
+        case 'severe': c['severe'] = (c['severe'] ?? 0) + 1;
+        case 'over' || 'obese': c['over'] = (c['over'] ?? 0) + 1;
+        default: c['other'] = (c['other'] ?? 0) + 1;
+      }
+    }
+    return c;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// CHART 3 — Perbandingan Kota (Horizontal BarChart)
+// ═══════════════════════════════════════════════════════════
+class _HorizontalBarComparison extends ConsumerStatefulWidget {
+  final List<String> cities;
+
+  const _HorizontalBarComparison({required this.cities});
+
+  @override
+  ConsumerState<_HorizontalBarComparison> createState() => _HorizontalBarComparisonState();
+}
+
+class _HorizontalBarComparisonState extends ConsumerState<_HorizontalBarComparison> {
+  int _selectedStatusIdx = 0;
+
+  static const _keys   = ['good', 'under', 'severe', 'over', 'other'];
+  static const _labels = ['Gizi Baik', 'Gizi Kurang', 'Gizi Buruk', 'Gizi Lebih', 'Belum Diukur'];
+  static const _colors = [
+    Color(0xFF639922),
+    Color(0xFFBA7517),
+    Color(0xFFE24B4A),
+    Color(0xFFD85A30),
+    Color(0xFF888780),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = Colors.white;
+    final entries = ref.watch(adminChildrenProvider).entries;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200, width: 0.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Perbandingan Kota', style: AppTypography.headlineSmall),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _labels.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (ctx, i) {
+                final isActive = _selectedStatusIdx == i;
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedStatusIdx = i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isActive ? _colors[i] : _colors[i].withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _colors[i].withValues(alpha: 0.4)),
+                    ),
+                    child: Text(
+                      _labels[i],
+                      style: AppTypography.labelSmall.copyWith(
+                        color: isActive ? Colors.white : _colors[i],
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          AspectRatio(
+            aspectRatio: 1.4,
+            child: _buildHorizontalChart(entries),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHorizontalChart(List<AdminChildEntry> allEntries) {
+    final cityMap = <String, int>{};
+    for (final e in allEntries) {
+      final city = e.city ?? 'Lainnya';
+      switch (e.nutritionalStatus) {
+        case 'good': if (_selectedStatusIdx == 0) cityMap[city] = (cityMap[city] ?? 0) + 1;
+        case 'under': if (_selectedStatusIdx == 1) cityMap[city] = (cityMap[city] ?? 0) + 1;
+        case 'severe': if (_selectedStatusIdx == 2) cityMap[city] = (cityMap[city] ?? 0) + 1;
+        case 'over' || 'obese': if (_selectedStatusIdx == 3) cityMap[city] = (cityMap[city] ?? 0) + 1;
+        default: if (_selectedStatusIdx == 4) cityMap[city] = (cityMap[city] ?? 0) + 1;
+      }
+    }
+
+    if (cityMap.isEmpty) {
+      return Center(child: Text('Belum ada data', style: AppTypography.bodyMedium.copyWith(color: Colors.grey)));
+    }
+
+    final sorted = cityMap.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+
+    final barGroups = List.generate(sorted.length, (i) {
+      final entry = sorted[i];
+      return BarChartGroupData(
+        x: i,
+        barRods: [
+          BarChartRodData(
+            toY: entry.value.toDouble(),
+            color: _colors[_selectedStatusIdx],
+            width: 16,
+            borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
+          ),
+        ],
+      );
+    });
+
+    final maxVal = (sorted.map((e) => e.value).reduce((a, b) => a > b ? a : b) * 1.2).clamp(1, double.infinity).toDouble();
+
+    return BarChart(
+      BarChartData(
+        alignment: BarChartAlignment.spaceAround,
+        maxY: maxVal,
+        barGroups: barGroups,
+        titlesData: FlTitlesData(
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 40,
+              getTitlesWidget: (value, meta) {
+                if (value == 0 || value == meta.max) return const SizedBox();
+                return Text(
+                  value.toInt().toString(),
+                  style: AppTypography.labelSmall.copyWith(fontSize: 9),
+                );
+              },
+            ),
+          ),
+          rightTitles: AxisTitles(axisNameWidget: const SizedBox()),
+          topTitles: AxisTitles(axisNameWidget: const SizedBox()),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              getTitlesWidget: (value, meta) {
+                final idx = value.toInt();
+                if (idx < 0 || idx >= sorted.length) return const SizedBox();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: RotatedBox(
+                    quarterTurns: -1,
+                    child: Text(
+                      sorted[idx].key,
+                      style: AppTypography.labelSmall.copyWith(fontSize: 9),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                );
+              },
+              reservedSize: 60,
+            ),
+          ),
+        ),
+        borderData: FlBorderData(show: false),
+        gridData: FlGridData(
+          show: true,
+          drawHorizontalLine: true,
+          drawVerticalLine: false,
+          getDrawingHorizontalLine: (value) => FlLine(
+            color: Colors.grey.shade200,
+            strokeWidth: 1,
+          ),
+        ),
+        barTouchData: BarTouchData(
+          touchTooltipData: BarTouchTooltipData(
+            getTooltipItem: (group, groupIndex, rod, rodIndex) {
+              return BarTooltipItem(
+                '${sorted[group.x].key}\n${rod.toY.toStringAsFixed(0)} anak',
+                const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 11),
+              );
+            },
+          ),
+        ),
+      ),
+      duration: const Duration(milliseconds: 350),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  final String label;
+  final Color color;
+
+  const _LegendDot({required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
-            boxShadow: [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 4, offset: const Offset(0, 2))],
-          ),
-        ),
-        const SizedBox(width: 6),
+        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+        const SizedBox(width: 4),
         Text(label, style: AppTypography.labelSmall),
       ],
-    );
-  }
-
-  Widget _buildGroupedBarChart(List<String> cities, double animProgress) {
-    if (cities.isEmpty) return const SizedBox();
-
-    // Find max value for scaling
-    int maxVal = 1;
-    for (final city in cities) {
-      final data = widget.cityStatusMap[city]!;
-      final total = data.values.fold(0, (a, b) => a + b);
-      if (total > maxVal) maxVal = total;
-    }
-
-    return SizedBox(
-      height: 280,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: List.generate(cities.length, (cityIdx) {
-            final city = cities[cityIdx];
-            final data = widget.cityStatusMap[city]!;
-            final isSelected = _selectedCityIndex == cityIdx;
-
-            return Padding(
-              padding: EdgeInsets.only(right: cityIdx < cities.length - 1 ? 16 : 0),
-              child: GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _selectedCityIndex = _selectedCityIndex == cityIdx ? null : cityIdx;
-                  });
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOutCubic,
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFFF0F4FF) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(16),
-                    border: isSelected ? Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.5), width: 2) : null,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      // City name
-                      Text(
-                        city,
-                        style: AppTypography.labelSmall.copyWith(
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? const Color(0xFF6366F1) : AppColors.textPrimary,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      // Bar stack
-                      SizedBox(
-                        width: 48,
-                        height: 180,
-                        child: Stack(
-                          alignment: Alignment.bottomCenter,
-                          children: [
-                            // Background
-                            Container(
-                              width: 48,
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceAlt,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            // Stacked bars with animation
-                            _AnimatedBarStack(
-                              data: data,
-                              maxVal: maxVal,
-                              colors: widget.statusColors,
-                              progress: animProgress,
-                              cityIndex: cityIdx,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      // Total count
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF6366F1) : AppColors.surfaceAlt,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          '${data.values.fold(0, (a, b) => a + b)}',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: isSelected ? Colors.white : AppColors.textSecondary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDetailCard(String city) {
-    final data = widget.cityStatusMap[city]!;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 400),
-      curve: Curves.easeOutBack,
-      builder: (context, animValue, child) {
-        return Transform.scale(
-          scale: 0.9 + (0.1 * animValue),
-          child: Opacity(opacity: animValue, child: child),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.only(top: 16),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [const Color(0xFF6366F1).withValues(alpha: 0.1), Colors.white],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.3)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.location_on_rounded, color: Color(0xFF6366F1), size: 18),
-                const SizedBox(width: 6),
-                Text(city, style: AppTypography.labelLarge.copyWith(fontWeight: FontWeight.w700)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                _DetailItem(label: 'Gizi Baik', value: data['good']!, color: widget.statusColors['good']!),
-                _DetailItem(label: 'Gizi Kurang', value: data['under']!, color: widget.statusColors['under']!),
-                _DetailItem(label: 'Gizi Buruk', value: data['severe']!, color: widget.statusColors['severe']!),
-                _DetailItem(label: 'Gizi Lebih', value: data['over']!, color: widget.statusColors['over']!),
-                _DetailItem(label: 'Belum Diukur', value: data['other']!, color: widget.statusColors['other']!),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DetailItem extends StatelessWidget {
-  final String label;
-  final int value;
-  final Color color;
-
-  const _DetailItem({required this.label, required this.value, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Column(
-          children: [
-            Text('$value', style: AppTypography.labelLarge.copyWith(color: color, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 2),
-            Text(label, style: AppTypography.labelSmall.copyWith(fontSize: 9), textAlign: TextAlign.center, maxLines: 2),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AnimatedBarStack extends StatelessWidget {
-  final Map<String, int> data;
-  final int maxVal;
-  final Map<String, Color> colors;
-  final double progress;
-  final int cityIndex;
-
-  const _AnimatedBarStack({
-    required this.data,
-    required this.maxVal,
-    required this.colors,
-    required this.progress,
-    required this.cityIndex,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final keys = ['good', 'under', 'severe', 'over', 'other'];
-    final segments = <(String, int, Color)>[];
-    for (final key in keys) {
-      segments.add((key, data[key] ?? 0, colors[key]!));
-    }
-
-    final total = data.values.fold(0, (a, b) => a + b);
-    if (total == 0) return const SizedBox();
-
-    return Stack(
-      alignment: Alignment.bottomCenter,
-      children: segments.where((s) => s.$2 > 0).map((segment) {
-        final segmentHeight = (segment.$2 / maxVal) * 180 * progress;
-        final isVisible = progress > (cityIndex * 0.1);
-        return TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: isVisible ? 1 : 0),
-          duration: Duration(milliseconds: 800 + (cityIndex * 100)),
-          curve: Curves.easeOutQuart,
-          builder: (context, animValue, child) {
-            return Opacity(
-              opacity: animValue.clamp(0.0, 1.0),
-              child: child,
-            );
-          },
-          child: Container(
-            width: 48,
-            height: segmentHeight,
-            decoration: BoxDecoration(
-              color: segment.$3,
-              borderRadius: BorderRadius.vertical(
-                top: segment == segments.last
-                    ? const Radius.circular(8)
-                    : Radius.zero,
-                bottom: segment == segments.first
-                    ? const Radius.circular(8)
-                    : Radius.zero,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: segment.$3.withValues(alpha: 0.4),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-          ),
-        );
-      }).toList(),
     );
   }
 }
@@ -2196,7 +2193,7 @@ class _SkeletonRow extends StatelessWidget {
                 width: 28,
                 height: 14,
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceAlt,
+                  color: AppColors.skeleton,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -2205,7 +2202,7 @@ class _SkeletonRow extends StatelessWidget {
                 child: Container(
                   height: 16,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceAlt,
+                    color: AppColors.skeleton,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -2219,7 +2216,7 @@ class _SkeletonRow extends StatelessWidget {
               width: 150,
               height: 14,
               decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
+                color: AppColors.skeleton,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -2233,7 +2230,7 @@ class _SkeletonRow extends StatelessWidget {
                   width: 50,
                   height: 20,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceAlt,
+                    color: AppColors.skeleton,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -2242,7 +2239,7 @@ class _SkeletonRow extends StatelessWidget {
                   width: 70,
                   height: 20,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceAlt,
+                    color: AppColors.skeleton,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -2302,7 +2299,7 @@ class _DropdownField extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
+        color: AppColors.skeleton,
         borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: DropdownButtonHideUnderline(
@@ -2329,3 +2326,5 @@ class _DropdownField extends StatelessWidget {
     );
   }
 }
+
+

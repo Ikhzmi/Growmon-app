@@ -9,6 +9,7 @@ class CacheKeys {
   static const String boxGrowthCache = 'growth_cache';
   static const String boxSyncQueue = 'sync_queue';
   static const String boxUserProfile = 'user_profile';
+  static const String boxAdminDashboard = 'admin_dashboard';
 
   // ─── Cache Entry Keys ────────────────────────────────────
   static const String whoDataKey = 'who_reference_data';
@@ -25,9 +26,15 @@ class CacheKeys {
   static String recommendationKey(String childId) => 'recommendation_$childId';
   static String userProfileKey(String uid) => 'profile_$uid';
 
-  // ─── TTL Durations ───────────────────────────────────────
+  // ─── Admin Dashboard Cache Keys ───────────────────────────
+  // v2: fix pagination bug — sekarang semua data diambil sekaligus (bukan per-20)
+  static const String adminEntriesKey = 'admin_entries_v2';
+  static const String adminLastOffsetKey = 'admin_last_offset_v2';
+
+  // ─── TTL Durations ──────────────────────────────────────
   static const Duration ttlPermanent = Duration(days: 36500); // ~100 tahun
   static const Duration ttlOneHour = Duration(hours: 1);
   static const Duration ttlOneDay = Duration(days: 1);
   static const Duration ttlThirtyDays = Duration(days: 30);
+  static const Duration ttlAdminDashboard = Duration(minutes: 30);
 }

@@ -66,10 +66,11 @@ class AdminRepositoryImpl implements AdminRepository {
       // ⚠️ PENTING: collectionGroup + orderBy membutuhkan Firestore Composite Index.
       // Untuk menghindari error FAILED_PRECONDITION (index belum dibuat),
       // kita ambil semua dokumen tanpa orderBy lalu sort in-memory.
-      debugPrint('🔵 [AdminRepository] Executing Firestore collectionGroup query (no orderBy — sort in-memory)...');
+      // Gunakan serverAndCache agar Firestore bisa pakai local cache saat tersedia.
+      debugPrint('🔵 [AdminRepository] Executing Firestore collectionGroup query...');
       final snap = await _db
           .collectionGroup(FirestoreSchema.children)
-          .get();
+          .get(const GetOptions(source: Source.serverAndCache));
 
       debugPrint('✅ [AdminRepository] Fetched ${snap.docs.length} child docs total');
 
@@ -89,34 +90,37 @@ class AdminRepositoryImpl implements AdminRepository {
           return 0;
         });
 
-      // Client-side pagination using offset
-      final pageSize = 20;
-      final offset = lastDoc is int ? lastDoc : 0;
-      final paginatedDocs = allDocs.skip(offset).take(pageSize + 1).toList();
-      final hasMore = paginatedDocs.length > pageSize;
-      final docs = paginatedDocs.take(hasMore ? pageSize : paginatedDocs.length).toList();
-      final nextOffset = offset + docs.length;
+      // ✅ Ambil SEMUA data sekaligus — pagination dilakukan di UI (client-side)
+      // Ini memastikan stats selalu akurat (tidak hanya 20 dari N data)
+      final docs = allDocs;
+      const hasMore = false; // semua data sudah diambil
+      final nextOffset = docs.length;
 
-      debugPrint('✅ [AdminRepository] Paginated: offset=$offset, showing ${docs.length} of ${allDocs.length}');
+      debugPrint('✅ [AdminRepository] Fetched ALL: ${docs.length} docs (no server-side pagination)');
 
       if (docs.isEmpty) {
         debugPrint('⚠️ [AdminRepository] No documents in this page');
         return (entries: <AdminChildEntry>[], lastDoc: null, hasMore: false);
       }
 
-      // Batch-fetch parent docs
+      // Batch-fetch parent docs — paralel menggunakan Future.wait
       final uids = <String>{};
       for (final d in docs) {
         final u = d.data()[FirestoreSchema.fParentUid] as String?;
         if (u != null && u.isNotEmpty) uids.add(u);
       }
       final pc = <String, Map<String, dynamic>>{};
-      for (final u in uids) {
-        try {
-          final p = await _db.collection(FirestoreSchema.users).doc(u).get();
-          if (p.exists) pc[u] = p.data()!;
-        } catch (_) {}
-      }
+      await Future.wait(
+        uids.map((u) async {
+          try {
+            final p = await _db
+                .collection(FirestoreSchema.users)
+                .doc(u)
+                .get(const GetOptions(source: Source.serverAndCache));
+            if (p.exists) pc[u] = p.data()!;
+          } catch (_) {}
+        }),
+      );
 
       // Build entries — SKIP growth+kpsp for faster initial load
       final entries = <AdminChildEntry>[];

@@ -59,6 +59,7 @@ class AdminChildEntry {
     this.nutritionalStatus,
     this.kpspInterpretation,
     this.lastMeasuredAt,
+    this.heightForAge,
   });
 
   final String childId;
@@ -71,6 +72,40 @@ class AdminChildEntry {
   final String? nutritionalStatus; // 'good' | 'under' | 'severe' | ...
   final String? kpspInterpretation; // 'appropriate' | 'doubtful' | 'deviation'
   final DateTime? lastMeasuredAt;
+  final String? heightForAge; // z-score TB/U (stunted indicator)
+
+  // ── JSON Serialization (untuk Hive cache) ───────────────────
+
+  Map<String, dynamic> toJson() => {
+        'childId': childId,
+        'childName': childName,
+        'parentName': parentName,
+        'parentUid': parentUid,
+        'ageMonths': ageMonths,
+        'gender': gender,
+        'city': city,
+        'nutritionalStatus': nutritionalStatus,
+        'kpspInterpretation': kpspInterpretation,
+        'lastMeasuredAt': lastMeasuredAt?.toIso8601String(),
+        'heightForAge': heightForAge,
+      };
+
+  factory AdminChildEntry.fromJson(Map<String, dynamic> json) =>
+      AdminChildEntry(
+        childId: json['childId'] as String,
+        childName: json['childName'] as String,
+        parentName: json['parentName'] as String,
+        parentUid: json['parentUid'] as String,
+        ageMonths: json['ageMonths'] as int,
+        gender: json['gender'] as String,
+        city: json['city'] as String?,
+        nutritionalStatus: json['nutritionalStatus'] as String?,
+        kpspInterpretation: json['kpspInterpretation'] as String?,
+        lastMeasuredAt: json['lastMeasuredAt'] != null
+            ? DateTime.tryParse(json['lastMeasuredAt'] as String)
+            : null,
+        heightForAge: json['heightForAge'] as String?,
+      );
 
   /// Label tampilan status gizi untuk DataTable
   String get nutritionLabel {
@@ -107,6 +142,7 @@ class AdminChildEntry {
     String? nutritionalStatus,
     String? kpspInterpretation,
     DateTime? lastMeasuredAt,
+    String? heightForAge,
     bool updateNutritionalStatus = false,
     bool updateKpspInterpretation = false,
     bool updateLastMeasuredAt = false,
@@ -127,6 +163,7 @@ class AdminChildEntry {
               : this.kpspInterpretation,
       lastMeasuredAt:
           updateLastMeasuredAt ? lastMeasuredAt : this.lastMeasuredAt,
+      heightForAge: heightForAge ?? this.heightForAge,
     );
   }
 }
