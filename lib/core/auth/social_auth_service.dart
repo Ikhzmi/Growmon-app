@@ -6,7 +6,10 @@ class SocialAuthService {
   SocialAuthService._();
   static final instance = SocialAuthService._();
 
-  final _googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
+  final _googleSignIn = GoogleSignIn(
+    scopes: ['email', 'profile'],
+    serverClientId: '724207295483-1jjrl9li81su34vul0g74vk7avgj61lo.apps.googleusercontent.com',
+  );
 
   // ─── Google Sign In ──────────────────────────────────────
 

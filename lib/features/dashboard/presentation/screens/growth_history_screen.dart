@@ -8,6 +8,7 @@ import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../shared/widgets/status_chip.dart';
 import '../../../../shared/models/growth_data_model.dart';
+import '../../../../core/utils/zscore_calculator.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
 
 class GrowthHistoryScreen extends ConsumerStatefulWidget {
@@ -203,8 +204,26 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
   }
 
   Widget _buildRecordCard(GrowthDataModel record) {
-    final statusLabel = nutritionStatusLabel(record.nutritionalStatus ?? '');
-    final statusColor = _getStatusColor(record.nutritionalStatus);
+    String statusBBLabel = 'BB: -';
+    ChipStatus statusBBChip = ChipStatus.neutral;
+    
+    String statusTBLabel = 'TB: -';
+    ChipStatus statusTBChip = ChipStatus.neutral;
+
+    if (record.zscoreWfa != null) {
+      final resBB = ZScoreCalculator.instance.interpretWeightForAge(record.zscoreWfa!);
+      statusBBLabel = 'BB: ${resBB.statusLabel}';
+      statusBBChip = _mapNutritionalStatusToChip(resBB.status);
+    } else if (record.nutritionalStatus != null && record.nutritionalStatus!.isNotEmpty) {
+      statusBBLabel = 'BB: ${nutritionStatusLabel(record.nutritionalStatus ?? '')}';
+      statusBBChip = nutritionStatusToChip(record.nutritionalStatus ?? '');
+    }
+
+    if (record.zscoreLhfa != null) {
+      final resTB = ZScoreCalculator.instance.interpretHeightForAge(record.zscoreLhfa!);
+      statusTBLabel = 'TB: ${resTB.statusLabel}';
+      statusTBChip = _mapNutritionalStatusToChip(resTB.status);
+    }
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -224,8 +243,10 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
         children: [
           // Date header
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
+                margin: const EdgeInsets.only(top: 4),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.primaryContainer,
@@ -241,13 +262,23 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                 ),
               ),
               const Spacer(),
-              StatusChip(
-                label: statusLabel,
-                status: nutritionStatusToChip(record.nutritionalStatus ?? ''),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  StatusChip(
+                    label: statusBBLabel,
+                    status: statusBBChip,
+                  ),
+                  const SizedBox(height: 6),
+                  StatusChip(
+                    label: statusTBLabel,
+                    status: statusTBChip,
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
 
           // Measurements
           Row(
@@ -267,6 +298,21 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
               ),
               Expanded(
                 child: _MeasurementItem(
+                  icon: Icons.trending_up_rounded,
+                  label: 'Z-Score BB',
+                  value: record.zscoreWfa?.toStringAsFixed(1) ?? '-',
+                  color: AppColors.secondary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(color: AppColors.divider, height: 1),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _MeasurementItem(
                   icon: Icons.height_outlined,
                   label: 'Tinggi',
                   value: '${record.heightCm} cm',
@@ -281,9 +327,9 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
               Expanded(
                 child: _MeasurementItem(
                   icon: Icons.trending_up_rounded,
-                  label: 'Z-Score',
-                  value: record.zscoreWfa?.toStringAsFixed(1) ?? '-',
-                  color: statusColor,
+                  label: 'Z-Score TB',
+                  value: record.zscoreLhfa?.toStringAsFixed(1) ?? '-',
+                  color: AppColors.primary,
                 ),
               ),
             ],
@@ -312,14 +358,11 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
     );
   }
 
-  Color _getStatusColor(String? status) {
+  ChipStatus _mapNutritionalStatusToChip(NutritionalStatus status) {
     return switch (status) {
-      'good' => AppColors.success,
-      'under' => AppColors.warning,
-      'severe' => AppColors.error,
-      'over' => AppColors.warning,
-      'obese' => AppColors.error,
-      _ => AppColors.textHint,
+      NutritionalStatus.normal || NutritionalStatus.tallStature => ChipStatus.good,
+      NutritionalStatus.underweight || NutritionalStatus.overweightRisk || NutritionalStatus.possibleOverweight || NutritionalStatus.stunted => ChipStatus.warning,
+      NutritionalStatus.severelyUnderweight || NutritionalStatus.overweight || NutritionalStatus.obese || NutritionalStatus.severelyStunted || NutritionalStatus.severelyWasted || NutritionalStatus.wasted => ChipStatus.danger,
     };
   }
 }

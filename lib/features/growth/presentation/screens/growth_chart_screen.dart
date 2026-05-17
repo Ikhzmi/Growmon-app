@@ -62,15 +62,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(
-              Icons.filter_list_rounded,
-              color: AppColors.primary,
-            ),
-          ),
-        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(height: 1, color: const Color(0xFFFCE4EC)),
@@ -93,10 +84,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                 return _buildEmpty(context);
               }
 
-              // Filter records based on selected filter
-              final filteredRecords = _filterRecords(records);
-
-              return _buildContent(context, child, filteredRecords);
+              return _buildContent(context, child, records);
             },
           );
         },
@@ -285,10 +273,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Filter Chips ──────────────────────────────────────────────────
-          _buildFilterChips(),
-          const SizedBox(height: AppSpacing.xl),
-
           // ── Status Bento Grid ─────────────────────────────────────────────
           _buildStatusGrid(latestRecord),
           const SizedBox(height: AppSpacing.xl),
@@ -318,7 +302,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             isWeight: false,
             yLabels: ['90cm', '80cm', '70cm', '60cm', '50cm'],
             xLabels: ['0m', '3m', '6m', '9m', '12m'],
-            dataColor: AppColors.secondary,
+            dataColor: AppColors.primary,
             footerNote:
                 records.length >= 2
                     ? _getGrowthNote(records, false)
@@ -335,10 +319,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
               type: 'TB/U',
               interpretFn: _interpretTBU,
             ),
-          const SizedBox(height: AppSpacing.xl),
-
-          // ── Rekomendasi Gizi & Stimulasi ────────────────────────────────────
-          if (latestRecord != null) _buildRecommendationSection(latestRecord),
           const SizedBox(height: AppSpacing.huge),
         ],
       ),
@@ -929,17 +909,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.md),
-        // BB/TB — full width
-        _StatusCardWide(
-          indicatorLabel: 'BB/TB',
-          indicatorDesc: 'Berat Badan menurut Tinggi Badan',
-          zscoreVal: wflZ,
-          statusLabel: wflInfo.label,
-          statusColor: wflInfo.color,
-          weight: latestRecord.weightKg as double,
-          height: latestRecord.heightCm as double,
-        ),
       ],
     );
   }
@@ -1108,6 +1077,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 40,
+                      interval: isWeight ? 2 : 10,
                       getTitlesWidget:
                           (v, _) => Text(
                             isWeight
@@ -1528,17 +1498,17 @@ class _StatusCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          // Z-Score value
+          // Status value
           Text(
-            zscoreVal != null ? 'Z = ${zscoreVal!.toStringAsFixed(2)}' : '– –',
+            statusLabel.replaceAll('\n', ' '),
             style: AppTypography.headlineLarge.copyWith(
-              color: zscoreVal != null ? statusColor : AppColors.textHint,
+              color: statusColor,
               fontWeight: FontWeight.w800,
-              fontSize: 20,
+              fontSize: 16,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          // Status badge
+          // Z-Score badge
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
@@ -1546,29 +1516,12 @@ class _StatusCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.full),
               border: Border.all(color: statusColor.withValues(alpha: 0.3)),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: statusColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Flexible(
-                  child: Text(
-                    statusLabel.replaceAll('\n', ' '),
-                    style: AppTypography.labelSmall.copyWith(
-                      color: statusColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+            child: Text(
+              zscoreVal != null ? 'Z = ${zscoreVal!.toStringAsFixed(2)}' : 'Z = -',
+              style: AppTypography.labelSmall.copyWith(
+                color: statusColor,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

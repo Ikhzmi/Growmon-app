@@ -110,7 +110,7 @@ class ProfileScreen extends ConsumerWidget {
             onConfirm: () async {
               Navigator.pop(context);
               await ref.read(authNotifierProvider.notifier).logout();
-              if (context.mounted) context.go(Routes.login);
+              if (context.mounted) context.go(Routes.welcome);
             },
           ),
     );

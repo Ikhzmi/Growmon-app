@@ -179,13 +179,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   onEdit: (id) => context.push(Routes.editChildWithId(id)),
                   onDelete: _confirmDeleteChild,
                   onAddChild: () {
-                    // Check if profile is complete before adding child
                     final currentUser = ref.read(currentUserProvider).value;
-                    final isProfileEmpty = currentUser == null ||
-                        currentUser.fullName.isEmpty ||
-                        (currentUser.phone.isEmpty);
-
-                    if (isProfileEmpty) {
+                    if (currentUser == null || !currentUser.isProfileComplete) {
                       _showProfileRequiredDialog();
                     } else {
                       context.push(Routes.childForm);
@@ -259,11 +254,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   Future<void> _showProfileRequiredDialog() async {
     final currentUser = ref.read(currentUserProvider).value;
-    final isProfileEmpty = currentUser == null ||
-        currentUser.fullName.isEmpty ||
-        (currentUser.phone.isEmpty);
+    final isProfileIncomplete = currentUser == null || !currentUser.isProfileComplete;
 
-    if (!isProfileEmpty) return; // Only show if profile is empty
+    if (!isProfileIncomplete) return; // Only show if profile is incomplete
 
     await showDialog<void>(
       context: context,

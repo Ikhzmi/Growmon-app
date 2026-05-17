@@ -210,7 +210,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now().subtract(const Duration(days: 365)),
+      initialDate: DateTime.now(),
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
       builder:
@@ -256,8 +256,9 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         final ref = FirebaseStorage.instance.ref().child(
           'children_photos/$uid/$ts.jpg',
         );
-        final task = await ref.putFile(
-          _photoFile!,
+        final bytes = await _photoFile!.readAsBytes();
+        final task = await ref.putData(
+          bytes,
           SettableMetadata(contentType: 'image/jpeg'),
         );
         photoUrl = await task.ref.getDownloadURL();
@@ -325,8 +326,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildProgress(),
-            const SizedBox(height: 20),
             _buildFormCard(),
             const SizedBox(height: 14),
             _buildInfoCard(),
@@ -363,72 +362,16 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           ),
         ),
       ),
-      title: Row(
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFF8FA8), AppColors.primary],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(
-              Icons.favorite_rounded,
-              color: Colors.white,
-              size: 15,
-            ),
-          ),
-          const SizedBox(width: 9),
-          Text(
-            'Data Anak',
-            style: AppTypography.headlineMedium.copyWith(
-              color: AppColors.primary,
-            ),
-          ),
-        ],
+      title: Text(
+        'Data Anak',
+        style: AppTypography.headlineMedium.copyWith(
+          color: AppColors.primary,
+        ),
       ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
         child: Container(height: 1, color: _C.border),
       ),
-    );
-  }
-
-  // ── Progress bar ────────────────────────────────────────────────────────────
-  Widget _buildProgress() {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Identitas Dasar',
-              style: AppTypography.labelMedium.copyWith(color: _C.textSec),
-            ),
-            Text(
-              '1 / 2',
-              style: AppTypography.labelMedium.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(100),
-          child: LinearProgressIndicator(
-            value: 0.5,
-            minHeight: 7,
-            backgroundColor: _C.primaryMid,
-            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
-          ),
-        ),
-      ],
     );
   }
 
@@ -902,33 +845,13 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            const Text(
-              'Status Imunisasi Dasar',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const Spacer(),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(
-                color: _C.primaryMid,
-                borderRadius: BorderRadius.circular(100),
-              ),
-              child: const Text(
-                'Opsional',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
-                ),
-              ),
-            ),
-          ],
+        const Text(
+          'Status Imunisasi Dasar',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textPrimary,
+          ),
         ),
         const SizedBox(height: 4),
         const Text(

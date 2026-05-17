@@ -23,6 +23,9 @@ class Routes {
   static const balancedNutritionMenu = '/nutrition-menu';
   static const mpasiGuide = '/mpasi-guide';
   static const growthHistory = '/growth-history';
+  static const ageSpecificNutrition = '/age-specific-nutrition';
+  static const ageSpecificMpasi = '/age-specific-mpasi';
+  static const nearbyFaskes = '/nearby-faskes';
 
   static String editChildWithId(String childId) => '/edit-child/$childId';
   static String childDashboard(String childId) => '/child/$childId';

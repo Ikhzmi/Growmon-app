@@ -67,34 +67,40 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_rounded,
                 color: AppColors.primary),
-            onPressed: () => context.pop(),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(Routes.dashboard);
+              }
+            },
           ),
         ),
-        body: const Padding(
-          padding: EdgeInsets.all(16),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              SkeletonCard(height: 200),
-              SizedBox(height: 16),
+              const SkeletonCard(height: 200),
+              const SizedBox(height: 16),
               Row(
-                children: [
+                children: const [
                   Expanded(child: SkeletonCard(height: 110)),
                   SizedBox(width: 12),
                   Expanded(child: SkeletonCard(height: 110)),
                 ],
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               Row(
-                children: [
+                children: const [
                   Expanded(child: SkeletonCard(height: 100)),
                   SizedBox(width: 12),
                   Expanded(child: SkeletonCard(height: 100)),
                 ],
               ),
-              SizedBox(height: 16),
-              SkeletonCard(height: 150),
-              SizedBox(height: 16),
-              SkeletonCard(height: 150),
+              const SizedBox(height: 16),
+              const SkeletonCard(height: 150),
+              const SizedBox(height: 16),
+              const SkeletonCard(height: 150),
             ],
           ),
         ),
@@ -109,7 +115,13 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_rounded,
                 color: AppColors.primary),
-            onPressed: () => context.pop(),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(Routes.dashboard);
+              }
+            },
           ),
         ),
         body: const Center(
@@ -122,128 +134,136 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
     final ageMonths = child.ageMonths;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded,
-              color: AppColors.primary),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          child.name,
-          style: AppTypography.headlineMedium
-              .copyWith(color: AppColors.primary),
-        ),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
-            onPressed: () =>
-                context.push(Routes.editChildWithId(child.id)),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline_rounded,
-                color: Color(0xFFE53935)),
-            onPressed: () => _confirmDeleteChild(child),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Child info card ──────────────────────────
-            _buildChildInfoCard(child),
-            const SizedBox(height: 20),
-
-            // ── Summary cards (Berat Badan + KPSP) ───────
-            _buildSummaryCards(child),
-            const SizedBox(height: 20),
-
-            // ── Quick actions ────────────────────────────
-            _buildQuickActions(child),
-            const SizedBox(height: 20),
-
-            // ── Latest measurements ──────────────────────
-            _buildLatestMeasurements(child),
-            const SizedBox(height: 20),
-
-            // ── Services section ─────────────────────────
-            _buildServicesSection(child, ageMonths),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ────────────────────────────────────────────────────────────────
-  // Child info card
-  // ────────────────────────────────────────────────────────────────
-  Widget _buildChildInfoCard(ChildModel child) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 70,
-            height: 70,
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF0F5),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.2),
-                width: 2,
+      backgroundColor: const Color(0xFFF8F9FA),
+      body: CustomScrollView(
+        slivers: [
+          // ── Modern Sliver App Bar ──────────────────────────
+          SliverAppBar(
+            expandedHeight: 280,
+            pinned: true,
+            backgroundColor: AppColors.primary,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+              onPressed: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(Routes.dashboard);
+                }
+              },
+            ),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, color: Colors.white),
+                onPressed: () => context.push(Routes.editChildWithId(child.id)),
               ),
-            ),
-            child: ClipOval(
-              child: child.photoUrl != null && child.photoUrl!.isNotEmpty
-                  ? Image.network(
-                      child.photoUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          AvatarUtils.childAvatar(ageMonths: child.ageMonths),
-                    )
-                  : AvatarUtils.childAvatar(ageMonths: child.ageMonths),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  child.name,
-                  style: AppTypography.headlineSmall.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w800,
+              IconButton(
+                icon: const Icon(Icons.delete_outline_rounded, color: Colors.white),
+                onPressed: () => _confirmDeleteChild(child),
+              ),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.primary,
+                      AppColors.primaryDark,
+                    ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Usia ${child.ageMonths} bulan',
-                  style: AppTypography.bodyMedium
-                      .copyWith(color: AppColors.textSecondary),
+                child: SafeArea(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SizedBox(height: 40),
+                      Container(
+                        width: 90,
+                        height: 90,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.2),
+                              blurRadius: 10,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: child.photoUrl != null && child.photoUrl!.isNotEmpty
+                              ? Image.network(
+                                  child.photoUrl!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) =>
+                                      AvatarUtils.childAvatar(ageMonths: child.ageMonths),
+                                )
+                              : AvatarUtils.childAvatar(ageMonths: child.ageMonths),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        child.name,
+                        style: AppTypography.headlineMedium.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '${child.ageMonths} bulan • ${child.isMale ? 'Laki-laki' : 'Perempuan'}',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                Text(
-                  child.isMale ? 'Laki-laki' : 'Perempuan',
-                  style: AppTypography.bodySmall
-                      .copyWith(color: AppColors.textHint),
+              ),
+            ),
+          ),
+          
+          // ── Main Content ──────────────────────────
+          SliverToBoxAdapter(
+            child: Transform.translate(
+              offset: const Offset(0, -20),
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF8F9FA),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(30),
+                    topRight: Radius.circular(30),
+                  ),
                 ),
-              ],
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ── Summary cards (Berat Badan + KPSP) ───────
+                    const SizedBox(height: 8),
+                    _buildSummaryCards(child),
+                    const SizedBox(height: 24),
+
+                    // ── Quick actions ────────────────────────────
+                    _buildQuickActions(child),
+                    const SizedBox(height: 24),
+
+                    // ── Services section ─────────────────────────
+                    _buildServicesSection(child, ageMonths),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
@@ -260,10 +280,10 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
 
     return recordsAsync.when(
       loading: () => Row(
-        children: [
-          Expanded(child: SkeletonCard(height: 110)),
-          const SizedBox(width: 12),
-          Expanded(child: SkeletonCard(height: 110)),
+        children: const [
+          Expanded(child: SkeletonCard(height: 120)),
+          SizedBox(width: 16),
+          Expanded(child: SkeletonCard(height: 120)),
         ],
       ),
       error: (error, stack) => const SizedBox.shrink(),
@@ -272,11 +292,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
         final sorted = [...records]
           ..sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
         final latest = sorted.isNotEmpty ? sorted.first : null;
-
-        // Sparkline berat badan (urut lama ke baru)
-        final weightPoints = _normalizeSparkPoints(
-          sorted.reversed.map((r) => r.weightKg.toDouble()).toList(),
-        );
 
         final beratBadge =
             _getStatusLabel(latest?.nutritionalStatus).toUpperCase();
@@ -287,7 +302,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
             // ── Kartu Berat Badan ──
             Expanded(
               child: _SummaryCard(
-                icon: Icons.monitor_weight_outlined,
+                icon: Icons.monitor_weight_rounded,
                 iconBg: const Color(0xFFFFF0EA),
                 iconColor: const Color(0xFFC95A2E),
                 badge: latest != null ? beratBadge : '-',
@@ -299,16 +314,14 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
                     : const Color(0xFF8A6200),
                 label: 'BERAT BADAN',
                 value: latest != null ? '${latest.weightKg} kg' : '- kg',
-                sparkPoints: weightPoints,
-                sparkColor: const Color(0xFFFF7043),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 16),
 
             // ── Kartu KPSP Score ──
             Expanded(
               child: kpspAsync.when(
-                loading: () => const SkeletonCard(height: 110),
+                loading: () => const SkeletonCard(height: 120),
                 error: (error, stack) => _buildKpspCard(null),
                 data: (kpsp) => _buildKpspCard(kpsp),
               ),
@@ -328,13 +341,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
         ? (isAppropriate ? 'SESUAI' : kpsp.interpretation.label.toUpperCase())
         : '-';
 
-    // Sparkline dummy 0.5 jika belum ada data
-    final List<double> sparkPoints = hasData
-        ? <double>[0.3, 0.45, 0.6, 0.7, (score! / (total ?? 10)).clamp(0.0, 1.0).toDouble()]
-        : <double>[0.5, 0.5];
-
     return _SummaryCard(
-      icon: Icons.psychology_outlined,
+      icon: Icons.psychology_rounded,
       iconBg: const Color(0xFFE8FBF4),
       iconColor: const Color(0xFF1B7A52),
       badge: badge,
@@ -346,19 +354,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
           : const Color(0xFF8A6200),
       label: 'KPSP SCORE',
       value: hasData ? '$score/${total ?? '-'}' : '-/-',
-      sparkPoints: sparkPoints,
-      sparkColor: const Color(0xFF1D9E75),
     );
-  }
-
-  /// Normalisasi list double ke rentang 0.0–1.0
-  List<double> _normalizeSparkPoints(List<double> values) {
-    if (values.isEmpty) return [0.5, 0.5];
-    if (values.length == 1) return [0.5];
-    final min = values.reduce((a, b) => a < b ? a : b);
-    final max = values.reduce((a, b) => a > b ? a : b);
-    if (max == min) return values.map((_) => 0.5).toList();
-    return values.map((v) => (v - min) / (max - min)).toList();
   }
 
   // ────────────────────────────────────────────────────────────────
@@ -371,17 +367,17 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
         Text(
           'Aksi Cepat',
           style: AppTypography.headlineSmall
-              .copyWith(fontWeight: FontWeight.w700),
+              .copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         Row(
           children: [
             Expanded(
               child: _ActionCard(
-                icon: Icons.edit_note_rounded,
+                icon: Icons.add_circle_outline_rounded,
                 label: 'Input Data',
                 color: AppColors.secondary,
-                bg: AppColors.secondaryContainer,
+                bg: AppColors.secondaryContainer.withValues(alpha: 0.5),
                 onTap: () => context.push(Routes.growthInput),
               ),
             ),
@@ -391,7 +387,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
                 icon: Icons.assignment_turned_in_outlined,
                 label: 'KPSP',
                 color: AppColors.primary,
-                bg: AppColors.primaryContainer,
+                bg: AppColors.primaryContainer.withValues(alpha: 0.5),
                 onTap: () => context.push(Routes.kpsp),
               ),
             ),
@@ -405,7 +401,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
                 icon: Icons.show_chart_rounded,
                 label: 'Grafik',
                 color: AppColors.posyanduColor,
-                bg: AppColors.posyanduBg,
+                bg: AppColors.posyanduBg.withValues(alpha: 0.5),
                 onTap: () => context.push(Routes.growthChart),
               ),
             ),
@@ -415,14 +411,14 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
                 icon: Icons.history_rounded,
                 label: 'Riwayat',
                 color: AppColors.puskesmaColor,
-                bg: AppColors.puskesmaBg,
+                bg: AppColors.puskesmaBg.withValues(alpha: 0.5),
                 onTap: () => context
                     .push(Routes.growthHistoryWithId(child.id)),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
@@ -430,168 +426,25 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryDark,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(20),
               ),
-              elevation: 0,
+              elevation: 4,
+              shadowColor: AppColors.primaryDark.withValues(alpha: 0.4),
             ),
             icon: const Icon(Icons.analytics_outlined),
             label: const Text(
               'Lihat Hasil & Rekomendasi',
               style: TextStyle(
                 fontFamily: 'Poppins',
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
         ),
       ],
-    );
-  }
-
-  // ────────────────────────────────────────────────────────────────
-  // Latest measurements
-  // ────────────────────────────────────────────────────────────────
-  Widget _buildLatestMeasurements(ChildModel child) {
-    final recordsAsync = ref.watch(growthHistoryProvider(child.id));
-
-    return recordsAsync.when(
-      data: (records) {
-        // Urutkan dari terbaru ke terlama untuk dapatkan data terakhir
-        final sorted = [...records]
-          ..sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
-        final latest = sorted.isNotEmpty ? sorted.first : null;
-        return _buildMeasurementsContent(child, latest);
-      },
-      loading: () => _buildMeasurementsLoading(),
-      error: (e, _) => _buildMeasurementsError(e.toString()),
-    );
-  }
-
-  Widget _buildMeasurementsContent(ChildModel child, dynamic latest) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Pengukuran Terakhir',
-            style: AppTypography.headlineSmall
-                .copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 12),
-          if (latest == null)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.monitor_weight_outlined,
-                      size: 40,
-                      color: AppColors.textHint.withValues(alpha: 0.5),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Belum ada data pengukuran',
-                      style: AppTypography.bodyMedium
-                          .copyWith(color: AppColors.textHint),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () =>
-                          context.push('/growth-input/${child.id}'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                      ),
-                      child: const Text('Input Sekarang'),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          else
-            Row(
-              children: [
-                Expanded(
-                  child: _MetricBox(
-                    label: 'Berat',
-                    value: '${latest.weightKg} kg',
-                    icon: Icons.monitor_weight_outlined,
-                    color: AppColors.secondary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _MetricBox(
-                    label: 'Tinggi',
-                    value: '${latest.heightCm} cm',
-                    icon: Icons.height_outlined,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _MetricBox(
-                    label: 'Status',
-                    value:
-                        _getStatusLabel(latest.nutritionalStatus),
-                    icon: Icons.check_circle_outline,
-                    color: latest.isGood
-                        ? AppColors.success
-                        : AppColors.warning,
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMeasurementsLoading() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: const Center(
-        child: Padding(
-          padding: EdgeInsets.all(20),
-          child:
-              CircularProgressIndicator(color: AppColors.primary),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMeasurementsError(String error) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Text('Error: $error'),
-        ),
-      ),
     );
   }
 
@@ -605,39 +458,31 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
         Text(
           'Layanan',
           style: AppTypography.headlineSmall
-              .copyWith(fontWeight: FontWeight.w700),
+              .copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         _ServiceTile(
-          icon: Icons.lightbulb_outline_rounded,
-          title: 'Tips Hari Ini',
-          subtitle: 'Tips stimulasi sesuai usia',
-          color: const Color(0xFFFFB300),
-          onTap: () {},
-        ),
-        const SizedBox(height: 10),
-        _ServiceTile(
-          icon: Icons.restaurant_menu_outlined,
+          icon: Icons.restaurant_menu_rounded,
           title: 'Menu Gizi Seimbang',
           subtitle: 'Rekomendasi menu harian',
           color: AppColors.secondary,
-          onTap: () => context.go(Routes.balancedNutritionMenu),
+          onTap: () => context.push(Routes.ageSpecificNutrition, extra: ageMonths),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         _ServiceTile(
-          icon: Icons.soup_kitchen_outlined,
+          icon: Icons.soup_kitchen_rounded,
           title: 'Panduan MPASI',
           subtitle: 'Resep makanan tambahan',
           color: AppColors.primary,
-          onTap: () => context.go(Routes.mpasiGuide),
+          onTap: () => context.push(Routes.ageSpecificMpasi, extra: ageMonths),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         _ServiceTile(
-          icon: Icons.local_hospital_outlined,
+          icon: Icons.local_hospital_rounded,
           title: 'Faskes Terdekat',
-          subtitle: 'Puskesmas & Posyandu',
+          subtitle: 'Temukan klinik, puskesmas, dll',
           color: AppColors.puskesmaColor,
-          onTap: () {},
+          onTap: () => context.push(Routes.nearbyFaskes, extra: child),
         ),
       ],
     );
@@ -789,13 +634,17 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
       if (selectedId == child.id) {
         ref.read(selectedChildProvider.notifier).state = null;
       }
-      context.pop();
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(Routes.dashboard);
+      }
     }
   }
 }
 
 // ══════════════════════════════════════════════════════════════════
-// _SummaryCard — kartu ringkasan dengan sparkline
+// _SummaryCard — Modern glassmorphism-inspired summary card
 // ══════════════════════════════════════════════════════════════════
 class _SummaryCard extends StatelessWidget {
   final IconData icon;
@@ -806,8 +655,6 @@ class _SummaryCard extends StatelessWidget {
   final Color badgeTextColor;
   final String label;
   final String value;
-  final List<double> sparkPoints;
-  final Color sparkColor;
 
   const _SummaryCard({
     required this.icon,
@@ -818,98 +665,80 @@ class _SummaryCard extends StatelessWidget {
     required this.badgeTextColor,
     required this.label,
     required this.value,
-    required this.sparkPoints,
-    required this.sparkColor,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Icon + Badge
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, color: iconColor, size: 18),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  badge,
-                  style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
-                    color: badgeTextColor,
-                    letterSpacing: 0.4,
-                  ),
-                ),
-              ),
-            ],
+          // Icon
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: iconColor, size: 22),
           ),
-
-          const SizedBox(height: 12),
-
+          const SizedBox(height: 16),
           // Label
           Text(
             label,
             style: const TextStyle(
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: Color(0xFFAFA6AA),
-              letterSpacing: 0.6,
+              letterSpacing: 0.8,
             ),
           ),
-
-          const SizedBox(height: 3),
-
+          const SizedBox(height: 6),
           // Value
           Text(
             value,
             style: const TextStyle(
-              fontSize: 22,
+              fontSize: 24,
               fontWeight: FontWeight.w900,
               color: Color(0xFF1C1118),
               letterSpacing: -0.5,
               height: 1.1,
             ),
           ),
-
-          const SizedBox(height: 8),
-
-          // Sparkline
+          const SizedBox(height: 12),
+          // Badge (Responsive)
           SizedBox(
-            height: 36,
             width: double.infinity,
-            child: CustomPaint(
-              painter: _SparklinePainter(
-                points: sparkPoints,
-                color: sparkColor,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: badgeBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  badge,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: badgeTextColor,
+                    letterSpacing: 0.5,
+                  ),
+                ),
               ),
             ),
           ),
@@ -917,92 +746,6 @@ class _SummaryCard extends StatelessWidget {
       ),
     );
   }
-}
-
-// ══════════════════════════════════════════════════════════════════
-// _SparklinePainter — bezier curve + area fill + dot
-// ══════════════════════════════════════════════════════════════════
-class _SparklinePainter extends CustomPainter {
-  final List<double> points; // nilai 0.0–1.0
-  final Color color;
-
-  const _SparklinePainter({required this.points, required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (points.length < 2) return;
-
-    final step = size.width / (points.length - 1);
-
-    // Hitung koordinat y (dibalik karena y=0 di atas)
-    double toY(double v) =>
-        size.height - (v * size.height * 0.85) - 2;
-
-    // Build garis bezier
-    final linePath = Path();
-    for (int i = 0; i < points.length; i++) {
-      final x = step * i;
-      final y = toY(points[i]);
-      if (i == 0) {
-        linePath.moveTo(x, y);
-      } else {
-        final prevX = step * (i - 1);
-        final prevY = toY(points[i - 1]);
-        final cpX = (prevX + x) / 2;
-        linePath.cubicTo(cpX, prevY, cpX, y, x, y);
-      }
-    }
-
-    // Area fill
-    final fillPath = Path.from(linePath)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-
-    canvas.drawPath(
-      fillPath,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            color.withValues(alpha: 0.18),
-            color.withValues(alpha: 0.0),
-          ],
-        ).createShader(
-            Rect.fromLTWH(0, 0, size.width, size.height))
-        ..style = PaintingStyle.fill,
-    );
-
-    // Garis
-    canvas.drawPath(
-      linePath,
-      Paint()
-        ..color = color
-        ..strokeWidth = 2.2
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..style = PaintingStyle.stroke,
-    );
-
-    // Titik dot di ujung
-    final lastX = step * (points.length - 1);
-    final lastY = toY(points.last);
-    canvas.drawCircle(Offset(lastX, lastY), 3.5,
-        Paint()..color = color);
-    canvas.drawCircle(
-      Offset(lastX, lastY),
-      3.5,
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SparklinePainter old) =>
-      old.points != points || old.color != color;
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -1031,12 +774,13 @@ class _ActionCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withValues(alpha: 0.1)),
         ),
         child: Column(
           children: [
-            Icon(icon, color: color, size: 32),
-            const SizedBox(height: 8),
+            Icon(icon, color: color, size: 30),
+            const SizedBox(height: 10),
             Text(
               label,
               style: TextStyle(
@@ -1047,56 +791,6 @@ class _ActionCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════
-// _MetricBox
-// ══════════════════════════════════════════════════════════════════
-class _MetricBox extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  const _MetricBox({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              color: color.withValues(alpha: 0.7),
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: color,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -1125,25 +819,31 @@ class _ServiceTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border:
-              Border.all(color: color.withValues(alpha: 0.2)),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withValues(alpha: 0.1)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 50,
+              height: 50,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(icon, color: color, size: 22),
+              child: Icon(icon, color: color, size: 24),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1151,23 +851,23 @@ class _ServiceTile extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
                       color: Color(0xFF1A0A12),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 13,
                       color: Color(0xFF888888),
                     ),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: color, size: 24),
+            Icon(Icons.arrow_forward_ios_rounded, color: color.withValues(alpha: 0.5), size: 18),
           ],
         ),
       ),

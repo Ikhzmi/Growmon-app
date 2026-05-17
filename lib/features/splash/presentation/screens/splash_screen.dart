@@ -11,6 +11,12 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/growmon_data_engine.dart';
 import '../../../../core/utils/zscore_calculator.dart';
+import '../../../../core/utils/kpsp_engine.dart';
+import '../../../../core/utils/dev_time_manager.dart';
+import '../../../../core/remote_config/remote_config_service.dart';
+import '../../../../core/notifications/notification_service.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:timezone/data/latest.dart' as tz;
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -127,10 +133,20 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _initEngines() async {
-    await Future.wait([
-      ZScoreCalculator.instance.initialize(),
-      GrowmonDataEngine.instance.initialize(),
-    ]);
+    try {
+      await Future.wait([
+        RemoteConfigService.instance.initialize(),
+        ZScoreCalculator.instance.initialize(),
+        GrowmonDataEngine.instance.initialize(),
+        KpspEngine.instance.initialize(),
+        NotificationService.instance.initialize(),
+        DevTimeManager.instance.initialize(),
+        initializeDateFormatting('id_ID', null),
+      ]);
+      tz.initializeTimeZones();
+    } catch (e) {
+      debugPrint('Error initializing engines: $e');
+    }
   }
 
   @override

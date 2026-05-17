@@ -46,6 +46,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   DateTime? _birthDate;
   bool _isLoading = false;
   bool _isInitialized = false;
+  Future<ChildModel?>? _childFuture;
 
   String? _selectedProvince;
   String? _selectedCity;
@@ -53,7 +54,15 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   // ── Imunisasi ──
   final Set<String> _immunizations = {};
   static const _imunisasiItems = [
-    'BCG', 'Hepatitis B', 'DPT', 'Polio', 'Campak',
+    'BCG',
+    'DPT 1',
+    'DPT 2',
+    'DPT 3',
+    'Polio 1',
+    'Polio 2',
+    'Polio 3',
+    'Polio 4',
+    'Campak',
   ];
 
   List<String> get _kotaOptions =>
@@ -240,13 +249,13 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       return const Scaffold(body: Center(child: Text('User tidak ditemukan')));
     }
 
+    _childFuture ??= ref.read(childNotifierProvider.notifier).getChild(uid, widget.childId);
+
     return Scaffold(
       backgroundColor: _C.bg,
       appBar: _buildAppBar(),
       body: FutureBuilder<ChildModel?>(
-        future: ref
-            .read(childNotifierProvider.notifier)
-            .getChild(uid, widget.childId),
+        future: _childFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Padding(

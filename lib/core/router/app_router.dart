@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../constants/route_names.dart';
+import '../../shared/models/child_model.dart';
 import '../../features/splash/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
@@ -24,7 +25,10 @@ import '../../features/profile/presentation/screens/complete_profile_screen.dart
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/developer/presentation/screens/dev_mode_screen.dart';
 import '../../features/dashboard/presentation/screens/balanced_nutrition_menu_screen.dart';
+import '../../features/dashboard/presentation/screens/age_specific_nutrition_screen.dart';
 import '../../features/dashboard/presentation/screens/mpasi_guide_screen.dart';
+import '../../features/dashboard/presentation/screens/age_specific_mpasi_screen.dart';
+import '../../features/dashboard/presentation/screens/nearby_faskes_screen.dart';
 import '../../features/dashboard/presentation/screens/child_dashboard_screen.dart';
 import '../../features/dashboard/presentation/screens/growth_history_screen.dart';
 
@@ -161,8 +165,29 @@ final appRouter = GoRouter(
       pageBuilder: (ctx, state) => _fadeTransition(state, const BalancedNutritionMenuScreen()),
     ),
     GoRoute(
+      path: Routes.ageSpecificNutrition,
+      pageBuilder: (ctx, state) {
+        final ageMonths = state.extra as int? ?? 0;
+        return _slideTransition(state, AgeSpecificNutritionScreen(ageMonths: ageMonths));
+      },
+    ),
+    GoRoute(
       path: Routes.mpasiGuide,
       pageBuilder: (ctx, state) => _fadeTransition(state, const MpasiGuideScreen()),
+    ),
+    GoRoute(
+      path: Routes.ageSpecificMpasi,
+      pageBuilder: (ctx, state) {
+        final ageMonths = state.extra as int? ?? 0;
+        return _slideTransition(state, AgeSpecificMpasiScreen(ageMonths: ageMonths));
+      },
+    ),
+    GoRoute(
+      path: Routes.nearbyFaskes,
+      pageBuilder: (ctx, state) {
+        final child = state.extra as ChildModel;
+        return _slideTransition(state, NearbyFaskesScreen(child: child));
+      },
     ),
     GoRoute(
       path: '/child/:childId',

@@ -174,7 +174,10 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
 
       if (isGoogle) {
         // Reauthenticate via Google — coba silent dulu (tanpa popup pilih akun)
-        final googleSignIn = GoogleSignIn();
+        final googleSignIn = GoogleSignIn(
+          scopes: ['email', 'profile'],
+          serverClientId: '724207295483-1jjrl9li81su34vul0g74vk7avgj61lo.apps.googleusercontent.com',
+        );
         GoogleSignInAccount? googleUser = await googleSignIn.signInSilently();
 
         // Jika silent gagal (token expired, dll), baru tampilkan popup

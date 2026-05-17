@@ -4,6 +4,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MpasiGuideScreen extends StatefulWidget {
   const MpasiGuideScreen({super.key});
@@ -350,7 +351,13 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
-          onPressed: () => context.go(Routes.dashboard),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(Routes.dashboard);
+            }
+          },
         ),
         title: Text(
           'Panduan Resep MPASI',
@@ -405,6 +412,15 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
           Expanded(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 250),
+              layoutBuilder: (currentChild, previousChildren) {
+                return Stack(
+                  alignment: Alignment.topCenter,
+                  children: <Widget>[
+                    ...previousChildren,
+                    if (currentChild != null) currentChild,
+                  ],
+                );
+              },
               child: _buildContent(group),
             ),
           ),
@@ -469,6 +485,42 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          if (group.guides.isNotEmpty)
+            GestureDetector(
+              onTap: () async {
+                final query = 'panduan mpasi bayi usia ${group.fullLabel}'.replaceAll(' ', '+');
+                final url = Uri.parse('https://www.youtube.com/results?search_query=$query');
+                if (await canLaunchUrl(url)) {
+                  await launchUrl(url, mode: LaunchMode.externalApplication);
+                }
+              },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF0F0),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFFCDD2)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.play_circle_fill_rounded, color: Color(0xFFD32F2F), size: 24),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Tutorial MPASI Usia ${group.fullLabel}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFC62828),
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.open_in_new_rounded, color: Color(0xFFD32F2F), size: 16),
+                  ],
+                ),
+              ),
+            ),
           // Resep list
           if (group.guides.isEmpty)
             _buildAsiCard(group)
@@ -708,6 +760,30 @@ class _MpasiCardWidgetState extends State<_MpasiCardWidget> {
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        final query = 'resep cara membuat mpasi ${c.title}'.replaceAll(' ', '+');
+                        final url = Uri.parse('https://www.youtube.com/results?search_query=$query');
+                        if (await canLaunchUrl(url)) {
+                          await launchUrl(url, mode: LaunchMode.externalApplication);
+                        }
+                      },
+                      icon: const Icon(Icons.play_circle_fill_rounded, size: 20),
+                      label: const Text('Cari Video Tutorial Resep'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFD32F2F),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                     ),
                   ),

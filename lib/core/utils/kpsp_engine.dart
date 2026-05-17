@@ -131,7 +131,7 @@ class KpspEngine {
   /// Mengembalikan null jika gambar tidak tersedia untuk usia tsb.
   static String? getImagePath(int ageGroup, int questionNo) {
     // Daftar usia yang sudah ada gambarnya
-    const agesWithImages = {6, 9};
+    const agesWithImages = {6, 9, 12, 15, 18, 21, 24};
     if (!agesWithImages.contains(ageGroup)) return null;
     return 'assets/images/kpsp/kpsp_${ageGroup}_$questionNo.png';
   }

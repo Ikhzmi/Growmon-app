@@ -161,7 +161,13 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
-          onPressed: () => context.go(Routes.dashboard),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(Routes.dashboard);
+            }
+          },
         ),
         title: Text(
           'Menu Gizi Seimbang',
