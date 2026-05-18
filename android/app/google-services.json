@@ -1,47 +1,47 @@
 {
-    "project_info": {
-        "project_number": "724207295483",
-        "project_id": "growmon-app",
-        "storage_bucket": "growmon-app.firebasestorage.app"
-    },
-    "client": [
-        {
-            "client_info": {
-                "mobilesdk_app_id": "1:724207295483:android:b025899b87a6b7df0bc95e",
-                "android_client_info": {
-                    "package_name": "com.growmon.app"
-                }
-            },
-            "oauth_client": [
-                {
-                    "client_id": "724207295483-bvcbmaop3nh0f9d20qh4c94sqn2bl62e.apps.googleusercontent.com",
-                    "client_type": 1,
-                    "android_info": {
-                        "package_name": "com.growmon.app",
-                        "certificate_hash": "8af300017bf8346dc4683aed4bfd03314d852b76"
-                    }
-                },
-                {
-                    "client_id": "724207295483-1jjrl9li81su34vul0g74vk7avgj61lo.apps.googleusercontent.com",
-                    "client_type": 3
-                }
-            ],
-            "api_key": [
-                {
-                    "current_key": "AIzaSyA-VOOVtmC3FjAopZnyzwEaE2kR5vfDlB4"
-                }
-            ],
-            "services": {
-                "appinvite_service": {
-                    "other_platform_oauth_client": [
-                        {
-                            "client_id": "724207295483-1jjrl9li81su34vul0g74vk7avgj61lo.apps.googleusercontent.com",
-                            "client_type": 3
-                        }
-                    ]
-                }
-            }
+  "project_info": {
+    "project_number": "724207295483",
+    "project_id": "growmon-app",
+    "storage_bucket": "growmon-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:724207295483:android:b025899b87a6b7df0bc95e",
+        "android_client_info": {
+          "package_name": "com.growmon.app"
         }
-    ],
-    "configuration_version": "1"
+      },
+      "oauth_client": [
+        {
+          "client_id": "724207295483-g0n3bsdfqmt443c5tpjd3gk6aknqe0fa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.growmon.app",
+            "certificate_hash": "1a8b37704b7a979c171d050d5f9ddf29c15d636a"
+          }
+        },
+        {
+          "client_id": "724207295483-1jjrl9li81su34vul0g74vk7avgj61lo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-VOOVtmC3FjAopZnyzwEaE2kR5vfDlB4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "724207295483-1jjrl9li81su34vul0g74vk7avgj61lo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
 }

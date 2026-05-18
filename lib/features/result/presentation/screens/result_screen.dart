@@ -7,8 +7,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/zscore_calculator.dart';
-import '../../../../core/utils/growmon_data_engine.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
+import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
@@ -52,6 +52,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     with TickerProviderStateMixin {
   bool _giziExpanded = false;
   bool _stimulasiExpanded = false;
+  bool _intervensiExpanded = false;
 
   late AnimationController _fadeController;
   late AnimationController _pulseController;
@@ -101,6 +102,10 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
     final childDetailAsync = ref.watch(childDetailProvider(selectedChild));
     final latestGrowthAsync = ref.watch(latestGrowthProvider(selectedChild));
+    final kpspResultAsync = ref.watch(kpspResultProvider(selectedChild));
+    final recommendationAsync = ref.watch(
+      recommendationProvider(selectedChild),
+    );
 
     return Scaffold(
       backgroundColor: _RT.cream,
@@ -113,8 +118,42 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           if (child == null) return _buildEmpty(context);
           return latestGrowthAsync.when(
             loading: () => _buildLoading(),
-            error: (e, st) => _buildContent(context, child, null),
-            data: (growth) => _buildContent(context, child, growth),
+            error: (_, __) => _buildContent(context, child, null, null, null),
+            data:
+                (growth) => kpspResultAsync.when(
+                  loading:
+                      () => _buildContent(context, child, growth, null, null),
+                  error:
+                      (_, __) =>
+                          _buildContent(context, child, growth, null, null),
+                  data:
+                      (kpsp) => recommendationAsync.when(
+                        loading:
+                            () => _buildContent(
+                              context,
+                              child,
+                              growth,
+                              kpsp,
+                              null,
+                            ),
+                        error:
+                            (_, __) => _buildContent(
+                              context,
+                              child,
+                              growth,
+                              kpsp,
+                              null,
+                            ),
+                        data:
+                            (rec) => _buildContent(
+                              context,
+                              child,
+                              growth,
+                              kpsp,
+                              rec,
+                            ),
+                      ),
+                ),
           );
         },
       ),
@@ -133,11 +172,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           onTap: () => context.go('/child/$selectedChild'),
           child: Container(
             decoration: BoxDecoration(
-              color: _RT.white.withValues(alpha: 0.85),
+              color: _RT.white.withOpacity(0.85),
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
-                  color: _RT.roseDark.withValues(alpha: 0.12),
+                  color: _RT.roseDark.withOpacity(0.12),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -158,11 +197,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: _RT.white.withValues(alpha: 0.85),
+              color: _RT.white.withOpacity(0.85),
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
-                  color: _RT.roseDark.withValues(alpha: 0.12),
+                  color: _RT.roseDark.withOpacity(0.12),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -303,28 +342,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     BuildContext context,
     dynamic child,
     dynamic growth,
+    dynamic kpsp,
+    dynamic recommendation,
   ) {
-    String? statusGiziLabel;
-    List<String> panduanMakan = [];
-    String? tindakLanjut;
-    List<String> catatanKhususUsia = [];
-
-    final engine = GrowmonDataEngine.instance;
-    if (engine.isInitialized) {
-      if (growth != null && growth.zscoreWfa != null) {
-        final guide = engine.getStatusGuideFromZScore(growth.zscoreWfa!);
-        if (guide != null) {
-          statusGiziLabel = guide.label;
-          panduanMakan = guide.panduanMakan;
-          tindakLanjut = guide.tindakLanjut;
-        }
-      }
-      final nutrition = engine.getNutritionForAge(child.ageMonths);
-      if (nutrition != null) {
-        catatanKhususUsia = nutrition.tips;
-      }
-    }
-
     return FadeTransition(
       opacity: _fadeAnim,
       child: SingleChildScrollView(
@@ -341,35 +361,73 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Status Cards
-                  _buildStatusCards(growth),
+                  _buildStatusCards(growth, kpsp),
                   const SizedBox(height: 28),
 
-                  if (statusGiziLabel != null) ...[
-                    _SectionLabel(text: 'Panduan Gizi ($statusGiziLabel)'),
-                    const SizedBox(height: 14),
-                    _buildCatatanKhusus(panduanMakan, tindakLanjut),
-                    const SizedBox(height: 28),
-                  ],
+                  // Section label
+                  _SectionLabel(text: 'Rekomendasi Ahli'),
+                  const SizedBox(height: 14),
 
-                  if (catatanKhususUsia.isNotEmpty) ...[
-                    _SectionLabel(text: 'Catatan Khusus (${child.ageMonths} Bulan)'),
-                    const SizedBox(height: 14),
-                    _buildCatatanKhusus(catatanKhususUsia, null),
-                    const SizedBox(height: 28),
-                  ],
+                  // Gizi card
+                  _ExpandableCard(
+                    icon: Icons.eco_rounded,
+                    accent: _RT.sage,
+                    accentDark: _RT.sageDark,
+                    title: 'Rekomendasi Gizi',
+                    subtitle: 'Nutrisi & pola makan',
+                    expanded: _giziExpanded,
+                    onToggle:
+                        () =>
+                            setState(() => _giziExpanded = !_giziExpanded),
+                    items:
+                        recommendation?.nutritionTips.isNotEmpty == true
+                            ? recommendation!.nutritionTips
+                            : const [
+                              'Belum ada data pertumbuhan untuk menghasilkan rekomendasi.',
+                            ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Stimulasi card
+                  _ExpandableCard(
+                    icon: Icons.auto_awesome_rounded,
+                    accent: _RT.amber,
+                    accentDark: _RT.roseDark,
+                    title: 'Rekomendasi Stimulasi',
+                    subtitle: 'Aktivitas & tumbuh kembang',
+                    expanded: _stimulasiExpanded,
+                    onToggle:
+                        () => setState(
+                          () => _stimulasiExpanded = !_stimulasiExpanded,
+                        ),
+                    items:
+                        recommendation?.stimulationTips.isNotEmpty == true
+                            ? _filterMilestones(recommendation!.stimulationTips)
+                            : const [
+                              'Isi KPSP terlebih dahulu untuk mendapatkan rekomendasi stimulasi.',
+                            ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Intervensi card
+                  _ExpandableCard(
+                    icon: Icons.medical_services_rounded,
+                    accent: _RT.roseSoft,
+                    accentDark: _RT.roseDark,
+                    title: 'Intervensi',
+                    subtitle: 'Tindakan & langkah lanjut',
+                    expanded: _intervensiExpanded,
+                    onToggle:
+                        () => setState(
+                          () => _intervensiExpanded = !_intervensiExpanded,
+                        ),
+                    items: _getIntervensiItems(kpsp),
+                  ),
+                  const SizedBox(height: 28),
 
                   // Reminder banner
                   _ReminderBanner(),
                   const SizedBox(height: 24),
-
-                  // Faskes button
-                  _PillButton(
-                    label: 'Cari Puskesmas / Posyandu Terdekat',
-                    onTap: () => context.push(Routes.nearbyFaskes, extra: child),
-                    fullWidth: true,
-                    large: true,
-                  ),
-                  const SizedBox(height: 16),
 
                   // CTA
                   _PillButton(
@@ -384,88 +442,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildCatatanKhusus(List<String> panduan, String? tindakLanjut) {
-    return _GlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: _RT.amber,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.sticky_note_2_rounded, color: _RT.roseDark, size: 18),
-              ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Text(
-                  'Berdasarkan Pedoman Kemenkes',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: _RT.ink,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ...panduan.map((tip) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('• ', style: TextStyle(color: _RT.roseDark, fontWeight: FontWeight.bold)),
-                Expanded(
-                  child: Text(
-                    tip,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: _RT.inkLight,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          )),
-          if (tindakLanjut != null && tindakLanjut.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: _RT.roseSoft.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: _RT.roseSoft),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.info_outline_rounded, color: _RT.roseDeep, size: 16),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      tindakLanjut,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: _RT.roseDeep,
-                        fontWeight: FontWeight.w600,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
       ),
     );
   }
@@ -492,7 +468,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               height: 160,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _RT.white.withValues(alpha: 0.06),
+                color: _RT.white.withOpacity(0.06),
               ),
             ),
           ),
@@ -504,7 +480,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               height: 100,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _RT.white.withValues(alpha: 0.05),
+                color: _RT.white.withOpacity(0.05),
               ),
             ),
           ),
@@ -516,7 +492,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               height: 60,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _RT.white.withValues(alpha: 0.08),
+                color: _RT.white.withOpacity(0.08),
               ),
             ),
           ),
@@ -535,7 +511,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: _RT.white.withValues(alpha: 0.2),
+                      color: _RT.white.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -573,7 +549,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                   Text(
                     'Rangkuman tumbuh kembang si kecil',
                     style: TextStyle(
-                      color: _RT.white.withValues(alpha: 0.75),
+                      color: _RT.white.withOpacity(0.75),
                       fontSize: 14,
                     ),
                   ),
@@ -587,39 +563,55 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   }
 
   // ── Status Cards ──────────────────────────────────────────────────────────────
-  Widget _buildStatusCards(dynamic growth) {
-    // Nutrition (BB)
-    String nutritionLabel = 'Menunggu Data';
-    Color nutritionColor = _RT.muted;
-    Color nutritionBg = _RT.blush;
-
-    // Height (TB)
-    String lengthLabel = 'Menunggu Data';
-    Color lengthColor = _RT.muted;
-    Color lengthBg = _RT.blush;
+  Widget _buildStatusCards(dynamic growth, dynamic kpsp) {
+    // Weight Status (BB/U)
+    String weightLabel = 'Menunggu Data';
+    Color weightColor = _RT.muted;
+    Color weightBg = _RT.blush;
 
     if (growth != null) {
       if (growth.zscoreWfa != null) {
         final result = ZScoreCalculator.instance.interpretWeightForAge(
           growth.zscoreWfa!,
         );
-        nutritionLabel = result.statusLabel;
-        nutritionColor = _statusColor(result.status);
-        nutritionBg = _statusBg(result.status);
-      }
-      if (growth.zscoreLhfa != null) {
-        final resultL = ZScoreCalculator.instance.interpretHeightForAge(
-          growth.zscoreLhfa!,
-        );
-        lengthLabel = resultL.statusLabel;
-        lengthColor = _statusColor(resultL.status);
-        lengthBg = _statusBg(resultL.status);
+        weightLabel = result.statusLabel;
+        weightColor = _statusColor(result.status);
+        weightBg = _statusBg(result.status);
+      } else if (growth.nutritionalStatus != null) {
+        weightLabel = _nutritionalStatusLabel(growth.nutritionalStatus!);
+        weightColor = _nutritionalStatusColor(growth.nutritionalStatus!);
+        weightBg = _nutritionalStatusBg(growth.nutritionalStatus!);
       }
     }
 
+    // Height Status (TB/U)
+    String heightLabel = 'Menunggu Data';
+    Color heightColor = _RT.muted;
+    Color heightBg = _RT.blush;
+
+    if (growth != null && growth.zscoreLhfa != null) {
+      final result = ZScoreCalculator.instance.interpretHeightForAge(
+        growth.zscoreLhfa!,
+      );
+      heightLabel = result.statusLabel;
+      heightColor = _heightStatusColor(result.status);
+      heightBg = _heightStatusBg(result.status);
+    } else if (growth != null && growth.heightStatus != null) {
+      heightLabel = _heightStatusLabel(growth.heightStatus!);
+      heightColor = _heightStatusColorByCode(growth.heightStatus!);
+      heightBg = _heightStatusBgByCode(growth.heightStatus!);
+    }
+
+    // KPSP
+    final kpspLabel = kpsp?.interpretation.label ?? 'Belum Dievaluasi';
+    final kpspScore = kpsp?.score;
+    final kpspColor =
+        kpsp != null ? _kpspColor(kpsp.interpretation) : _RT.muted;
+    final kpspBg = kpsp != null ? _kpspBg(kpsp.interpretation) : _RT.blush;
+
     return Column(
       children: [
-        // ── BB & TB Card ──────────────────────────────────────────────────────
+        // ── Status Gizi Card (BB & TB) ──────────────────────────────────────────
         _GlassCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -629,12 +621,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: nutritionBg,
+                      color: weightBg,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      Icons.monitor_weight_outlined,
-                      color: nutritionColor,
+                      Icons.restaurant_rounded,
+                      color: weightColor,
                       size: 18,
                     ),
                   ),
@@ -643,7 +635,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'STATUS BB/UMUR',
+                        'STATUS BERAT BADAN',
                         style: TextStyle(
                           fontSize: 10,
                           letterSpacing: 1.2,
@@ -652,11 +644,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                         ),
                       ),
                       Text(
-                        nutritionLabel,
+                        weightLabel,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: nutritionColor,
+                          color: weightColor,
                         ),
                       ),
                     ],
@@ -668,16 +660,43 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: nutritionBg,
+                      color: weightBg,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Icon(
-                      nutritionLabel.contains('Baik') ||
-                              nutritionLabel.contains('Normal')
+                      weightLabel.contains('Baik') ||
+                              weightLabel.contains('Normal')
                           ? Icons.check_rounded
                           : Icons.warning_amber_rounded,
-                      color: nutritionColor,
+                      color: weightColor,
                       size: 14,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _MetricTile(
+                      icon: Icons.monitor_weight_outlined,
+                      label: 'Berat Badan',
+                      value: growth != null ? '${growth.weightKg} kg' : '- kg',
+                      color: _RT.roseMid,
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 44,
+                    color: _RT.divider,
+                    margin: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  Expanded(
+                    child: _MetricTile(
+                      icon: Icons.height_rounded,
+                      label: 'Tinggi Badan',
+                      value: growth != null ? '${growth.heightCm} cm' : '- cm',
+                      color: _RT.roseMid,
                     ),
                   ),
                 ],
@@ -690,12 +709,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: lengthBg,
+                      color: heightBg,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      Icons.height_rounded,
-                      color: lengthColor,
+                      Icons.straighten_rounded,
+                      color: heightColor,
                       size: 18,
                     ),
                   ),
@@ -704,7 +723,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'STATUS TB/UMUR',
+                        'STATUS TINGGI BADAN',
                         style: TextStyle(
                           fontSize: 10,
                           letterSpacing: 1.2,
@@ -713,11 +732,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                         ),
                       ),
                       Text(
-                        lengthLabel,
+                        heightLabel,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: lengthColor,
+                          color: heightColor,
                         ),
                       ),
                     ],
@@ -729,50 +748,106 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: lengthBg,
+                      color: heightBg,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Icon(
-                      lengthLabel.contains('Normal') || lengthLabel.contains('Tinggi')
+                      heightLabel.contains('Normal') ||
+                              heightLabel.contains('Tinggi')
                           ? Icons.check_rounded
                           : Icons.warning_amber_rounded,
-                      color: lengthColor,
+                      color: heightColor,
                       size: 14,
                     ),
                   ),
                 ],
               ),
-              if (growth != null) ...[
-                const SizedBox(height: 16),
-                const Divider(color: _RT.divider, height: 1),
-                const SizedBox(height: 16),
-                Row(
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // ── KPSP Card ─────────────────────────────────────────────────────────
+        _GlassCard(
+          child: Row(
+            children: [
+              // Circular score
+              SizedBox(
+                width: 72,
+                height: 72,
+                child: Stack(
+                  alignment: Alignment.center,
                   children: [
-                    Expanded(
-                      child: _MetricTile(
-                        icon: Icons.monitor_weight_outlined,
-                        label: 'Berat Badan',
-                        value: '${growth.weightKg} kg',
-                        color: _RT.roseMid,
+                    CustomPaint(
+                      size: const Size(72, 72),
+                      painter: _ArcPainter(
+                        progress: kpspScore != null ? kpspScore / 10.0 : 0.0,
+                        color: kpspColor,
+                        bgColor: kpspBg,
                       ),
                     ),
-                    Container(
-                      width: 1,
-                      height: 44,
-                      color: _RT.divider,
-                      margin: const EdgeInsets.symmetric(horizontal: 12),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          kpspScore != null ? '$kpspScore' : '-',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: kpspColor,
+                          ),
+                        ),
+                        if (kpspScore != null)
+                          const Text(
+                            '/10',
+                            style: TextStyle(fontSize: 10, color: _RT.muted),
+                          ),
+                      ],
                     ),
-                    Expanded(
-                      child: _MetricTile(
-                        icon: Icons.height_rounded,
-                        label: 'Tinggi Badan',
-                        value: '${growth.heightCm} cm',
-                        color: _RT.roseMid,
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'PERKEMBANGAN',
+                      style: TextStyle(
+                        fontSize: 10,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w600,
+                        color: _RT.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      kpspLabel,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: kpspColor,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      kpsp == null
+                          ? 'Belum ada evaluasi KPSP'
+                          : kpsp.interpretation.code == 'appropriate'
+                          ? 'Anak berkembang sesuai usianya.'
+                          : kpsp.interpretation.code == 'doubtful'
+                          ? 'Perlu stimulasi lebih intensif.'
+                          : 'Segera konsultasi ke dokter.',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: _RT.inkLight,
+                        height: 1.4,
                       ),
                     ),
                   ],
                 ),
-              ],
+              ),
             ],
           ),
         ),
@@ -823,6 +898,121 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     'severe' || 'obese' => _RT.roseSoft,
     _ => _RT.blush,
   };
+
+  Color _kpspColor(dynamic interpretation) => switch (
+    interpretation.code as String
+  ) {
+    'appropriate' => _RT.sageDark,
+    'doubtful' => _RT.amberMid,
+    _ => _RT.roseDark,
+  };
+
+  Color _kpspBg(dynamic interpretation) => switch (
+    interpretation.code as String
+  ) {
+    'appropriate' => _RT.sage,
+    'doubtful' => _RT.amber,
+    _ => _RT.roseSoft,
+  };
+
+  // Height Status Helpers
+  Color _heightStatusColor(NutritionalStatus status) => switch (status) {
+    NutritionalStatus.normal ||
+    NutritionalStatus.tallStature =>
+      _RT.sageDark,
+    NutritionalStatus.severelyStunted ||
+    NutritionalStatus.stunted ||
+    NutritionalStatus.severelyUnderweight ||
+    NutritionalStatus.underweight ||
+    NutritionalStatus.overweightRisk ||
+    NutritionalStatus.overweight ||
+    NutritionalStatus.obese ||
+    NutritionalStatus.severelyWasted ||
+    NutritionalStatus.wasted ||
+    NutritionalStatus.possibleOverweight =>
+      _RT.roseDark,
+  };
+
+  Color _heightStatusBg(NutritionalStatus status) => switch (status) {
+    NutritionalStatus.normal ||
+    NutritionalStatus.tallStature =>
+      _RT.sage,
+    NutritionalStatus.severelyStunted ||
+    NutritionalStatus.stunted ||
+    NutritionalStatus.severelyUnderweight ||
+    NutritionalStatus.underweight ||
+    NutritionalStatus.overweightRisk ||
+    NutritionalStatus.overweight ||
+    NutritionalStatus.obese ||
+    NutritionalStatus.severelyWasted ||
+    NutritionalStatus.wasted ||
+    NutritionalStatus.possibleOverweight =>
+      _RT.roseSoft,
+  };
+
+  String _heightStatusLabel(String code) => switch (code) {
+    'normal' => 'Normal',
+    'tall' => 'Tinggi',
+    'stunted' => 'Pendek',
+    'severelyStunted' => 'Sangat Pendek',
+    _ => 'Tidak Diketahui',
+  };
+
+  Color _heightStatusColorByCode(String code) => switch (code) {
+    'normal' || 'tall' => _RT.sageDark,
+    'stunted' || 'severelyStunted' => _RT.roseDark,
+    _ => _RT.muted,
+  };
+
+  Color _heightStatusBgByCode(String code) => switch (code) {
+    'normal' || 'tall' => _RT.sage,
+    'stunted' || 'severelyStunted' => _RT.roseSoft,
+    _ => _RT.blush,
+  };
+
+  // Filter out milestones from stimulation tips
+  List<String> _filterMilestones(List<String> tips) {
+    return tips.where((tip) {
+      final lower = tip.toLowerCase();
+      return !lower.contains('milestone') &&
+          !lower.contains('tanda perkembangan') &&
+          !lower.contains('kpsp');
+    }).toList();
+  }
+
+  // Get intervensi items based on KPSP interpretation
+  List<String> _getIntervensiItems(dynamic kpsp) {
+    if (kpsp == null) {
+      return const [
+        'Lakukan evaluasi KPSP terlebih dahulu untuk mendapatkan intervensi yang tepat.',
+      ];
+    }
+
+    final code = kpsp.interpretation.code as String;
+    return switch (code) {
+      'appropriate' => [
+        'Terima kasih telah mengasuh anak dengan baik.',
+        'Teruskan pola asuh sesuai tahapan perkembangan.',
+        'Lakukan stimulasi perkembangan anak setiap saat sesuai usia.',
+        'Jadwalkan pemeriksaan KPSP pada usia 3 bulan berikutnya.',
+      ],
+      'doubtful' => [
+        'Tingkatkan stimulasi perkembangan anak lebih sering setiap saat.',
+        'Lakukan stimulasi secara berkelanjutan untuk mengejar keterlambatan.',
+        'Bawa anak ke puskesmas untuk mendeteksi penyakit yang menyebabkan keterlambatan.',
+        'Periksa perkembangan anak kembali dalam 2 minggu.',
+      ],
+      'deviation' => [
+        'Datang ke puskesmas atau rumah sakit untuk pemeriksaan menyeluruh.',
+        'Lakukan anamnesis, pemeriksaan fisik umum, dan neurologis.',
+        'Pemeriksaan penunjang akan dilakukan bila ada indikasi.',
+        'Segera konsultasikan dengan dokter spesialis anak.',
+      ],
+      _ => [
+        'Lakukan konsultasi dengan tenaga kesehatan.',
+      ],
+    };
+  }
 }
 
 // ── Glass Card ────────────────────────────────────────────────────────────────
@@ -840,12 +1030,12 @@ class _GlassCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(_RT.radius),
         boxShadow: [
           BoxShadow(
-            color: _RT.roseDark.withValues(alpha: 0.07),
+            color: _RT.roseDark.withOpacity(0.07),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: _RT.white.withValues(alpha: 0.9),
+            color: _RT.white.withOpacity(0.9),
             blurRadius: 0,
             spreadRadius: 0,
           ),
@@ -931,7 +1121,216 @@ class _MetricTile extends StatelessWidget {
   }
 }
 
+// ── Arc Painter ───────────────────────────────────────────────────────────────
+class _ArcPainter extends CustomPainter {
+  final double progress;
+  final Color color;
+  final Color bgColor;
 
+  const _ArcPainter({
+    required this.progress,
+    required this.color,
+    required this.bgColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2 - 6;
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = bgColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7,
+    );
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      progress * 2 * math.pi,
+      false,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ArcPainter old) =>
+      old.progress != progress || old.color != color;
+}
+
+// ── Expandable Card ───────────────────────────────────────────────────────────
+class _ExpandableCard extends StatelessWidget {
+  final IconData icon;
+  final Color accent;
+  final Color accentDark;
+  final String title;
+  final String subtitle;
+  final bool expanded;
+  final VoidCallback onToggle;
+  final List<String> items;
+
+  const _ExpandableCard({
+    required this.icon,
+    required this.accent,
+    required this.accentDark,
+    required this.title,
+    required this.subtitle,
+    required this.expanded,
+    required this.onToggle,
+    required this.items,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      decoration: BoxDecoration(
+        color: _RT.white,
+        borderRadius: BorderRadius.circular(_RT.radius),
+        border: Border.all(
+          color: expanded ? accentDark.withOpacity(0.3) : _RT.divider,
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accentDark.withOpacity(expanded ? 0.08 : 0.04),
+            blurRadius: expanded ? 16 : 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          GestureDetector(
+            onTap: onToggle,
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: accent,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(icon, color: accentDark, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: _RT.ink,
+                          ),
+                        ),
+                        Text(
+                          subtitle,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: _RT.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: expanded ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 250),
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: expanded ? accent : _RT.cream,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: expanded ? accentDark : _RT.muted,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            child:
+                expanded
+                    ? Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: Column(
+                        children: [
+                          Divider(color: accent, thickness: 1.5, height: 1),
+                          const SizedBox(height: 14),
+                          ...items.asMap().entries.map(
+                            (entry) => Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 22,
+                                    height: 22,
+                                    margin: const EdgeInsets.only(
+                                      top: 1,
+                                      right: 10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: accent,
+                                      borderRadius: BorderRadius.circular(7),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        '${entry.key + 1}',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: accentDark,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      entry.value,
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        color: _RT.inkLight,
+                                        height: 1.55,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                    : const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 // ── Reminder Banner ───────────────────────────────────────────────────────────
 class _ReminderBanner extends StatelessWidget {
@@ -944,8 +1343,8 @@ class _ReminderBanner extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            _RT.roseSoft.withValues(alpha: 0.5),
-            _RT.blush.withValues(alpha: 0.5),
+            _RT.roseSoft.withOpacity(0.5),
+            _RT.blush.withOpacity(0.5),
           ],
         ),
         borderRadius: BorderRadius.circular(_RT.radius),
@@ -1028,7 +1427,7 @@ class _PillButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(50),
           boxShadow: [
             BoxShadow(
-              color: _RT.roseDark.withValues(alpha: 0.35),
+              color: _RT.roseDark.withOpacity(0.35),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -1090,7 +1489,7 @@ class _ShimmerBoxState extends State<_ShimmerBox>
           (_, __) => Container(
             height: widget.height,
             decoration: BoxDecoration(
-              color: _RT.roseSoft.withValues(alpha: _anim.value),
+              color: _RT.roseSoft.withOpacity(_anim.value),
               borderRadius: BorderRadius.circular(widget.radius),
             ),
           ),
