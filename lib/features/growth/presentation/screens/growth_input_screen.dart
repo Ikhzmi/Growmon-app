@@ -266,63 +266,71 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
 
   // ── Main scaffold ──────────────────────────────────────────────────────────
   Widget _buildMain(dynamic child, dynamic normalRange, String parentUid) {
-    return Scaffold(
-      backgroundColor: _deepPink,
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          // ── Hero App Bar ────────────────────────────────────────────────
-          SliverAppBar(
-            expandedHeight: 200,
-            pinned: true,
-            stretch: true,
-            backgroundColor: _deepPink,
-            leading: GestureDetector(
-              onTap: () => context.pop(),
-              child: Container(
-                margin: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _white.withOpacity(0.15),
-                  border: Border.all(color: _white.withOpacity(0.22)),
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          context.go(Routes.growthChart);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: _deepPink,
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            // ── Hero App Bar ────────────────────────────────────────────────
+            SliverAppBar(
+              expandedHeight: 200,
+              pinned: true,
+              stretch: true,
+              backgroundColor: _deepPink,
+              leading: GestureDetector(
+                onTap: () => context.pop(),
+                child: Container(
+                  margin: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _white.withOpacity(0.15),
+                    border: Border.all(color: _white.withOpacity(0.22)),
+                  ),
+                  child: const Icon(Icons.arrow_back_rounded, color: _white, size: 20),
                 ),
-                child: const Icon(Icons.arrow_back_rounded, color: _white, size: 20),
               ),
-            ),
-            title: const Text(
-              'Input Pertumbuhan',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: _white,
-                letterSpacing: 0.8,
+              title: const Text(
+                'Input Pertumbuhan',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: _white,
+                  letterSpacing: 0.8,
+                ),
               ),
-            ),
-            centerTitle: true,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF5C1035), _deepPink, Color(0xFF9C2D58)],
+              centerTitle: true,
+              flexibleSpace: FlexibleSpaceBar(
+                background: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF5C1035), _deepPink, Color(0xFF9C2D58)],
+                    ),
+                  ),
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 50, 24, 0),
+                      child: _heroZone(child),
+                    ),
                   ),
                 ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 50, 24, 0),
-                    child: _heroZone(child),
-                  ),
-                ),
               ),
             ),
-          ),
-          // ── Form Content ────────────────────────────────────────────────
-          SliverToBoxAdapter(
-            child: _formSheet(child, normalRange, parentUid),
-          ),
-        ],
+            // ── Form Content ────────────────────────────────────────────────
+            SliverToBoxAdapter(
+              child: _formSheet(child, normalRange, parentUid),
+            ),
+          ],
+        ),
       ),
     );
   }

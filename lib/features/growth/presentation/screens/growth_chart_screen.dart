@@ -237,7 +237,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
               width: double.infinity,
               height: 52,
               child: ElevatedButton(
-                onPressed: () => context.go(Routes.growthInput),
+                onPressed: () => context.push(Routes.growthInput),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryDark,
                   foregroundColor: Colors.white,
