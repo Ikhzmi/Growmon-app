@@ -46,16 +46,17 @@ android {
         release {
             // Load key.properties
             val keystorePropertiesFile = rootProject.file("key.properties")
-            val keystoreProperties = Properties()
             if (keystorePropertiesFile.exists()) {
+                val keystoreProperties = Properties()
                 keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-            }
-            
-            signingConfig = signingConfigs.create("release") {
-                keyAlias = keystoreProperties["keyAlias"] as String? ?: ""
-                keyPassword = keystoreProperties["keyPassword"] as String? ?: ""
-                storeFile = file(keystoreProperties["storeFile"] as String? ?: "")
-                storePassword = keystoreProperties["storePassword"] as String? ?: ""
+                signingConfig = signingConfigs.create("release") {
+                    keyAlias = keystoreProperties["keyAlias"] as String? ?: ""
+                    keyPassword = keystoreProperties["keyPassword"] as String? ?: ""
+                    storeFile = file(keystoreProperties["storeFile"] as String? ?: "")
+                    storePassword = keystoreProperties["storePassword"] as String? ?: ""
+                }
+            } else {
+                signingConfig = signingConfigs.getByName("debug")
             }
             isMinifyEnabled = false
             isShrinkResources = false
