@@ -67,19 +67,29 @@ class StatusChip extends StatelessWidget {
 
 /// Helper function untuk mapping dari string status gizi
 ChipStatus nutritionStatusToChip(String status) => switch (status) {
-      'good'   => ChipStatus.good,
-      'under'  => ChipStatus.warning,
-      'severe' => ChipStatus.danger,
-      'over'   => ChipStatus.warning,
-      'obese'  => ChipStatus.danger,
-      _        => ChipStatus.neutral,
+      'good'         => ChipStatus.good,
+      'under'         => ChipStatus.warning,
+      'severe'        => ChipStatus.danger,
+      'over'          => ChipStatus.warning,
+      'obese'         => ChipStatus.danger,
+      'stunted'       => ChipStatus.danger,
+      'severelyStunted' => ChipStatus.danger,
+      'wasted'        => ChipStatus.warning,
+      'severelyWasted'=> ChipStatus.danger,
+      _               => ChipStatus.neutral,
     };
 
 String nutritionStatusLabel(String status) => switch (status) {
-      'good'   => 'Gizi Baik',
-      'under'  => 'Gizi Kurang',
-      'severe' => 'Gizi Buruk',
-      'over'   => 'Gizi Lebih',
-      'obese'  => 'Obesitas',
-      _        => '-',
+      'good'         => 'Baik',
+      'under'        => 'Kurang',
+      'severe'       => 'Buruk',
+      'over'         => 'Lebih',
+      'obese'        => 'Obesitas',
+      'stunted'      => 'Pendek',
+      'severelyStunted' => 'Sangat Pendek',
+      'wasted'       => 'Kurang',
+      'severelyWasted'=> 'Buruk',
+      'normal'       => 'Normal',
+      'tall'         => 'Tinggi',
+      _              => '-',
     };

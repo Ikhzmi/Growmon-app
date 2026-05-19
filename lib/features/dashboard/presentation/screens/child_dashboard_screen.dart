@@ -1325,9 +1325,13 @@ class _StatusCard extends StatelessWidget {
     'good' || 'normal' => 'Baik',
     'under' => 'Kurang',
     'severe' => 'Buruk',
-    'over' || 'obese' => 'Berlebih',
+    'over' => 'Lebih',
+    'obese' => 'Obesitas',
     'stunted' => 'Pendek',
+    'severelyStunted' => 'Sangat Pendek',
     'tall' => 'Tinggi',
+    'wasted' => 'Kurang',
+    'severelyWasted' => 'Buruk',
     _ => '-',
   };
 

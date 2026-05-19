@@ -24,7 +24,7 @@ abstract class OnboardingRepository {
   /// Update data anak yang sudah ada
   Future<void> updateChild(ChildModel child);
 
-  /// Hapus data anak (soft delete: set 'deleted: true')
+  /// Hapus data anak secara permanen dari Firestore (hard delete)
   Future<void> deleteChild(String parentUid, String childId);
 
   /// Ambil list semua anak dari Firestore sebagai Stream realtime

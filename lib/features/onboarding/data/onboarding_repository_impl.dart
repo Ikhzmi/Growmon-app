@@ -149,16 +149,13 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   @override
   Future<void> deleteChild(String parentUid, String childId) async {
     try {
-      // Soft delete: set flag 'deleted: true'
+      // Hard delete: permanently remove from Firestore
       await _db
           .collection(AppConstants.colUsers)
           .doc(parentUid)
           .collection(AppConstants.colChildren)
           .doc(childId)
-          .update({
-            'deleted': true,
-            FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
-          });
+          .delete();
       await _cache.delete(
         CacheKeys.boxChildrenCache,
         CacheKeys.childrenKey(parentUid),

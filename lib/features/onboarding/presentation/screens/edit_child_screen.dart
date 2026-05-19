@@ -60,6 +60,9 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   File? _photoFile;
   String? _existingPhotoUrl;
 
+  // Current loaded child data (for preserving fields during update)
+  ChildModel? _currentChild;
+
   List<String> get _kotaOptions =>
       _selectedProvince == null
           ? []
@@ -88,6 +91,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     _selectedGender = child.gender;
     _selectedDeliveryType = child.deliveryType;
     _existingPhotoUrl = child.photoUrl;
+    _currentChild = child; // Store for update
 
     if (child.birthPlace != null) {
       _selectedCity = child.birthPlace;
@@ -245,6 +249,11 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         setState(() => _isUploadingPhoto = false);
       }
 
+      // Preserve existing immunizations and other fields
+      final existingImmunizations = _currentChild?.immunizations ?? [];
+      final existingDeliveryTypeOther = _currentChild?.deliveryTypeOther;
+      final existingCreatedAt = _currentChild?.createdAt;
+
       final updatedChild = ChildModel(
         id: widget.childId,
         parentUid: uid,
@@ -253,8 +262,10 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         gender: _selectedGender,
         birthPlace: _selectedCity,
         deliveryType: _selectedDeliveryType,
-        immunizations: const [],
+        deliveryTypeOther: existingDeliveryTypeOther,
+        immunizations: existingImmunizations,
         photoUrl: photoUrl ?? _existingPhotoUrl,
+        createdAt: existingCreatedAt,
       );
 
       await ref.read(childNotifierProvider.notifier).updateChild(updatedChild);

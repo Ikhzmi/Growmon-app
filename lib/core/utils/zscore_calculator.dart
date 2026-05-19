@@ -251,25 +251,25 @@ class ZScoreCalculator {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.severelyUnderweight,
-        statusLabel: 'Berat Badan Sangat Kurang',
+        statusLabel: 'Sangat Kurang',
       );
     } else if (zScore < -2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.underweight,
-        statusLabel: 'Berat Badan Kurang',
+        statusLabel: 'Kurang',
       );
     } else if (zScore <= 1) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.normal,
-        statusLabel: 'Berat Badan Normal',
+        statusLabel: 'Normal',
       );
     } else {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.overweightRisk,
-        statusLabel: 'Risiko Berat Badan Lebih',
+        statusLabel: 'Risiko Lebih',
       );
     }
   }
@@ -292,7 +292,7 @@ class ZScoreCalculator {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.normal,
-        statusLabel: 'Tinggi Badan Normal',
+        statusLabel: 'Normal',
       );
     } else {
       return ZScoreResult(
@@ -309,31 +309,31 @@ class ZScoreCalculator {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.severelyWasted,
-        statusLabel: 'Gizi Buruk',
+        statusLabel: 'Buruk',
       );
     } else if (zScore < -2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.wasted,
-        statusLabel: 'Gizi Kurang',
+        statusLabel: 'Kurang',
       );
     } else if (zScore <= 1) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.normal,
-        statusLabel: 'Gizi Baik',
+        statusLabel: 'Baik',
       );
     } else if (zScore <= 2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.possibleOverweight,
-        statusLabel: 'Berisiko Gizi Lebih',
+        statusLabel: 'Risiko Lebih',
       );
     } else if (zScore <= 3) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.overweight,
-        statusLabel: 'Gizi Lebih',
+        statusLabel: 'Lebih',
       );
     } else {
       return ZScoreResult(

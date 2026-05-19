@@ -110,13 +110,14 @@ class AdminChildEntry {
   /// Label tampilan status gizi untuk DataTable
   String get nutritionLabel {
     return switch (nutritionalStatus) {
-      'good' => 'Gizi Baik',
-      'under' => 'Gizi Kurang',
-      'severe' => 'Gizi Buruk',
-      'risk' => 'Risiko Lebih',
-      'over' => 'Gizi Lebih',
+      'good' => 'Baik',
+      'under' => 'Kurang',
+      'severe' => 'Buruk',
+      'risk' || 'over' => 'Risiko',
       'obese' => 'Obesitas',
-      _ => 'Belum diukur',
+      'stunted' => 'Pendek',
+      'severelyStunted' => 'Sangat Pendek',
+      _ => 'Belum',
     };
   }
 

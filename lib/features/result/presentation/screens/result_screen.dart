@@ -877,11 +877,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   };
 
   String _nutritionalStatusLabel(String code) => switch (code) {
-    'good' => 'Gizi Baik',
-    'under' => 'Gizi Kurang',
-    'severe' => 'Gizi Buruk',
-    'over' => 'Gizi Lebih',
+    'good' => 'Baik',
+    'under' => 'Kurang',
+    'severe' => 'Buruk',
+    'over' => 'Lebih',
     'obese' => 'Obesitas',
+    'normal' => 'Normal',
     _ => 'Tidak Diketahui',
   };
 
@@ -955,6 +956,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     'tall' => 'Tinggi',
     'stunted' => 'Pendek',
     'severelyStunted' => 'Sangat Pendek',
+    'good' => 'Baik',
+    'under' => 'Kurang',
     _ => 'Tidak Diketahui',
   };
 

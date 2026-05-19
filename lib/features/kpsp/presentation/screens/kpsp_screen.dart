@@ -128,27 +128,16 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
     required IconData icon,
     String? childId,
   }) {
-    showDialog(
-      context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.4),
-      builder: (ctx) => _SuccessPopup(
-        title: title,
-        message: message,
-        icon: icon,
-        onDismiss: () {
-          Navigator.pop(ctx);
-          if (childId != null && childId.isNotEmpty) {
-            context.go('/child/$childId', extra: {
-              'title': 'Evaluasi Tersimpan!',
-              'message': 'Data KPSP si kecil berhasil disimpan.',
-              'icon': Icons.check_circle_rounded,
-            });
-          } else {
-            context.go(Routes.dashboard);
-          }
-        },
-      ),
-    );
+    // Navigate directly to child dashboard with success data
+    if (childId != null && childId.isNotEmpty) {
+      context.go('/child/$childId', extra: {
+        'title': title,
+        'message': message,
+        'icon': icon,
+      });
+    } else {
+      context.go(Routes.dashboard);
+    }
   }
 
   @override
@@ -720,187 +709,6 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
                   ),
                 ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Success Popup Animation ─────────────────────────────────────────────────
-class _SuccessPopup extends StatefulWidget {
-  final String title;
-  final String message;
-  final IconData icon;
-  final VoidCallback onDismiss;
-
-  const _SuccessPopup({
-    required this.title,
-    required this.message,
-    required this.icon,
-    required this.onDismiss,
-  });
-
-  @override
-  State<_SuccessPopup> createState() => _SuccessPopupState();
-}
-
-class _SuccessPopupState extends State<_SuccessPopup>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnim;
-  late Animation<double> _fadeAnim;
-  late Animation<double> _checkAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-
-    _scaleAnim = Tween<double>(begin: 0.5, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.elasticOut,
-      ),
-    );
-
-    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
-      ),
-    );
-
-    _checkAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.3, 0.7, curve: Curves.easeOut),
-      ),
-    );
-
-    _controller.forward();
-
-    // Auto dismiss after 2.5 seconds
-    Future.delayed(const Duration(milliseconds: 2500), () {
-      if (mounted) widget.onDismiss();
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _fadeAnim,
-      child: ScaleTransition(
-        scale: _scaleAnim,
-        child: Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.2),
-                  blurRadius: 30,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Animated check circle
-                ScaleTransition(
-                  scale: _checkAnim,
-                  child: Container(
-                    width: 90,
-                    height: 90,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.secondary,
-                          AppColors.secondary.withValues(alpha: 0.8),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.secondary.withValues(alpha: 0.3),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      widget.icon,
-                      size: 48,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                // Title
-                Text(
-                  widget.title,
-                  style: AppTypography.headlineMedium.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                // Message
-                Text(
-                  widget.message,
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                // Progress indicator & dismiss button
-                Column(
-                  children: [
-                    AnimatedBuilder(
-                      animation: _checkAnim,
-                      builder: (context, child) {
-                        return LinearProgressIndicator(
-                          value: _checkAnim.value,
-                          backgroundColor: AppColors.surfaceAlt,
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            AppColors.secondary,
-                          ),
-                          borderRadius: BorderRadius.circular(4),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    TextButton(
-                      onPressed: widget.onDismiss,
-                      child: Text(
-                        'Kembali ke Dashboard',
-                        style: AppTypography.labelLarge.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
           ),
         ),
       ),
