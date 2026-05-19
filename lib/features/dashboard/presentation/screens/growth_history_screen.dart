@@ -243,10 +243,8 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
         children: [
           // Date header
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                margin: const EdgeInsets.only(top: 4),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.primaryContainer,
@@ -260,21 +258,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                     color: AppColors.primaryDark,
                   ),
                 ),
-              ),
-              const Spacer(),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  StatusChip(
-                    label: statusBBLabel,
-                    status: statusBBChip,
-                  ),
-                  const SizedBox(height: 6),
-                  StatusChip(
-                    label: statusTBLabel,
-                    status: statusTBChip,
-                  ),
-                ],
               ),
             ],
           ),
@@ -330,6 +313,26 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                   label: 'Z-Score TB',
                   value: record.zscoreLhfa?.toStringAsFixed(1) ?? '-',
                   color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+
+          // Status chips at bottom
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: StatusChip(
+                  label: statusBBLabel,
+                  status: statusBBChip,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: StatusChip(
+                  label: statusTBLabel,
+                  status: statusTBChip,
                 ),
               ),
             ],

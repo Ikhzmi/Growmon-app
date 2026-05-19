@@ -15,7 +15,6 @@ import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 class _D {
   static const bg = Color(0xFFF8F5F7);
   static const surface = Color(0xFFFFFFFF);
-  static const cream = Color(0xFFFFF8F5);
   static const rose = AppColors.primary;
   static const roseLight = AppColors.primaryLight;
   static const roseDark = AppColors.primary;
@@ -53,6 +52,12 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
   ChildModel? _child;
   bool _isLoading = true;
 
+  // Success popup state
+  bool _showSuccess = false;
+  String _successTitle = '';
+  String _successMessage = '';
+  IconData _successIcon = Icons.check_circle_rounded;
+
   late AnimationController _fadeController;
   late AnimationController _slideController;
   late AnimationController _pulseController;
@@ -67,9 +72,41 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         ref.read(selectedChildProvider.notifier).state = widget.childId;
+        _checkForSuccessArgs();
       }
     });
     _loadChildData();
+  }
+
+  void _checkForSuccessArgs() {
+    final extra = GoRouterState.of(context).extra;
+    if (extra != null && extra is Map<String, dynamic>) {
+      setState(() {
+        _showSuccess = true;
+        _successTitle = extra['title'] ?? 'Berhasil!';
+        _successMessage = extra['message'] ?? '';
+        _successIcon = extra['icon'] ?? Icons.check_circle_rounded;
+      });
+      _showSuccessPopup();
+    }
+  }
+
+  void _showSuccessPopup() {
+    if (!_showSuccess) return;
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.4),
+      builder:
+          (ctx) => _ChildSuccessPopup(
+            title: _successTitle,
+            message: _successMessage,
+            icon: _successIcon,
+            onDismiss: () {
+              Navigator.pop(ctx);
+              setState(() => _showSuccess = false);
+            },
+          ),
+    );
   }
 
   void _setupAnimations() {
@@ -93,10 +130,9 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     _slideAnim = Tween<Offset>(
       begin: const Offset(0, 0.3),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _slideController,
-      curve: Curves.easeOutCubic,
-    ));
+    ).animate(
+      CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
+    );
     _pulseAnim = Tween<double>(begin: 1.0, end: 1.05).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
@@ -112,8 +148,9 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
 
   Future<void> _loadChildData() async {
     try {
-      final childAsync =
-          await ref.read(childDetailProvider(widget.childId).future);
+      final childAsync = await ref.read(
+        childDetailProvider(widget.childId).future,
+      );
       if (mounted && childAsync != null) {
         setState(() {
           _child = childAsync;
@@ -226,7 +263,11 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded, color: _D.roseDark),
-          onPressed: () => context.canPop() ? context.pop() : context.go(Routes.dashboard),
+          onPressed:
+              () =>
+                  context.canPop()
+                      ? context.pop()
+                      : context.go(Routes.dashboard),
         ),
       ),
       body: Center(
@@ -240,10 +281,17 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 color: _D.roseLight.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(30),
               ),
-              child: const Icon(Icons.child_care_rounded, size: 50, color: _D.roseDark),
+              child: const Icon(
+                Icons.child_care_rounded,
+                size: 50,
+                color: _D.roseDark,
+              ),
             ),
             const SizedBox(height: 20),
-            Text('Data anak tidak ditemukan', style: AppTypography.headlineSmall),
+            Text(
+              'Data anak tidak ditemukan',
+              style: AppTypography.headlineSmall,
+            ),
           ],
         ),
       ),
@@ -258,7 +306,9 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
       stretch: true,
       backgroundColor: _D.roseDark,
       leading: _AnimatedBackButton(
-        onPressed: () => context.canPop() ? context.pop() : context.go(Routes.dashboard),
+        onPressed:
+            () =>
+                context.canPop() ? context.pop() : context.go(Routes.dashboard),
       ),
       actions: [
         _AnimatedIconButton(
@@ -334,9 +384,15 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         ],
                       ),
                       child: ClipOval(
-                        child: child.photoUrl != null && child.photoUrl!.isNotEmpty
-                            ? Image.network(child.photoUrl!, fit: BoxFit.cover)
-                            : AvatarUtils.childAvatar(ageMonths: child.ageMonths),
+                        child:
+                            child.photoUrl != null && child.photoUrl!.isNotEmpty
+                                ? Image.network(
+                                  child.photoUrl!,
+                                  fit: BoxFit.cover,
+                                )
+                                : AvatarUtils.childAvatar(
+                                  ageMonths: child.ageMonths,
+                                ),
                       ),
                     ),
                   ),
@@ -355,7 +411,10 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   const SizedBox(height: 8),
                   // Age badge
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
@@ -363,7 +422,11 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.cake_rounded, color: Colors.white, size: 14),
+                        const Icon(
+                          Icons.cake_rounded,
+                          color: Colors.white,
+                          size: 14,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           '${child.ageMonths} bulan • ${child.isMale ? 'Laki-laki' : 'Perempuan'}',
@@ -395,16 +458,18 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         const _SectionTitle(title: 'Status Pertumbuhan'),
         const SizedBox(height: 14),
         recordsAsync.when(
-          loading: () => Row(
-            children: const [
-              Expanded(child: _AnimatedSkeleton(height: 160)),
-              SizedBox(width: 16),
-              Expanded(child: _AnimatedSkeleton(height: 160)),
-            ],
-          ),
+          loading:
+              () => Row(
+                children: const [
+                  Expanded(child: _AnimatedSkeleton(height: 160)),
+                  SizedBox(width: 16),
+                  Expanded(child: _AnimatedSkeleton(height: 160)),
+                ],
+              ),
           error: (_, __) => const SizedBox.shrink(),
           data: (records) {
-            final sorted = [...records]..sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
+            final sorted = [...records]
+              ..sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
             final latest = sorted.isNotEmpty ? sorted.first : null;
             return Row(
               children: [
@@ -428,9 +493,10 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     iconColor: _D.blueDark,
                     title: 'TINGGI BADAN',
                     value: latest != null ? '${latest.heightCm} cm' : '- cm',
-                    status: latest?.zscoreLhfa != null
-                        ? _getHeightStatus(latest!.zscoreLhfa!)
-                        : 'unknown',
+                    status:
+                        latest?.zscoreLhfa != null
+                            ? _getHeightStatus(latest!.zscoreLhfa!)
+                            : 'unknown',
                     isLoading: latest == null,
                     onTap: () => context.push(Routes.growthInput),
                   ),
@@ -535,7 +601,10 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             GestureDetector(
               onTap: () => _showImmunizationDialog(child),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: _D.roseLight.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(20),
@@ -546,7 +615,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     Icon(Icons.edit_rounded, size: 14, color: _D.roseDark),
                     SizedBox(width: 4),
                     Text(
-                      'Edit',
+                      'Update',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -592,16 +661,14 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         ),
                         const Text(
                           'Imunisasi selesai',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: _D.textLight,
-                          ),
+                          style: TextStyle(fontSize: 13, color: _D.textLight),
                         ),
                       ],
                     ),
                   ),
                   _CircularProgress(
-                    progress: child.immunizations.length / imunisasiItems.length,
+                    progress:
+                        child.immunizations.length / imunisasiItems.length,
                     size: 70,
                   ),
                 ],
@@ -648,7 +715,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         const _SectionTitle(title: 'Perkembangan Kognitif'),
         const SizedBox(height: 14),
         kpspAsync.when(
-          loading: () => const _AnimatedSkeleton(height: 140, radius: _D.radius),
+          loading:
+              () => const _AnimatedSkeleton(height: 140, radius: _D.radius),
           error: (_, __) => const SizedBox.shrink(),
           data: (kpsp) {
             final hasData = kpsp != null;
@@ -660,16 +728,18 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: isAppropriate
-                      ? [_D.sage.withValues(alpha: 0.3), _D.surface]
-                      : [_D.amber.withValues(alpha: 0.3), _D.surface],
+                  colors:
+                      isAppropriate
+                          ? [_D.sage.withValues(alpha: 0.3), _D.surface]
+                          : [_D.amber.withValues(alpha: 0.3), _D.surface],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(_D.radius),
                 boxShadow: [
                   BoxShadow(
-                    color: (isAppropriate ? _D.sageDark : _D.amberDark).withValues(alpha: 0.1),
+                    color: (isAppropriate ? _D.sageDark : _D.amberDark)
+                        .withValues(alpha: 0.1),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -684,15 +754,23 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
-                        colors: isAppropriate
-                            ? [_D.sageDark, _D.sageDark.withValues(alpha: 0.7)]
-                            : [_D.amberDark, _D.amber.withValues(alpha: 0.8)],
+                        colors:
+                            isAppropriate
+                                ? [
+                                  _D.sageDark,
+                                  _D.sageDark.withValues(alpha: 0.7),
+                                ]
+                                : [
+                                  _D.amberDark,
+                                  _D.amber.withValues(alpha: 0.8),
+                                ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: (isAppropriate ? _D.sageDark : _D.amberDark).withValues(alpha: 0.3),
+                          color: (isAppropriate ? _D.sageDark : _D.amberDark)
+                              .withValues(alpha: 0.3),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -725,13 +803,18 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: isAppropriate ? _D.sage : _D.amber,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            hasData ? kpsp.interpretation.label.toUpperCase() : 'BELUM DIEVALUASI',
+                            hasData
+                                ? kpsp.interpretation.label.toUpperCase()
+                                : 'BELUM DIEVALUASI',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
@@ -757,7 +840,10 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         GestureDetector(
                           onTap: () => context.push(Routes.kpsp),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: _D.roseDark,
                               borderRadius: BorderRadius.circular(20),
@@ -825,7 +911,11 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               title: service['title'] as String,
               subtitle: service['subtitle'] as String,
               color: service['color'] as Color,
-              onTap: () => context.push(service['route'] as String, extra: ageMonths),
+              onTap:
+                  () => context.push(
+                    service['route'] as String,
+                    extra: ageMonths,
+                  ),
               delay: i * 100,
             ),
           );
@@ -837,198 +927,242 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
   // ── Immunization Dialog ───────────────────────────────────────────────────────
   void _showImmunizationDialog(ChildModel child) {
     final Set<String> selectedImmunizations = Set.from(child.immunizations);
-    final imunisasiItems = ['BCG', 'DPT 1', 'DPT 2', 'DPT 3', 'Polio 1', 'Polio 2', 'Polio 3', 'Polio 4', 'Campak'];
+    final imunisasiItems = [
+      'BCG',
+      'DPT 1',
+      'DPT 2',
+      'DPT 3',
+      'Polio 1',
+      'Polio 2',
+      'Polio 3',
+      'Polio 4',
+      'Campak',
+    ];
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          return Container(
-            height: MediaQuery.of(context).size.height * 0.7,
-            decoration: const BoxDecoration(
-              color: _D.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(_D.radiusLg)),
-            ),
-            child: Column(
-              children: [
-                // Handle
-                Container(
-                  margin: const EdgeInsets.only(top: 12),
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: _D.divider,
-                    borderRadius: BorderRadius.circular(2),
+      builder:
+          (context) => StatefulBuilder(
+            builder: (context, setDialogState) {
+              return Container(
+                height: MediaQuery.of(context).size.height * 0.7,
+                decoration: const BoxDecoration(
+                  color: _D.surface,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(_D.radiusLg),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: _D.roseLight.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(Icons.vaccines_rounded, color: _D.roseDark, size: 24),
+                child: Column(
+                  children: [
+                    // Handle
+                    Container(
+                      margin: const EdgeInsets.only(top: 12),
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: _D.divider,
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Text(
-                          'Edit Status Imunisasi',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: _D.text,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '${selectedImmunizations.length}/${imunisasiItems.length}',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: _D.roseDark,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(color: _D.divider, height: 1),
-                Expanded(
-                  child: GridView.builder(
-                    padding: const EdgeInsets.all(20),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 1.0,
                     ),
-                    itemCount: imunisasiItems.length,
-                    itemBuilder: (_, i) {
-                      final item = imunisasiItems[i];
-                      final isSelected = selectedImmunizations.contains(item);
-                      return GestureDetector(
-                        onTap: () {
-                          setDialogState(() {
-                            if (isSelected) {
-                              selectedImmunizations.remove(item);
-                            } else {
-                              selectedImmunizations.add(item);
-                            }
-                          });
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          decoration: BoxDecoration(
-                            color: isSelected ? _D.sage : _D.bg,
-                            borderRadius: BorderRadius.circular(_D.radiusSm),
-                            border: Border.all(
-                              color: isSelected ? _D.sageDark : _D.divider,
-                              width: isSelected ? 2 : 1,
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: _D.roseLight.withValues(alpha: 0.3),
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            boxShadow: isSelected
-                                ? [
-                                    BoxShadow(
-                                      color: _D.sageDark.withValues(alpha: 0.2),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 4),
+                            child: const Icon(
+                              Icons.vaccines_rounded,
+                              color: _D.roseDark,
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Text(
+                              'Edit Status Imunisasi',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: _D.text,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${selectedImmunizations.length}/${imunisasiItems.length}',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: _D.roseDark,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(color: _D.divider, height: 1),
+                    Expanded(
+                      child: GridView.builder(
+                        padding: const EdgeInsets.all(20),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              mainAxisSpacing: 12,
+                              crossAxisSpacing: 12,
+                              childAspectRatio: 1.0,
+                            ),
+                        itemCount: imunisasiItems.length,
+                        itemBuilder: (_, i) {
+                          final item = imunisasiItems[i];
+                          final isSelected = selectedImmunizations.contains(
+                            item,
+                          );
+                          return GestureDetector(
+                            onTap: () {
+                              setDialogState(() {
+                                if (isSelected) {
+                                  selectedImmunizations.remove(item);
+                                } else {
+                                  selectedImmunizations.add(item);
+                                }
+                              });
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              decoration: BoxDecoration(
+                                color: isSelected ? _D.sage : _D.bg,
+                                borderRadius: BorderRadius.circular(
+                                  _D.radiusSm,
+                                ),
+                                border: Border.all(
+                                  color: isSelected ? _D.sageDark : _D.divider,
+                                  width: isSelected ? 2 : 1,
+                                ),
+                                boxShadow:
+                                    isSelected
+                                        ? [
+                                          BoxShadow(
+                                            color: _D.sageDark.withValues(
+                                              alpha: 0.2,
+                                            ),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ]
+                                        : null,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          isSelected
+                                              ? _D.sageDark
+                                              : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color:
+                                            isSelected
+                                                ? _D.sageDark
+                                                : _D.textLight,
+                                        width: 2,
+                                      ),
                                     ),
-                                  ]
-                                : null,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: isSelected ? _D.sageDark : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: isSelected ? _D.sageDark : _D.textLight,
-                                    width: 2,
+                                    child:
+                                        isSelected
+                                            ? const Icon(
+                                              Icons.check_rounded,
+                                              color: Colors.white,
+                                              size: 18,
+                                            )
+                                            : null,
                                   ),
-                                ),
-                                child: isSelected
-                                    ? const Icon(Icons.check_rounded, color: Colors.white, size: 18)
-                                    : null,
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    item,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color:
+                                          isSelected
+                                              ? _D.sageDark
+                                              : _D.textLight,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 8),
-                              Text(
-                                item,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: isSelected ? _D.sageDark : _D.textLight,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                // Save button
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 54,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        final uid = ref.read(authStateProvider).value?.uid;
-                        if (uid == null) return;
-
-                        final updatedChild = child.copyWith(
-                          immunizations: selectedImmunizations.toList(),
-                        );
-                        await ref.read(childNotifierProvider.notifier).updateChild(updatedChild);
-
-                        if (mounted) {
-                          Navigator.pop(context);
-                          setState(() {
-                            _child = updatedChild;
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: const Text('Status imunisasi berhasil diperbarui'),
-                              backgroundColor: _D.sageDark,
-                              behavior: SnackBarBehavior.floating,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                           );
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _D.roseDark,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
+                        },
                       ),
-                      child: const Text(
-                        'Simpan',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                    ),
+                    // Save button
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            final uid = ref.read(authStateProvider).value?.uid;
+                            if (uid == null) return;
+
+                            final updatedChild = child.copyWith(
+                              immunizations: selectedImmunizations.toList(),
+                            );
+                            await ref
+                                .read(childNotifierProvider.notifier)
+                                .updateChild(updatedChild);
+
+                            if (!context.mounted) return;
+                            Navigator.pop(context);
+                            setState(() {
+                              _child = updatedChild;
+                            });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: const Text(
+                                  'Status imunisasi berhasil diperbarui',
+                                ),
+                                backgroundColor: _D.sageDark,
+                                behavior: SnackBarBehavior.floating,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _D.roseDark,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: const Text(
+                            'Simpan',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        },
-      ),
+              );
+            },
+          ),
     );
   }
 
@@ -1037,72 +1171,86 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.4),
-      builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_D.radius)),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: _D.roseLight.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Icon(Icons.delete_outline_rounded, color: _D.roseDark, size: 32),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Hapus Data Anak?',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: _D.text,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Data "${child.name}" akan dihapus permanen.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: _D.textLight,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
+      builder:
+          (ctx) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(_D.radius),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        side: const BorderSide(color: _D.divider),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: const Text('Batal', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: _D.roseLight.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: _D.roseDark,
+                      size: 32,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.pop(ctx, true),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: const Text('Hapus', style: TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Hapus Data Anak?',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: _D.text,
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Data "${child.name}" akan dihapus permanen.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 14, color: _D.textLight),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            side: const BorderSide(color: _D.divider),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Batal',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Hapus',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
 
     if (confirmed != true || !mounted) return;
@@ -1287,12 +1435,14 @@ class _QuickActionTileState extends State<_QuickActionTile>
       vsync: this,
       duration: const Duration(milliseconds: 400),
     );
-    _scaleAnim = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
-    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 0.8,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
+    _fadeAnim = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
     Future.delayed(Duration(milliseconds: widget.delay), () {
       if (mounted) _controller.forward();
     });
@@ -1379,9 +1529,10 @@ class _AnimatedButtonState extends State<_AnimatedButton>
       vsync: this,
       duration: const Duration(milliseconds: 150),
     );
-    _scaleAnim = Tween<double>(begin: 1.0, end: 0.95).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 1.0,
+      end: 0.95,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -1471,9 +1622,10 @@ class _ImmunizationBadgeState extends State<_ImmunizationBadge>
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    _scaleAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
     Future.delayed(Duration(milliseconds: widget.delay), () {
       if (mounted) _controller.forward();
     });
@@ -1528,10 +1680,7 @@ class _CircularProgress extends StatelessWidget {
   final double progress;
   final double size;
 
-  const _CircularProgress({
-    required this.progress,
-    required this.size,
-  });
+  const _CircularProgress({required this.progress, required this.size});
 
   @override
   Widget build(BuildContext context) {
@@ -1617,12 +1766,14 @@ class _ServiceCardState extends State<_ServiceCard>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    _slideAnim = Tween<Offset>(begin: const Offset(0.3, 0), end: Offset.zero).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
-    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _slideAnim = Tween<Offset>(
+      begin: const Offset(0.3, 0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _fadeAnim = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
     Future.delayed(Duration(milliseconds: widget.delay), () {
       if (mounted) _controller.forward();
     });
@@ -1734,9 +1885,10 @@ class _AnimatedBackButtonState extends State<_AnimatedBackButton>
       vsync: this,
       duration: const Duration(milliseconds: 200),
     )..forward();
-    _scaleAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
   }
 
   @override
@@ -1760,7 +1912,11 @@ class _AnimatedBackButtonState extends State<_AnimatedBackButton>
               color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
+            child: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: Colors.white,
+              size: 18,
+            ),
           ),
         ),
       ),
@@ -1791,9 +1947,10 @@ class _AnimatedIconButtonState extends State<_AnimatedIconButton>
       vsync: this,
       duration: const Duration(milliseconds: 200),
     )..forward();
-    _scaleAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
   }
 
   @override
@@ -1845,9 +2002,10 @@ class _AnimatedBlobState extends State<_AnimatedBlob>
       vsync: this,
       duration: const Duration(seconds: 3),
     )..repeat(reverse: true);
-    _scaleAnim = Tween<double>(begin: 1.0, end: 1.2).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 1.0,
+      end: 1.2,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -1863,10 +2021,7 @@ class _AnimatedBlobState extends State<_AnimatedBlob>
       child: Container(
         width: widget.size,
         height: widget.size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: widget.color,
-        ),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color),
       ),
     );
   }
@@ -1895,9 +2050,10 @@ class _AnimatedSkeletonState extends State<_AnimatedSkeleton>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
-    _anim = Tween<double>(begin: 0.4, end: 0.9).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _anim = Tween<double>(
+      begin: 0.4,
+      end: 0.9,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -1910,11 +2066,185 @@ class _AnimatedSkeletonState extends State<_AnimatedSkeleton>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _anim,
-      builder: (_, __) => Container(
-        height: widget.height,
-        decoration: BoxDecoration(
-          color: _D.roseLight.withValues(alpha: _anim.value),
-          borderRadius: BorderRadius.circular(widget.radius),
+      builder:
+          (_, __) => Container(
+            height: widget.height,
+            decoration: BoxDecoration(
+              color: _D.roseLight.withValues(alpha: _anim.value),
+              borderRadius: BorderRadius.circular(widget.radius),
+            ),
+          ),
+    );
+  }
+}
+
+// ── Child Success Popup ─────────────────────────────────────────────────────
+class _ChildSuccessPopup extends StatefulWidget {
+  final String title;
+  final String message;
+  final IconData icon;
+  final VoidCallback onDismiss;
+
+  const _ChildSuccessPopup({
+    required this.title,
+    required this.message,
+    required this.icon,
+    required this.onDismiss,
+  });
+
+  @override
+  State<_ChildSuccessPopup> createState() => _ChildSuccessPopupState();
+}
+
+class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnim;
+  late Animation<double> _fadeAnim;
+  late Animation<double> _checkAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+
+    _scaleAnim = Tween<double>(
+      begin: 0.5,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
+
+    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
+      ),
+    );
+
+    _checkAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.3, 0.7, curve: Curves.easeOut),
+      ),
+    );
+
+    _controller.forward();
+
+    Future.delayed(const Duration(milliseconds: 3000), () {
+      if (mounted) widget.onDismiss();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _fadeAnim,
+      child: ScaleTransition(
+        scale: _scaleAnim,
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [
+                BoxShadow(
+                  color: _D.rose.withValues(alpha: 0.25),
+                  blurRadius: 30,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ScaleTransition(
+                  scale: _checkAnim,
+                  child: Container(
+                    width: 90,
+                    height: 90,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: [_D.rose, _D.rose.withValues(alpha: 0.8)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _D.rose.withValues(alpha: 0.3),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Icon(widget.icon, size: 48, color: Colors.white),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  widget.title,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: _D.text,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  widget.message,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 14,
+                    color: _D.textLight,
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                AnimatedBuilder(
+                  animation: _checkAnim,
+                  builder: (context, child) {
+                    return ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: _checkAnim.value,
+                        backgroundColor: _D.roseLight,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          _D.rose,
+                        ),
+                        minHeight: 4,
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: widget.onDismiss,
+                  child: const Text(
+                    'OK',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: _D.rose,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

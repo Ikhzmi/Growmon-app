@@ -16,17 +16,17 @@ class StatusChip extends StatelessWidget {
   });
 
   Color get _bgColor => switch (status) {
-        ChipStatus.good    => AppColors.secondaryContainer,
-        ChipStatus.warning => AppColors.primaryContainer,
-        ChipStatus.danger  => AppColors.primaryContainer,
-        ChipStatus.info    => AppColors.secondaryContainer,
+        ChipStatus.good    => const Color(0xFFE8F5E9),    // light green
+        ChipStatus.warning => const Color(0xFFFFF3E0),    // light orange
+        ChipStatus.danger  => const Color(0xFFFFEBEE),    // light red
+        ChipStatus.info    => const Color(0xFFE3F2FD),    // light blue
         ChipStatus.neutral => AppColors.surfaceAlt,
       };
 
   Color get _textColor => switch (status) {
-        ChipStatus.good    => AppColors.secondary,
-        ChipStatus.warning => AppColors.primaryDark,
-        ChipStatus.danger  => AppColors.error,
+        ChipStatus.good    => const Color(0xFF2E7D32),    // dark green
+        ChipStatus.warning => const Color(0xFFE65100),    // dark orange
+        ChipStatus.danger  => const Color(0xFFC62828),    // dark red
         ChipStatus.info    => AppColors.secondary,
         ChipStatus.neutral => AppColors.textSecondary,
       };
@@ -34,7 +34,7 @@ class StatusChip extends StatelessWidget {
   IconData get _icon => switch (status) {
         ChipStatus.good    => Icons.check_circle_rounded,
         ChipStatus.warning => Icons.warning_amber_rounded,
-        ChipStatus.danger  => Icons.cancel_rounded,
+        ChipStatus.danger  => Icons.error_rounded,
         ChipStatus.info    => Icons.info_rounded,
         ChipStatus.neutral => Icons.circle_outlined,
       };

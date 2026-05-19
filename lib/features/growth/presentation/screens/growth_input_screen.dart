@@ -11,7 +11,6 @@ import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart'
     hide normalRangeProvider;
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
-import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 import '../providers/growth_provider.dart';
 
 class GrowthInputScreen extends ConsumerStatefulWidget {
@@ -154,19 +153,13 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     setState(() => _isLoading = false);
 
     if (docId != null) {
-      _showSnack('Data pertumbuhan berhasil disimpan! 🎉', isError: false);
-
-      // Cek apakah sudah ada data KPSP
-      final kpspAsync = ref.watch(kpspResultProvider(child.id));
-      final hasKpspData = kpspAsync.valueOrNull != null;
-
-      if (!hasKpspData) {
-        // Redirect ke KPSP
-        context.push(Routes.kpsp);
-      } else {
-        // Ke result
-        context.push(Routes.result);
-      }
+      // Tampilkan notifikasi sukses dengan animasi
+      _showSuccessAnimation(
+        title: 'Data Tersimpan!',
+        message: 'Data pertumbuhan si kecil berhasil disimpan.',
+        icon: Icons.check_circle_rounded,
+        childId: child.id,
+      );
     } else {
       final error = ref.read(growthNotifierProvider);
       _showSnack(
@@ -1042,37 +1035,27 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                           strokeWidth: 2.5,
                         ),
                       )
-                      : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(Icons.analytics_rounded, size: 21),
-                          SizedBox(width: 10),
-                          Text(
-                            'Analisis Data Sekarang',
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.1,
+                      : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: const [
+                            Icon(Icons.save_rounded, size: 20),
+                            SizedBox(width: 8),
+                            Text(
+                              'Simpan & Kembali',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.1,
+                              ),
                             ),
-                          ),
-                          SizedBox(width: 8),
-                          Icon(Icons.arrow_forward_rounded, size: 17),
-                        ],
+                          ],
+                        ),
                       ),
             ),
           ),
-        ),
-        const SizedBox(height: 10),
-        const Text(
-          'Dianalisis menggunakan standar WHO Z-Score',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 11.5,
-            color: _textLight,
-            fontStyle: FontStyle.italic,
-          ),
-          textAlign: TextAlign.center,
         ),
       ],
     );
@@ -1240,6 +1223,213 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  // ── Success Animation ──────────────────────────────────────────────────────
+  void _showSuccessAnimation({
+    required String title,
+    required String message,
+    required IconData icon,
+    required String childId,
+  }) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.4),
+      builder: (ctx) => _GrowthSuccessPopup(
+        title: title,
+        message: message,
+        icon: icon,
+        onDismiss: () {
+          Navigator.pop(ctx);
+          context.go('/child/$childId', extra: {
+            'title': 'Data Tersimpan!',
+            'message': 'Data pertumbuhan si kecil berhasil disimpan.',
+            'icon': Icons.check_circle_rounded,
+          });
+        },
+      ),
+    );
+  }
+}
+
+// ── Success Popup Animation ─────────────────────────────────────────────────
+class _GrowthSuccessPopup extends StatefulWidget {
+  final String title;
+  final String message;
+  final IconData icon;
+  final VoidCallback onDismiss;
+
+  const _GrowthSuccessPopup({
+    required this.title,
+    required this.message,
+    required this.icon,
+    required this.onDismiss,
+  });
+
+  @override
+  State<_GrowthSuccessPopup> createState() => _GrowthSuccessPopupState();
+}
+
+class _GrowthSuccessPopupState extends State<_GrowthSuccessPopup>
+    with SingleTickerProviderStateMixin {
+  static const _rosePrimary = Color(0xFFE8527A);
+  static const _roseSoft = Color(0xFFFFF0F4);
+  static const _textDark = Color(0xFF2A0A18);
+  static const _textMed = Color(0xFF7A4560);
+
+  late AnimationController _controller;
+  late Animation<double> _scaleAnim;
+  late Animation<double> _fadeAnim;
+  late Animation<double> _checkAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+
+    _scaleAnim = Tween<double>(begin: 0.5, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.elasticOut,
+      ),
+    );
+
+    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
+      ),
+    );
+
+    _checkAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.3, 0.7, curve: Curves.easeOut),
+      ),
+    );
+
+    _controller.forward();
+
+    Future.delayed(const Duration(milliseconds: 2500), () {
+      if (mounted) widget.onDismiss();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _fadeAnim,
+      child: ScaleTransition(
+        scale: _scaleAnim,
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [
+                BoxShadow(
+                  color: _rosePrimary.withValues(alpha: 0.2),
+                  blurRadius: 30,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ScaleTransition(
+                  scale: _checkAnim,
+                  child: Container(
+                    width: 90,
+                    height: 90,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: [
+                          _rosePrimary,
+                          _rosePrimary.withValues(alpha: 0.8),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _rosePrimary.withValues(alpha: 0.3),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      widget.icon,
+                      size: 48,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  widget.title,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: _textDark,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  widget.message,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 14,
+                    color: _textMed,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                AnimatedBuilder(
+                  animation: _checkAnim,
+                  builder: (context, child) {
+                    return LinearProgressIndicator(
+                      value: _checkAnim.value,
+                      backgroundColor: _roseSoft,
+                      valueColor: const AlwaysStoppedAnimation<Color>(_rosePrimary),
+                      borderRadius: BorderRadius.circular(4),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: widget.onDismiss,
+                  child: Text(
+                    'Kembali ke Dashboard',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: _rosePrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

@@ -10,7 +10,6 @@ import '../../../../core/utils/kpsp_engine.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
-import '../../../growth/presentation/providers/growth_provider.dart';
 import '../providers/kpsp_provider.dart';
 
 class KpspScreen extends ConsumerStatefulWidget {
@@ -72,10 +71,9 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
     }
   }
 
-  Future<void> _submit(String childId, int ageMonths) async {
+  Future<void> _submitAndReturn(String childId, int ageMonths) async {
     HapticFeedback.mediumImpact();
 
-    // ✅ Gunakan effective age group — bukan usia mentah anak
     final effectiveAgeGroup = KpspEngine.instance.getEffectiveAgeGroup(
       ageMonths,
     );
@@ -90,14 +88,19 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       if (!mounted) return;
 
       if (success) {
-        context.push(Routes.result);
+        // Tampilkan notifikasi sukses dengan animasi
+        _showSuccessAnimation(
+          title: 'Evaluasi Tersimpan!',
+          message: 'Data KPSP si kecil berhasil disimpan.',
+          icon: Icons.check_circle_rounded,
+          childId: childId,
+        );
       } else {
-        // Ambil error dari state jika ada
         final state = ref.read(kpspNotifierProvider(childId));
         final errorMessage =
             state.hasError
                 ? state.error.toString()
-                : 'Gagal mengirim evaluasi. Coba lagi.';
+                : 'Gagal menyimpan data. Coba lagi.';
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -117,6 +120,35 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
         ),
       );
     }
+  }
+
+  void _showSuccessAnimation({
+    required String title,
+    required String message,
+    required IconData icon,
+    String? childId,
+  }) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.4),
+      builder: (ctx) => _SuccessPopup(
+        title: title,
+        message: message,
+        icon: icon,
+        onDismiss: () {
+          Navigator.pop(ctx);
+          if (childId != null && childId.isNotEmpty) {
+            context.go('/child/$childId', extra: {
+              'title': 'Evaluasi Tersimpan!',
+              'message': 'Data KPSP si kecil berhasil disimpan.',
+              'icon': Icons.check_circle_rounded,
+            });
+          } else {
+            context.go(Routes.dashboard);
+          }
+        },
+      ),
+    );
   }
 
   @override
@@ -516,10 +548,6 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
     String childId,
     int ageMonths,
   ) {
-    // Cek apakah ada data pertumbuhan
-    final growthAsync = ref.watch(latestGrowthProvider(childId));
-    final hasGrowthData = growthAsync.valueOrNull != null;
-
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -644,18 +672,12 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
-                              } else if (!hasGrowthData) {
-                                // Redirect ke input pertumbuhan
-                                context.push(Routes.growthInput);
                               } else {
-                                _submit(childId, ageMonths);
+                                _submitAndReturn(childId, ageMonths);
                               }
                             },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xl,
-                        vertical: AppSpacing.sm,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       decoration: BoxDecoration(
                         color: AppColors.primary,
                         borderRadius: BorderRadius.circular(AppRadius.full),
@@ -670,29 +692,215 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
                                   strokeWidth: 2,
                                 ),
                               )
-                              : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    hasGrowthData ? Icons.analytics_rounded : Icons.edit_rounded,
-                                    size: 18,
-                                    color: Colors.white,
+                              : FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.save_rounded,
+                                        size: 16,
+                                        color: Colors.white,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Simpan & Kembali',
+                                        style: AppTypography.labelLarge.copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    hasGrowthData ? 'Lihat Hasil' : 'Input Data',
-                                    style: AppTypography.labelLarge.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
+                                ),
                               ),
                     ),
                   ),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Success Popup Animation ─────────────────────────────────────────────────
+class _SuccessPopup extends StatefulWidget {
+  final String title;
+  final String message;
+  final IconData icon;
+  final VoidCallback onDismiss;
+
+  const _SuccessPopup({
+    required this.title,
+    required this.message,
+    required this.icon,
+    required this.onDismiss,
+  });
+
+  @override
+  State<_SuccessPopup> createState() => _SuccessPopupState();
+}
+
+class _SuccessPopupState extends State<_SuccessPopup>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnim;
+  late Animation<double> _fadeAnim;
+  late Animation<double> _checkAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+
+    _scaleAnim = Tween<double>(begin: 0.5, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.elasticOut,
+      ),
+    );
+
+    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
+      ),
+    );
+
+    _checkAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.3, 0.7, curve: Curves.easeOut),
+      ),
+    );
+
+    _controller.forward();
+
+    // Auto dismiss after 2.5 seconds
+    Future.delayed(const Duration(milliseconds: 2500), () {
+      if (mounted) widget.onDismiss();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _fadeAnim,
+      child: ScaleTransition(
+        scale: _scaleAnim,
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.2),
+                  blurRadius: 30,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Animated check circle
+                ScaleTransition(
+                  scale: _checkAnim,
+                  child: Container(
+                    width: 90,
+                    height: 90,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.secondary,
+                          AppColors.secondary.withValues(alpha: 0.8),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.secondary.withValues(alpha: 0.3),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      widget.icon,
+                      size: 48,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                // Title
+                Text(
+                  widget.title,
+                  style: AppTypography.headlineMedium.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                // Message
+                Text(
+                  widget.message,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                // Progress indicator & dismiss button
+                Column(
+                  children: [
+                    AnimatedBuilder(
+                      animation: _checkAnim,
+                      builder: (context, child) {
+                        return LinearProgressIndicator(
+                          value: _checkAnim.value,
+                          backgroundColor: AppColors.surfaceAlt,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.secondary,
+                          ),
+                          borderRadius: BorderRadius.circular(4),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextButton(
+                      onPressed: widget.onDismiss,
+                      child: Text(
+                        'Kembali ke Dashboard',
+                        style: AppTypography.labelLarge.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

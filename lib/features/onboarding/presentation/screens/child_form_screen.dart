@@ -292,7 +292,8 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
 
     if (childId != null) {
       this.ref.read(selectedChildProvider.notifier).state = childId;
-      context.go(Routes.dashboard);
+      // Navigate with success data for popup animation
+      context.go(Routes.dashboard, extra: {'addedChildName': child.name});
     } else {
       final err = this.ref.read(childNotifierProvider);
       _showSnack(
