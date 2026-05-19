@@ -17,13 +17,15 @@ import '../../../recommendation/presentation/providers/recommendation_provider.d
 
 // ── Design Tokens ─────────────────────────────────────────────────────────────
 class _RT {
-  // Warm rose-blush palette
+  // Using AppColors.primary palette
   static const cream = Color(0xFFFDF6F0);
   static const blush = Color(0xFFF9EDE8);
-  static const roseSoft = Color(0xFFF2C4B8);
-  static const roseMid = Color(0xFFE8997F);
-  static const roseDark = Color(0xFFBF5D44);
-  static const roseDeep = Color(0xFF8B3A27);
+  static const roseSoft = AppColors.primaryContainer;
+  static const rose = AppColors.primary;
+  static const roseLight = AppColors.primaryLight;
+  static const roseMid = AppColors.primary;
+  static const roseDark = AppColors.primary;
+  static const roseDeep = AppColors.primaryDark;
   static const sage = Color(0xFFD4E4D0);
   static const sageMid = Color(0xFF7EAD78);
   static const sageDark = Color(0xFF3D7A37);
@@ -122,14 +124,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           if (child == null) return _buildEmpty(context);
           return latestGrowthAsync.when(
             loading: () => _buildLoading(),
-            error: (_, __) => _buildContent(context, child, null, null, null),
+            error: (_, __) => _buildContent(context, child, null, null, null, selectedChild),
             data:
                 (growth) => kpspResultAsync.when(
                   loading:
-                      () => _buildContent(context, child, growth, null, null),
+                      () => _buildContent(context, child, growth, null, null, selectedChild),
                   error:
                       (_, __) =>
-                          _buildContent(context, child, growth, null, null),
+                          _buildContent(context, child, growth, null, null, selectedChild),
                   data:
                       (kpsp) => recommendationAsync.when(
                         loading:
@@ -139,6 +141,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                               growth,
                               kpsp,
                               null,
+                              selectedChild,
                             ),
                         error:
                             (_, __) => _buildContent(
@@ -147,6 +150,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                               growth,
                               kpsp,
                               null,
+                              selectedChild,
                             ),
                         data:
                             (rec) => _buildContent(
@@ -155,6 +159,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                               growth,
                               kpsp,
                               rec,
+                              selectedChild,
                             ),
                       ),
                 ),
@@ -200,31 +205,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           ),
         ),
       ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: _RT.white.withOpacity(0.85),
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: _RT.roseDark.withOpacity(0.12),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.ios_share_rounded,
-              color: _RT.roseDark,
-              size: 18,
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -360,6 +340,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     dynamic growth,
     dynamic kpsp,
     dynamic recommendation,
+    String childId,
   ) {
     return FadeTransition(
       opacity: _fadeAnim,
@@ -447,8 +428,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
                   // CTA
                   _PillButton(
-                    label: 'Input Data Baru',
-                    onTap: () => context.push(Routes.growthInput),
+                    label: 'Kembali ke Dashboard Anak',
+                    onTap: () => context.push('/child/$childId'),
                     fullWidth: true,
                     large: true,
                   ),
@@ -470,7 +451,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF8B3A27), Color(0xFFBF5D44), Color(0xFFE8997F)],
+          colors: [AppColors.primaryDark, AppColors.primary, AppColors.primaryLight],
         ),
       ),
       child: Stack(
@@ -632,6 +613,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Section BB: Status Row
               Row(
                 children: [
                   Container(
@@ -691,6 +673,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 ],
               ),
               const SizedBox(height: 12),
+              // Section BB: Metric Row
               Row(
                 children: [
                   Expanded(
@@ -701,25 +684,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                       color: _RT.roseMid,
                     ),
                   ),
-                  Container(
-                    width: 1,
-                    height: 44,
-                    color: _RT.divider,
-                    margin: const EdgeInsets.symmetric(horizontal: 12),
-                  ),
-                  Expanded(
-                    child: _MetricTile(
-                      icon: Icons.height_rounded,
-                      label: 'Tinggi Badan',
-                      value: growth != null ? '${growth.heightCm} cm' : '- cm',
-                      color: _RT.roseMid,
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(height: 16),
               const Divider(color: _RT.divider, height: 1),
               const SizedBox(height: 16),
+              // Section TB: Status Row
               Row(
                 children: [
                   Container(
@@ -774,6 +744,20 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                           : Icons.warning_amber_rounded,
                       color: heightColor,
                       size: 14,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // Section TB: Metric Row
+              Row(
+                children: [
+                  Expanded(
+                    child: _MetricTile(
+                      icon: Icons.height_rounded,
+                      label: 'Tinggi Badan',
+                      value: growth != null ? '${growth.heightCm} cm' : '- cm',
+                      color: _RT.roseMid,
                     ),
                   ),
                 ],
