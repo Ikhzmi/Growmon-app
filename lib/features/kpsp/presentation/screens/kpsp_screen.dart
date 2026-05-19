@@ -10,6 +10,7 @@ import '../../../../core/utils/kpsp_engine.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../../../growth/presentation/providers/growth_provider.dart';
 import '../providers/kpsp_provider.dart';
 
 class KpspScreen extends ConsumerStatefulWidget {
@@ -515,6 +516,10 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
     String childId,
     int ageMonths,
   ) {
+    // Cek apakah ada data pertumbuhan
+    final growthAsync = ref.watch(latestGrowthProvider(childId));
+    final hasGrowthData = growthAsync.valueOrNull != null;
+
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -639,6 +644,9 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
+                              } else if (!hasGrowthData) {
+                                // Redirect ke input pertumbuhan
+                                context.push(Routes.growthInput);
                               } else {
                                 _submit(childId, ageMonths);
                               }
@@ -662,13 +670,24 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
                                   strokeWidth: 2,
                                 ),
                               )
-                              : Text(
-                                'Lihat Hasil',
-                                style: AppTypography.labelLarge.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                overflow: TextOverflow.ellipsis,
+                              : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    hasGrowthData ? Icons.analytics_rounded : Icons.edit_rounded,
+                                    size: 18,
+                                    color: Colors.white,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    hasGrowthData ? 'Lihat Hasil' : 'Input Data',
+                                    style: AppTypography.labelLarge.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
                               ),
                     ),
                   ),

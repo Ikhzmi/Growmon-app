@@ -11,6 +11,7 @@ import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart'
     hide normalRangeProvider;
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 import '../providers/growth_provider.dart';
 
 class GrowthInputScreen extends ConsumerStatefulWidget {
@@ -154,7 +155,18 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
 
     if (docId != null) {
       _showSnack('Data pertumbuhan berhasil disimpan! 🎉', isError: false);
-      context.push(Routes.result);
+
+      // Cek apakah sudah ada data KPSP
+      final kpspAsync = ref.watch(kpspResultProvider(child.id));
+      final hasKpspData = kpspAsync.valueOrNull != null;
+
+      if (!hasKpspData) {
+        // Redirect ke KPSP
+        context.push(Routes.kpsp);
+      } else {
+        // Ke result
+        context.push(Routes.result);
+      }
     } else {
       final error = ref.read(growthNotifierProvider);
       _showSnack(
