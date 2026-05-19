@@ -60,20 +60,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   File? _photoFile;
   String? _existingPhotoUrl;
 
-  // ── Imunisasi ──
-  final Set<String> _immunizations = {};
-  static const _imunisasiItems = [
-    'BCG',
-    'DPT 1',
-    'DPT 2',
-    'DPT 3',
-    'Polio 1',
-    'Polio 2',
-    'Polio 3',
-    'Polio 4',
-    'Campak',
-  ];
-
   List<String> get _kotaOptions =>
       _selectedProvince == null
           ? []
@@ -102,11 +88,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     _selectedGender = child.gender;
     _selectedDeliveryType = child.deliveryType;
     _existingPhotoUrl = child.photoUrl;
-
-    // Pre-fill imunisasi dari data yang sudah ada
-    _immunizations
-      ..clear()
-      ..addAll(child.immunizations);
 
     if (child.birthPlace != null) {
       _selectedCity = child.birthPlace;
@@ -272,7 +253,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         gender: _selectedGender,
         birthPlace: _selectedCity,
         deliveryType: _selectedDeliveryType,
-        immunizations: _immunizations.toList(),
+        immunizations: const [],
         photoUrl: photoUrl ?? _existingPhotoUrl,
       );
 
@@ -298,60 +279,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
-  }
-
-  Future<void> _deleteChild() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: const Text('Hapus Data Anak?'),
-            content: const Text(
-              'Semua data terkait anak ini akan dihapus. Tindakan ini tidak dapat dibatalkan.',
-            ),
-            actionsAlignment: MainAxisAlignment.center,
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Batal'),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(context, true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.error,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text('Hapus'),
-              ),
-            ],
-          ),
-    );
-
-    if (confirmed != true) return;
-
-    setState(() => _isLoading = true);
-
-    try {
-      final uid = ref.read(authStateProvider).value?.uid;
-      if (uid == null) throw Exception('User tidak ditemukan');
-
-      await ref
-          .read(childNotifierProvider.notifier)
-          .deleteChild(uid, widget.childId);
-
-      if (mounted) {
-        _showSnack('Data anak berhasil dihapus');
-        context.go(Routes.dashboard);
-      }
-    } catch (e) {
-      if (mounted) _showSnack('Gagal menghapus data anak: $e', isError: true);
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
   }
 
   @override
@@ -406,10 +333,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                 children: [
                   // ── Form Card ───────────────────────────────────────────────
                   _buildFormCard(),
-                  const SizedBox(height: 14),
-
-                  // ── Imunisasi Card ──────────────────────────────────────────
-                  _buildImunisasiCard(),
                   const SizedBox(height: 20),
 
                   // ── Save Button ─────────────────────────────────────────────
@@ -447,37 +370,12 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           ),
         ),
       ),
-      title: Row(
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFF8FA8), AppColors.primary],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(Icons.edit_rounded, color: Colors.white, size: 15),
-          ),
-          const SizedBox(width: 9),
-          Text(
-            'Edit Data Anak',
-            style: AppTypography.headlineMedium.copyWith(
-              color: AppColors.primary,
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        IconButton(
-          onPressed: _isLoading ? null : _deleteChild,
-          icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
-          tooltip: 'Hapus Anak',
+      title: Text(
+        'Edit Data Anak',
+        style: AppTypography.headlineMedium.copyWith(
+          color: AppColors.primary,
         ),
-      ],
+      ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
         child: Container(height: 1, color: _C.border),
@@ -653,131 +551,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
               _persalinanChip('normal', 'Normal'),
               _persalinanChip('caesar', 'Caesar'),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Imunisasi Card ───────────────────────────────────────────────────────────
-  Widget _buildImunisasiCard() {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: _C.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _C.border),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0DAD2B57),
-            blurRadius: 12,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Text(
-                'Status Imunisasi Dasar',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(
-                  color: _C.primaryMid,
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                child: Text(
-                  '${_immunizations.length}/${_imunisasiItems.length}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Centang vaksinasi yang sudah dilakukan:',
-            style: TextStyle(
-              fontSize: 12,
-              color: _C.textHint,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 14),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 1.05,
-            ),
-            itemCount: _imunisasiItems.length,
-            itemBuilder: (_, i) {
-              final item = _imunisasiItems[i];
-              final checked = _immunizations.contains(item);
-              return GestureDetector(
-                onTap: () => setState(() {
-                  checked ? _immunizations.remove(item) : _immunizations.add(item);
-                }),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  decoration: BoxDecoration(
-                    color: checked ? _C.greenBg : Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: checked ? _C.green : _C.border,
-                      width: checked ? 1.5 : 1,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 150),
-                        width: 24,
-                        height: 24,
-                        decoration: BoxDecoration(
-                          color: checked ? _C.green : Colors.transparent,
-                          borderRadius: BorderRadius.circular(7),
-                          border: Border.all(
-                            color: checked ? _C.green : _C.border,
-                            width: 2,
-                          ),
-                        ),
-                        child: checked
-                            ? const Icon(Icons.check_rounded, color: Colors.white, size: 15)
-                            : null,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        item,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: checked ? _C.green : _C.textSec,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
           ),
         ],
       ),
