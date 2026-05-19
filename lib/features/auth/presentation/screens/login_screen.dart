@@ -147,18 +147,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         backgroundColor: AppColors.error,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 6),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        action:
-            retry
-                ? SnackBarAction(
-                  label: 'Coba Lagi',
-                  textColor: Colors.white,
-                  onPressed: () async {
-                    setState(() => _isLoading = true);
-                    await _navigateByRole();
-                  },
-                )
-                : null,
+        action: retry
+            ? SnackBarAction(
+                label: 'Coba Lagi',
+                textColor: Colors.white,
+                onPressed: _submit,
+              )
+            : null,
       ),
     );
   }

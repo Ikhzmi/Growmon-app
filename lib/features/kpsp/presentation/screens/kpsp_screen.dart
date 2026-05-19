@@ -89,7 +89,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       if (!mounted) return;
 
       if (success) {
-        context.go(Routes.result);
+        context.push(Routes.result);
       } else {
         // Ambil error dari state jika ada
         final state = ref.read(kpspNotifierProvider(childId));
@@ -124,7 +124,11 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
 
     if (selectedChild == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.go(Routes.dashboard);
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go(Routes.dashboard);
+        }
       });
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -135,7 +139,11 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && mounted) {
-          context.go('/child/$selectedChild');
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go(Routes.dashboard);
+          }
         }
       },
       child: Scaffold(
@@ -147,7 +155,13 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
           shadowColor: const Color(0x1AF06292),
           surfaceTintColor: Colors.white,
           leading: IconButton(
-            onPressed: () => context.go('/child/$selectedChild'),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(Routes.dashboard);
+              }
+            },
             icon: const Icon(
               Icons.arrow_back_rounded,
               color: AppColors.primary,

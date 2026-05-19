@@ -92,7 +92,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
     if (selectedChild == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.go(Routes.dashboard);
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go(Routes.dashboard);
+        }
       });
       return const Scaffold(
         backgroundColor: _RT.cream,
@@ -169,7 +173,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       leading: Padding(
         padding: const EdgeInsets.all(8),
         child: GestureDetector(
-          onTap: () => context.go('/child/$selectedChild'),
+          onTap: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(Routes.dashboard);
+            }
+          },
           child: Container(
             decoration: BoxDecoration(
               color: _RT.white.withOpacity(0.85),
@@ -275,8 +285,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
             ),
             const SizedBox(height: 28),
             _PillButton(
-              label: 'Kembali ke Dashboard',
-              onTap: () => context.go(Routes.dashboard),
+              label: 'Kembali',
+              onTap: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(Routes.dashboard);
+                }
+              },
             ),
           ],
         ),
@@ -329,7 +345,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
             const SizedBox(height: 28),
             _PillButton(
               label: 'Input Data Pertumbuhan',
-              onTap: () => context.go(Routes.growthInput),
+              onTap: () => context.push(Routes.growthInput),
             ),
           ],
         ),
@@ -432,7 +448,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                   // CTA
                   _PillButton(
                     label: 'Input Data Baru',
-                    onTap: () => context.go(Routes.growthInput),
+                    onTap: () => context.push(Routes.growthInput),
                     fullWidth: true,
                     large: true,
                   ),

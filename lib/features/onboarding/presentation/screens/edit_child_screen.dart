@@ -1,7 +1,10 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/data/indonesia_locations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -37,6 +40,7 @@ class EditChildScreen extends ConsumerStatefulWidget {
 
 class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   final _formKey = GlobalKey<FormState>();
+  final ImagePicker _picker = ImagePicker();
 
   late TextEditingController _nameCtrl;
   late TextEditingController _birthDateCtrl;
@@ -46,10 +50,15 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   DateTime? _birthDate;
   bool _isLoading = false;
   bool _isInitialized = false;
+  bool _isUploadingPhoto = false;
   Future<ChildModel?>? _childFuture;
 
   String? _selectedProvince;
   String? _selectedCity;
+
+  // Photo state
+  File? _photoFile;
+  String? _existingPhotoUrl;
 
   // ── Imunisasi ──
   final Set<String> _immunizations = {};
@@ -92,6 +101,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     _birthDateCtrl.text = DateFormat('dd/MM/yyyy').format(child.birthDate);
     _selectedGender = child.gender;
     _selectedDeliveryType = child.deliveryType;
+    _existingPhotoUrl = child.photoUrl;
 
     // Pre-fill imunisasi dari data yang sudah ada
     _immunizations
@@ -109,6 +119,99 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     }
 
     _isInitialized = true;
+  }
+
+  Future<void> _pickPhoto() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Pilih Sumber Foto',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 20),
+            ListTile(
+              leading: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.photo_library_rounded, color: AppColors.primary),
+              ),
+              title: const Text('Galeri Foto'),
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+            ListTile(
+              leading: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.camera_alt_rounded, color: AppColors.primary),
+              ),
+              title: const Text('Kamera'),
+              onTap: () => Navigator.pop(context, ImageSource.camera),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
+    );
+
+    if (source == null) return;
+
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+      if (picked != null) {
+        setState(() {
+          _photoFile = File(picked.path);
+        });
+      }
+    } catch (e) {
+      debugPrint('Photo pick error: $e');
+    }
+  }
+
+  Future<String?> _uploadPhoto(String childId) async {
+    if (_photoFile == null) return null;
+
+    try {
+      final ts = DateTime.now().millisecondsSinceEpoch;
+      final ref = FirebaseStorage.instance.ref().child('children_photos/$childId/$ts.jpg');
+      final bytes = await _photoFile!.readAsBytes();
+      final task = await ref.putData(
+        bytes,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+      return await task.ref.getDownloadURL();
+    } catch (e) {
+      debugPrint('Photo upload failed: $e');
+      return null;
+    }
   }
 
   Future<void> _selectBirthDate() async {
@@ -153,6 +256,14 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       final uid = ref.read(authStateProvider).value?.uid;
       if (uid == null) throw Exception('User tidak ditemukan');
 
+      // Upload photo if new photo selected
+      String? photoUrl;
+      if (_photoFile != null) {
+        setState(() => _isUploadingPhoto = true);
+        photoUrl = await _uploadPhoto(widget.childId);
+        setState(() => _isUploadingPhoto = false);
+      }
+
       final updatedChild = ChildModel(
         id: widget.childId,
         parentUid: uid,
@@ -162,6 +273,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         birthPlace: _selectedCity,
         deliveryType: _selectedDeliveryType,
         immunizations: _immunizations.toList(),
+        photoUrl: photoUrl ?? _existingPhotoUrl,
       );
 
       await ref.read(childNotifierProvider.notifier).updateChild(updatedChild);
@@ -393,6 +505,91 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Photo picker
+          Center(
+            child: GestureDetector(
+              onTap: _isUploadingPhoto ? null : _pickPhoto,
+              child: Stack(
+                children: [
+                  Container(
+                    width: 90,
+                    height: 90,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.primary.withValues(alpha: 0.1),
+                      border: Border.all(
+                        color: AppColors.primary,
+                        width: 2,
+                      ),
+                    ),
+                    child: ClipOval(
+                      child: _photoFile != null
+                          ? Image.file(
+                              _photoFile!,
+                              fit: BoxFit.cover,
+                              width: 90,
+                              height: 90,
+                            )
+                          : _existingPhotoUrl != null && _existingPhotoUrl!.isNotEmpty
+                              ? Image.network(
+                                  _existingPhotoUrl!,
+                                  fit: BoxFit.cover,
+                                  width: 90,
+                                  height: 90,
+                                  errorBuilder: (context, error, stackTrace) => const Icon(
+                                    Icons.child_care_rounded,
+                                    size: 40,
+                                    color: AppColors.primary,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.child_care_rounded,
+                                  size: 40,
+                                  color: AppColors.primary,
+                                ),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                      child: _isUploadingPhoto
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.camera_alt_rounded,
+                              size: 14,
+                              color: Colors.white,
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: Text(
+              'Ketuk untuk mengubah foto',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           // Nama
           _fieldLabel('NAMA ANAK'),
           const SizedBox(height: 7),

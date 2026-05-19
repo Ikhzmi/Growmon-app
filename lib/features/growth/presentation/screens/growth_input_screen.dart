@@ -206,7 +206,13 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
 
     if (selectedChild == null) {
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => context.go(Routes.dashboard),
+        (_) {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go(Routes.dashboard);
+          }
+        },
       );
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
