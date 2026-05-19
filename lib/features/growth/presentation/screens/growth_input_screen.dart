@@ -263,35 +263,59 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   Widget _buildMain(dynamic child, dynamic normalRange, String parentUid) {
     return Scaffold(
       backgroundColor: _deepPink,
-      body: Stack(
-        children: [
-          _heroBg(),
-          SafeArea(
-            child: Column(
-              children: [
-                _appBar(),
-                Expanded(
-                  flex: 4,
-                  child: FadeTransition(
-                    opacity: _heroFade,
-                    child: ScaleTransition(
-                      scale: _heroScale,
-                      child: _heroZone(child),
-                    ),
-                  ),
+      body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          // ── Hero App Bar ────────────────────────────────────────────────
+          SliverAppBar(
+            expandedHeight: 200,
+            pinned: true,
+            stretch: true,
+            backgroundColor: _deepPink,
+            leading: GestureDetector(
+              onTap: () => context.pop(),
+              child: Container(
+                margin: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _white.withOpacity(0.15),
+                  border: Border.all(color: _white.withOpacity(0.22)),
                 ),
-                Expanded(
-                  flex: 8,
-                  child: SlideTransition(
-                    position: _sheetSlide,
-                    child: FadeTransition(
-                      opacity: _sheetFade,
-                      child: _formSheet(child, normalRange, parentUid),
-                    ),
-                  ),
-                ),
-              ],
+                child: const Icon(Icons.arrow_back_rounded, color: _white, size: 20),
+              ),
             ),
+            title: const Text(
+              'Input Pertumbuhan',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: _white,
+                letterSpacing: 0.8,
+              ),
+            ),
+            centerTitle: true,
+            flexibleSpace: FlexibleSpaceBar(
+              background: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF5C1035), _deepPink, Color(0xFF9C2D58)],
+                  ),
+                ),
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 50, 24, 0),
+                    child: _heroZone(child),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // ── Form Content ────────────────────────────────────────────────
+          SliverToBoxAdapter(
+            child: _formSheet(child, normalRange, parentUid),
           ),
         ],
       ),
@@ -387,7 +411,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
         ),
       ),
       title: const Text(
-        'input pertumbuhan',
+        'Input Pertumbuhan',
         style: TextStyle(
           fontFamily: 'Poppins',
           fontSize: 16,
@@ -397,35 +421,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
         ),
       ),
       centerTitle: true,
-      actions: [
-        GestureDetector(
-          onTap: () => context.push(Routes.growthChart),
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(0, 10, 14, 10),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: _white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _white.withOpacity(0.20)),
-            ),
-            child: Row(
-              children: const [
-                Icon(Icons.history_rounded, color: _white, size: 16),
-                SizedBox(width: 5),
-                Text(
-                  'Riwayat',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: _white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -538,98 +533,81 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
           ),
         ],
       ),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 12, bottom: 2),
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: _roseLight,
-                borderRadius: BorderRadius.circular(2),
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(20, 28, 20, 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (DevTimeManager.instance.isDevModeEnabled) ...[
+              _devBanner(),
+              const SizedBox(height: 12),
+            ],
+
+            FadeTransition(
+              opacity: _card1Fade,
+              child: _buildSectionLabel('📅  Tanggal Pengukuran'),
+            ),
+            const SizedBox(height: 12),
+            FadeTransition(
+              opacity: _card1Fade,
+              child: _buildDateSelector(),
+            ),
+            const SizedBox(height: 20),
+            FadeTransition(
+              opacity: _card1Fade,
+              child: _buildSectionLabel('📐  Data Pengukuran'),
+            ),
+            const SizedBox(height: 12),
+
+            // Weight
+            FadeTransition(
+              opacity: _card1Fade,
+              child: _CleanInputCard(
+                controller: _bbCtrl,
+                label: 'Berat Badan',
+                unit: 'kg',
+                icon: Icons.monitor_weight_outlined,
+                accentColor: _rosePrimary,
+                iconBgColor: _roseSoft,
+                description: 'Timbang saat perut kosong',
               ),
             ),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (DevTimeManager.instance.isDevModeEnabled) ...[
-                    _devBanner(),
-                    const SizedBox(height: 12),
-                  ],
+            const SizedBox(height: 12),
 
-                  FadeTransition(
-                    opacity: _card1Fade,
-                    child: _buildSectionLabel('📅  Tanggal Pengukuran'),
-                  ),
-                  const SizedBox(height: 12),
-                  FadeTransition(
-                    opacity: _card1Fade,
-                    child: _buildDateSelector(),
-                  ),
-                  const SizedBox(height: 20),
-                  FadeTransition(
-                    opacity: _card1Fade,
-                    child: _buildSectionLabel('📐  Data Pengukuran'),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Weight
-                  FadeTransition(
-                    opacity: _card1Fade,
-                    child: _CleanInputCard(
-                      controller: _bbCtrl,
-                      label: 'Berat Badan',
-                      unit: 'kg',
-                      icon: Icons.monitor_weight_outlined,
-                      accentColor: _rosePrimary,
-                      iconBgColor: _roseSoft,
-                      description: 'Timbang saat perut kosong',
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Height
-                  FadeTransition(
-                    opacity: _card2Fade,
-                    child: _CleanInputCard(
-                      controller: _tbCtrl,
-                      label: 'Tinggi Badan',
-                      unit: 'cm',
-                      icon: Icons.straighten_rounded,
-                      accentColor: _amber,
-                      iconBgColor: _amberSoft,
-                      description: 'Ukur saat posisi berbaring',
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  FadeTransition(
-                    opacity: _card2Fade,
-                    child: _buildReferenceCard(child, normalRange),
-                  ),
-                  const SizedBox(height: 16),
-
-                  FadeTransition(
-                    opacity: _card3Fade,
-                    child: _buildGuideAccordion(),
-                  ),
-                  const SizedBox(height: 24),
-
-                  FadeTransition(
-                    opacity: _card3Fade,
-                    child: _buildCTA(child, parentUid),
-                  ),
-                ],
+            // Height
+            FadeTransition(
+              opacity: _card2Fade,
+              child: _CleanInputCard(
+                controller: _tbCtrl,
+                label: 'Tinggi Badan',
+                unit: 'cm',
+                icon: Icons.straighten_rounded,
+                accentColor: _amber,
+                iconBgColor: _amberSoft,
+                description: 'Ukur saat posisi berbaring',
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 20),
+
+            FadeTransition(
+              opacity: _card2Fade,
+              child: _buildReferenceCard(child, normalRange),
+            ),
+            const SizedBox(height: 16),
+
+            FadeTransition(
+              opacity: _card3Fade,
+              child: _buildGuideAccordion(),
+            ),
+            const SizedBox(height: 24),
+
+            FadeTransition(
+              opacity: _card3Fade,
+              child: _buildCTA(child, parentUid),
+            ),
+          ],
+        ),
       ),
     );
   }

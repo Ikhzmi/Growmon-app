@@ -74,7 +74,24 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     'S2': 'S2 Sederajat',
     'S3': 'S3 Sederajat',
   };
-  final _occupations = ['PNS', 'Swasta', 'Wiraswasta', 'IRT', 'Lainnya'];
+  final _occupations = [
+    'Ibu Rumah Tangga (IRT)',
+    'PNS / Pegawai Negeri',
+    'Guru / Dosen',
+    'Dokter / Tenaga Kesehatan',
+    'Karyawan Swasta',
+    'Wiraswasta / Pengusaha',
+    'Pedagang',
+    'Petani / Pekebun',
+    'Nelayan',
+    'Seniman / Pengrajin',
+    'Freelancer',
+    'Artis / Influencer',
+    'Kurator / Content Creator',
+    'Beautician / Make Up Artist',
+    'Chef / Cook',
+    'Lainnya',
+  ];
   final _incomes = [
     '< 2 juta',
     '2-5 juta',
