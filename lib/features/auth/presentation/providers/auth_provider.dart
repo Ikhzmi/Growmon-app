@@ -142,6 +142,28 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
     }
   }
 
+  /// Ubah password untuk user yang sedang login
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    state = const AsyncValue.loading();
+    try {
+      await _repo.changePassword(currentPassword, newPassword);
+      state = const AsyncValue.data(null);
+      return true;
+    } on AppException catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
+      return false;
+    } catch (e) {
+      state = AsyncValue.error(
+        AuthException('Terjadi kesalahan tidak terduga.'),
+        StackTrace.current,
+      );
+      return false;
+    }
+  }
+
   /// Logout
   Future<void> logout() async {
     state = const AsyncValue.loading();
@@ -314,6 +336,47 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
       return false;
     }
   }
+
+  /// Kirim email verifikasi
+  Future<bool> sendEmailVerification() async {
+    state = const AsyncValue.loading();
+    try {
+      await _repo.sendEmailVerification();
+      state = const AsyncValue.data(null);
+      return true;
+    } on AppException catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
+      return false;
+    } catch (e) {
+      state = AsyncValue.error(
+        AuthException('Terjadi kesalahan tidak terduga.'),
+        StackTrace.current,
+      );
+      return false;
+    }
+  }
+
+  /// Apply verification code dari email link
+  Future<bool> applyVerificationCode(String code) async {
+    state = const AsyncValue.loading();
+    try {
+      await _repo.applyActionCode(code);
+      state = const AsyncValue.data(null);
+      return true;
+    } on AppException catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
+      return false;
+    } catch (e) {
+      state = AsyncValue.error(
+        AuthException('Terjadi kesalahan tidak terduga.'),
+        StackTrace.current,
+      );
+      return false;
+    }
+  }
+
+  /// Check apakah email sudah terverifikasi
+  bool get isEmailVerified => _repo.isEmailVerified();
 }
 
 final authNotifierProvider =

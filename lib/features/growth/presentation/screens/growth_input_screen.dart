@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/dev_time_manager.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart'
@@ -122,7 +121,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
 
   // ── Submit ─────────────────────────────────────────────────────────────────
   Future<void> _submit(dynamic child, String parentUid) async {
-    if (_measuredDate != null && _measuredDate!.isAfter(DevTimeManager.instance.now)) {
+    if (_measuredDate != null && _measuredDate!.isAfter(DateTime.now())) {
       _showSnack('Tanggal tidak boleh di masa depan', isError: true);
       return;
     }
@@ -443,7 +442,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     String lastMeasured = 'Belum ada data';
     latestGrowthAsync.whenData((growth) {
       if (growth != null) {
-        final diff = DevTimeManager.instance.now.difference(growth.measuredAt);
+        final diff = DateTime.now().difference(growth.measuredAt);
         if (diff.inDays == 0)
           lastMeasured = 'Hari ini';
         else if (diff.inDays == 1)
@@ -552,10 +551,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (DevTimeManager.instance.isDevModeEnabled) ...[
-              _devBanner(),
-              const SizedBox(height: 12),
-            ],
+
 
             FadeTransition(
               opacity: _card1Fade,
@@ -639,7 +635,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
 
   // ── Date Selector ──────────────────────────────────────────────────────────
   Widget _buildDateSelector() {
-    final now = DevTimeManager.instance.now;
+    final now = DateTime.now();
     return GestureDetector(
       onTap: () async {
         final picked = await showDatePicker(
@@ -1069,51 +1065,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── Dev Banner ─────────────────────────────────────────────────────────────
-  Widget _devBanner() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE3F2FD),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF90CAF9)),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.developer_mode_rounded,
-            color: Color(0xFF1976D2),
-            size: 18,
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Developer Mode Aktif',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1976D2),
-                ),
-              ),
-              Text(
-                'Tanggal: ${DevTimeManager.instance.displayDate} '
-                '(${DevTimeManager.instance.timeOffsetDays > 0 ? '+' : ''}'
-                '${DevTimeManager.instance.timeOffsetDays} hari)',
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 11,
-                  color: Color(0xFF1976D2),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+
 
   // ── Skeleton ───────────────────────────────────────────────────────────────
   Widget _buildSkeleton() {

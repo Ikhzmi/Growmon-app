@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -12,7 +11,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/growmon_data_engine.dart';
 import '../../../../core/utils/zscore_calculator.dart';
 import '../../../../core/utils/kpsp_engine.dart';
-import '../../../../core/utils/dev_time_manager.dart';
 import '../../../../core/remote_config/remote_config_service.dart';
 import '../../../../core/notifications/notification_service.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -140,7 +138,6 @@ class _SplashScreenState extends State<SplashScreen>
         GrowmonDataEngine.instance.initialize(),
         KpspEngine.instance.initialize(),
         NotificationService.instance.initialize(),
-        DevTimeManager.instance.initialize(),
         initializeDateFormatting('id_ID', null),
       ]);
       tz.initializeTimeZones();

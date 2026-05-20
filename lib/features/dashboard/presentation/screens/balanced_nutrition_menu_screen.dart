@@ -27,15 +27,12 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
   static const _ageOrangeBg = Color(0xFFFFF3E0);
   static const _ageBlue = Color(0xFF1565C0);
   static const _ageBlueBg = Color(0xFFE3F2FD);
-  static const _ageGreen = Color(0xFF2E7D32);
-  static const _ageGreenBg = Color(0xFFF1F8E9);
 
   static const _ageGroupColors = [
     (_ageTeal, _ageTealBg),
     (_agePink, _agePinkBg),
     (_ageOrange, _ageOrangeBg),
     (_ageBlue, _ageBlueBg),
-    (_ageGreen, _ageGreenBg),
   ];
 
   static const _ageGroupLabels = [
@@ -43,7 +40,6 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
     '6–8 Bulan',
     '9–11 Bulan',
     '12–23 Bulan',
-    '≥ 24 Bulan',
   ];
 
   static const _ageGroupIcons = [
@@ -51,7 +47,6 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
     Icons.blender_rounded,
     Icons.restaurant_rounded,
     Icons.child_care_rounded,
-    Icons.dinner_dining_rounded,
   ];
 
   // Food component colors
@@ -193,25 +188,7 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
       );
     }
 
-    // ≥ 24 months - placeholder
-    if (_selectedAgeGroup == 4) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildInfoBanner(
-            icon: icon,
-            label: _ageGroupLabels[4],
-            note: 'Makanan keluarga lengkap, 3× makan + 2× snack sehat.',
-            color: color,
-            bg: bg,
-          ),
-          const SizedBox(height: 16),
-          _buildAsiOnlyCard(color, bg, title: 'Makanan Keluarga'),
-          const SizedBox(height: 16),
-          _buildSourceFooter('Buku KIA 2024'),
-        ],
-      );
-    }
+
 
     // 6-8, 9-11, 12-23 months - full content
     final komponenMakanan = nutritionData?['komponen_makanan'] as Map<String, dynamic>?;

@@ -23,6 +23,10 @@ abstract class AuthRepository {
   /// Reset password via email
   Future<void> resetPassword(String email);
 
+  /// Ubah password untuk user yang sedang login
+  /// Memerlukan reauthentication dengan password saat ini
+  Future<void> changePassword(String currentPassword, String newPassword);
+
   /// Logout + clear cache lokal
   Future<void> logout();
 
@@ -37,4 +41,13 @@ abstract class AuthRepository {
 
   /// Sign in dengan Google
   Future<User?> signInWithGoogle();
+
+  /// Kirim email verifikasi ke user saat ini
+  Future<void> sendEmailVerification();
+
+  /// Check apakah email user sudah terverifikasi
+  bool isEmailVerified();
+
+  /// Apply action code (untuk verifikasi email dari link)
+  Future<void> applyActionCode(String code);
 }

@@ -49,6 +49,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
       final user = credential.user!;
 
+      // Kirim email verifikasi
+      await user.sendEmailVerification();
+
       // Simpan profil awal ke Firestore (termasuk email untuk reverse-lookup via HP)
       final profile = ParentModel(
         uid: user.uid,
@@ -60,6 +63,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await _firestore.collection(AppConstants.colUsers).doc(user.uid).set({
         ...profile.toMap(),
         'email': email, // disimpan untuk reverse-lookup saat login via HP
+        'email_verified': false, // flag untuk tracking verifikasi
         FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
         FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
       });
@@ -117,9 +121,56 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> resetPassword(String email) async {
     try {
-      await _auth.sendPasswordResetEmail(email: email.trim());
+      // Konfigurasi action code untuk reset password
+      // Gunakan Firebase default auth action URL
+      final actionCodeSettings = ActionCodeSettings(
+        // Firebase Auth akan generate URL dengan format: /__/auth/action?mode=resetPassword&oobCode=xxx
+        url: 'https://growmon-app.web.app/__/auth/action?email=${Uri.encodeComponent(email.trim())}',
+        // App bundle/package untuk deep linking
+        androidPackageName: 'com.growmon.app',
+        androidInstallApp: true,
+        androidMinimumVersion: '21',
+        // Handle di iOS juga
+        iOSBundleId: 'com.growmon.app',
+        // Buka di app, bukan browser
+        handleCodeInApp: true,
+      );
+
+      await _auth.sendPasswordResetEmail(
+        email: email.trim(),
+        actionCodeSettings: actionCodeSettings,
+      );
     } on FirebaseAuthException catch (e) {
       throw AuthException.fromFirebaseCode(e.code);
+    }
+  }
+
+  @override
+  Future<void> changePassword(String currentPassword, String newPassword) async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) {
+        throw const AuthException('Sesi login tidak valid. Silakan login ulang.');
+      }
+
+      final email = user.email;
+      if (email == null) {
+        throw const AuthException('Email tidak ditemukan.');
+      }
+
+      // Step 1: Reauthenticate dengan password saat ini
+      final credential = EmailAuthProvider.credential(
+        email: email,
+        password: currentPassword,
+      );
+      await user.reauthenticateWithCredential(credential);
+
+      // Step 2: Update ke password baru
+      await user.updatePassword(newPassword);
+    } on FirebaseAuthException catch (e) {
+      throw AuthException.fromFirebaseCode(e.code);
+    } catch (e) {
+      throw AuthException('Gagal mengubah kata sandi: ${e.toString()}');
     }
   }
 
@@ -292,6 +343,40 @@ class AuthRepositoryImpl implements AuthRepository {
     } catch (e) {
       final msg = e.toString().replaceAll('Exception: ', '');
       throw AuthException(msg);
+    }
+  }
+
+  // ─── Email Verification ─────────────────────────────────────────
+
+  @override
+  Future<void> sendEmailVerification() async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) {
+        throw const AuthException('User tidak ditemukan. Silakan login ulang.');
+      }
+      await user.sendEmailVerification();
+    } on FirebaseAuthException catch (e) {
+      throw AuthException.fromFirebaseCode(e.code);
+    } catch (e) {
+      throw AuthException('Gagal mengirim email verifikasi: ${e.toString()}');
+    }
+  }
+
+  @override
+  bool isEmailVerified() {
+    final user = _auth.currentUser;
+    return user?.emailVerified ?? false;
+  }
+
+  @override
+  Future<void> applyActionCode(String code) async {
+    try {
+      await _auth.applyActionCode(code);
+    } on FirebaseAuthException catch (e) {
+      throw AuthException.fromFirebaseCode(e.code);
+    } catch (e) {
+      throw AuthException('Gagal verifikasi email: ${e.toString()}');
     }
   }
 }

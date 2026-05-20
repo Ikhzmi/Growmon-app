@@ -1,9 +1,7 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -13,6 +11,7 @@ import '../../../../shared/models/parent_model.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
+import '../../../../core/utils/avatar_utils.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -23,7 +22,7 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  final ImagePicker _picker = ImagePicker();
+
 
   late TextEditingController _nameCtrl;
   late TextEditingController _phoneCtrl;
@@ -39,11 +38,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   bool _isLoading = false;
   bool _controllersPopulated = false;
-  bool _isUploadingPhoto = false;
 
-  // Photo state
-  File? _photoFile;
-  String? _existingPhotoUrl;
+
+
 
   final _ethnicities = ['Jawa', 'Sunda', 'Batak', 'Minang', 'Bugis', 'Lainnya'];
   final _educations = [
@@ -143,7 +140,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _phoneCtrl.text = parent.phone;
     _ageCtrl.text = parent.age != null && parent.age! > 0 ? parent.age.toString() : '';
     _addressCtrl.text = parent.address ?? '';
-    _existingPhotoUrl = parent.photoUrl;
+
 
     _selectedEthnicity = _normalizeValue(parent.ethnicity, _ethnicities);
     _selectedEducation = _normalizeValue(
@@ -171,98 +168,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _controllersPopulated = true;
   }
 
-  Future<void> _pickPhoto() async {
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Pilih Sumber Foto',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 20),
-            ListTile(
-              leading: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.photo_library_rounded, color: AppColors.primary),
-              ),
-              title: const Text('Galeri Foto'),
-              onTap: () => Navigator.pop(context, ImageSource.gallery),
-            ),
-            ListTile(
-              leading: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.camera_alt_rounded, color: AppColors.primary),
-              ),
-              title: const Text('Kamera'),
-              onTap: () => Navigator.pop(context, ImageSource.camera),
-            ),
-            const SizedBox(height: 10),
-          ],
-        ),
-      ),
-    );
 
-    if (source == null) return;
-
-    try {
-      final picked = await _picker.pickImage(
-        source: source,
-        maxWidth: 512,
-        maxHeight: 512,
-        imageQuality: 85,
-      );
-      if (picked != null) {
-        setState(() {
-          _photoFile = File(picked.path);
-        });
-      }
-    } catch (e) {
-      debugPrint('Photo pick error: $e');
-    }
-  }
-
-  Future<String?> _uploadPhoto(String uid) async {
-    if (_photoFile == null) return null;
-
-    try {
-      final ts = DateTime.now().millisecondsSinceEpoch;
-      final ref = FirebaseStorage.instance.ref().child('parent_photos/$uid/$ts.jpg');
-      final bytes = await _photoFile!.readAsBytes();
-      final task = await ref.putData(
-        bytes,
-        SettableMetadata(contentType: 'image/jpeg'),
-      );
-      return await task.ref.getDownloadURL();
-    } catch (e) {
-      debugPrint('Photo upload failed: $e');
-      return null;
-    }
-  }
 
   Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) return;
@@ -273,13 +179,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       final uid = ref.read(authStateProvider).value?.uid;
       if (uid == null) throw Exception('User tidak ditemukan');
 
-      // Upload photo if new photo selected
-      String? photoUrl;
-      if (_photoFile != null) {
-        setState(() => _isUploadingPhoto = true);
-        photoUrl = await _uploadPhoto(uid);
-        setState(() => _isUploadingPhoto = false);
-      }
+
 
       final updatedProfile = ParentModel(
         uid: uid,
@@ -293,7 +193,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         address: _addressCtrl.text.trim(),
         city: _selectedCity,
         province: _selectedProvince,
-        photoUrl: photoUrl ?? _existingPhotoUrl,
+        photoUrl: null,
       );
 
       await ref
@@ -368,87 +268,24 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Photo picker
+                  // Photo placeholder
                   Center(
-                    child: GestureDetector(
-                      onTap: _isUploadingPhoto ? null : _pickPhoto,
-                      child: Stack(
-                        children: [
-                          Container(
-                            width: 100,
-                            height: 100,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppColors.primary.withValues(alpha: 0.1),
-                              border: Border.all(
-                                color: AppColors.primary,
-                                width: 2,
-                              ),
-                            ),
-                            child: ClipOval(
-                              child: _photoFile != null
-                                  ? Image.file(
-                                      _photoFile!,
-                                      fit: BoxFit.cover,
-                                      width: 100,
-                                      height: 100,
-                                    )
-                                  : _existingPhotoUrl != null && _existingPhotoUrl!.isNotEmpty
-                                      ? Image.network(
-                                          _existingPhotoUrl!,
-                                          fit: BoxFit.cover,
-                                          width: 100,
-                                          height: 100,
-                                          errorBuilder: (_, __, ___) => const Icon(
-                                            Icons.person_rounded,
-                                            size: 50,
-                                            color: AppColors.primary,
-                                          ),
-                                        )
-                                      : const Icon(
-                                          Icons.person_rounded,
-                                          size: 50,
-                                          color: AppColors.primary,
-                                        ),
-                            ),
-                          ),
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white, width: 2),
-                              ),
-                              child: _isUploadingPhoto
-                                  ? const SizedBox(
-                                      width: 14,
-                                      height: 14,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Icon(
-                                      Icons.camera_alt_rounded,
-                                      size: 14,
-                                      color: Colors.white,
-                                    ),
-                            ),
-                          ),
-                        ],
+                    child: Container(
+                      width: 100,
+                      height: 100,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.primary.withValues(alpha: 0.1),
+                        border: Border.all(
+                          color: AppColors.primary,
+                          width: 2.5,
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: Text(
-                      'Ketuk untuk mengubah foto',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
+                      child: ClipOval(
+                        child: AvatarUtils.momAvatar(
+                          width: 100,
+                          height: 100,
+                        ),
                       ),
                     ),
                   ),

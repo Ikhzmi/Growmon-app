@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError('Web belum dikonfigurasi untuk Growmon.');
+      return web;
     }
     return switch (defaultTargetPlatform) {
       TargetPlatform.android => android,
@@ -23,6 +23,16 @@ class DefaultFirebaseOptions {
         ),
     };
   }
+
+  /// Konfigurasi Web — dari Firebase Console (growmon-app)
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyA-VOOVtmC3FjAopZnyzwEaE2kR5vfDlB4',
+    appId: '1:724207295483:android:b025899b87a6b7df0bc95e',
+    messagingSenderId: '724207295483',
+    projectId: 'growmon-app',
+    authDomain: 'growmon-app.firebaseapp.com',
+    storageBucket: 'growmon-app.firebasestorage.app',
+  );
 
   /// Konfigurasi Android — dari google-services.json (com.growmon.app)
   static const FirebaseOptions android = FirebaseOptions(

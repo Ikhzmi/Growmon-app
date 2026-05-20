@@ -589,16 +589,7 @@ class _AkunCard extends StatelessWidget {
           icon: Icons.lock_outline_rounded,
           label: 'Keamanan',
           value: 'Ubah Kata Sandi',
-          onTap: () => context.push(Routes.resetPassword),
-        ),
-        const _CardDivider(),
-        _InfoRow(
-          iconBg: const Color(0xFFE8F5E9),
-          iconColor: const Color(0xFF388E3C),
-          icon: Icons.developer_mode_rounded,
-          label: 'Developer',
-          value: 'Developer Mode',
-          onTap: () => context.push(Routes.devMode),
+          onTap: () => context.push(Routes.changePassword),
         ),
         const _CardDivider(),
         _InfoRow(

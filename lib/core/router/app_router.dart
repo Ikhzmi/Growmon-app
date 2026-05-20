@@ -24,7 +24,8 @@ import '../../features/admin/presentation/screens/admin_child_detail_screen.dart
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/complete_profile_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
-import '../../features/developer/presentation/screens/dev_mode_screen.dart';
+import '../../features/profile/presentation/screens/change_password_screen.dart';
+import '../../features/profile/presentation/screens/email_verification_screen.dart';
 import '../../features/dashboard/presentation/screens/balanced_nutrition_menu_screen.dart';
 import '../../features/dashboard/presentation/screens/age_specific_nutrition_screen.dart';
 import '../../features/dashboard/presentation/screens/mpasi_guide_screen.dart';
@@ -41,6 +42,7 @@ const _publicRoutes = {
   Routes.register,
   Routes.resetPassword,
   Routes.resetPasswordConfirm,
+  Routes.verifyEmail,
 };
 
 final appRouter = GoRouter(
@@ -88,6 +90,18 @@ final appRouter = GoRouter(
       pageBuilder:
           (ctx, state) => _fadeTransition(state, const ResetPasswordScreen()),
     ),
+    // Route for Firebase Auth action URLs (/__/auth/action?oobCode=xxx)
+    GoRoute(
+      path: '/__/auth/action',
+      pageBuilder: (ctx, state) {
+        // Read oobCode from URL query params (will be available via GoRouter)
+        final oobCode = state.uri.queryParameters['oobCode'] ?? '';
+        return _fadeTransition(
+          state,
+          ResetPasswordConfirmScreen(oobCode: oobCode),
+        );
+      },
+    ),
     GoRoute(
       path: Routes.resetPasswordConfirm,
       pageBuilder: (ctx, state) {
@@ -95,6 +109,16 @@ final appRouter = GoRouter(
         return _fadeTransition(
           state,
           ResetPasswordConfirmScreen(oobCode: oobCode),
+        );
+      },
+    ),
+    GoRoute(
+      path: Routes.verifyEmail,
+      pageBuilder: (ctx, state) {
+        final oobCode = state.uri.queryParameters['oobCode'] ?? '';
+        return _fadeTransition(
+          state,
+          EmailVerificationScreen(oobCode: oobCode),
         );
       },
     ),
@@ -150,15 +174,16 @@ final appRouter = GoRouter(
       pageBuilder:
           (ctx, state) => _fadeTransition(state, const ProfileScreen()),
     ),
-    GoRoute(
-      path: Routes.devMode,
-      pageBuilder:
-          (ctx, state) => _fadeTransition(state, const DevModeScreen()),
-    ),
+
     GoRoute(
       path: Routes.editProfile,
       pageBuilder:
           (ctx, state) => _fadeTransition(state, const EditProfileScreen()),
+    ),
+    GoRoute(
+      path: Routes.changePassword,
+      pageBuilder:
+          (ctx, state) => _fadeTransition(state, const ChangePasswordScreen()),
     ),
     GoRoute(
       path: Routes.completeProfile,

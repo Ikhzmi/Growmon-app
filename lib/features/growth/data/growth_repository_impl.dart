@@ -7,7 +7,6 @@ import '../../../core/firebase/firebase_service.dart';
 import '../../../core/firebase/firestore_schema.dart';
 import '../../../core/network/rate_limiter.dart';
 import '../../../core/utils/zscore_calculator.dart';
-import '../../../core/utils/dev_time_manager.dart';
 import '../../../shared/models/child_model.dart';
 import '../../../shared/models/growth_data_model.dart';
 import '../domain/growth_repository.dart';
@@ -114,7 +113,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
     final record = GrowthDataModel(
       id: '', // akan diisi oleh docId
       childId: child.id,
-      measuredAt: DevTimeManager.instance.now, // ✅ Gunakan DevTimeManager
+      measuredAt: DateTime.now(), // ✅ Gunakan DateTime.now()
       ageMonths: ageMonths,
       weightKg: weightKg,
       heightCm: heightCm,

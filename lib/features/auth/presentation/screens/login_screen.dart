@@ -96,6 +96,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || !mounted) return;
 
+    // Cek apakah email sudah diverifikasi
+    if (!user.emailVerified) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        _showUnverifiedEmailDialog();
+      }
+      return;
+    }
+
     try {
       final doc = await FirebaseFirestore.instance
           .collection(AppConstants.colUsers)
@@ -136,6 +145,82 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       // Fallback ke parent dashboard jika Firestore gagal
       if (mounted) context.go(Routes.dashboard);
     }
+  }
+
+  /// Tampilkan dialog untuk email yang belum diverifikasi
+  void _showUnverifiedEmailDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFFFFF3E0),
+              ),
+              child: const Icon(
+                Icons.email_outlined,
+                color: Color(0xFFFF9800),
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'Email Belum Diverifikasi',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: const Text(
+          'Silakan verifikasi email Anda terlebih dahulu. Cek inbox atau folder spam email Anda untuk link verifikasi.',
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 14,
+            color: Color(0xFF6B3F52),
+            height: 1.5,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Tutup'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              // Kirim ulang email verifikasi
+              await ref.read(authNotifierProvider.notifier).sendEmailVerification();
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Email verifikasi telah dikirim ulang'),
+                    backgroundColor: AppColors.success,
+                  ),
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _crimsonMid,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('Kirim Ulang'),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Tampilkan snackbar error navigasi, opsional dengan tombol retry.

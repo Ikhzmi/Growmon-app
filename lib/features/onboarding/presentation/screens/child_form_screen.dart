@@ -1,14 +1,11 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/data/indonesia_locations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/avatar_utils.dart';
 import '../../../../shared/models/child_model.dart';
 import '../providers/onboarding_provider.dart';
@@ -53,8 +50,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   String? _selectedProvince;
   String? _selectedCity;
 
-  File? _photoFile;
-  bool _isUploadingPhoto = false;
+
 
   static const _imunisasiItems = [
     'BCG',
@@ -80,131 +76,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     super.dispose();
   }
 
-  // ── Photo ───────────────────────────────────────────────────────────────────
-  Future<void> _pickPhoto(ImageSource source) async {
-    try {
-      final picker = ImagePicker();
-      final picked = await picker.pickImage(
-        source: source,
-        maxWidth: 512,
-        maxHeight: 512,
-        imageQuality: 85,
-      );
-      if (picked != null && mounted) {
-        setState(() => _photoFile = File(picked.path));
-      }
-    } catch (e) {
-      if (mounted) _showSnack('Gagal membuka kamera/galeri: $e', isError: true);
-    }
-  }
 
-  void _showPhotoOptions() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder:
-          (ctx) => SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Handle
-                Container(
-                  margin: const EdgeInsets.only(top: 10, bottom: 6),
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: _C.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
-                  ),
-                  child: Text(
-                    'Foto Profil Anak',
-                    style: AppTypography.headlineSmall.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const Divider(height: 1, color: _C.border),
-                _photoSheetTile(
-                  ctx: ctx,
-                  icon: Icons.camera_alt_rounded,
-                  title: 'Kamera',
-                  subtitle: 'Ambil foto langsung',
-                  onTap: () => _pickPhoto(ImageSource.camera),
-                ),
-                _photoSheetTile(
-                  ctx: ctx,
-                  icon: Icons.photo_library_rounded,
-                  title: 'Galeri Foto',
-                  subtitle: 'Pilih dari galeri',
-                  onTap: () => _pickPhoto(ImageSource.gallery),
-                ),
-                if (_photoFile != null)
-                  _photoSheetTile(
-                    ctx: ctx,
-                    icon: Icons.delete_outline_rounded,
-                    title: 'Hapus Foto',
-                    subtitle: 'Kembali ke ilustrasi default',
-                    iconColor: AppColors.error,
-                    titleColor: AppColors.error,
-                    onTap: () => setState(() => _photoFile = null),
-                  ),
-                const SizedBox(height: 10),
-              ],
-            ),
-          ),
-    );
-  }
-
-  Widget _photoSheetTile({
-    required BuildContext ctx,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-    Color? iconColor,
-    Color? titleColor,
-  }) {
-    return ListTile(
-      leading: Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(
-          color:
-              iconColor != null
-                  ? AppColors.error.withValues(alpha: 0.08)
-                  : _C.primaryLight,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(icon, color: iconColor ?? AppColors.primary, size: 22),
-      ),
-      title: Text(
-        title,
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 14,
-          color: titleColor ?? AppColors.textPrimary,
-        ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: const TextStyle(fontSize: 12, color: _C.textHint),
-      ),
-      onTap: () {
-        Navigator.pop(ctx);
-        onTap();
-      },
-    );
-  }
 
   // ── Date ────────────────────────────────────────────────────────────────────
   Future<void> _pickDate() async {
@@ -249,25 +121,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     }
 
     String? photoUrl;
-    if (_photoFile != null) {
-      setState(() => _isUploadingPhoto = true);
-      try {
-        final ts = DateTime.now().millisecondsSinceEpoch;
-        final ref = FirebaseStorage.instance.ref().child(
-          'children_photos/$uid/$ts.jpg',
-        );
-        final bytes = await _photoFile!.readAsBytes();
-        final task = await ref.putData(
-          bytes,
-          SettableMetadata(contentType: 'image/jpeg'),
-        );
-        photoUrl = await task.ref.getDownloadURL();
-      } catch (e) {
-        debugPrint('Photo upload failed: $e');
-      } finally {
-        if (mounted) setState(() => _isUploadingPhoto = false);
-      }
-    }
 
     final child = ChildModel(
       id: '',
@@ -450,103 +303,24 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
 
   // ── Photo picker ────────────────────────────────────────────────────────────
   Widget _buildPhotoPicker() {
-    return GestureDetector(
-      onTap: _showPhotoOptions,
+    return Center(
       child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 22),
+        width: 88,
+        height: 88,
         decoration: BoxDecoration(
-          color: _C.primaryLight,
-          borderRadius: BorderRadius.circular(16),
+          color: _C.primaryMid,
+          shape: BoxShape.circle,
           border: Border.all(
-            color: _C.primaryMid,
-            style: BorderStyle.solid,
-            width: 1.5,
+            color: AppColors.primary.withValues(alpha: 0.25),
+            width: 2.5,
           ),
         ),
-        child: Column(
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // Avatar circle
-                Container(
-                  width: 88,
-                  height: 88,
-                  decoration: BoxDecoration(
-                    color: _C.primaryMid,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.25),
-                      width: 2.5,
-                    ),
-                  ),
-                  child:
-                      _photoFile != null
-                          ? ClipOval(
-                            child: Image.file(
-                              _photoFile!,
-                              width: 88,
-                              height: 88,
-                              fit: BoxFit.cover,
-                            ),
-                          )
-                          : _isUploadingPhoto
-                              ? const Padding(
-                                  padding: EdgeInsets.all(26),
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    color: AppColors.primary,
-                                  ),
-                                )
-                              : ClipOval(
-                                  child: AvatarUtils.childAvatar(
-                                    ageMonths: 0, // default, dob belum dipilih
-                                    width: 88,
-                                    height: 88,
-                                  ),
-                                ),
-                  ), // closes Container
-              // Camera badge
-              Positioned(
-                right: -2,
-                bottom: -2,
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.4),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.camera_alt_rounded,
-                    color: Colors.white,
-                    size: 14,
-                  ),
-                ),
-              ),
-            ],
+        child: ClipOval(
+          child: AvatarUtils.childAvatar(
+            ageMonths: 0,
+            width: 88,
+            height: 88,
           ),
-            const SizedBox(height: 12),
-            Text(
-              _photoFile != null
-                  ? 'Tap untuk ganti foto'
-                  : 'Tap untuk tambah foto (opsional)',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: _photoFile != null ? AppColors.primary : _C.textSec,
-              ),
-            ),
-          ],
         ),
       ),
     );
