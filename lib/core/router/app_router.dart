@@ -8,6 +8,7 @@ import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/reset_password_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_confirm_screen.dart';
 import '../../features/onboarding/presentation/screens/parent_form_screen.dart';
 import '../../features/onboarding/presentation/screens/child_form_screen.dart';
 import '../../features/onboarding/presentation/screens/edit_child_screen.dart';
@@ -39,6 +40,7 @@ const _publicRoutes = {
   Routes.login,
   Routes.register,
   Routes.resetPassword,
+  Routes.resetPasswordConfirm,
 };
 
 final appRouter = GoRouter(
@@ -65,167 +67,170 @@ final appRouter = GoRouter(
     GoRoute(
       path: Routes.splash,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const SplashScreen()),
+          (ctx, state) => _fadeTransition(state, const SplashScreen()),
     ),
     GoRoute(
       path: Routes.welcome,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const WelcomeScreen()),
+          (ctx, state) => _fadeTransition(state, const WelcomeScreen()),
     ),
     GoRoute(
       path: Routes.login,
-      pageBuilder: (ctx, state) => _slideTransition(state, const LoginScreen()),
+      pageBuilder: (ctx, state) => _fadeTransition(state, const LoginScreen()),
     ),
     GoRoute(
       path: Routes.register,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const RegisterScreen()),
+          (ctx, state) => _fadeTransition(state, const RegisterScreen()),
     ),
     GoRoute(
       path: Routes.resetPassword,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const ResetPasswordScreen()),
+          (ctx, state) => _fadeTransition(state, const ResetPasswordScreen()),
+    ),
+    GoRoute(
+      path: Routes.resetPasswordConfirm,
+      pageBuilder: (ctx, state) {
+        final oobCode = state.uri.queryParameters['oobCode'] ?? '';
+        return _fadeTransition(
+          state,
+          ResetPasswordConfirmScreen(oobCode: oobCode),
+        );
+      },
     ),
     GoRoute(
       path: Routes.parentForm,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const ParentFormScreen()),
+          (ctx, state) => _fadeTransition(state, const ParentFormScreen()),
     ),
     GoRoute(
       path: Routes.childForm,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const ChildFormScreen()),
+          (ctx, state) => _fadeTransition(state, const ChildFormScreen()),
     ),
     GoRoute(
       path: Routes.dashboard,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const DashboardScreen()),
+          (ctx, state) => _fadeTransition(state, const DashboardScreen()),
     ),
     GoRoute(
       path: Routes.growthInput,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const GrowthInputScreen()),
+          (ctx, state) => _fadeTransition(state, const GrowthInputScreen()),
     ),
     GoRoute(
       path: Routes.growthChart,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const GrowthChartScreen()),
+          (ctx, state) => _fadeTransition(state, const GrowthChartScreen()),
     ),
     GoRoute(
       path: Routes.kpsp,
-      pageBuilder: (ctx, state) => _slideTransition(state, const KpspScreen()),
+      pageBuilder: (ctx, state) => _fadeTransition(state, const KpspScreen()),
     ),
     GoRoute(
       path: Routes.result,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const ResultScreen()),
+          (ctx, state) => _fadeTransition(state, const ResultScreen()),
     ),
     GoRoute(
       path: Routes.adminDashboard,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const AdminDashboardScreen()),
+          (ctx, state) => _fadeTransition(state, const AdminDashboardScreen()),
     ),
     GoRoute(
       path: '/admin/child/:childId',
       pageBuilder: (ctx, state) {
         final childId = state.pathParameters['childId'] ?? '';
         final parentUid = state.uri.queryParameters['parentUid'] ?? '';
-        return _slideTransition(state, AdminChildDetailScreen(childId: childId, parentUid: parentUid));
+        return _fadeTransition(state, AdminChildDetailScreen(childId: childId, parentUid: parentUid));
       },
     ),
     GoRoute(
       path: Routes.profile,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const ProfileScreen()),
+          (ctx, state) => _fadeTransition(state, const ProfileScreen()),
     ),
     GoRoute(
       path: Routes.devMode,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const DevModeScreen()),
+          (ctx, state) => _fadeTransition(state, const DevModeScreen()),
     ),
     GoRoute(
       path: Routes.editProfile,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const EditProfileScreen()),
+          (ctx, state) => _fadeTransition(state, const EditProfileScreen()),
     ),
     GoRoute(
       path: Routes.completeProfile,
       pageBuilder:
-          (ctx, state) => _slideTransition(state, const CompleteProfileScreen()),
+          (ctx, state) => _fadeTransition(state, const CompleteProfileScreen()),
     ),
     GoRoute(
       path: '/edit-child/:childId',
       pageBuilder: (ctx, state) {
         final childId = state.pathParameters['childId'] ?? '';
-        return _slideTransition(state, EditChildScreen(childId: childId));
+        return _fadeTransition(state, EditChildScreen(childId: childId));
       },
     ),
     GoRoute(
       path: Routes.balancedNutritionMenu,
-      pageBuilder: (ctx, state) => _slideTransition(state, const BalancedNutritionMenuScreen()),
+      pageBuilder: (ctx, state) => _fadeTransition(state, const BalancedNutritionMenuScreen()),
     ),
     GoRoute(
       path: Routes.ageSpecificNutrition,
       pageBuilder: (ctx, state) {
         final ageMonths = state.extra as int? ?? 0;
-        return _slideTransition(state, AgeSpecificNutritionScreen(ageMonths: ageMonths));
+        return _fadeTransition(state, AgeSpecificNutritionScreen(ageMonths: ageMonths));
       },
     ),
     GoRoute(
       path: Routes.mpasiGuide,
-      pageBuilder: (ctx, state) => _slideTransition(state, const MpasiGuideScreen()),
+      pageBuilder: (ctx, state) => _fadeTransition(state, const MpasiGuideScreen()),
     ),
     GoRoute(
       path: Routes.ageSpecificMpasi,
       pageBuilder: (ctx, state) {
         final ageMonths = state.extra as int? ?? 0;
-        return _slideTransition(state, AgeSpecificMpasiScreen(ageMonths: ageMonths));
+        return _fadeTransition(state, AgeSpecificMpasiScreen(ageMonths: ageMonths));
       },
     ),
     GoRoute(
       path: Routes.nearbyFaskes,
       pageBuilder: (ctx, state) {
         final child = state.extra as ChildModel;
-        return _slideTransition(state, NearbyFaskesScreen(child: child));
+        return _fadeTransition(state, NearbyFaskesScreen(child: child));
       },
     ),
     GoRoute(
       path: '/child/:childId',
       pageBuilder: (ctx, state) {
         final childId = state.pathParameters['childId'] ?? '';
-        return _slideTransition(state, ChildDashboardScreen(childId: childId));
+        return _fadeTransition(state, ChildDashboardScreen(childId: childId));
       },
     ),
     GoRoute(
       path: '/growth-history/:childId',
       pageBuilder: (ctx, state) {
         final childId = state.pathParameters['childId'] ?? '';
-        return _slideTransition(state, GrowthHistoryScreen(childId: childId));
+        return _fadeTransition(state, GrowthHistoryScreen(childId: childId));
       },
     ),
   ],
 );
 
-/// Slide from right transition with fade effect
-CustomTransitionPage<void> _slideTransition(GoRouterState state, Widget child) {
+/// Fade transition for all screens
+CustomTransitionPage<void> _fadeTransition(GoRouterState state, Widget child) {
   return CustomTransitionPage(
     key: state.pageKey,
     child: child,
     transitionDuration: const Duration(milliseconds: 300),
     reverseTransitionDuration: const Duration(milliseconds: 250),
     transitionsBuilder: (ctx, animation, secondaryAnimation, child) {
-      final offsetAnim = Tween<Offset>(
-        begin: const Offset(1, 0),
-        end: Offset.zero,
-      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
       final fadeAnim = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOut,
+        curve: Curves.easeIn,
       );
-      return SlideTransition(
-        position: offsetAnim,
-        child: FadeTransition(opacity: fadeAnim, child: child),
-      );
+      return FadeTransition(opacity: fadeAnim, child: child);
     },
   );
 }

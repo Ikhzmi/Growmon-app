@@ -39,11 +39,15 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
   }
 
   List<GrowthDataModel> _filterRecords(List<GrowthDataModel> records) {
-    return records.where((r) {
+    final filtered = records.where((r) {
       if (_fromDate != null && r.measuredAt.isBefore(_fromDate!)) return false;
       if (_toDate != null && r.measuredAt.isAfter(_toDate!.add(const Duration(days: 1)))) return false;
       return true;
     }).toList();
+
+    // Sort descending by measuredAt to ensure the latest records are at the top
+    filtered.sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
+    return filtered;
   }
 
   Future<void> _selectDateRange() async {

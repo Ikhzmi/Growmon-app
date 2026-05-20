@@ -437,6 +437,16 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         ),
         const SizedBox(width: 8),
       ],
+      title: const Text(
+        'Dashboard Anak',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          fontFamily: 'Poppins',
+        ),
+      ),
+      centerTitle: true,
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           fit: StackFit.expand,
@@ -651,7 +661,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               icon: Icons.add_chart_rounded,
               label: 'Input\nData',
               color: _D.rose,
-              bgColor: _D.roseLight.withValues(alpha: 0.3),
+              bgColor: const Color.fromARGB(255, 234, 167, 186).withValues(alpha: 0.3),
               onTap: () => context.push(Routes.growthInput),
               delay: 0,
             ),
