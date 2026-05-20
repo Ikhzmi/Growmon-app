@@ -152,7 +152,50 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
           context.go(Routes.dashboard);
         }
       });
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          scrolledUnderElevation: 1,
+          shadowColor: const Color(0x1AF06292),
+          surfaceTintColor: Colors.white,
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(Routes.dashboard);
+              }
+            },
+          ),
+          title: Text(
+            'Evaluasi KPSP',
+            style: AppTypography.headlineMedium.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(height: 1, color: const Color(0xFFFCE4EC)),
+          ),
+        ),
+        body: const Padding(
+          padding: EdgeInsets.all(20),
+          child: Column(
+            children: [
+              SkeletonCard(height: 200),
+              SizedBox(height: 20),
+              SkeletonCard(height: 80),
+              SizedBox(height: 12),
+              SkeletonCard(height: 80),
+            ],
+          ),
+        ),
+      );
     }
 
     final childDetailAsync = ref.watch(childDetailProvider(selectedChild));

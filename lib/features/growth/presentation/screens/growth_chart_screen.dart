@@ -28,12 +28,37 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     // ✅ Watch providers dari Dev A
     final selectedChild = ref.watch(selectedChildProvider);
 
-    // Jika belum ada anak yang dipilih, redirect ke dashboard
     if (selectedChild == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         context.go(Routes.dashboard);
       });
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          scrolledUnderElevation: 1,
+          shadowColor: const Color(0x1AF06292),
+          surfaceTintColor: Colors.white,
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
+            onPressed: () => context.pop(),
+          ),
+          title: Text(
+            'Grafik Pertumbuhan',
+            style: AppTypography.headlineMedium.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(height: 1, color: const Color(0xFFFCE4EC)),
+          ),
+        ),
+        body: _buildLoadingSkeleton(),
+      );
     }
 
     // Watch child detail

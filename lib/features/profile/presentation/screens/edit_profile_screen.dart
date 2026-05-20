@@ -12,6 +12,7 @@ import '../../../../core/data/indonesia_locations.dart';
 import '../../../../shared/models/parent_model.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -351,7 +352,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ),
       ),
       body: parentAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const _EditProfileSkeleton(),
         error: (e, _) => Center(child: Text('Error: $e')),
         data: (parent) {
           if (parent == null) {
@@ -643,6 +644,55 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           .map((item) => DropdownMenuItem(value: item, child: Text(item)))
           .toList(),
       onChanged: onChanged,
+    );
+  }
+}
+
+// ── Skeleton Loader for Edit Profile ─────────────────────────────────────────
+class _EditProfileSkeleton extends StatelessWidget {
+  const _EditProfileSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          // Photo picker shimmer
+          Center(
+            child: Column(
+              children: [
+                SkeletonAvatar(size: 100),
+                SizedBox(height: 12),
+                SkeletonText(width: 140),
+              ],
+            ),
+          ),
+          SizedBox(height: 32),
+          // Form field placeholders
+          SkeletonCard(height: 56),
+          SizedBox(height: 20),
+          SkeletonCard(height: 56),
+          SizedBox(height: 20),
+          SkeletonCard(height: 56),
+          SizedBox(height: 20),
+          SkeletonCard(height: 56),
+          SizedBox(height: 20),
+          SkeletonCard(height: 56),
+          SizedBox(height: 20),
+          SkeletonCard(height: 56),
+          SizedBox(height: 20),
+          SkeletonCard(height: 80), // Alamat field is taller
+          SizedBox(height: 20),
+          SkeletonCard(height: 56),
+          SizedBox(height: 20),
+          SkeletonCard(height: 56),
+          SizedBox(height: 32),
+          // Bottom button
+          SkeletonCard(height: 52),
+        ],
+      ),
     );
   }
 }

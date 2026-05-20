@@ -219,7 +219,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
           }
         },
       );
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return _buildSkeleton();
     }
 
     final parentUid = authState.value?.uid ?? '';

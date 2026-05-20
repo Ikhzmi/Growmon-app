@@ -2588,6 +2588,7 @@ class _ProfileIncompleteBanner extends StatelessWidget {
 }
 
 // ─── Success Popup for Child Added ─────────────────────────────────────────
+// ─── Success Popup for Child Added ─────────────────────────────────────────
 class _ChildAddedSuccessPopup extends StatefulWidget {
   final String childName;
   final VoidCallback onDismiss;
@@ -2607,39 +2608,47 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
   late Animation<double> _scaleAnim;
   late Animation<double> _fadeAnim;
   late Animation<double> _checkAnim;
+  late Animation<double> _rotateAnim;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 1000),
     );
 
-    _scaleAnim = Tween<double>(begin: 0.5, end: 1.0).animate(
+    _scaleAnim = Tween<double>(begin: 0.3, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: Curves.elasticOut,
+        curve: const Interval(0.0, 0.7, curve: Curves.elasticOut),
       ),
     );
 
     _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
+        curve: const Interval(0.0, 0.3, curve: Curves.easeOut),
       ),
     );
 
     _checkAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.3, 0.7, curve: Curves.easeOut),
+        curve: const Interval(0.3, 0.9, curve: Curves.fastOutSlowIn),
+      ),
+    );
+
+    _rotateAnim = Tween<double>(begin: -0.2, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.8, curve: Curves.elasticOut),
       ),
     );
 
     _controller.forward();
 
-    Future.delayed(const Duration(milliseconds: 3000), () {
+    Future.delayed(const Duration(milliseconds: 3200), () {
       if (mounted) widget.onDismiss();
     });
   }
@@ -2654,105 +2663,224 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _fadeAnim,
-      child: ScaleTransition(
-        scale: _scaleAnim,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          return Transform.rotate(
+            angle: _rotateAnim.value,
+            child: ScaleTransition(
+              scale: _scaleAnim,
+              child: child,
+            ),
+          );
+        },
         child: Dialog(
           backgroundColor: Colors.transparent,
+          elevation: 0,
           child: Container(
-            padding: const EdgeInsets.all(28),
+            constraints: const BoxConstraints(maxWidth: 320),
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(
+                color: _Palette.rose100,
+                width: 1.5,
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: _Palette.rose600.withValues(alpha: 0.25),
-                  blurRadius: 30,
-                  offset: const Offset(0, 10),
+                  color: _Palette.rose600.withOpacity(0.18),
+                  blurRadius: 36,
+                  offset: const Offset(0, 16),
+                ),
+                BoxShadow(
+                  color: Colors.white.withOpacity(0.9),
+                  blurRadius: 0,
+                  spreadRadius: -2,
                 ),
               ],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                ScaleTransition(
-                  scale: _checkAnim,
-                  child: Container(
-                    width: 90,
-                    height: 90,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [
-                          _Palette.rose600,
-                          _Palette.rose600.withValues(alpha: 0.8),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _Palette.rose600.withValues(alpha: 0.3),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
+                // Sparkles behind child icon
+                Positioned(
+                  top: -8,
+                  left: 40,
+                  child: AnimatedBuilder(
+                    animation: _checkAnim,
+                    builder: (context, _) {
+                      return Transform.scale(
+                        scale: _checkAnim.value,
+                        child: const Icon(
+                          Icons.auto_awesome,
+                          color: Color(0xFFFFB1C2),
+                          size: 16,
                         ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.child_care_rounded,
-                      size: 48,
-                      color: Colors.white,
-                    ),
+                      );
+                    },
                   ),
                 ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Anak Ditambahkan!',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: _Palette.ink900,
+                Positioned(
+                  top: 24,
+                  right: 36,
+                  child: AnimatedBuilder(
+                    animation: _checkAnim,
+                    builder: (context, _) {
+                      return Transform.scale(
+                        scale: _checkAnim.value,
+                        child: const Icon(
+                          Icons.star_rounded,
+                          color: Color(0xFFFFD54F),
+                          size: 14,
+                        ),
+                      );
+                    },
                   ),
-                  textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  '${widget.childName} berhasil ditambahkan.\nMulai pantau tumbuh kembangnya!',
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 14,
-                    color: _Palette.ink600,
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                AnimatedBuilder(
-                  animation: _checkAnim,
-                  builder: (context, child) {
-                    return ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: _checkAnim.value,
-                        backgroundColor: _Palette.rose50,
-                        valueColor: const AlwaysStoppedAnimation<Color>(_Palette.rose600),
-                        minHeight: 4,
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Premium custom glowing child icon
+                    ScaleTransition(
+                      scale: _checkAnim,
+                      child: Container(
+                        width: 96,
+                        height: 96,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: const LinearGradient(
+                            colors: [
+                              Color(0xFFFF8DA1),
+                              Color(0xFFAD2B57),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFAD2B57).withOpacity(0.35),
+                              blurRadius: 24,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Container(
+                            width: 84,
+                            height: 84,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.25),
+                                width: 2,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.child_care_rounded,
+                              size: 46,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: widget.onDismiss,
-                  child: const Text(
-                    'OK',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: _Palette.rose600,
                     ),
-                  ),
+                    const SizedBox(height: 28),
+                    // Header text
+                    Text(
+                      'Anak Ditambahkan!',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: _Palette.rose900,
+                        letterSpacing: -0.3,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    // Descriptive text
+                    RichText(
+                      textAlign: TextAlign.center,
+                      text: TextSpan(
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 14,
+                          color: _Palette.ink600,
+                          height: 1.5,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: widget.childName,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: _Palette.rose900,
+                            ),
+                          ),
+                          const TextSpan(
+                            text: ' berhasil ditambahkan.\nMulai pantau tumbuh kembangnya!',
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    // Elegant bottom glowing line loader
+                    AnimatedBuilder(
+                      animation: _checkAnim,
+                      builder: (context, child) {
+                        return Container(
+                          height: 5,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: _Palette.rose50,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: FractionallySizedBox(
+                            alignment: Alignment.centerLeft,
+                            widthFactor: _checkAnim.value,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFFF8DA1),
+                                    Color(0xFFAD2B57),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFFAD2B57).withOpacity(0.3),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    // Sleek text button
+                    TextButton(
+                      onPressed: widget.onDismiss,
+                      style: TextButton.styleFrom(
+                        foregroundColor: _Palette.rose900,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                      ),
+                      child: const Text(
+                        'OK',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
