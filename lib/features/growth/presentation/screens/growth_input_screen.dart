@@ -40,17 +40,17 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   late final Animation<double> _card3Fade;
 
   // ── Palette ────────────────────────────────────────────────────────────────
-  static const _deepPink = Color(0xFF7B1F4E); // dark hero bg
-  static const _midPink = Color(0xFFA8355A); // hero mid
-  static const _rosePrimary = Color(0xFFE8527A); // primary accent
-  static const _roseSoft = Color(0xFFFFF0F4); // soft rose fill
-  static const _roseLight = Color(0xFFFFD6E3); // lighter rose
-  static const _mauve = Color(0xFFC2185B); // secondary accent
-  static const _mauveLight = Color(0xFFFF80AB); // pill / badge accent
-  static const _amber = Color(0xFFE07B39); // height accent
+  static const _deepPink = Color(0xFF7B1F4E);
+  static const _midPink = Color(0xFFA8355A);
+  static const _rosePrimary = Color(0xFFE8527A);
+  static const _roseSoft = Color(0xFFFFF0F4);
+  static const _roseLight = Color(0xFFFFD6E3);
+  static const _mauve = Color(0xFFC2185B);
+  static const _mauveLight = Color(0xFFFF80AB);
+  static const _amber = Color(0xFFE07B39);
   static const _amberSoft = Color(0xFFFFF3EC);
-  static const _gold = Color(0xFFE8C07A); // hero decoration
-  static const _cream = Color(0xFFFAF8F9); // sheet bg
+  static const _gold = Color(0xFFE8C07A);
+  static const _cream = Color(0xFFFAF8F9);
   static const _white = Colors.white;
   static const _textDark = Color(0xFF2A0A18);
   static const _textMed = Color(0xFF7A4560);
@@ -152,7 +152,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     setState(() => _isLoading = false);
 
     if (docId != null) {
-      // Tampilkan notifikasi sukses dengan animasi
       _showSuccessAnimation(
         title: 'Data Tersimpan!',
         message: 'Data pertumbuhan si kecil berhasil disimpan.',
@@ -338,7 +337,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   Widget _heroBg() {
     return Stack(
       children: [
-        // Main pink gradient
         Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -348,7 +346,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             ),
           ),
         ),
-        // Soft radial glow — rose top right
         Positioned(
           top: -60,
           right: -60,
@@ -363,7 +360,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             ),
           ),
         ),
-        // Gold glow bottom left
         Positioned(
           bottom: MediaQuery.of(context).size.height * 0.42,
           left: -40,
@@ -378,7 +374,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             ),
           ),
         ),
-        // Dot accents
         ...List.generate(5, (i) {
           final offsets = [
             const Offset(50, 40),
@@ -462,7 +457,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Gold accent line
           Container(
             width: 36,
             height: 3,
@@ -569,7 +563,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             ),
             const SizedBox(height: 12),
 
-            // Weight
             FadeTransition(
               opacity: _card1Fade,
               child: _CleanInputCard(
@@ -584,7 +577,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             ),
             const SizedBox(height: 12),
 
-            // Height
             FadeTransition(
               opacity: _card2Fade,
               child: _CleanInputCard(
@@ -1072,10 +1064,8 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     return Scaffold(
       body: Stack(
         children: [
-          // Real animated/glowing background
           _heroBg(),
           
-          // AppBar
           Positioned(
             top: 0,
             left: 0,
@@ -1083,7 +1073,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             child: SafeArea(child: _appBar()),
           ),
 
-          // Hero Header Skeleton Text
           Positioned(
             top: 100,
             left: 24,
@@ -1091,7 +1080,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Gold accent bar
                 Container(
                   width: 36,
                   height: 3,
@@ -1101,7 +1089,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                   ),
                 ),
                 const SizedBox(height: 12),
-                // Pantau Tumbuh title placeholder
                 Container(
                   width: 200,
                   height: 24,
@@ -1120,7 +1107,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                   ),
                 ),
                 const SizedBox(height: 12),
-                // Pills placeholder
                 Row(
                   children: [
                     Container(
@@ -1146,7 +1132,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             ),
           ),
 
-          // Cream sheet content sliding/scrolling
           Positioned.fill(
             top: 220,
             child: Container(
@@ -1169,21 +1154,21 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
-                    SkeletonCard(height: 20, width: 140), // Section title
+                    SkeletonCard(height: 20, width: 140),
                     SizedBox(height: 12),
-                    SkeletonCard(height: 76), // Date field card
+                    SkeletonCard(height: 76),
                     SizedBox(height: 24),
-                    SkeletonCard(height: 20, width: 140), // Section title
+                    SkeletonCard(height: 20, width: 140),
                     SizedBox(height: 12),
-                    SkeletonCard(height: 68), // BB Card
+                    SkeletonCard(height: 68),
                     SizedBox(height: 12),
-                    SkeletonCard(height: 68), // TB Card
+                    SkeletonCard(height: 68),
                     SizedBox(height: 20),
-                    SkeletonCard(height: 130), // Reference Card
+                    SkeletonCard(height: 130),
                     SizedBox(height: 16),
-                    SkeletonCard(height: 60), // Guide Card
+                    SkeletonCard(height: 60),
                     SizedBox(height: 24),
-                    SkeletonCard(height: 58), // Save Button
+                    SkeletonCard(height: 58),
                   ],
                 ),
               ),
@@ -1290,7 +1275,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     required IconData icon,
     required String childId,
   }) {
-    // Navigate directly to child dashboard with success data
     context.go('/child/$childId', extra: {
       'title': title,
       'message': message,
@@ -1299,9 +1283,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   }
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// Clean Input Card — putih/transparan, border tipis, angka besar
-// ══════════════════════════════════════════════════════════════════════════════
 class _CleanInputCard extends StatefulWidget {
   final TextEditingController controller;
   final String label;

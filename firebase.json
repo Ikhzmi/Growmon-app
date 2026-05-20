@@ -13,7 +13,7 @@
     "rewrites": [
       {
         "source": "/__/auth/action",
-        "destination": "/index.html"
+        "destination": "/auth-action.html"
       },
       {
         "source": "/reset-password/confirm",

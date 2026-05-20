@@ -20,12 +20,11 @@ class GrowthChartScreen extends ConsumerStatefulWidget {
 }
 
 class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
-  int _filterIdx = 0; // 0=3Bln, 1=6Bln, 2=Semua
+  int _filterIdx = 0;
   final _filters = ['3 Bln', '6 Bln', 'Semua'];
 
   @override
   Widget build(BuildContext context) {
-    // ✅ Watch providers dari Dev A
     final selectedChild = ref.watch(selectedChildProvider);
 
     if (selectedChild == null) {
@@ -61,9 +60,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
       );
     }
 
-    // Watch child detail
     final childDetailAsync = ref.watch(childDetailProvider(selectedChild));
-    // Watch growth history
     final growthHistoryAsync = ref.watch(growthHistoryProvider(selectedChild));
 
     return Scaffold(
@@ -121,15 +118,15 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
   List<dynamic> _filterRecords(List<dynamic> records) {
     final now = DateTime.now();
     switch (_filterIdx) {
-      case 0: // 3 Bulan
+      case 0:
         return records
             .where((r) => now.difference(r.measuredAt).inDays <= 90)
             .toList();
-      case 1: // 6 Bulan
+      case 1:
         return records
             .where((r) => now.difference(r.measuredAt).inDays <= 180)
             .toList();
-      default: // Semua
+      default:
         return records;
     }
   }
@@ -290,7 +287,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     dynamic child,
     List<dynamic> records,
   ) {
-    // Get latest record for status display
     final latestRecord = records.isNotEmpty ? records.last : null;
 
     return SingleChildScrollView(
@@ -379,7 +375,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
   double _magnitude(double value) {
     if (value == 0) return 1;
     final abs = value.abs();
-    // Calculate magnitude (power of 10) without using log10
     int pow = 0;
     double v = abs;
     while (v >= 10) {
@@ -587,15 +582,12 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     final zWfa = latestRecord.zscoreWfa as double?;
     final engine = GrowmonDataEngine.instance;
 
-    // Get nutrition recommendation by age
     final nutritionEntry =
         engine.isInitialized ? engine.getNutritionForAge(ageMonths) : null;
 
-    // Get stimulation recommendation by age
     final stimEntry =
         engine.isInitialized ? engine.getStimulasiForAge(ageMonths) : null;
 
-    // Get status-based guide
     final statusGuide =
         (engine.isInitialized && zWfa != null)
             ? engine.getStatusGuideFromZScore(zWfa)
@@ -604,7 +596,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section title
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: Row(
@@ -625,16 +616,13 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           ),
         ),
 
-        // Status-based nutrition guide (if not normal)
         if (statusGuide != null) _buildStatusGuideCard(statusGuide),
 
-        // Age-based nutrition tips
         if (nutritionEntry != null) ...[
           const SizedBox(height: AppSpacing.md),
           _buildNutritionCard(nutritionEntry, ageMonths),
         ],
 
-        // Stimulation tips
         if (stimEntry != null) ...[
           const SizedBox(height: AppSpacing.md),
           _buildStimulationCard(stimEntry),
@@ -980,22 +968,18 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
       return _StatusEmptyCard();
     }
 
-    // BB/U — Berat Badan menurut Umur
     final bbZ = latestRecord.zscoreWfa as double?;
     final bbInfo = _interpretBBU(bbZ);
 
-    // PB/U atau TB/U — Panjang/Tinggi Badan menurut Umur
     final tbZ = latestRecord.zscoreLhfa as double?;
     final tbInfo = _interpretTBU(tbZ);
 
-    // BB/TB — Berat Badan menurut Tinggi/Panjang Badan
     final wflZ = latestRecord.zscoreWfl as double?;
     final wflInfo = _interpretBBTB(wflZ);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Judul seksi
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: Row(
@@ -1015,7 +999,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             ],
           ),
         ),
-        // BB/U + PB/U row
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1104,12 +1087,10 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           return FlSpot(e.key.toDouble(), val);
         }).toList();
 
-    // Get age range from records
     final ages = records.map((r) => r.ageMonths as int).toList();
     final minAge = ages.reduce((a, b) => a < b ? a : b);
     final maxAge = ages.reduce((a, b) => a > b ? a : b);
 
-    // Generate reference lines based on actual data
     final refLines = _generateReferenceLines(
       minAge: minAge,
       maxAge: maxAge,
@@ -1117,7 +1098,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
       gender: gender,
     );
 
-    // Calculate Y-axis range
     final allYValues = [
       ...spots.map((s) => s.y),
       ...refLines.expand((line) => line.spots.map((s) => s.y)),
@@ -1142,7 +1122,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1172,7 +1151,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Chart
           SizedBox(
             height: 220,
             child: LineChart(
@@ -1265,7 +1243,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                   ),
                 ),
                 lineBarsData: [
-                  // Data anak (first, so it's on top)
                   LineChartBarData(
                     spots: spots,
                     isCurved: true,
@@ -1293,7 +1270,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                       ),
                     ),
                   ),
-                  // Reference lines
                   ...refLines,
                 ],
               ),
@@ -1304,7 +1280,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           const Divider(color: AppColors.divider),
           const SizedBox(height: AppSpacing.md),
 
-          // Legend
           Wrap(
             spacing: AppSpacing.xl,
             runSpacing: AppSpacing.sm,
@@ -1320,7 +1295,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             ],
           ),
 
-          // Footer note
           if (footerNote != null) ...[
             const SizedBox(height: AppSpacing.lg),
             Container(
@@ -1410,7 +1384,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
-  // Generate reference lines from WHO data
   List<LineChartBarData> _generateReferenceLines({
     required int minAge,
     required int maxAge,
@@ -1484,7 +1457,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
         }
       }
     } catch (e) {
-      // Silently fail
     }
     return null;
   }
@@ -1564,8 +1536,8 @@ class _StatusEmptyCard extends StatelessWidget {
 
 // ── Status Card (BB/U dan TB/U) ───────────────────────────────────────────────
 class _StatusCard extends StatelessWidget {
-  final String indicatorLabel; // 'BB/Umur'
-  final String indicatorDesc; // 'Berat Badan menurut Umur'
+  final String indicatorLabel;
+  final String indicatorDesc;
   final double? zscoreVal;
   final String statusLabel;
   final Color statusColor;
@@ -1605,7 +1577,6 @@ class _StatusCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Indicator header
           Row(
             children: [
               Icon(icon, color: statusColor, size: 16),
@@ -1628,7 +1599,6 @@ class _StatusCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          // Status value
           Text(
             statusLabel.replaceAll('\n', ' '),
             style: AppTypography.headlineLarge.copyWith(
@@ -1638,7 +1608,6 @@ class _StatusCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          // Z-Score badge
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
@@ -1704,7 +1673,6 @@ class _StatusCardWide extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Left: indicator info
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1752,7 +1720,6 @@ class _StatusCardWide extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.lg),
-          // Right: Z-Score + badge
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [

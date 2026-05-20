@@ -12,7 +12,6 @@ class HiveCacheService {
   static HiveCacheService? _instance;
   static HiveCacheService get instance => _instance ??= HiveCacheService._();
 
-  // Internal key constants
   static const String _dataSuffix = '_data';
   static const String _expirySuffix = '_expiry';
 
@@ -42,7 +41,6 @@ class HiveCacheService {
         final expiry = DateTime.now().add(ttl).millisecondsSinceEpoch;
         await box.put('$key$_expirySuffix', expiry);
       } else {
-        // Permanent — hapus expiry jika ada
         await box.delete('$key$_expirySuffix');
       }
     } on CacheException {
@@ -58,7 +56,6 @@ class HiveCacheService {
       final box = _getBox(boxName);
       if (box == null) return null;
 
-      // Cek expiry
       if (isExpired(boxName, key)) {
         await delete(boxName, key);
         return null;
@@ -80,7 +77,7 @@ class HiveCacheService {
       if (box == null) return true;
 
       final expiryMs = box.get('$key$_expirySuffix') as int?;
-      if (expiryMs == null) return false; // Permanent
+      if (expiryMs == null) return false;
 
       return DateTime.now().millisecondsSinceEpoch > expiryMs;
     } catch (_) {

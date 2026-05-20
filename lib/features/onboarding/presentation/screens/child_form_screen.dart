@@ -12,7 +12,6 @@ import '../providers/onboarding_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Warna & constants lokal (selaras dengan tema app)
 // ─────────────────────────────────────────────────────────────────────────────
 class _C {
   static const primaryLight = Color(0xFFFFF0F3);
@@ -29,7 +28,6 @@ class _C {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ChildFormScreen
 // ─────────────────────────────────────────────────────────────────────────────
 class ChildFormScreen extends ConsumerStatefulWidget {
   const ChildFormScreen({super.key});
@@ -145,7 +143,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
 
     if (childId != null) {
       this.ref.read(selectedChildProvider.notifier).state = childId;
-      // Navigate with success data for popup animation
       context.go(Routes.dashboard, extra: {'addedChildName': child.name});
     } else {
       final err = this.ref.read(childNotifierProvider);

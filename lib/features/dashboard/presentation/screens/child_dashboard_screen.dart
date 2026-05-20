@@ -52,7 +52,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
   ChildModel? _child;
   bool _isLoading = true;
 
-  // Success popup state
   bool _showSuccess = false;
   String _successTitle = '';
   String _successMessage = '';
@@ -236,7 +235,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         physics: const NeverScrollableScrollPhysics(),
         child: Column(
           children: [
-            // Beautiful Header Skeleton mimicking the SliverAppBar
             Container(
               height: 280,
               width: double.infinity,
@@ -260,7 +258,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Back button placeholder
                       Container(
                         width: 40,
                         height: 40,
@@ -274,7 +271,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         ),
                       ),
                       const Spacer(),
-                      // Shimmer for child name/details inside the hero header
                       const _AnimatedSkeleton(
                         height: 24,
                         width: 180,
@@ -294,12 +290,10 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 ),
               ),
             ),
-            // Body Content Shimmers
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
               child: Column(
                 children: [
-                  // Status Cards (BB & TB) shimmers
                   Row(
                     children: const [
                       Expanded(
@@ -318,7 +312,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     ],
                   ),
                   const SizedBox(height: 24),
-                  // Quick Actions Grid shimmer
                   Row(
                     children: const [
                       Expanded(
@@ -351,13 +344,11 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     ],
                   ),
                   const SizedBox(height: 24),
-                  // Immunization card shimmer
                   const _AnimatedSkeleton(
                     height: 130,
                     radius: 20,
                   ),
                   const SizedBox(height: 24),
-                  // KPSP card shimmer
                   const _AnimatedSkeleton(
                     height: 110,
                     radius: 20,
@@ -451,7 +442,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         background: Stack(
           fit: StackFit.expand,
           children: [
-            // Animated gradient background
             Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
@@ -461,7 +451,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 ),
               ),
             ),
-            // Decorative blobs
             Positioned(
               top: -50,
               right: -50,
@@ -486,13 +475,11 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 size: 80,
               ),
             ),
-            // Content
             SafeArea(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const SizedBox(height: 40),
-                  // Animated avatar
                   ScaleTransition(
                     scale: _pulseAnim,
                     child: Container(
@@ -523,7 +510,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  // Name
                   Text(
                     child.name,
                     style: const TextStyle(
@@ -535,7 +521,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  // Age badge
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -692,7 +677,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
           ],
         ),
         const SizedBox(height: 20),
-        // Result CTA
         _AnimatedButton(
           icon: Icons.analytics_rounded,
           label: 'Lihat Hasil & Rekomendasi',
@@ -769,7 +753,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
           ),
           child: Column(
             children: [
-              // Progress indicator
               Row(
                 children: [
                   Expanded(
@@ -801,7 +784,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               const SizedBox(height: 16),
               const Divider(color: _D.divider, height: 1),
               const SizedBox(height: 16),
-              // Grid immunization badges
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -872,7 +854,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               ),
               child: Row(
                 children: [
-                  // Score circle
                   Container(
                     width: 80,
                     height: 80,
@@ -1084,7 +1065,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 ),
                 child: Column(
                   children: [
-                    // Handle
                     Container(
                       margin: const EdgeInsets.only(top: 12),
                       width: 40,
@@ -1232,7 +1212,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         },
                       ),
                     ),
-                    // Save button
                     Padding(
                       padding: const EdgeInsets.all(20),
                       child: SizedBox(
@@ -1824,7 +1803,6 @@ class _CircularProgress extends StatelessWidget {
       height: size,
       child: Stack(
         children: [
-          // Background
           SizedBox(
             width: size,
             height: size,
@@ -1835,7 +1813,6 @@ class _CircularProgress extends StatelessWidget {
               valueColor: const AlwaysStoppedAnimation(_D.divider),
             ),
           ),
-          // Progress
           SizedBox(
             width: size,
             height: size,
@@ -1849,7 +1826,6 @@ class _CircularProgress extends StatelessWidget {
               strokeCap: StrokeCap.round,
             ),
           ),
-          // Center text
           Center(
             child: Text(
               '${(progress * 100).toInt()}%',
@@ -2340,7 +2316,6 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                // Sparkles behind the main icon
                 Positioned(
                   top: -8,
                   left: 40,
@@ -2378,7 +2353,6 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Premium custom glowing child icon
                     ScaleTransition(
                       scale: _checkAnim,
                       child: Container(
@@ -2423,7 +2397,6 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                       ),
                     ),
                     const SizedBox(height: 28),
-                    // Header text
                     Text(
                       widget.title,
                       style: const TextStyle(
@@ -2436,7 +2409,6 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
-                    // Descriptive text
                     Text(
                       widget.message,
                       style: const TextStyle(
@@ -2448,7 +2420,6 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 32),
-                    // Elegant bottom glowing line loader
                     AnimatedBuilder(
                       animation: _checkAnim,
                       builder: (context, child) {
@@ -2485,7 +2456,6 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                       },
                     ),
                     const SizedBox(height: 12),
-                    // Sleek text button
                     TextButton(
                       onPressed: widget.onDismiss,
                       style: TextButton.styleFrom(

@@ -40,12 +40,12 @@ class _ResetPasswordConfirmScreenState
   late final Animation<double> _cardFade;
 
   // ── Palette ────────────────────────────────────────────────────────────────
-  static const _crimson = Color(0xFF8B1A4A); // deep hero bg
-  static const _crimsonMid = Color(0xFFAD2060); // gradient mid
-  static const _magenta = Color(0xFFD4246E); // gradient accent
-  static const _roseVivid = Color(0xFFE8287A); // primary action
-  static const _roseSoft = Color(0xFFFFF0F6); // field bg tint
-  static const _cream = Color(0xFFFAF9F7); // sheet bg
+  static const _crimson = Color(0xFF8B1A4A);
+  static const _crimsonMid = Color(0xFFAD2060);
+  static const _magenta = Color(0xFFD4246E);
+  static const _roseVivid = Color(0xFFE8287A);
+  static const _roseSoft = Color(0xFFFFF0F6);
+  static const _cream = Color(0xFFFAF9F7);
   static const _white = Colors.white;
   static const _textDark = Color(0xFF1A0A10);
   static const _textMed = Color(0xFF6B3F52);
@@ -77,10 +77,8 @@ class _ResetPasswordConfirmScreenState
 
     _bgCtrl.forward().then((_) => _cardCtrl.forward());
 
-    // Get oobCode - from widget param OR from sessionStorage (for web deep links)
     final effectiveOobCode = _getOobCode();
 
-    // Verify oobCode immediately if available
     if (effectiveOobCode != null && effectiveOobCode.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _verifyResetCode(effectiveOobCode);
@@ -92,16 +90,13 @@ class _ResetPasswordConfirmScreenState
 
   /// Get oobCode from widget param, URL params, or platform storage (for web deep links)
   String? _getOobCode() {
-    // First check widget param (from URL routing)
     if (widget.oobCode != null && widget.oobCode!.isNotEmpty) {
       return widget.oobCode;
     }
 
-    // For web, check URL query params directly (Firebase Auth format: /__/auth/action?oobCode=xxx)
     if (kIsWeb) {
       final storage = getPlatformStorage();
 
-      // Check from sessionStorage first (set by index.html)
       final storedOobCode = storage.getItem('auth_oobCode');
       if (storedOobCode != null && storedOobCode.isNotEmpty) {
         return storedOobCode;
@@ -210,7 +205,6 @@ class _ResetPasswordConfirmScreenState
             bottom: false,
             child: Column(
               children: [
-                // Back button row
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: Row(
@@ -223,7 +217,6 @@ class _ResetPasswordConfirmScreenState
                   ),
                 ),
 
-                // Hero zone
                 AnimatedSize(
                   duration: const Duration(milliseconds: 250),
                   curve: Curves.easeInOut,
@@ -242,7 +235,6 @@ class _ResetPasswordConfirmScreenState
                   ),
                 ),
 
-                // Sheet
                 Expanded(
                   child: SlideTransition(
                     position: _cardSlide,
@@ -264,7 +256,6 @@ class _ResetPasswordConfirmScreenState
   Widget _buildBg() {
     return Stack(
       children: [
-        // Base gradient
         Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -275,7 +266,6 @@ class _ResetPasswordConfirmScreenState
             ),
           ),
         ),
-        // Radial glow
         Positioned(
           top: -80,
           right: -50,
@@ -290,7 +280,6 @@ class _ResetPasswordConfirmScreenState
             ),
           ),
         ),
-        // Subtle dot constellation
         ...List.generate(6, (i) {
           final positions = [
             const Offset(40, 60),
@@ -407,7 +396,9 @@ class _ResetPasswordConfirmScreenState
               ),
               child: _isSuccess
                   ? _buildSuccessState()
-                  : (_errorMessage != null && widget.oobCode == null
+                  : (_errorMessage != null &&
+                        widget.oobCode == null &&
+                        _getOobCode() == null
                       ? _buildErrorState()
                       : _buildFormState()),
             ),
@@ -646,7 +637,6 @@ class _ResetPasswordConfirmScreenState
         ),
         const SizedBox(height: 20),
 
-        // Error message banner
         AnimatedSize(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeInOut,
@@ -691,7 +681,6 @@ class _ResetPasswordConfirmScreenState
                   : const SizedBox.shrink(),
         ),
 
-        // Input Fields Card
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(20),
@@ -710,7 +699,6 @@ class _ResetPasswordConfirmScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // New Password Field
               const Text(
                 'KATA SANDI BARU',
                 style: TextStyle(
@@ -779,7 +767,6 @@ class _ResetPasswordConfirmScreenState
               ),
               const SizedBox(height: 18),
 
-              // Confirm Password Field
               const Text(
                 'KONFIRMASI KATA SANDI',
                 style: TextStyle(
@@ -846,7 +833,6 @@ class _ResetPasswordConfirmScreenState
               ),
               const SizedBox(height: 24),
 
-              // Submit button
               SizedBox(
                 width: double.infinity,
                 height: 52,

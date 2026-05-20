@@ -7,7 +7,7 @@ class GrowmonNutritionEntry {
   final int usiaMin;
   final int usiaMax;
   final String label;
-  final List<String> tips; // gabungan catatan_khusus / contoh panduan
+  final List<String> tips;
   final String? sumber;
 
   const GrowmonNutritionEntry({
@@ -42,7 +42,7 @@ class GrowmonStimulasiEntry {
 /// Panduan gizi berdasarkan status gizi (BB/U Z-Score)
 class GrowmonStatusGiziGuide {
   final String
-  statusKey; // 'gizi_baik' | 'gizi_kurang' | 'gizi_buruk' | 'risiko_gizi_lebih'
+  statusKey;
   final String label;
   final String zScoreRef;
   final List<String> panduanMakan;
@@ -77,13 +77,10 @@ class GrowmonDataEngine {
   final List<GrowmonStimulasiEntry> _stimulasiEntries = [];
   final Map<String, GrowmonStatusGiziGuide> _statusGuides = {};
 
-  // KPSP intervention teks
   Map<String, List<String>> _kpspIntervensi = {};
 
-  // Raw data from data.json for WHO reference access
   Map<String, dynamic> _rawData = {};
 
-  // Cached kategori_status_gizi data
   Map<String, List<Map<String, String>>>? _kategoriStatusGizi;
 
   /// Get all status labels for a specific indicator type
@@ -147,13 +144,11 @@ class GrowmonDataEngine {
     _parse(json);
     _initialized = true;
 
-    // Load WHO data from data.json
     try {
       final whoRaw = await rootBundle.loadString('assets/data.json');
       _rawData = jsonDecode(whoRaw) as Map<String, dynamic>;
       _parseKategoriStatusGizi();
     } catch (e) {
-      // Silently fail if data.json not available
     }
   }
 
@@ -185,18 +180,14 @@ class GrowmonDataEngine {
     final giziList = json['rekomendasi_gizi'] as List? ?? [];
     for (final item in giziList) {
       final m = item as Map<String, dynamic>;
-      // Kumpulkan tips dari berbagai field yang relevan
       final tips = <String>[];
 
-      // Dari catatan_khusus
       final catatan = m['catatan_khusus'];
       if (catatan is List) tips.addAll(catatan.cast<String>());
 
-      // Dari prinsip_mpasi
       final prinsip = m['prinsip_mpasi'];
       if (prinsip is List) tips.addAll(prinsip.cast<String>());
 
-      // Dari makanan_dihindari — jadikan satu tip
       final hindari = m['makanan_dihindari'];
       if (hindari is List && hindari.isNotEmpty) {
         tips.add(
@@ -204,7 +195,6 @@ class GrowmonDataEngine {
         );
       }
 
-      // Dari contoh_menu — jadikan satu tip jika ada
       final menu = m['contoh_menu'];
       if (menu is List && menu.isNotEmpty) {
         tips.add(
@@ -212,7 +202,6 @@ class GrowmonDataEngine {
         );
       }
 
-      // Takaran & frekuensi
       final takaran = m['takaran_mpasi_per_sekali_makan'];
       final frekuensi = m['frekuensi_mpasi'];
       if (takaran != null) tips.add('Takaran per sajian: $takaran.');
@@ -242,15 +231,13 @@ class GrowmonDataEngine {
       final stim = m['stimulasi'];
       if (stim is List) stimulasi.addAll(stim.cast<String>());
 
-      // Tambahkan milestones KPSP jika tersedia (ambil yg pertama jika ada beberapa)
       for (final key in m.keys) {
         if (key.startsWith('milestones_kpsp') && m[key] is List) {
-          // Jadikan informasi singkat
           final ms = (m[key] as List).cast<String>();
           if (ms.isNotEmpty) {
             stimulasi.add('Milestone: ${ms.take(3).join('; ')}.');
           }
-          break; // Hanya ambil satu set milestones pertama
+          break;
         }
       }
 
@@ -313,7 +300,6 @@ class GrowmonDataEngine {
         return entry;
       }
     }
-    // Fallback: entri terakhir (usia terbesar)
     return _giziEntries.isNotEmpty ? _giziEntries.last : null;
   }
 

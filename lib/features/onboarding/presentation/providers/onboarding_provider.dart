@@ -103,7 +103,6 @@ class ChildNotifier extends StateNotifier<AsyncValue<void>> {
       await _repo.updateChild(child);
       state = const AsyncValue.data(null);
 
-      // Invalidate all providers related to this child to ensure cache consistency and UI update!
       _ref.invalidate(childDetailProvider(child.id));
       _ref.invalidate(childrenProvider);
       _ref.invalidate(selectedChildProvider);

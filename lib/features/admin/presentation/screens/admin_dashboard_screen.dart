@@ -56,13 +56,12 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       debugPrint('🔵 [AdminDashboard] Initializing provider...');
-      ref.read(adminChildrenProvider); // ensure provider is alive
+      ref.read(adminChildrenProvider);
       _checkUserData();
     });
   }
 
 void _checkUserData() {
-  // Jangan async void langsung — wrap dengan unawaited future
   Future.microtask(() async {
     try {
       final user = FirebaseAuth.instance.currentUser;
@@ -75,7 +74,7 @@ void _checkUserData() {
       final doc = await FirebaseFirestore.instance
           .collection(FirestoreSchema.users)
           .doc(user.uid)
-          .get(const GetOptions(source: Source.serverAndCache)); // ✅ pakai cache dulu
+          .get(const GetOptions(source: Source.serverAndCache));
 
       if (!mounted) return;
 
@@ -112,7 +111,6 @@ void _checkUserData() {
 
   List<AdminChildEntry> _applyClientFilters(List<AdminChildEntry> allEntries) {
     return allEntries.where((entry) {
-      // Search filter
       final searchQuery = _searchCtrl.text.toLowerCase();
       if (searchQuery.isNotEmpty) {
         final matchName = entry.childName.toLowerCase().contains(searchQuery);
@@ -122,7 +120,6 @@ void _checkUserData() {
         if (!matchName && !matchParent) return false;
       }
 
-      // Status filter
       if (_filterStatus != 'Semua Status') {
         final code = _statusToCode(_filterStatus);
         if (code == null) {
@@ -132,7 +129,6 @@ void _checkUserData() {
         }
       }
 
-      // City filter
       if (_filterCity != 'Semua Kota') {
         if (entry.city != _filterCity) return false;
       }
@@ -264,7 +260,7 @@ void _checkUserData() {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F0F4),
       appBar: AppBar(
-        toolbarHeight: 70, // Lebih panjang
+        toolbarHeight: 70,
         backgroundColor: AppColors.primary,
         elevation: 0,
         scrolledUnderElevation: 4,
@@ -713,7 +709,6 @@ void _checkUserData() {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Search + Reset row
           Row(
             children: [
               Expanded(
@@ -747,7 +742,6 @@ void _checkUserData() {
                   ),
                 ),
               ),
-              // Reset filter button — muncul animated saat ada filter aktif
               AnimatedSize(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeInOut,
@@ -780,7 +774,6 @@ void _checkUserData() {
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Filter chips row: Status + Kota
           Row(
             children: [
               Expanded(
@@ -811,7 +804,6 @@ void _checkUserData() {
             ],
           ),
 
-          // Active filter indicator
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
@@ -860,7 +852,6 @@ void _checkUserData() {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 12,
@@ -973,7 +964,6 @@ void _checkUserData() {
             ),
             child: Column(
               children: [
-                // Info baris
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -993,7 +983,6 @@ void _checkUserData() {
                   ],
                 ),
                 const SizedBox(height: 12),
-                // Tombol navigasi
                 Row(
                   children: [
                     Expanded(
@@ -1353,9 +1342,6 @@ class _AnimatedStatCard extends StatelessWidget {
 
 
 
-// ═══════════════════════════════════════════════════════════
-// CHART 1 — Komposisi Status Gizi (PieDonutChart)
-// ═══════════════════════════════════════════════════════════
 class _PieDonutChart extends StatefulWidget {
   final List<String> cities;
 
@@ -1550,7 +1536,6 @@ class _PieDonutChartWithDataState extends State<_PieDonutChartWithData> {
           const SizedBox(height: 16),
           _buildLegend(),
           const SizedBox(height: 8),
-          // Total anak di tengah donut
           Center(
             child: Text(
               '${widget.entries.length} anak',
@@ -1646,7 +1631,6 @@ class _PieDonutChartWithDataState extends State<_PieDonutChartWithData> {
   }
 }
 
-// Consumer bridge so _PieDonutChart can access provider data
 class _PieDonutChartWrapper extends ConsumerWidget {
   final List<String> cities;
 
@@ -1659,9 +1643,6 @@ class _PieDonutChartWrapper extends ConsumerWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// CHART 2 — Status Gizi per Kota (BarChart)
-// ═══════════════════════════════════════════════════════════
 class _BarStatusPerKota extends ConsumerStatefulWidget {
   final List<String> cities;
 
@@ -1968,9 +1949,6 @@ class _BarStatusPerKotaState extends ConsumerState<_BarStatusPerKota> {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// CHART 3 — Perbandingan Kota (Horizontal BarChart)
-// ═══════════════════════════════════════════════════════════
 class _HorizontalBarComparison extends ConsumerStatefulWidget {
   final List<String> cities;
 

@@ -12,12 +12,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../providers/auth_provider.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LOGIN SCREEN — Redesign (Modern / Refined)
-// Changes:
-//   • Hero section: removed headline & subtitle text → clean visual space only
-//   • Form card: no emoji, polished field design, refined typography
-//   • Footer (CTA button): fixed at bottom, never scrolls
-//   • Overall: tighter palette, premium feel
 // ─────────────────────────────────────────────────────────────────────────────
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -34,7 +28,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   bool _obscure = true;
   bool _isLoading = false;
   bool _isGoogleLoading = false;
-  String? _errorMessage; // pesan error inline (password salah, dll)
+  String? _errorMessage;
 
   late final AnimationController _bgCtrl;
   late final AnimationController _cardCtrl;
@@ -43,12 +37,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   late final Animation<double> _cardFade;
 
   // ── Palette ────────────────────────────────────────────────────────────────
-  static const _crimson = Color(0xFF8B1A4A); // deep hero bg
-  static const _crimsonMid = Color(0xFFAD2060); // gradient mid
-  static const _magenta = Color(0xFFD4246E); // gradient accent
-  static const _roseVivid = Color(0xFFE8287A); // primary action
-  static const _roseSoft = Color(0xFFFFF0F6); // field bg tint
-  static const _cream = Color(0xFFFAF9F7); // sheet bg
+  static const _crimson = Color(0xFF8B1A4A);
+  static const _crimsonMid = Color(0xFFAD2060);
+  static const _magenta = Color(0xFFD4246E);
+  static const _roseVivid = Color(0xFFE8287A);
+  static const _roseSoft = Color(0xFFFFF0F6);
+  static const _cream = Color(0xFFFAF9F7);
   static const _white = Colors.white;
   static const _textDark = Color(0xFF1A0A10);
   static const _textMed = Color(0xFF6B3F52);
@@ -96,7 +90,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || !mounted) return;
 
-    // Cek apakah email sudah diverifikasi
     if (!user.emailVerified) {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -130,7 +123,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       }
     } on FirebaseException catch (e) {
       if (mounted) {
-        // Jika Firestore error tapi sudah login, fallback ke parent dashboard
         if (e.code == 'permission-denied') {
           context.go(Routes.dashboard);
         } else {
@@ -142,7 +134,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         }
       }
     } catch (_) {
-      // Fallback ke parent dashboard jika Firestore gagal
       if (mounted) context.go(Routes.dashboard);
     }
   }
@@ -198,7 +189,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           ElevatedButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              // Kirim ulang email verifikasi
               await ref.read(authNotifierProvider.notifier).sendEmailVerification();
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -244,7 +234,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   }
 
   Future<void> _submit() async {
-    // Validasi inline — tidak pakai SnackBar agar tetap tampil saat keyboard aktif
     if (_emailCtrl.text.trim().isEmpty || _passCtrl.text.isEmpty) {
       setState(() => _errorMessage = 'Email dan password harus diisi');
       return;
@@ -253,7 +242,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     HapticFeedback.mediumImpact();
     setState(() {
       _isLoading = true;
-      _errorMessage = null; // bersihkan error sebelumnya
+      _errorMessage = null;
     });
 
     try {
@@ -269,7 +258,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       if (success) {
         await _navigateByRole();
       } else {
-        // Tampilkan error dari notifier state secara inline
         final authState = ref.read(authNotifierProvider);
         String msg = 'Email atau password salah. Periksa kembali.';
         authState.whenOrNull(
@@ -297,7 +285,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
     return Scaffold(
       backgroundColor: _crimson,
-      // Kita kelola sendiri keyboard inset agar bisa menyembunyikan hero
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
@@ -309,7 +296,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             bottom: false,
             child: Column(
               children: [
-                // Back button
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: Row(
@@ -328,8 +314,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
                 ),
 
-                // Hero zone — dikecilkan agar form card lebih naik ke atas.
-                // Tinggi dikunci ~22% layar sehingga form muncul lebih awal.
                 AnimatedSize(
                   duration: const Duration(milliseconds: 250),
                   curve: Curves.easeInOut,
@@ -348,7 +332,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
                 ),
 
-                // Form sheet — mengisi sisa ruang & ikut naik dengan keyboard
                 Expanded(
                   child: SlideTransition(
                     position: _cardSlide,
@@ -370,7 +353,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   Widget _buildBg() {
     return Stack(
       children: [
-        // Base gradient
         Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -381,7 +363,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             ),
           ),
         ),
-        // Radial glow top-right
         Positioned(
           top: -80,
           right: -50,
@@ -396,7 +377,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             ),
           ),
         ),
-        // Subtle dot constellation
         ...List.generate(6, (i) {
           final positions = [
             const Offset(40, 60),
@@ -424,13 +404,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   }
 
   // ── Hero Zone ──────────────────────────────────────────────────────────────
-  // Clean — shows wordmark + minimal decoration only. No headline text.
   Widget _buildHeroZone() {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // App icon container
           Container(
             width: 72,
             height: 72,
@@ -456,7 +434,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             ),
           ),
           const SizedBox(height: 16),
-          // Wordmark
           const Text(
             'growmon',
             style: TextStyle(
@@ -468,7 +445,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             ),
           ),
           const SizedBox(height: 6),
-          // Short elegant tagline — single line, understated
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
             decoration: BoxDecoration(
@@ -512,7 +488,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       ),
       child: Column(
         children: [
-          // Drag handle — sembunyikan saat keyboard tampil untuk hemat ruang
           if (!keyboardVisible)
             Padding(
               padding: const EdgeInsets.only(top: 10, bottom: 4),
@@ -526,7 +501,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               ),
             ),
 
-          // Seluruh konten form + tombol dalam satu scroll view
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -539,7 +513,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header
                   const Text(
                     'Masuk ke Akun',
                     style: TextStyle(
@@ -562,7 +535,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
                   const SizedBox(height: 24),
 
-                  // Email field
                   _fieldLabel('Email'),
                   const SizedBox(height: 8),
                   _inputField(
@@ -573,7 +545,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
                   const SizedBox(height: 16),
 
-                  // Password field
                   _fieldLabel('Password'),
                   const SizedBox(height: 8),
                   _inputField(
@@ -594,7 +565,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
                   const SizedBox(height: 10),
 
-                  // Forgot password
                   Align(
                     alignment: Alignment.centerRight,
                     child: GestureDetector(
@@ -613,7 +583,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   const SizedBox(height: 24),
 
                   // ── Error Banner Inline ───────────────────────────────────
-                  // Selalu tampil di dalam scroll — tidak disembunyikan keyboard
                   AnimatedSize(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeInOut,
@@ -720,12 +689,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     ),
                   ),
 
-                  // Sembunyikan social login & register link saat keyboard tampil
-                  // (user bisa scroll ke bawah untuk akses jika diperlukan)
                   if (!keyboardVisible) ...[
                     const SizedBox(height: 28),
 
-                    // Divider with "atau"
                     Row(
                       children: [
                         Expanded(child: Divider(color: _divider, thickness: 1)),
@@ -745,7 +711,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     ),
                     const SizedBox(height: 16),
 
-                    // Social login button - Google only
                     _socialButtonWithImage(
                       imagePath: 'assets/images/icon_google.png',
                       label: 'Masuk dengan Google',
@@ -788,7 +753,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
                     const SizedBox(height: 24),
 
-                    // Register link
                     Center(
                       child: RichText(
                         text: TextSpan(

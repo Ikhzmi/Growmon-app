@@ -34,14 +34,12 @@ class AuthRepositoryImpl implements AuthRepository {
     required String fullName,
   }) async {
     try {
-      // Validasi format HP
       if (!_isValidPhone(phone)) {
         throw const AuthException(
           'Format nomor HP tidak valid. Gunakan format 08xxxxxxxxxx.',
         );
       }
 
-      // Buat akun Firebase Auth
       final credential = await _auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
@@ -49,10 +47,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
       final user = credential.user!;
 
-      // Kirim email verifikasi
       await user.sendEmailVerification();
 
-      // Simpan profil awal ke Firestore (termasuk email untuk reverse-lookup via HP)
       final profile = ParentModel(
         uid: user.uid,
         fullName: fullName,
@@ -62,8 +58,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
       await _firestore.collection(AppConstants.colUsers).doc(user.uid).set({
         ...profile.toMap(),
-        'email': email, // disimpan untuk reverse-lookup saat login via HP
-        'email_verified': false, // flag untuk tracking verifikasi
+        'email': email,
+        'email_verified': false,
         FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
         FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
       });
@@ -86,7 +82,6 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       String email = emailOrPhone.trim();
 
-      // Jika input adalah nomor HP, cari email di Firestore
       if (_isPhoneNumber(emailOrPhone)) {
         final phone = _normalizePhone(emailOrPhone);
         final snap =
@@ -121,18 +116,12 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> resetPassword(String email) async {
     try {
-      // Konfigurasi action code untuk reset password
-      // Gunakan Firebase default auth action URL
       final actionCodeSettings = ActionCodeSettings(
-        // Firebase Auth akan generate URL dengan format: /__/auth/action?mode=resetPassword&oobCode=xxx
         url: 'https://growmon-app.web.app/__/auth/action?email=${Uri.encodeComponent(email.trim())}',
-        // App bundle/package untuk deep linking
         androidPackageName: 'com.growmon.app',
         androidInstallApp: true,
         androidMinimumVersion: '21',
-        // Handle di iOS juga
         iOSBundleId: 'com.growmon.app',
-        // Buka di app, bukan browser
         handleCodeInApp: true,
       );
 
@@ -158,14 +147,12 @@ class AuthRepositoryImpl implements AuthRepository {
         throw const AuthException('Email tidak ditemukan.');
       }
 
-      // Step 1: Reauthenticate dengan password saat ini
       final credential = EmailAuthProvider.credential(
         email: email,
         password: currentPassword,
       );
       await user.reauthenticateWithCredential(credential);
 
-      // Step 2: Update ke password baru
       await user.updatePassword(newPassword);
     } on FirebaseAuthException catch (e) {
       throw AuthException.fromFirebaseCode(e.code);
@@ -177,13 +164,10 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> logout() async {
     try {
-      // Sign out from Google if user signed in with Google
       await _socialAuth.signOut();
 
-      // Sign out from Firebase Auth
       await _auth.signOut();
 
-      // Clear semua cache Hive lokal
       await _cache.clearBox(CacheKeys.boxChildrenCache);
       await _cache.clearBox(CacheKeys.boxGrowthCache);
       await _cache.clearBox(CacheKeys.boxUserProfile);
@@ -198,7 +182,6 @@ class AuthRepositoryImpl implements AuthRepository {
     if (uid == null) return null;
 
     try {
-      // Coba dari cache dulu
       final cached = await _cache.get<Map<String, dynamic>>(
         CacheKeys.boxUserProfile,
         CacheKeys.userProfileKey(uid),
@@ -207,7 +190,6 @@ class AuthRepositoryImpl implements AuthRepository {
         return ParentModel.fromMap(cached, uid);
       }
 
-      // Fetch dari Firestore
       final doc =
           await _firestore.collection(AppConstants.colUsers).doc(uid).get();
 
@@ -215,7 +197,6 @@ class AuthRepositoryImpl implements AuthRepository {
 
       final profile = ParentModel.fromDoc(doc);
 
-      // Simpan ke cache (1 jam)
       await _cache.set(
         CacheKeys.boxUserProfile,
         CacheKeys.userProfileKey(uid),
@@ -240,7 +221,6 @@ class AuthRepositoryImpl implements AuthRepository {
             FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
           });
 
-      // Invalidate cache
       await _cache.delete(
         CacheKeys.boxUserProfile,
         CacheKeys.userProfileKey(profile.uid),
@@ -261,7 +241,6 @@ class AuthRepositoryImpl implements AuthRepository {
         FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
       });
     } catch (_) {
-      // Silent fail — FCM token tidak kritis
     }
   }
 
@@ -294,7 +273,6 @@ class AuthRepositoryImpl implements AuthRepository {
       final user = userCredential.user;
       if (user == null) return null;
 
-      // Cek apakah user sudah ada di Firestore
       final doc =
           await _firestore
               .collection(AppConstants.colUsers)
@@ -302,7 +280,6 @@ class AuthRepositoryImpl implements AuthRepository {
               .get();
 
       if (!doc.exists) {
-        // User baru, buat profil
         final photoUrl = _socialAuth.getPhotoUrl(userCredential);
         final displayName =
             _socialAuth.getDisplayName(userCredential) ?? 'User';
@@ -311,7 +288,7 @@ class AuthRepositoryImpl implements AuthRepository {
         final profile = ParentModel(
           uid: user.uid,
           fullName: displayName,
-          phone: '', // Akan diisi saat onboarding
+          phone: '',
           role: AppConstants.roleParent,
         );
 
@@ -324,7 +301,6 @@ class AuthRepositoryImpl implements AuthRepository {
           FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
         });
       } else {
-        // User sudah ada, update photo URL jika ada
         final photoUrl = _socialAuth.getPhotoUrl(userCredential);
         if (photoUrl != null) {
           await _firestore

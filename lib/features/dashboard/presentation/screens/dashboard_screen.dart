@@ -285,7 +285,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final currentUser = ref.read(currentUserProvider).value;
     final isProfileIncomplete = currentUser == null || !currentUser.isProfileComplete;
 
-    if (!isProfileIncomplete) return; // Only show if profile is incomplete
+    if (!isProfileIncomplete) return;
 
     await showDialog<void>(
       context: context,
@@ -677,7 +677,6 @@ class _ChildrenListSection extends StatelessWidget {
             accentColor: _Palette.rose600,
           ),
           const SizedBox(height: 14),
-          // Vertical list of children
           ...children.map((child) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: _ChildVerticalCard(
@@ -688,7 +687,6 @@ class _ChildrenListSection extends StatelessWidget {
             ),
           )),
           const SizedBox(height: 8),
-        // Add child button
         GestureDetector(
           onTap: onAddChild,
           child: Container(
@@ -820,9 +818,6 @@ class _ChildVerticalCard extends StatelessWidget {
 
 
 
-// ══════════════════════════════════════════════════════════════════════════════
-// SECTION BARU 1 — Tips Hari Ini
-// ══════════════════════════════════════════════════════════════════════════════
 class _TipsHariIniCard extends StatefulWidget {
   const _TipsHariIniCard();
   @override
@@ -1023,9 +1018,6 @@ class _Tip {
   });
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// AGE-BASED GUIDE SECTION — Ditampilkan di Beranda sesuai usia anak aktif
-// ══════════════════════════════════════════════════════════════════════════════
 class _AgeBasedGuideSection extends ConsumerWidget {
   final String childId;
   const _AgeBasedGuideSection({required this.childId});
@@ -1055,14 +1047,10 @@ class _AgeBasedGuideSection extends ConsumerWidget {
   }
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// AGE-FILTERED MPASI SECTION — Resep MPASI difilter per usia anak
-// ══════════════════════════════════════════════════════════════════════════════
 class _AgeFilteredMpasiSection extends StatelessWidget {
   final int ageMonths;
   const _AgeFilteredMpasiSection({required this.ageMonths});
 
-  // Semua resep per kelompok usia
   static const _allGuides = {
     '0–5 Bulan': <_MpasiCard>[],
     '6–8 Bulan': [
@@ -1309,7 +1297,6 @@ class _AgeFilteredMpasiSection extends StatelessWidget {
           accentColor: color,
         ),
         const SizedBox(height: 8),
-        // Age badge
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
@@ -2145,9 +2132,6 @@ class _MpasiCardWidgetState extends State<_MpasiCardWidget> {
   }
 }
 
-// ══════════════════════════════════════════════════════════════════════════════
-// SECTION BARU 4 — Puskesmas / Posyandu
-// ══════════════════════════════════════════════════════════════════════════════
 class _PuskesmasSection extends StatefulWidget {
   const _PuskesmasSection();
   @override
@@ -2467,7 +2451,6 @@ class _ProfileIncompleteBanner extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Decorative circles
           Positioned(
             right: -20,
             top: -20,
@@ -2492,7 +2475,6 @@ class _ProfileIncompleteBanner extends StatelessWidget {
               ),
             ),
           ),
-          // Content
           Padding(
             padding: const EdgeInsets.all(_R.lg),
             child: Column(
@@ -2501,7 +2483,6 @@ class _ProfileIncompleteBanner extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    // Icon Container
                     Container(
                       width: 56,
                       height: 56,
@@ -2516,7 +2497,6 @@ class _ProfileIncompleteBanner extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: _R.md),
-                    // Text content
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2544,7 +2524,6 @@ class _ProfileIncompleteBanner extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                // CTA Button
                 GestureDetector(
                   onTap: onComplete,
                   child: Container(
@@ -2709,7 +2688,6 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                // Sparkles behind child icon
                 Positioned(
                   top: -8,
                   left: 40,
@@ -2747,7 +2725,6 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Premium custom glowing child icon
                     ScaleTransition(
                       scale: _checkAnim,
                       child: Container(
@@ -2792,7 +2769,6 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                       ),
                     ),
                     const SizedBox(height: 28),
-                    // Header text
                     Text(
                       'Anak Ditambahkan!',
                       style: TextStyle(
@@ -2805,7 +2781,6 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
-                    // Descriptive text
                     RichText(
                       textAlign: TextAlign.center,
                       text: TextSpan(
@@ -2830,7 +2805,6 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                       ),
                     ),
                     const SizedBox(height: 32),
-                    // Elegant bottom glowing line loader
                     AnimatedBuilder(
                       animation: _checkAnim,
                       builder: (context, child) {
@@ -2867,7 +2841,6 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                       },
                     ),
                     const SizedBox(height: 12),
-                    // Sleek text button
                     TextButton(
                       onPressed: widget.onDismiss,
                       style: TextButton.styleFrom(
@@ -2983,7 +2956,6 @@ class _BodySkeleton extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          // ANAKKU section header
           Row(
             children: [
               Container(
@@ -3006,7 +2978,6 @@ class _BodySkeleton extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          // Child card skeleton
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -3059,7 +3030,6 @@ class _BodySkeleton extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          // Add child button skeleton
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -3093,7 +3063,6 @@ class _BodySkeleton extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 32),
-          // Tips Hari Ini skeleton
           Row(
             children: [
               Container(

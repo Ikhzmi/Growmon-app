@@ -110,9 +110,6 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
     await _invalidateCache();
     state = AdminListState.initial;
     await _fetchPage();
-    // Jalankan lazy-load di background — tidak di-await agar RefreshIndicator
-    // selesai setelah _fetchPage (~1-2 dtk), bukan setelah semua health data
-    // selesai di-fetch (~7-9 dtk). Data health akan muncul secara progresif.
     if (mounted && state.entries.isNotEmpty) {
       unawaited(lazyLoadHealthData());
     }
@@ -160,7 +157,6 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
         '✅ [AdminPaginationNotifier] Lazy load complete! Updated ${updatedEntries.length} children',
       );
 
-      // Simpan ke Hive cache setelah lazy-load selesai (data sudah lengkap)
       await _saveToCache(updatedEntries);
     } catch (e, stackTrace) {
       debugPrint('❌ [AdminPaginationNotifier] Error during lazy load: $e');
@@ -174,7 +170,6 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
   /// 1. Coba restore dari Hive cache (TTL 30 menit) → skip Firestore
   /// 2. Jika cache miss → fetch Firestore → lazy-load health data → simpan cache
   Future<void> _loadFirstPage() async {
-    // Jika state sudah punya entries (provider tidak di-dispose), skip semuanya
     if (state.entries.isNotEmpty) {
       debugPrint(
         '✅ [AdminPaginationNotifier] In-memory state masih ada (${state.entries.length} entries) — skip fetch',
@@ -182,11 +177,9 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
       return;
     }
 
-    // Coba restore dari Hive persistent cache
     final restored = await _tryRestoreFromCache();
     if (restored) return;
 
-    // Cache miss → fetch normal dari Firestore
     await _fetchPage();
     if (mounted && state.entries.isNotEmpty) {
       debugPrint('🔵 [AdminPaginationNotifier] Auto lazy-load after first page...');
@@ -217,7 +210,7 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
       if (!mounted) return false;
       state = state.copyWith(
         entries: entries,
-        hasMore: false, // semua sudah di-cache
+        hasMore: false,
         isLoading: false,
       );
 

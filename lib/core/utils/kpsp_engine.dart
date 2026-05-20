@@ -67,7 +67,6 @@ class KpspEngine {
 
     final cache = HiveCacheService.instance;
 
-    // Coba ambil dari Hive dulu
     final cachedRaw = await cache.get<Map<String, dynamic>>(
       CacheKeys.boxKpspData,
       CacheKeys.kpspDataKey,
@@ -77,16 +76,13 @@ class KpspEngine {
     if (cachedRaw != null) {
       json = cachedRaw;
     } else {
-      // Load dari asset
       final raw = await rootBundle.loadString(AppConstants.assetDataJson);
       json = jsonDecode(raw) as Map<String, dynamic>;
 
-      // Simpan ke Hive permanen
       await cache.set(
         CacheKeys.boxKpspData,
         CacheKeys.kpspDataKey,
         json,
-        // Permanent (no TTL)
       );
     }
 
@@ -95,7 +91,6 @@ class KpspEngine {
   }
 
   void _loadFromJson(Map<String, dynamic> json) {
-    // Parse pertanyaan KPSP
     final kpspList = (json['kpsp'] as List).cast<Map<String, dynamic>>();
     for (final group in kpspList) {
       final usia = (group['usia_bulan'] as num).toInt();
@@ -106,7 +101,6 @@ class KpspEngine {
           .toList();
     }
 
-    // Parse intervensi
     final intervensiData =
         json['intervensi_kpsp'] as Map<String, dynamic>? ?? {};
     final tindakan = intervensiData['tindakan'] as Map<String, dynamic>? ?? {};
@@ -130,7 +124,6 @@ class KpspEngine {
   /// Format: assets/images/kpsp/kpsp_{usia}_{no}.png
   /// Mengembalikan null jika gambar tidak tersedia untuk usia tsb.
   static String? getImagePath(int ageGroup, int questionNo) {
-    // Daftar usia yang sudah ada gambarnya
     const agesWithImages = {6, 9, 12, 15, 18, 21, 24};
     if (!agesWithImages.contains(ageGroup)) return null;
     return 'assets/images/kpsp/kpsp_${ageGroup}_$questionNo.png';
@@ -142,12 +135,10 @@ class KpspEngine {
   List<KpspQuestion> getQuestions(int ageMonths) {
     if (!_initialized) return [];
 
-    // Exact match dulu
     if (_questions.containsKey(ageMonths)) {
       return _questions[ageMonths]!;
     }
 
-    // Cari kelompok terdekat ke bawah
     int? bestGroup;
     for (final group in kpspAgeGroups) {
       if (group <= ageMonths) {
@@ -156,7 +147,6 @@ class KpspEngine {
     }
 
     if (bestGroup == null) {
-      // Usia kurang dari 6 bulan — gunakan kelompok 6 bulan
       return _questions[kpspAgeGroups.first] ?? [];
     }
 

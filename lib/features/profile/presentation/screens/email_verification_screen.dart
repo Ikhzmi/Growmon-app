@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/platform_storage.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 class EmailVerificationScreen extends ConsumerStatefulWidget {
@@ -67,16 +69,36 @@ class _EmailVerificationScreenState
 
     _bgCtrl.forward().then((_) => _cardCtrl.forward());
 
-    // Get user email
     final user = FirebaseAuth.instance.currentUser;
     _userEmail = user?.email ?? '';
 
-    // If oobCode is provided, verify immediately
-    if (widget.oobCode != null && widget.oobCode!.isNotEmpty) {
+    final effectiveOobCode = _getOobCode();
+    print('=== EmailVerificationScreen ===');
+    print('widget.oobCode: ${widget.oobCode}');
+    print('effectiveOobCode: $effectiveOobCode');
+
+    if (effectiveOobCode != null && effectiveOobCode.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _verifyFromLink(widget.oobCode!);
+        _verifyFromLink(effectiveOobCode);
       });
     }
+  }
+
+  /// Get oobCode from widget param or sessionStorage (for web deep links)
+  String? _getOobCode() {
+    if (widget.oobCode != null && widget.oobCode!.isNotEmpty) {
+      return widget.oobCode;
+    }
+
+    if (kIsWeb) {
+      final storage = getPlatformStorage();
+      final storedOobCode = storage.getItem('auth_oobCode');
+      if (storedOobCode != null && storedOobCode.isNotEmpty) {
+        return storedOobCode;
+      }
+    }
+
+    return null;
   }
 
   @override
@@ -100,7 +122,6 @@ class _EmailVerificationScreenState
           _isVerified = true;
         });
 
-        // Refresh user data
         await FirebaseAuth.instance.currentUser?.reload();
       }
     } catch (e) {
@@ -391,7 +412,6 @@ class _EmailVerificationScreenState
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         const SizedBox(height: 24),
-        // Email icon with notification badge
         Stack(
           children: [
             Container(
@@ -471,7 +491,6 @@ class _EmailVerificationScreenState
           ),
         ],
         const SizedBox(height: 20),
-        // Info card
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
@@ -501,7 +520,6 @@ class _EmailVerificationScreenState
           ),
         ),
         const SizedBox(height: 32),
-        // Resend button
         SizedBox(
           width: double.infinity,
           height: 52,
@@ -531,7 +549,6 @@ class _EmailVerificationScreenState
           ),
         ),
         const SizedBox(height: 16),
-        // Back to login
         TextButton(
           onPressed: _goToLogin,
           child: RichText(
@@ -607,7 +624,6 @@ class _EmailVerificationScreenState
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 40),
-        // Continue button
         SizedBox(
           width: double.infinity,
           height: 52,

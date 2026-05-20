@@ -27,7 +27,6 @@ final authStateProvider = StreamProvider<User?>((ref) {
 /// ✅ Siap (Sprint 1)
 /// Dev B: watch ini untuk data profil ibu yang login
 final currentUserProvider = FutureProvider<ParentModel?>((ref) async {
-  // Watch auth state — re-fetch saat login/logout
   final authState = ref.watch(authStateProvider);
   return authState.when(
     data: (user) async {
@@ -195,14 +194,12 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
       final isGoogle = providers.contains('google.com');
 
       if (isGoogle) {
-        // Reauthenticate via Google — coba silent dulu (tanpa popup pilih akun)
         final googleSignIn = GoogleSignIn(
           scopes: ['email', 'profile'],
           serverClientId: '724207295483-1jjrl9li81su34vul0g74vk7avgj61lo.apps.googleusercontent.com',
         );
         GoogleSignInAccount? googleUser = await googleSignIn.signInSilently();
 
-        // Jika silent gagal (token expired, dll), baru tampilkan popup
         googleUser ??= await googleSignIn.signIn();
 
         if (googleUser == null) {
@@ -214,10 +211,8 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
           idToken: googleAuth.idToken,
         );
         await user.reauthenticateWithCredential(credential);
-        // Force-refresh token agar Firestore menggunakan token baru
         await user.getIdToken(true);
       } else {
-        // Reauthenticate via email/password
         if (password == null || password.isEmpty) {
           throw AuthException('Password diperlukan untuk konfirmasi');
         }
@@ -228,7 +223,6 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
           password: password,
         );
         await user.reauthenticateWithCredential(credential);
-        // Force-refresh token agar Firestore menggunakan token baru
         await user.getIdToken(true);
       }
 
@@ -244,21 +238,18 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
               .get();
 
       for (final childDoc in childrenSnapshot.docs) {
-        // Hapus growth records
         final growthSnapshot =
             await childDoc.reference.collection('growth_records').get();
         for (final growthDoc in growthSnapshot.docs) {
           await growthDoc.reference.delete();
         }
 
-        // Hapus KPSP results
         final kpspSnapshot =
             await childDoc.reference.collection('kpsp_results').get();
         for (final kpspDoc in kpspSnapshot.docs) {
           await kpspDoc.reference.delete();
         }
 
-        // Hapus child document
         await childDoc.reference.delete();
       }
 
@@ -391,12 +382,8 @@ final normalRangeProvider = FutureProvider.family<
   Map<String, dynamic>?,
   ({int ageMonths, String gender})
 >((ref, params) async {
-  // Gunakan ZScoreCalculator yang sudah di-init di main.dart
-  // Return null jika data belum tersedia
   return {
     'ageMonths': params.ageMonths,
     'gender': params.gender,
-    // ZScoreCalculator.instance.getNormalRange(params.ageMonths, params.gender)
-    // dipanggil langsung dari UI — diisi di Sprint 2
   };
 });

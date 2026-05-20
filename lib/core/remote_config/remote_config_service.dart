@@ -61,7 +61,6 @@ class RemoteConfigService {
     try {
       await _rc.fetchAndActivate();
     } catch (_) {
-      // Gagal fetch → pakai defaults (mode offline)
     }
     _initialized = true;
   }

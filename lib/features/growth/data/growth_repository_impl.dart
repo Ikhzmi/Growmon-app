@@ -43,25 +43,20 @@ class GrowthRepositoryImpl implements GrowthRepository {
       throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
     }
 
-    // Ambil gender dari Firestore — diperlukan untuk Z-Score
-    // Gunakan childId untuk fetch gender (cached)
     final enriched = await _enrichWithZScore(record);
 
-    // Ambil parentUid dari Firebase Auth (session aktif)
     final parentUid = FirebaseService.instance.auth.currentUser?.uid;
     if (parentUid == null) {
       throw NetworkException('Sesi tidak ditemukan. Silakan login ulang.');
     }
 
     try {
-      // Buat doc ID dari timestamp agar tersortir secara natural
       final docId = DateTime.now().millisecondsSinceEpoch.toString();
       await _growthCol(parentUid, enriched.childId).doc(docId).set({
         ...enriched.toMap(),
         FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
       });
 
-      // Invalidate cache
       await _invalidateCache(enriched.childId);
       return docId;
     } on FirebaseException catch (e) {
@@ -97,23 +92,21 @@ class GrowthRepositoryImpl implements GrowthRepository {
       ageMonths: ageMonths,
       value: heightCm,
     );
-    // BB/TB Z-Score (Weight for Height/Length)
     final zWfl = _zscore.calculateZScoreWeightForHeight(
       gender: gender,
       weightKg: weightKg,
       heightCm: heightCm,
     );
 
-    // Interpretasi status gizi dari Z-Score BB/U (primer)
     final nutritionStatus =
         zWfa != null
             ? _mapStatusToString(_zscore.interpretWeightForAge(zWfa).status)
             : null;
 
     final record = GrowthDataModel(
-      id: '', // akan diisi oleh docId
+      id: '',
       childId: child.id,
-      measuredAt: DateTime.now(), // ✅ Gunakan DateTime.now()
+      measuredAt: DateTime.now(),
       ageMonths: ageMonths,
       weightKg: weightKg,
       heightCm: heightCm,
@@ -131,7 +124,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
         FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
       });
 
-      // Invalidate cache
       await _invalidateCache(child.id);
       return docRef.id;
     } on FirebaseException catch (e) {
@@ -146,13 +138,11 @@ class GrowthRepositoryImpl implements GrowthRepository {
     String parentUid,
     String childId,
   ) async {
-    // Cek cache dulu
     final cached = await _cache.get<Map<String, dynamic>>(
       CacheKeys.boxGrowthCache,
       CacheKeys.latestGrowthKey(childId),
     );
     if (cached != null) {
-      // Buat GrowthDataModel dari map — gunakan fromMap sederhana
       return _growthFromMap(cached);
     }
 
@@ -166,7 +156,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
       if (snap.docs.isEmpty) return null;
       final model = GrowthDataModel.fromDoc(snap.docs.first);
 
-      // Cache 1 jam — gunakan toCacheMap() agar Hive tidak error
       await _cache.set(
         CacheKeys.boxGrowthCache,
         CacheKeys.latestGrowthKey(childId),
@@ -184,7 +173,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
     String parentUid,
     String childId,
   ) async {
-    // Cek cache dulu
     final cached = await _cache.get<List<dynamic>>(
       CacheKeys.boxGrowthCache,
       CacheKeys.growthHistoryKey(childId),
@@ -206,7 +194,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
       final records = snap.docs.map(GrowthDataModel.fromDoc).toList();
 
-      // Cache 1 jam — gunakan toCacheMap() agar Hive tidak error
       await _cache.set(
         CacheKeys.boxGrowthCache,
         CacheKeys.growthHistoryKey(childId),
@@ -252,10 +239,9 @@ class GrowthRepositoryImpl implements GrowthRepository {
   // ─── Helpers ──────────────────────────────────────────────────
 
   Future<GrowthDataModel> _enrichWithZScore(GrowthDataModel record) async {
-    // Gunakan ZScoreCalculator yang sudah di-init di main.dart
     final zWfa = _zscore.calculateZScore(
       indicator: 'BB_per_U',
-      gender: 'L', // fallback — gunakan saveRecord() untuk akurasi
+      gender: 'L',
       ageMonths: record.ageMonths,
       value: record.weightKg,
     );
@@ -294,12 +280,10 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
   GrowthDataModel? _growthFromMap(Map<String, dynamic> map) {
     try {
-      // Helper: parse DateTime dari berbagai format (ISO string, int ms, atau Map Timestamp)
       DateTime parseDate(dynamic val) {
         if (val is String) return DateTime.tryParse(val) ?? DateTime.now();
         if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
         if (val is Map) {
-          // Hive-stored Timestamp: {seconds: x, nanoseconds: y}
           final secs = (val['seconds'] as num?)?.toInt() ?? 0;
           return DateTime.fromMillisecondsSinceEpoch(secs * 1000);
         }

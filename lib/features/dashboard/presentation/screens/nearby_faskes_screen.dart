@@ -85,7 +85,6 @@ class NearbyFaskesScreen extends StatelessWidget {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        // Outer low opacity circle
                         Container(
                           width: 170,
                           height: 170,
@@ -94,7 +93,6 @@ class NearbyFaskesScreen extends StatelessWidget {
                             color: AppColors.primary.withValues(alpha: 0.05),
                           ),
                         ),
-                        // Middle border circle
                         Container(
                           width: 130,
                           height: 130,
@@ -114,7 +112,6 @@ class NearbyFaskesScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        // Inner glowing circle with gradient
                         Container(
                           width: 90,
                           height: 90,

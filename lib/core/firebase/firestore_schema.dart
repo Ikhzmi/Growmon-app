@@ -1,5 +1,3 @@
-// Konstanta nama koleksi & field Firestore
-// Hindari typo: selalu gunakan konstanta ini, JANGAN hardcode string
 
 class FirestoreSchema {
   FirestoreSchema._();

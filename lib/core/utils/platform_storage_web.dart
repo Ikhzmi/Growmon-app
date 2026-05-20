@@ -17,7 +17,6 @@ class PlatformStorageImpl implements PlatformStorage {
     try {
       html.window.sessionStorage[key] = value;
     } catch (e) {
-      // sessionStorage not available
     }
   }
 
@@ -26,7 +25,6 @@ class PlatformStorageImpl implements PlatformStorage {
     try {
       html.window.sessionStorage.remove(key);
     } catch (e) {
-      // sessionStorage not available
     }
   }
 }

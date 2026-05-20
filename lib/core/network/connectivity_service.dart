@@ -31,7 +31,6 @@ class ConnectivityService {
       }
     });
 
-    // Cek status awal
     _checkInitialStatus();
   }
 

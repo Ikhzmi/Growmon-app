@@ -1,6 +1,3 @@
-// File ini di-generate berdasarkan google-services.json dari Firebase Console
-// Project: growmon-app | Package: com.growmon.app
-// JANGAN edit manual — jika update Firebase project, jalankan: flutterfire configure
 
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'

@@ -88,7 +88,6 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       if (!mounted) return;
 
       if (success) {
-        // Tampilkan notifikasi sukses dengan animasi
         _showSuccessAnimation(
           title: 'Evaluasi Tersimpan!',
           message: 'Data KPSP si kecil berhasil disimpan.',
@@ -128,7 +127,6 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
     required IconData icon,
     String? childId,
   }) {
-    // Navigate directly to child dashboard with success data
     if (childId != null && childId.isNotEmpty) {
       context.go('/child/$childId', extra: {
         'title': title,
@@ -272,7 +270,6 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
               return const Center(child: Text('Data anak tidak ditemukan'));
             }
 
-            // ✅ Ambil kelompok usia KPSP yang berlaku (mis. 13 bln → grup 12 bln)
             final effectiveAge = KpspEngine.instance.getEffectiveAgeGroup(
               child.ageMonths,
             );
@@ -340,7 +337,6 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                // Tunjukkan usia anak + kelompok evaluasi KPSP yang berlaku
                 RichText(
                   text: TextSpan(
                     style: AppTypography.bodyMedium.copyWith(

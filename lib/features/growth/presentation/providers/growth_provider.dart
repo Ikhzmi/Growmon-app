@@ -89,7 +89,6 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
   }) async {
     state = const AsyncValue.loading();
     try {
-      // Cast ke impl untuk akses method saveRecord() yang lebih kaya
       final impl = _repo as GrowthRepositoryImpl;
       final docId = await impl.saveRecord(
         parentUid: parentUid,
@@ -100,7 +99,6 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
       );
       state = const AsyncValue.data(null);
 
-      // Invalidate semua provider yang bergantung pada data pertumbuhan
       _ref.invalidate(growthHistoryProvider(child.id));
       _ref.invalidate(latestGrowthProvider(child.id));
       _ref.invalidate(dashboardSummaryProvider(child.id));
@@ -129,7 +127,6 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
       await _repo.deleteRecord(parentUid, childId, recordId);
       state = const AsyncValue.data(null);
 
-      // Invalidate setelah hapus
       _ref.invalidate(growthHistoryProvider(childId));
       _ref.invalidate(latestGrowthProvider(childId));
       _ref.invalidate(dashboardSummaryProvider(childId));
@@ -156,7 +153,6 @@ final dashboardSummaryProvider = FutureProvider.autoDispose
       final uid = auth.asData?.value?.uid;
       if (uid == null) return null;
 
-      // Ambil child detail — pantau childrenProvider agar UI update otomatis
       final children = await ref.watch(childrenProvider.future);
       ChildModel? child;
       for (final c in children) {

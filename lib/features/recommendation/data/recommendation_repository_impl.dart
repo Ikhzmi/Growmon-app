@@ -33,7 +33,6 @@ class RecommendationRepositoryImpl implements RecommendationRepository {
       return RecommendationResult.fromMap(cached);
     }
 
-    // ✅ Sertakan zscoreWfa agar rekomendasi lebih presisi
     final result = RecommendationEngine.generate(
       nutritionalStatus: nutritionalStatus,
       kpspInterpretation: kpspInterpretation,

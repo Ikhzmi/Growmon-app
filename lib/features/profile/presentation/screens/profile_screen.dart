@@ -122,7 +122,6 @@ class ProfileScreen extends ConsumerWidget {
         user?.providerData.any((p) => p.providerId == 'google.com') ?? false;
 
     if (isGoogle) {
-      // Untuk user Google — tampilkan konfirmasi biasa, reauth via Google sheet
       showDialog(
         context: context,
         builder:
@@ -141,7 +140,6 @@ class ProfileScreen extends ConsumerWidget {
             ),
       );
     } else {
-      // Untuk user email/password — tampilkan dialog input password
       showDialog(
         context: context,
         builder: (_) => _DeleteWithPasswordDialog(
@@ -173,7 +171,7 @@ class ProfileScreen extends ConsumerWidget {
           .read(authNotifierProvider.notifier)
           .reauthenticateAndDeleteAccount(password: password);
       if (context.mounted) {
-        Navigator.pop(context); // tutup loading
+        Navigator.pop(context);
         context.go(Routes.welcome);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -184,7 +182,7 @@ class ProfileScreen extends ConsumerWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        Navigator.pop(context); // tutup loading
+        Navigator.pop(context);
         String msg = 'Gagal menghapus akun';
         if (e.toString().contains('wrong-password') ||
             e.toString().contains('invalid-credential')) {
@@ -235,13 +233,11 @@ class _SliverProfileHeader extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              // Solid background
               Container(
                 decoration: const BoxDecoration(
                   color: Color(0xFF880E4F),
                 ),
               ),
-              // Decorative circles
               Positioned(
                 top: -30,
                 right: -30,
@@ -266,15 +262,13 @@ class _SliverProfileHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              // Content
               SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const SizedBox(height: 48), // Space for appbar
-                      // Avatar
+                      const SizedBox(height: 48),
                       Center(child: _ProfileAvatar(photoUrl: photoUrl, size: 88)),
                       const SizedBox(height: 12),
                       Text(

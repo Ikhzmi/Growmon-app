@@ -18,7 +18,6 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
   bool _isLoading = true;
   List<Map<String, dynamic>> _rekomendasiGizi = [];
 
-  // Age group colors
   static const _ageTeal = Color(0xFF00796B);
   static const _ageTealBg = Color(0xFFE0F2F1);
   static const _agePink = Color(0xFFD81B60);
@@ -49,7 +48,6 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
     Icons.child_care_rounded,
   ];
 
-  // Food component colors
   static const _foodProteinHewani = Color(0xFFE53935);
   static const _foodMakananPokok = Color(0xFF8E24AA);
   static const _foodProteinNabati = Color(0xFFFF6F00);
@@ -113,7 +111,6 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Age group selector
                   SizedBox(
                     height: 44,
                     child: ListView.builder(
@@ -150,7 +147,6 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
                   ),
                   const SizedBox(height: 20),
 
-                  // Content
                   _buildContent(color, bg, icon),
                 ],
               ),
@@ -162,7 +158,6 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
   Widget _buildContent(Color color, Color bg, IconData icon) {
     final nutritionData = _getNutritionData(_selectedAgeGroup);
 
-    // 0-5 months - ASI only
     if (_selectedAgeGroup == 0) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,13 +185,11 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
 
 
 
-    // 6-8, 9-11, 12-23 months - full content
     final komponenMakanan = nutritionData?['komponen_makanan'] as Map<String, dynamic>?;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Info Banner
         _buildInfoBanner(
           icon: icon,
           label: _ageGroupLabels[_selectedAgeGroup],
@@ -206,11 +199,9 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
         ),
         const SizedBox(height: 20),
 
-        // Panduan Gizi
         _buildPanduanGiziSection(nutritionData, color, bg),
         const SizedBox(height: 20),
 
-        // Komponen Makanan
         if (komponenMakanan != null) ...[
           Text(
             'Komponen Makanan',
@@ -225,7 +216,6 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
           const SizedBox(height: 20),
         ],
 
-        // Makanan yang Dihindari
         if ((nutritionData?['makanan_dihindari'] as List<dynamic>?)?.isNotEmpty ?? false) ...[
           _buildMakananDihindariSection(
             (nutritionData?['makanan_dihindari'] as List<dynamic>).cast<String>(),
@@ -235,7 +225,6 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
           const SizedBox(height: 16),
         ],
 
-        // Catatan Penting
         if ((nutritionData?['catatan_khusus'] as List<dynamic>?)?.isNotEmpty ?? false) ...[
           _buildCatatanSection(
             (nutritionData?['catatan_khusus'] as List<dynamic>),
@@ -245,7 +234,6 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
           const SizedBox(height: 16),
         ],
 
-        // Footer Sumber
         _buildSourceFooter(nutritionData?['sumber'] ?? 'Buku KIA 2024'),
       ],
     );

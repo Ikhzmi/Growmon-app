@@ -23,9 +23,9 @@ class ChildModel {
   final String parentUid;
   final String name;
   final DateTime birthDate;
-  final String gender; // 'L' | 'P'
+  final String gender;
   final String? birthPlace;
-  final String deliveryType; // 'normal' | 'caesar' | 'other'
+  final String deliveryType;
   final String? deliveryTypeOther;
   final List<String> immunizations;
   final String? photoUrl;

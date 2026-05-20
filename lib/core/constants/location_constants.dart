@@ -3,10 +3,8 @@ import 'package:flutter/material.dart';
 class LocationConstants {
   LocationConstants._();
 
-  // Default filter text
   static const String filterCityDefault = 'Semua Kota';
 
-  // Healthcare facility data
   static const List<HealthcareFacility> puskesmasList = [
     HealthcareFacility(
       name: 'Puskesmas Perbaungan',

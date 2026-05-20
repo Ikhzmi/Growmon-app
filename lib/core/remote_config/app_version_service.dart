@@ -3,8 +3,8 @@ import 'remote_config_service.dart';
 
 /// Hasil cek versi aplikasi
 enum VersionStatus {
-  upToDate, // Versi sama atau lebih baru dari minimum
-  updateRequired, // Di bawah min_version_android → force update
+  upToDate,
+  updateRequired,
 }
 
 /// Service cek versi client vs Remote Config min_version_android
@@ -18,7 +18,7 @@ class AppVersionService {
   /// Ambil versi app saat ini dari PackageInfo
   Future<String> getCurrentVersion() async {
     final info = await PackageInfo.fromPlatform();
-    return info.version; // contoh: "1.0.0"
+    return info.version;
   }
 
   /// Cek apakah versi saat ini memenuhi minimum dari Remote Config
@@ -33,7 +33,6 @@ class AppVersionService {
       }
       return VersionStatus.upToDate;
     } catch (_) {
-      // Gagal cek → anggap up to date agar tidak block user
       return VersionStatus.upToDate;
     }
   }
@@ -49,7 +48,7 @@ class AppVersionService {
       if (v[i] < m[i]) return true;
       if (v[i] > m[i]) return false;
     }
-    return false; // sama
+    return false;
   }
 
   List<int>? _parseSemver(String version) {
@@ -59,7 +58,7 @@ class AppVersionService {
       return [
         int.parse(parts[0]),
         int.parse(parts[1]),
-        int.parse(parts[2].split('+').first), // ignore build number
+        int.parse(parts[2].split('+').first),
       ];
     } catch (_) {
       return null;

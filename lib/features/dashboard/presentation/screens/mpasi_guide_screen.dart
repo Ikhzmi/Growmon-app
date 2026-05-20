@@ -18,7 +18,6 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
   bool _isLoading = true;
   List<Map<String, dynamic>> _panduanMpasi = [];
 
-  // Age group colors
   static const _ageTeal = Color(0xFF00796B);
   static const _ageTealBg = Color(0xFFE0F2F1);
   static const _agePink = Color(0xFFD81B60);
@@ -111,7 +110,6 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Age group selector
                   SizedBox(
                     height: 44,
                     child: ListView.builder(
@@ -148,7 +146,6 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  // Content
                   _buildContent(color, bg),
                 ],
               ),
@@ -162,7 +159,6 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
     final icon = _ageGroupIcons[_selectedGroup];
     final fullLabel = _ageGroupFullLabels[_selectedGroup];
 
-    // ASI only card for 0-5 months
     if (_selectedGroup == 0) {
       return Column(
         key: ValueKey(_selectedGroup),
@@ -192,7 +188,6 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
 
 
 
-    // 6-8, 9-11, 12-23 months - full content from JSON
     final ringkasan = mpasiData?['ringkasan'] ?? '';
     final mpasi = mpasiData?['mpasi'] as Map<String, dynamic>?;
     final resepList = mpasi?['resep_terverifikasi'] as List? ?? [];
@@ -205,7 +200,6 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
       key: ValueKey(_selectedGroup),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Info Banner
         _buildInfoBanner(
           icon: icon,
           fullLabel: fullLabel,
@@ -215,7 +209,6 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
         ),
         const SizedBox(height: 16),
 
-        // Resep MPASI
         if (resepList.isNotEmpty) ...[
           Text(
             'Resep MPASI Terverifikasi',
@@ -233,31 +226,26 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
             const SizedBox(height: 8),
           ],
 
-          // Prinsip MPASI
           if (prinsipList.isNotEmpty) ...[
             _buildPrinsipSection(prinsipList.cast<String>(), color, bg),
             const SizedBox(height: 16),
           ],
 
-          // Makanan yang Dihindari
           if (makananDihindari.isNotEmpty) ...[
             _buildMakananDihindariSection(makananDihindari.cast<String>(), color, bg),
             const SizedBox(height: 16),
           ],
 
-          // Suplemen Wajib (hanya 12-23 bulan)
           if (_selectedGroup == 3 && suplemenWajib.isNotEmpty) ...[
             _buildSuplemenSection(suplemenWajib.cast<Map<String, dynamic>>(), color, bg),
             const SizedBox(height: 16),
           ],
 
-          // Cara Membuat MPASI
           if (caraMembuat != null) ...[
             _buildCaraMembuatSection(caraMembuat, color, bg),
             const SizedBox(height: 16),
           ],
 
-          // Footer Sumber
           _buildSourceFooter(mpasiData?['sumber'] ?? 'Buku KIA 2024'),
         ],
       );
@@ -730,7 +718,6 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
   }
 }
 
-// Resep Card Widget
 class _MpasiResepCardWidget extends StatefulWidget {
   final Map<String, dynamic> resep;
   final Color color;
@@ -775,7 +762,6 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           InkWell(
             onTap: () => setState(() => _expanded = !_expanded),
             borderRadius: BorderRadius.circular(16),
@@ -843,7 +829,6 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
               ),
             ),
           ),
-          // Expanded Content
           if (_expanded) ...[
             const Divider(height: 1, color: Color(0xFFF0E0E8)),
             Padding(
@@ -851,7 +836,6 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Bahan
                   const Text(
                     'Bahan:',
                     style: TextStyle(
@@ -911,7 +895,6 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
                     );
                   }),
 
-                  // Buah Pendamping
                   if (buahPendamping != null) ...[
                     const SizedBox(height: 12),
                     Container(
@@ -941,7 +924,6 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
                     ),
                   ],
 
-                  // Langkah Membuat
                   const SizedBox(height: 16),
                   const Text(
                     'Cara Membuat:',

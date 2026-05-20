@@ -57,10 +57,8 @@ class NotificationScheduler {
     required DateTime birthDate,
     List<String> immunizationsDue = const [],
   }) async {
-    // 1. Pengingat pengukuran bulanan
     await _svc.scheduleMonthlyReminder(childName: childName);
 
-    // 2. Pengingat milestone KPSP (6, 9, 12, 15, 18, 21, 24 bulan)
     const kpspMilestones = [6, 9, 12, 15, 18, 21, 24];
     for (final ageMonths in kpspMilestones) {
       await _svc.scheduleKpspMilestoneReminder(

@@ -56,7 +56,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
 
 
-  // Current loaded child data (for preserving fields during update)
   ChildModel? _currentChild;
 
   List<String> get _kotaOptions =>
@@ -87,7 +86,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     _selectedGender = child.gender;
     _selectedDeliveryType = child.deliveryType;
 
-    _currentChild = child; // Store for update
+    _currentChild = child;
 
     if (child.birthPlace != null) {
       _selectedCity = child.birthPlace;
@@ -148,7 +147,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
 
 
-      // Preserve existing immunizations and other fields
       final existingImmunizations = _currentChild?.immunizations ?? [];
       final existingDeliveryTypeOther = _currentChild?.deliveryTypeOther;
       final existingCreatedAt = _currentChild?.createdAt;
@@ -169,7 +167,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
       await ref.read(childNotifierProvider.notifier).updateChild(updatedChild);
 
-      // Force invalidation to ensure UI matches the updated state instantly
       ref.invalidate(childDetailProvider(widget.childId));
       ref.invalidate(childrenProvider);
       ref.invalidate(selectedChildProvider);
@@ -320,7 +317,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Photo placeholder
           Center(
             child: Container(
               width: 90,
@@ -343,19 +339,16 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          // Nama
           _fieldLabel('NAMA ANAK'),
           const SizedBox(height: 7),
           _buildTextField(controller: _nameCtrl, hint: 'Nama lengkap anak'),
           const SizedBox(height: 16),
 
-          // Tanggal Lahir
           _fieldLabel('TANGGAL LAHIR'),
           const SizedBox(height: 7),
           _buildDateField(),
           const SizedBox(height: 16),
 
-          // Provinsi
           _fieldLabel('PROVINSI'),
           const SizedBox(height: 7),
           _buildDropdown<String>(
@@ -370,7 +363,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Kota
           _fieldLabel('KOTA / KABUPATEN'),
           const SizedBox(height: 7),
           _buildDropdown<String>(
@@ -385,7 +377,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Jenis Kelamin
           _fieldLabel('JENIS KELAMIN'),
           const SizedBox(height: 8),
           Row(
@@ -397,7 +388,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Jenis Persalinan
           _fieldLabel('JENIS PERSALINAN'),
           const SizedBox(height: 8),
           Wrap(

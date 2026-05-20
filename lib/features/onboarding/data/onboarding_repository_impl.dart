@@ -45,7 +45,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
 
       debugPrint('✅ Profile saved successfully!');
 
-      // Invalidate cache setelah update
       await _cache.delete(
         CacheKeys.boxUserProfile,
         CacheKeys.userProfileKey(profile.uid),
@@ -62,7 +61,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
 
   @override
   Future<ParentModel?> getParentProfile(String uid) async {
-    // Coba cache dulu
     final cached = await _cache.get<Map<String, dynamic>>(
       CacheKeys.boxUserProfile,
       CacheKeys.userProfileKey(uid),
@@ -112,7 +110,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
         FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
       });
 
-      // Invalidate children cache
       await _cache.delete(
         CacheKeys.boxChildrenCache,
         CacheKeys.childrenKey(child.parentUid),
@@ -149,7 +146,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
         FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
       });
 
-      // Recalculate Z-scores for all growth records if gender is updated
       if (oldGender != null && oldGender != child.gender) {
         final recordsSnap = await childRef.collection('growth_records').get();
 
@@ -223,7 +219,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   @override
   Future<void> deleteChild(String parentUid, String childId) async {
     try {
-      // Hard delete: permanently remove from Firestore
       await _db
           .collection(AppConstants.colUsers)
           .doc(parentUid)

@@ -31,6 +31,34 @@
 
   <title>growmon_app</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Firebase Auth Action Handler -->
+  <script>
+    (function() {
+      // Parse URL parameters
+      const params = new URLSearchParams(window.location.search);
+      const oobCode = params.get('oobCode');
+      const mode = params.get('mode');
+
+      // If we have Firebase Auth action parameters, redirect to the appropriate page
+      // with oobCode passed as URL parameter
+      if (oobCode && mode) {
+        console.log('Firebase Auth Action detected:', { mode: mode, oobCode: oobCode });
+
+        // Redirect to the appropriate page with oobCode in URL
+        let redirectPath = '/';
+        if (mode === 'resetPassword') {
+          redirectPath = '/reset-password/confirm?oobCode=' + encodeURIComponent(oobCode);
+        } else if (mode === 'verifyEmail') {
+          redirectPath = '/verify-email?oobCode=' + encodeURIComponent(oobCode);
+        }
+
+        const finalUrl = window.location.origin + redirectPath;
+        console.log('Redirecting to:', finalUrl);
+        window.location.href = finalUrl;
+      }
+    })();
+  </script>
 </head>
 <body>
   <!--

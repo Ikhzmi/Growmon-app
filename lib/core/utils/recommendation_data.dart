@@ -11,7 +11,7 @@ class RecommendationResult {
     required this.nutritionTips,
     required this.stimulationTips,
     required this.summary,
-    required this.urgencyLevel, // 'normal' | 'warning' | 'danger'
+    required this.urgencyLevel,
   });
 
   final int ageMonths;
@@ -260,7 +260,6 @@ class NutritionRecommendationData {
   /// Ambil tips gizi berdasarkan usia dan status gizi
   /// [nutritionalStatus]: 'good' | 'under' | 'severe' | 'over' | 'obese'
   static List<String> getByAge(int ageMonths, String nutritionalStatus) {
-    // Cari kelompok usia terdekat
     final ageGroup = _getNearestAgeGroup(ageMonths);
     final ageData = _data[ageGroup] ?? _data[6]!;
     return ageData[nutritionalStatus] ?? ageData['good']!;

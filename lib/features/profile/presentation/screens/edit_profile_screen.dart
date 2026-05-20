@@ -56,8 +56,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     'S3 Sederajat',
   ];
 
-  // Mapping nilai lama Firestore → nilai dropdown yang benar
-  // Mencegah crash DropdownButton saat nilai tidak ada di list items
   static const _educationAliasMap = <String, String>{
     'Belum tamat SD': 'Belum tamat SD/Sederajat',
     'SD': 'SD Sederajat',
@@ -130,7 +128,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       final mapped = aliasMap[trimmed];
       if (mapped != null && validList.contains(mapped)) return mapped;
     }
-    return null; // nilai tidak dikenal → set null agar dropdown tampil kosong (aman)
+    return null;
   }
 
   void _populateControllers(ParentModel parent) {
@@ -151,7 +149,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _selectedOccupation = _normalizeValue(parent.occupation, _occupations);
     _selectedIncome = _normalizeValue(parent.incomeRange, _incomes);
 
-    // Provinsi & kota: validasi setelah list di-load
     final normalizedProvince = _normalizeValue(
       parent.province,
       IndonesiaLocations.provinsiOptions,
@@ -268,7 +265,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Photo placeholder
                   Center(
                     child: Container(
                       width: 100,
@@ -456,8 +452,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     required List<String> items,
     required void Function(String?) onChanged,
   }) {
-    // Pastikan value valid: jika tidak ada di items, set null
-    // (mencegah assertion error Flutter saat nilai Firestore tidak cocok)
     final safeValue = (value != null && items.contains(value)) ? value : null;
 
     return DropdownButtonFormField<String>(
@@ -496,7 +490,6 @@ class _EditProfileSkeleton extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: const [
-          // Photo picker shimmer
           Center(
             child: Column(
               children: [
@@ -507,7 +500,6 @@ class _EditProfileSkeleton extends StatelessWidget {
             ),
           ),
           SizedBox(height: 32),
-          // Form field placeholders
           SkeletonCard(height: 56),
           SizedBox(height: 20),
           SkeletonCard(height: 56),
@@ -520,13 +512,12 @@ class _EditProfileSkeleton extends StatelessWidget {
           SizedBox(height: 20),
           SkeletonCard(height: 56),
           SizedBox(height: 20),
-          SkeletonCard(height: 80), // Alamat field is taller
+          SkeletonCard(height: 80),
           SizedBox(height: 20),
           SkeletonCard(height: 56),
           SizedBox(height: 20),
           SkeletonCard(height: 56),
           SizedBox(height: 32),
-          // Bottom button
           SkeletonCard(height: 52),
         ],
       ),

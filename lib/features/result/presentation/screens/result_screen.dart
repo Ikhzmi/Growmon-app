@@ -17,7 +17,6 @@ import '../../../recommendation/presentation/providers/recommendation_provider.d
 
 // ── Design Tokens ─────────────────────────────────────────────────────────────
 class _RT {
-  // Using AppColors.primary palette
   static const cream = Color(0xFFFDF6F0);
   static const blush = Color(0xFFF9EDE8);
   static const roseSoft = AppColors.primaryContainer;
@@ -348,24 +347,19 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Hero Header with decorative background
             _buildHeroHeader(child),
 
-            // Content padding
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Status Cards
                   _buildStatusCards(child, growth, kpsp),
                   const SizedBox(height: 28),
 
-                  // Section label
                   _SectionLabel(text: 'Rekomendasi Ahli'),
                   const SizedBox(height: 14),
 
-                  // Gizi card
                   _ExpandableCard(
                     icon: Icons.eco_rounded,
                     accent: _RT.sage,
@@ -385,7 +379,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                   ),
                   const SizedBox(height: 12),
 
-                  // Stimulasi card
                   _ExpandableCard(
                     icon: Icons.auto_awesome_rounded,
                     accent: _RT.amber,
@@ -406,7 +399,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                   ),
                   const SizedBox(height: 12),
 
-                  // Intervensi card
                   _ExpandableCard(
                     icon: Icons.medical_services_rounded,
                     accent: _RT.roseSoft,
@@ -422,11 +414,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                   ),
                   const SizedBox(height: 28),
 
-                  // Reminder banner
                   _ReminderBanner(),
                   const SizedBox(height: 24),
 
-                  // CTA
                   _PillButton(
                     label: 'Kembali ke Dashboard Anak',
                     onTap: () => context.push('/child/$childId'),
@@ -456,7 +446,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       ),
       child: Stack(
         children: [
-          // Decorative blobs
           Positioned(
             top: -30,
             right: -30,
@@ -494,14 +483,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
             ),
           ),
 
-          // Content
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 56), // space for appbar
+                  const SizedBox(height: 56),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -561,23 +549,19 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
   // ── Status Cards ──────────────────────────────────────────────────────────────
   Widget _buildStatusCards(dynamic child, dynamic growth, dynamic kpsp) {
-    // Weight Status (BB/U)
     String weightLabel = 'Menunggu Data';
     Color weightColor = _RT.muted;
     Color weightBg = _RT.blush;
 
-    // Height Status (TB/U)
     String heightLabel = 'Menunggu Data';
     Color heightColor = _RT.muted;
     Color heightBg = _RT.blush;
 
-    // BB/TB Status (Weight for Height)
     String wflLabel = 'Menunggu Data';
     Color wflColor = _RT.muted;
     Color wflBg = _RT.blush;
 
     if (growth != null && child != null) {
-      // Calculate dynamic Z-scores on-the-fly based on child's current gender to guarantee correctness!
       final zscoreWfa = ZScoreCalculator.instance.calculateZScore(
         indicator: 'BB_per_U',
         gender: child.gender,
@@ -598,7 +582,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         heightCm: growth.heightCm,
       );
 
-      // Interpret Weight Status (BB/U)
       if (zscoreWfa != null) {
         final result = ZScoreCalculator.instance.interpretWeightForAge(zscoreWfa);
         weightLabel = result.statusLabel;
@@ -615,7 +598,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         weightBg = _nutritionalStatusBg(growth.nutritionalStatus!);
       }
 
-      // Interpret Height Status (TB/U)
       if (zscoreLhfa != null) {
         final result = ZScoreCalculator.instance.interpretHeightForAge(zscoreLhfa);
         heightLabel = result.statusLabel;
@@ -632,7 +614,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         heightBg = _heightStatusBgByCode(growth.heightStatus!);
       }
 
-      // Interpret BB/TB Status (Weight for Height)
       if (zscoreWfl != null) {
         final result = ZScoreCalculator.instance.interpretWeightForHeight(zscoreWfl);
         wflLabel = result.statusLabel;
@@ -645,7 +626,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         wflBg = _wflStatusBg(result.status);
       }
     } else if (growth != null) {
-      // Fallback if child is null
       if (growth.zscoreWfa != null) {
         final result = ZScoreCalculator.instance.interpretWeightForAge(growth.zscoreWfa!);
         weightLabel = result.statusLabel;
@@ -666,7 +646,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       }
     }
 
-    // KPSP
     final kpspLabel = kpsp?.interpretation.label ?? 'Belum Dievaluasi';
     final kpspScore = kpsp?.score;
     final kpspColor =
@@ -680,7 +659,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Section BB/TB: Status Row (GIZI - AT THE VERY TOP!)
               Row(
                 children: [
                   Container(
@@ -747,7 +725,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               const Divider(color: _RT.divider, height: 1),
               const SizedBox(height: 16),
 
-              // Section BB: Status Row
               Row(
                 children: [
                   Container(
@@ -812,7 +789,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 ],
               ),
               const SizedBox(height: 12),
-              // Section BB: Metric Row
               Row(
                 children: [
                   Expanded(
@@ -829,7 +805,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               const Divider(color: _RT.divider, height: 1),
               const SizedBox(height: 16),
 
-              // Section TB: Status Row
               Row(
                 children: [
                   Container(
@@ -894,7 +869,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 ],
               ),
               const SizedBox(height: 12),
-              // Section TB: Metric Row
               Row(
                 children: [
                   Expanded(
@@ -916,7 +890,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         _GlassCard(
           child: Row(
             children: [
-              // Circular score
               SizedBox(
                 width: 72,
                 height: 72,
@@ -1061,7 +1034,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     _ => _RT.roseSoft,
   };
 
-  // Height Status Helpers
   Color _heightStatusColor(NutritionalStatus status) => switch (status) {
     NutritionalStatus.normal ||
     NutritionalStatus.tallStature =>
@@ -1118,7 +1090,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     _ => _RT.blush,
   };
 
-  // BB/TB Status Helpers (Weight for Height)
   Color _wflStatusColor(NutritionalStatus status) => switch (status) {
     NutritionalStatus.normal => _RT.sageDark,
     NutritionalStatus.wasted ||
@@ -1145,7 +1116,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     _ => _RT.blush,
   };
 
-  // Filter out milestones from stimulation tips
   List<String> _filterMilestones(List<String> tips) {
     return tips.where((tip) {
       final lower = tip.toLowerCase();
@@ -1155,7 +1125,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     }).toList();
   }
 
-  // Get intervensi items based on KPSP interpretation
   List<String> _getIntervensiItems(dynamic kpsp) {
     if (kpsp == null) {
       return const [

@@ -27,7 +27,7 @@ class SyncOperation {
   final String id;
   final SyncOperationType type;
   final Map<String, dynamic> payload;
-  final String path; // Firestore document path
+  final String path;
   final int retryCount;
   final DateTime? createdAt;
 

@@ -105,27 +105,24 @@ class NormalRange {
 
   final int ageMonths;
   final String gender;
-  final double minWeight; // minus2SD BB/U
-  final double maxWeight; // plus1SD BB/U
-  final double minHeight; // minus2SD PB/U
-  final double maxHeight; // plus2SD PB/U
-  // Note: Lingkar Kepala (LK) tidak digunakan dalam aplikasi ini
+  final double minWeight;
+  final double maxWeight;
+  final double minHeight;
+  final double maxHeight;
 }
 
 /// Status gizi sesuai standar Kemenkes
 enum NutritionalStatus {
-  severelyUnderweight, // BB/U < -3SD
-  underweight, // BB/U -3SD s/d -2SD
-  normal, // BB/U -2SD s/d +1SD
-  overweightRisk, // BB/U > +1SD s/d +2SD
-  overweight, // BB/U > +2SD s/d +3SD
-  obese, // BB/U > +3SD
-  // TB/U
+  severelyUnderweight,
+  underweight,
+  normal,
+  overweightRisk,
+  overweight,
+  obese,
   severelyStunted,
   stunted,
   tallStature,
 
-  // BB/TB
   severelyWasted,
   wasted,
   possibleOverweight,
@@ -141,9 +138,7 @@ class ZScoreCalculator {
   static ZScoreCalculator? _instance;
   static ZScoreCalculator get instance => _instance ??= ZScoreCalculator._();
 
-  // In-memory cache setelah load dari Hive
   final Map<String, List<WhoReferenceRow>> _data = {};
-  // BB/PB (Weight for Length) data
   final Map<String, List<WflReferenceRow>> _wflData = {};
   bool _initialized = false;
 
@@ -153,7 +148,6 @@ class ZScoreCalculator {
 
     final cache = HiveCacheService.instance;
 
-    // Coba ambil dari Hive dulu
     final cached = await cache.get<Map<String, dynamic>>(
       CacheKeys.boxWhoData,
       CacheKeys.whoDataKey,
@@ -162,16 +156,13 @@ class ZScoreCalculator {
     if (cached != null) {
       _loadFromMap(cached);
     } else {
-      // Load dari asset
       final raw = await rootBundle.loadString(AppConstants.assetDataJson);
       final json = jsonDecode(raw) as Map<String, dynamic>;
       _loadFromMap(json);
 
-      // Simpan ke Hive permanen
       await cache.set(CacheKeys.boxWhoData, CacheKeys.whoDataKey, json);
     }
 
-    // Load BB/PB data dari file terpisah
     await _loadWflData();
 
     _initialized = true;
@@ -184,9 +175,7 @@ class ZScoreCalculator {
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final standar = json['standar_bb_per_pb'] as Map<String, dynamic>;
 
-      // Parse laki-laki
       _parseAndStoreWfl(standar, 'laki_laki', 'L');
-      // Parse perempuan
       _parseAndStoreWfl(standar, 'perempuan', 'P');
     } catch (e, stack) {
       print('❌ Error loading bb_per_pb_data.json: $e');
@@ -204,9 +193,7 @@ class ZScoreCalculator {
   void _loadFromMap(Map<String, dynamic> json) {
     final standar = json['standar_antropometri'] as Map<String, dynamic>;
 
-    // Parse laki-laki
     _parseAndStore(standar, 'laki_laki', 'L');
-    // Parse perempuan
     _parseAndStore(standar, 'perempuan', 'P');
   }
 
@@ -247,17 +234,15 @@ class ZScoreCalculator {
   /// Hitung Z-Score menggunakan interpolasi linear jika perlu
   /// Rumus: zScore = (nilai - median) / SD
   double? calculateZScore({
-    required String indicator, // 'BB_per_U' | 'PB_per_U'
-    required String gender, // 'L' | 'P'
+    required String indicator,
+    required String gender,
     required int ageMonths,
     required double value,
   }) {
     if (!_initialized) return null;
 
-    // Coba exact match
     WhoReferenceRow? ref = _getReference(indicator, gender, ageMonths);
 
-    // Interpolasi linear jika usia tidak ada di tabel
     if (ref == null) {
       final rows = _data[_makeKey(indicator, gender)];
       if (rows == null) return null;
@@ -274,7 +259,6 @@ class ZScoreCalculator {
       if (lower.ageMonths == upper.ageMonths) {
         ref = lower;
       } else {
-        // Interpolasi linear buat median dan SD
         final t =
             (ageMonths - lower.ageMonths) / (upper.ageMonths - lower.ageMonths);
         final interpolatedMedian =
@@ -296,8 +280,6 @@ class ZScoreCalculator {
       }
     }
 
-    // ref sudah pasti tidak null di sini karena sudah di-assign di blok if sebelumnya
-    // Hitung Z-Score dengan SD berbeda untuk sisi + dan -
     if (value >= ref.median) {
       final sd = ref.plus1SD - ref.median;
       if (sd <= 0) return null;
@@ -312,7 +294,7 @@ class ZScoreCalculator {
   /// Hitung Z-Score BB/TB (Weight for Height/Length)
   /// Berdasarkan berat dan tinggi/panjang anak
   double? calculateZScoreWeightForHeight({
-    required String gender, // 'L' | 'P'
+    required String gender,
     required double weightKg,
     required double heightCm,
   }) {
@@ -321,7 +303,6 @@ class ZScoreCalculator {
     final rows = _wflData['BB_per_PB_$gender'];
     if (rows == null || rows.isEmpty) return null;
 
-    // Find nearest reference row based on height
     WflReferenceRow? lower;
     WflReferenceRow? upper;
 
@@ -338,7 +319,6 @@ class ZScoreCalculator {
     } else if (lower.lengthCm == upper.lengthCm) {
       ref = lower;
     } else {
-      // Interpolasi linear
       final t = (heightCm - lower.lengthCm) / (upper.lengthCm - lower.lengthCm);
       final interpolatedMedian = lower.median + t * (upper.median - lower.median);
       final interpolatedMinus1 = lower.minus1SD + t * (upper.minus1SD - lower.minus1SD);
@@ -355,7 +335,6 @@ class ZScoreCalculator {
       }
     }
 
-    // Hitung Z-Score dengan SD berbeda untuk sisi + dan -
     if (weightKg >= ref.median) {
       final sd = ref.plus1SD - ref.median;
       if (sd <= 0) return null;

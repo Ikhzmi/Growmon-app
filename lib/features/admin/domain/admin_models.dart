@@ -1,4 +1,3 @@
-// admin_models.dart
 
 /// Data untuk card statistik admin dashboard
 class AdminStats {
@@ -15,8 +14,8 @@ class AdminStats {
   final int gizibaik;
   final int gizikurang;
   final int giziburuk;
-  final int gizilebih; // over + obese
-  final int belumDiukur; // no growth records
+  final int gizilebih;
+  final int belumDiukur;
 
   AdminStats copyWith({
     int? total,
@@ -67,12 +66,12 @@ class AdminChildEntry {
   final String parentName;
   final String parentUid;
   final int ageMonths;
-  final String gender; // 'L' | 'P'
+  final String gender;
   final String? city;
-  final String? nutritionalStatus; // 'good' | 'under' | 'severe' | ...
-  final String? kpspInterpretation; // 'appropriate' | 'doubtful' | 'deviation'
+  final String? nutritionalStatus;
+  final String? kpspInterpretation;
   final DateTime? lastMeasuredAt;
-  final String? heightForAge; // z-score TB/U (stunted indicator)
+  final String? heightForAge;
 
   // ── JSON Serialization (untuk Hive cache) ───────────────────
 
@@ -183,12 +182,12 @@ class AdminListState {
   });
 
   final List<AdminChildEntry> entries;
-  final dynamic lastDocument; // int offset (page cursor)
+  final dynamic lastDocument;
   final bool hasMore;
   final bool isLoading;
   final String searchQuery;
-  final String? statusFilter; // null = semua
-  final String? cityFilter; // null = semua kota
+  final String? statusFilter;
+  final String? cityFilter;
   final String? error;
 
   AdminListState copyWith({

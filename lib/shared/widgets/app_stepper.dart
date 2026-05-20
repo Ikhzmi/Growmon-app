@@ -20,7 +20,6 @@ class AppStepper extends StatelessWidget {
     return Row(
       children: List.generate(totalSteps * 2 - 1, (index) {
         if (index.isOdd) {
-          // Connector line
           final stepIndex = index ~/ 2;
           final isDone = stepIndex < currentStep;
           return Expanded(

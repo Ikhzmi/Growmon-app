@@ -17,8 +17,6 @@ import '../../features/growth/presentation/screens/growth_input_screen.dart';
 import '../../features/growth/presentation/screens/growth_chart_screen.dart';
 import '../../features/kpsp/presentation/screens/kpsp_screen.dart';
 import '../../features/result/presentation/screens/result_screen.dart';
-// import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
-// import '../../features/admin/presentation/screens/admin_dashboard_screen_simple.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/admin/presentation/screens/admin_child_detail_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
@@ -43,6 +41,7 @@ const _publicRoutes = {
   Routes.resetPassword,
   Routes.resetPasswordConfirm,
   Routes.verifyEmail,
+  '/__/auth/action',
 };
 
 final appRouter = GoRouter(
@@ -50,20 +49,28 @@ final appRouter = GoRouter(
   redirect: (context, state) {
     final loggedIn = FirebaseAuth.instance.currentUser != null;
     final currentPath = state.matchedLocation;
+
+    if (currentPath == '/__/auth/action') {
+      final oobCode = state.uri.queryParameters['oobCode'] ?? '';
+      final mode = state.uri.queryParameters['mode'] ?? '';
+      if (mode == 'verifyEmail') {
+        return '${Routes.verifyEmail}?oobCode=$oobCode';
+      } else if (mode == 'resetPassword') {
+        return '${Routes.resetPasswordConfirm}?oobCode=$oobCode';
+      }
+    }
+
     final isPublic = _publicRoutes.contains(currentPath);
 
-    // Not logged in and trying to access a protected route → redirect to login
     if (!loggedIn && !isPublic) {
       return Routes.login;
     }
 
-    // Logged in users on welcome page → let splash handle role-based redirect
-    // (login/register screens handle their own redirect after auth success)
     if (loggedIn && currentPath == Routes.welcome) {
       return Routes.splash;
     }
 
-    return null; // no redirect
+    return null;
   },
   routes: [
     GoRoute(
@@ -90,12 +97,17 @@ final appRouter = GoRouter(
       pageBuilder:
           (ctx, state) => _fadeTransition(state, const ResetPasswordScreen()),
     ),
-    // Route for Firebase Auth action URLs (/__/auth/action?oobCode=xxx)
     GoRoute(
       path: '/__/auth/action',
       pageBuilder: (ctx, state) {
-        // Read oobCode from URL query params (will be available via GoRouter)
         final oobCode = state.uri.queryParameters['oobCode'] ?? '';
+        final mode = state.uri.queryParameters['mode'] ?? '';
+        if (mode == 'verifyEmail') {
+          return _fadeTransition(
+            state,
+            EmailVerificationScreen(oobCode: oobCode),
+          );
+        }
         return _fadeTransition(
           state,
           ResetPasswordConfirmScreen(oobCode: oobCode),

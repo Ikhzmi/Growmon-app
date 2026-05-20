@@ -26,12 +26,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
   late final Animation<double> _cardFade;
 
   // ── Palette ────────────────────────────────────────────────────────────────
-  static const _crimson = Color(0xFF8B1A4A); // deep hero bg
-  static const _crimsonMid = Color(0xFFAD2060); // gradient mid
-  static const _magenta = Color(0xFFD4246E); // gradient accent
-  static const _roseVivid = Color(0xFFE8287A); // primary action
-  static const _roseSoft = Color(0xFFFFF0F6); // field bg tint
-  static const _cream = Color(0xFFFAF9F7); // sheet bg
+  static const _crimson = Color(0xFF8B1A4A);
+  static const _crimsonMid = Color(0xFFAD2060);
+  static const _magenta = Color(0xFFD4246E);
+  static const _roseVivid = Color(0xFFE8287A);
+  static const _roseSoft = Color(0xFFFFF0F6);
+  static const _cream = Color(0xFFFAF9F7);
   static const _white = Colors.white;
   static const _textDark = Color(0xFF1A0A10);
   static const _textMed = Color(0xFF6B3F52);
@@ -134,7 +134,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
             bottom: false,
             child: Column(
               children: [
-                // Back button row
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: Row(
@@ -147,7 +146,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
                   ),
                 ),
 
-                // Hero zone
                 AnimatedSize(
                   duration: const Duration(milliseconds: 250),
                   curve: Curves.easeInOut,
@@ -166,7 +164,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
                   ),
                 ),
 
-                // Sheet
                 Expanded(
                   child: SlideTransition(
                     position: _cardSlide,
@@ -188,7 +185,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
   Widget _buildBg() {
     return Stack(
       children: [
-        // Base gradient
         Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -199,7 +195,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
             ),
           ),
         ),
-        // Radial glow
         Positioned(
           top: -80,
           right: -50,
@@ -214,7 +209,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
             ),
           ),
         ),
-        // Subtle dot constellation
         ...List.generate(6, (i) {
           final positions = [
             const Offset(40, 60),
@@ -247,7 +241,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // App icon container
           Container(
             width: 64,
             height: 64,
@@ -344,7 +337,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         const SizedBox(height: 16),
-        // Success Icon
         TweenAnimationBuilder<double>(
           tween: Tween(begin: 0.0, end: 1.0),
           duration: const Duration(milliseconds: 600),
@@ -398,7 +390,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
         ),
         const SizedBox(height: 32),
 
-        // Resend Card
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
@@ -430,7 +421,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
         ),
         const SizedBox(height: 28),
 
-        // Back to Login Button
         SizedBox(
           width: double.infinity,
           height: 52,
@@ -482,7 +472,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Title & description
         const Text(
           'Lupa Kata Sandi?',
           style: TextStyle(
@@ -506,7 +495,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
         ),
         const SizedBox(height: 28),
 
-        // Email field
         _fieldLabel('Alamat Email'),
         const SizedBox(height: 8),
         _inputField(
@@ -517,7 +505,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
         ),
         const SizedBox(height: 24),
 
-        // Error Banner
         AnimatedSize(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeInOut,
@@ -564,7 +551,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
                   : const SizedBox.shrink(),
         ),
 
-        // Submit Button
         SizedBox(
           width: double.infinity,
           height: 54,
@@ -610,7 +596,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
 
         const SizedBox(height: 28),
 
-        // Back to Login link
         Center(
           child: GestureDetector(
             onTap: () => context.pop(),

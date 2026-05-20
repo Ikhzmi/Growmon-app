@@ -9,7 +9,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_footer.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// WelcomeScreen
 // ─────────────────────────────────────────────────────────────────────────────
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -20,9 +19,7 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen>
     with TickerProviderStateMixin {
-  // Entry animations
   late final AnimationController _enterCtrl;
-  // Floating / bob animation for the baby image
   late final AnimationController _bobCtrl;
 
   late final Animation<double> _fadeTop;
@@ -46,7 +43,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       duration: const Duration(milliseconds: 3000),
     )..repeat(reverse: true);
 
-    // Staggered intervals
     _fadeTop = CurvedAnimation(
       parent: _enterCtrl,
       curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
@@ -110,10 +106,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           SafeArea(
             child: Column(
               children: [
-                // Top bar — logo + "Masuk" pill
                 FadeTransition(opacity: _fadeTop, child: _TopBar()),
 
-                // Hero — baby image with bob animation
                 Expanded(
                   flex: 6,
                   child: FadeTransition(
@@ -125,7 +119,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   ),
                 ),
 
-                // Content card (title, subtitle, badges, buttons, footer)
                 FadeTransition(
                   opacity: _fadeContent,
                   child: SlideTransition(
@@ -143,7 +136,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Decorative Background — soft circles & curves
 // ─────────────────────────────────────────────────────────────────────────────
 class _DecorativeBackground extends StatelessWidget {
   const _DecorativeBackground();
@@ -162,7 +154,6 @@ class _DecorativeBackground extends StatelessWidget {
 class _BlobPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    // Large top-right circle
     final paintTopRight =
         Paint()
           ..color = const Color(0xFFFFD6E5).withValues(alpha: 0.55)
@@ -173,7 +164,6 @@ class _BlobPainter extends CustomPainter {
       paintTopRight,
     );
 
-    // Medium top-left arc
     final paintTopLeft =
         Paint()
           ..color = const Color(0xFFFFBDD4).withValues(alpha: 0.35)
@@ -184,7 +174,6 @@ class _BlobPainter extends CustomPainter {
       paintTopLeft,
     );
 
-    // Bottom-left blob
     final paintBotLeft =
         Paint()
           ..color = const Color(0xFFFFD6E5).withValues(alpha: 0.40)
@@ -195,7 +184,6 @@ class _BlobPainter extends CustomPainter {
       paintBotLeft,
     );
 
-    // Bottom-right small accent
     final paintBotRight =
         Paint()
           ..color = const Color(0xFFAD2B57).withValues(alpha: 0.07)
@@ -206,7 +194,6 @@ class _BlobPainter extends CustomPainter {
       paintBotRight,
     );
 
-    // Tiny decorative dots
     final paintDot =
         Paint()
           ..color = const Color(0xFFAD2B57).withValues(alpha: 0.12)
@@ -220,7 +207,6 @@ class _BlobPainter extends CustomPainter {
       canvas.drawCircle(pos, 5, paintDot);
     }
 
-    // Wavy top-center stripe
     final path = Path();
     path.moveTo(0, size.height * 0.52);
     path.quadraticBezierTo(
@@ -262,7 +248,6 @@ class _BlobPainter extends CustomPainter {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Top bar — branding + "Masuk" pill
 // ─────────────────────────────────────────────────────────────────────────────
 class _TopBar extends StatelessWidget {
   @override
@@ -272,7 +257,6 @@ class _TopBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // App logo pill
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
@@ -330,7 +314,6 @@ class _TopBar extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Hero image — baby.png with floating animation
 // ─────────────────────────────────────────────────────────────────────────────
 class _HeroImage extends StatelessWidget {
   final Animation<double> bobAnim;
@@ -350,7 +333,6 @@ class _HeroImage extends StatelessWidget {
                 alignment: Alignment.center,
                 clipBehavior: Clip.none,
                 children: [
-                  // Soft glow circle behind baby
                   Container(
                     width: size.width * 0.82,
                     height: size.width * 0.82,
@@ -366,7 +348,6 @@ class _HeroImage extends StatelessWidget {
                     ),
                   ),
 
-                  // App icon image
                   Image.asset(
                     'assets/images/baby.png',
                     width: size.width * 0.92,
@@ -387,7 +368,6 @@ class _HeroImage extends StatelessWidget {
                         ),
                   ),
 
-                  // Floating badge — BB/TB
                   Positioned(
                     left: 0,
                     bottom: size.width * 0.10,
@@ -398,7 +378,6 @@ class _HeroImage extends StatelessWidget {
                     ),
                   ),
 
-                  // Floating badge — Tinggi
                   Positioned(
                     right: 0,
                     bottom: size.width * 0.16,
@@ -409,7 +388,6 @@ class _HeroImage extends StatelessWidget {
                     ),
                   ),
 
-                  // Floating badge — KPSP
                   Positioned(
                     right: size.width * 0.06,
                     top: 0,
@@ -475,7 +453,6 @@ class _FloatingBadge extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Content card — transparan + frosted glass effect
 // ─────────────────────────────────────────────────────────────────────────────
 class _ContentCard extends StatelessWidget {
   @override
@@ -483,12 +460,10 @@ class _ContentCard extends StatelessWidget {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
       child: BackdropFilter(
-        // Efek blur frosted glass — naikkan sigma untuk blur lebih kuat
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            // alpha: 0.72 → transparan sedang. Turunkan ke 0.55 untuk lebih transparan
             color: Colors.white.withValues(alpha: 0.72),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
             border: Border(
@@ -510,7 +485,6 @@ class _ContentCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Drag handle
                 Container(
                   width: 36,
                   height: 4,
@@ -605,7 +579,6 @@ class _ContentCard extends StatelessWidget {
                     width: double.infinity,
                     height: 54,
                     decoration: BoxDecoration(
-                      // Tombol Masuk juga sedikit transparan agar konsisten
                       color: Colors.white.withValues(alpha: 0.80),
                       borderRadius: BorderRadius.circular(AppRadius.lg),
                       border: Border.all(color: AppColors.primary, width: 1.5),
@@ -635,7 +608,6 @@ class _ContentCard extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Feature Badge chip
 // ─────────────────────────────────────────────────────────────────────────────
 class _FeatureBadge extends StatelessWidget {
   final String emoji;

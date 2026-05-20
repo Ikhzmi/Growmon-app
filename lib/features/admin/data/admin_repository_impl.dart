@@ -63,10 +63,6 @@ class AdminRepositoryImpl implements AdminRepository {
         '🔵 [AdminRepository] lastDoc: $lastDoc, search: $searchQuery, status: $statusFilter, city: $cityFilter',
       );
 
-      // ⚠️ PENTING: collectionGroup + orderBy membutuhkan Firestore Composite Index.
-      // Untuk menghindari error FAILED_PRECONDITION (index belum dibuat),
-      // kita ambil semua dokumen tanpa orderBy lalu sort in-memory.
-      // Gunakan serverAndCache agar Firestore bisa pakai local cache saat tersedia.
       debugPrint('🔵 [AdminRepository] Executing Firestore collectionGroup query...');
       final snap = await _db
           .collectionGroup(FirestoreSchema.children)
@@ -79,7 +75,6 @@ class AdminRepositoryImpl implements AdminRepository {
         return (entries: <AdminChildEntry>[], lastDoc: null, hasMore: false);
       }
 
-      // Sort in-memory by created_at ascending
       final allDocs = List.of(snap.docs)
         ..sort((a, b) {
           final aTs = a.data()[FirestoreSchema.fCreatedAt];
@@ -90,10 +85,8 @@ class AdminRepositoryImpl implements AdminRepository {
           return 0;
         });
 
-      // ✅ Ambil SEMUA data sekaligus — pagination dilakukan di UI (client-side)
-      // Ini memastikan stats selalu akurat (tidak hanya 20 dari N data)
       final docs = allDocs;
-      const hasMore = false; // semua data sudah diambil
+      const hasMore = false;
       final nextOffset = docs.length;
 
       debugPrint('✅ [AdminRepository] Fetched ALL: ${docs.length} docs (no server-side pagination)');
@@ -103,7 +96,6 @@ class AdminRepositoryImpl implements AdminRepository {
         return (entries: <AdminChildEntry>[], lastDoc: null, hasMore: false);
       }
 
-      // Batch-fetch parent docs — paralel menggunakan Future.wait
       final uids = <String>{};
       for (final d in docs) {
         final u = d.data()[FirestoreSchema.fParentUid] as String?;
@@ -122,14 +114,12 @@ class AdminRepositoryImpl implements AdminRepository {
         }),
       );
 
-      // Build entries — SKIP growth+kpsp for faster initial load
       final entries = <AdminChildEntry>[];
 
       debugPrint(
         '🔵 [AdminRepository] Building entries (skipping growth/KPSP for speed)...',
       );
 
-      // Build entries WITHOUT growth/KPSP data for fast initial load
       for (final cd in docs) {
         final d = cd.data();
         final cid = cd.id;
@@ -145,8 +135,8 @@ class AdminRepositoryImpl implements AdminRepository {
             ageMonths: _age(d[FirestoreSchema.fBirthDate]),
             gender: d[FirestoreSchema.fGender] as String? ?? 'L',
             city: pd?[FirestoreSchema.fCity] as String?,
-            nutritionalStatus: null, // Skip for speed
-            kpspInterpretation: null, // Skip for speed
+            nutritionalStatus: null,
+            kpspInterpretation: null,
             lastMeasuredAt: null,
           ),
         );
@@ -156,9 +146,6 @@ class AdminRepositoryImpl implements AdminRepository {
         '✅ [AdminRepository] Built ${entries.length} entries (fast mode)',
       );
 
-      // NOTE: server-side filter by status/city is skipped because nutritionalStatus
-      // and city are not loaded yet (null) at this stage.
-      // Client-side filtering is handled in _applyClientFilters in the UI instead.
 
       debugPrint('✅ [AdminRepository] Returning ${entries.length} entries (hasMore=$hasMore)');
       return (entries: entries, lastDoc: nextOffset, hasMore: hasMore);
@@ -364,7 +351,6 @@ class AdminRepositoryImpl implements AdminRepository {
     ];
     final headerRowIdx = sheet.maxRows;
 
-    // Style for header
     final hdrBorder = _border('FFFFFFFF');
     sheet.appendRow(headers.map((h) => xl.TextCellValue(h)).toList());
     for (var col = 0; col < headers.length; col++) {
@@ -376,7 +362,6 @@ class AdminRepositoryImpl implements AdminRepository {
           fontSize: 11,
           fontColorHex: xl.ExcelColor.white,
           backgroundColorHex: xl.ExcelColor.fromHexString('FFAD2B57'),
-          // semua header rata tengah
           horizontalAlign: xl.HorizontalAlign.Center,
           verticalAlign: xl.VerticalAlign.Center,
           topBorder: hdrBorder,
@@ -421,7 +406,6 @@ class AdminRepositoryImpl implements AdminRepository {
       ];
       sheet.appendRow(values);
 
-      // updateCell with rowIndex: rowIdx (= index of newly appended row)
       for (var col = 0; col < values.length; col++) {
         sheet.updateCell(
           xl.CellIndex.indexByColumnRow(columnIndex: col, rowIndex: rowIdx),
@@ -440,7 +424,6 @@ class AdminRepositoryImpl implements AdminRepository {
     }
 
     // ── Ringkasan di samping kanan data (col 10–11) ────────────
-    // Ditempatkan sejajar dengan baris header — tanpa warna latar.
     const sumLabelCol = 10;
     const sumValueCol = 11;
     final borderSum = _border('FFD1D5DB');
@@ -501,9 +484,9 @@ class AdminRepositoryImpl implements AdminRepository {
     sheet.setColumnWidth(6, 16);
     sheet.setColumnWidth(7, 14);
     sheet.setColumnWidth(8, 16);
-    sheet.setColumnWidth(9, 4);   // spacer
-    sheet.setColumnWidth(10, 22); // label ringkasan
-    sheet.setColumnWidth(11, 10); // nilai ringkasan
+    sheet.setColumnWidth(9, 4);
+    sheet.setColumnWidth(10, 22);
+    sheet.setColumnWidth(11, 10);
 
     return excel.encode() ?? [];
   }

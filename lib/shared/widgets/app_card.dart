@@ -59,7 +59,7 @@ class AppCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.xl), // 20dp spec
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           boxShadow: elevated ? AppShadows.elevated : AppShadows.card,
           border: _variant == AppCardVariant.status
               ? Border(left: BorderSide(color: statusColor ?? AppColors.success, width: 4))

@@ -50,25 +50,20 @@ class KpspRepositoryImpl implements KpspRepository {
     }
 
     try {
-      // Generate document reference
       final docRef = _kpspCol(parentUid, result.childId).doc();
 
-      // Prepare data untuk disimpan
       final data = {
         ...result.toMap(),
         FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
       };
 
-      // Debug: print data yang akan disimpan
       debugPrint('🔵 KPSP Save - Parent: $parentUid, Child: ${result.childId}');
       debugPrint('🔵 KPSP Save - Data: $data');
 
-      // Simpan ke Firestore
       await docRef.set(data);
 
       debugPrint('✅ KPSP Save - Success! Doc ID: ${docRef.id}');
 
-      // Invalidate cache setelah berhasil simpan
       await _invalidateCache(result.childId);
 
       return docRef.id;
@@ -88,7 +83,6 @@ class KpspRepositoryImpl implements KpspRepository {
     required String parentUid,
     required String childId,
   }) async {
-    // Cek cache dulu
     final cached = await _cache.get<Map<String, dynamic>>(
       CacheKeys.boxKpspData,
       CacheKeys.kpspResultKey(childId),
@@ -108,7 +102,6 @@ class KpspRepositoryImpl implements KpspRepository {
 
       final model = KpspResultModel.fromDoc(snap.docs.first);
 
-      // Cache 1 jam — gunakan toCacheMap() agar Hive tidak error
       await _cache.set(
         CacheKeys.boxKpspData,
         CacheKeys.kpspResultKey(childId),
@@ -126,7 +119,6 @@ class KpspRepositoryImpl implements KpspRepository {
     required String parentUid,
     required String childId,
   }) async {
-    // Cek cache
     final cached = await _cache.get<List<dynamic>>(
       CacheKeys.boxKpspData,
       '${CacheKeys.kpspResultKey(childId)}_history',
@@ -148,7 +140,6 @@ class KpspRepositoryImpl implements KpspRepository {
 
       final results = snap.docs.map(KpspResultModel.fromDoc).toList();
 
-      // Cache 1 jam — gunakan toCacheMap() agar Hive tidak error
       await _cache.set(
         CacheKeys.boxKpspData,
         '${CacheKeys.kpspResultKey(childId)}_history',
@@ -165,7 +156,6 @@ class KpspRepositoryImpl implements KpspRepository {
 
   KpspResultModel? _resultFromMap(Map<String, dynamic> map) {
     try {
-      // Helper: parse DateTime dari berbagai format
       DateTime parseDate(dynamic val) {
         if (val is String) return DateTime.tryParse(val) ?? DateTime.now();
         if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);

@@ -9,7 +9,6 @@ class AppColors {
   static const Color primaryDark      = Color(0xFF8B1A3F); 
   static const Color primaryContainer = Color(0xFFFFE4EC); 
 
-  // Gradient
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [Color(0xFFFFB1C2), Color(0xFFFF6B95), Color(0xFFAD2B57)],
     begin: Alignment.topLeft,

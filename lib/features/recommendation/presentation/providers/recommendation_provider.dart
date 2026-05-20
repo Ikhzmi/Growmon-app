@@ -38,11 +38,9 @@ final recommendationProvider = FutureProvider.autoDispose.family<
   final user = authState.valueOrNull;
   if (user == null) return null;
 
-  // Ambil data growth terbaru (untuk status gizi + usia)
   final latestGrowth = ref.watch(latestGrowthProvider(childId)).valueOrNull;
   if (latestGrowth == null) return null;
 
-  // Ambil hasil KPSP terakhir (opsional — jika belum ada, default 'appropriate')
   final kpspResult = await ref.watch(kpspResultProvider(childId).future);
   final kpspInterpretation =
       kpspResult?.interpretation ?? KpspInterpretation.appropriate;
@@ -57,6 +55,6 @@ final recommendationProvider = FutureProvider.autoDispose.family<
         nutritionalStatus: nutritionalStatus,
         kpspInterpretation: kpspInterpretation,
         ageMonths: ageMonths,
-        zscoreWfa: latestGrowth.zscoreWfa, // ✅ Z-Score presisi dari pengukuran
+        zscoreWfa: latestGrowth.zscoreWfa,
       );
 });

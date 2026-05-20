@@ -89,7 +89,6 @@ class _AppTextFieldState extends State<AppTextField>
   }
 
   Widget? get _effectiveSuffix {
-    // Priority: suffixIcon > suffixWidget (show/hide built-in if obscureText)
     if (widget.suffixIcon != null) return widget.suffixIcon;
     if (widget.obscureText) {
       return GestureDetector(

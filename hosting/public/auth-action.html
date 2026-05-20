@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reset Password - Growmon</title>
+  <title>Growmon - Auth Action</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -14,115 +14,64 @@
       align-items: center;
       justify-content: center;
     }
-    .container {
-      text-align: center;
-      padding: 40px;
-    }
-    .logo {
-      width: 80px;
-      height: 80px;
-      margin-bottom: 20px;
-    }
+    .container { text-align: center; padding: 40px; }
+    .logo { width: 80px; height: 80px; margin-bottom: 20px; }
     .spinner {
-      width: 40px;
-      height: 40px;
+      width: 40px; height: 40px;
       border: 4px solid #f0d8e8;
       border-top-color: #AD2060;
       border-radius: 50%;
       animation: spin 1s linear infinite;
       margin: 0 auto 20px;
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .title {
-      font-size: 24px;
-      font-weight: 700;
-      color: #1a0a10;
-      margin-bottom: 10px;
-    }
-    .subtitle {
-      font-size: 14px;
-      color: #6b3f52;
-      line-height: 1.6;
-    }
-    .error {
-      background: #ffebee;
-      border: 1px solid #ef5350;
-      border-radius: 12px;
-      padding: 16px 24px;
-      margin-top: 20px;
-    }
-    .error-title {
-      color: #c62828;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-    .error-message {
-      color: #5d4037;
-      font-size: 13px;
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .title { font-size: 24px; font-weight: 700; color: #1a0a10; margin-bottom: 10px; }
+    .subtitle { font-size: 14px; color: #6b3f52; line-height: 1.6; }
   </style>
 </head>
 <body>
   <div class="container" id="app">
+    <img class="logo" src="assets/assets/images/icon.png" alt="Growmon" onerror="this.style.display='none'">
     <div class="spinner"></div>
     <h1 class="title">Memproses...</h1>
-    <p class="subtitle">Mohon tunggu, Anda sedang diarahkan<br>ke halaman reset kata sandi.</p>
+    <p class="subtitle">Mohon tunggu, Anda sedang<br>diarahkan ke halaman yang tepat.</p>
   </div>
-
   <script>
-    const appContainer = document.getElementById('app');
+    (function() {
+      console.log('=== Firebase Auth Action Handler v2 ===');
+      console.log('Full URL:', window.location.href);
 
-    function getParameterByName(name) {
-      const url = window.location.href;
       const params = new URLSearchParams(window.location.search);
-      return params.get(name);
-    }
+      const oobCode = params.get('oobCode');
+      const mode = params.get('mode');
 
-    function showLoading() {
-      appContainer.innerHTML = `
-        <div class="spinner"></div>
-        <h1 class="title">Memproses...</h1>
-        <p class="subtitle">Mohon tunggu, Anda sedang diarahkan<br>ke halaman reset kata sandi.</p>
-      `;
-    }
+      console.log('Mode:', mode);
+      console.log('OobCode:', oobCode);
 
-    function showError(title, message) {
-      appContainer.innerHTML = `
-        <div class="error">
-          <div class="error-title">${title}</div>
-          <div class="error-message">${message}</div>
-        </div>
-        <br><br>
-        <a href="https://growmon-app.web.app" style="color: #AD2060; text-decoration: none;">← Kembali ke Growmon</a>
-      `;
-    }
+      // Check if we have required parameters
+      if (!oobCode) {
+        console.log('ERROR: No oobCode - redirecting to home');
+        window.location.href = window.location.origin + '/';
+        return;
+      }
 
-    function redirectToApp(mode, oobCode) {
-      // Redirect to Flutter app with deep link
-      // Flutter web uses hash routing, so we redirect to the app's reset password route
-      const redirectUrl = `https://growmon-app.web.app/#/reset-password?mode=${mode}&oobCode=${oobCode}`;
-      window.location.href = redirectUrl;
-    }
+      // Determine redirect path based on mode
+      let redirectPath = '/';
+      if (mode === 'resetPassword') {
+        redirectPath = '/reset-password/confirm';
+        console.log('Mode: resetPassword - redirecting to reset-password/confirm');
+      } else if (mode === 'verifyEmail') {
+        redirectPath = '/verify-email';
+        console.log('Mode: verifyEmail - redirecting to verify-email');
+      } else {
+        console.log('Unknown mode:', mode, '- redirecting to home');
+      }
 
-    // Main logic
-    const mode = getParameterByName('mode');
-    const oobCode = getParameterByName('oobCode');
-    const continueUrl = getParameterByName('continueUrl');
-
-    if (!oobCode) {
-      showError('Link Tidak Valid', 'Tautan reset kata sandi tidak valid atau sudah kedaluwarsa. Silakan minta reset kata sandi lagi.');
-    } else if (mode === 'resetPassword') {
-      // Redirect to Flutter app
-      redirectToApp(mode, oobCode);
-    } else if (mode === 'verifyEmail') {
-      // For email verification
-      redirectToApp(mode, oobCode);
-    } else {
-      // Handle other modes or redirect to app home
-      window.location.href = 'https://growmon-app.web.app';
-    }
+      // Redirect
+      const finalUrl = window.location.origin + redirectPath;
+      console.log('Redirecting to:', finalUrl);
+      window.location.href = finalUrl;
+    })();
   </script>
 </body>
 </html>

@@ -90,7 +90,6 @@ class _AppButtonState extends State<AppButton> with SingleTickerProviderStateMix
     _ => null,
   };
 
-  // Gradient only for primary
   Gradient? get _gradient => widget.variant == AppButtonVariant.primary
       ? AppColors.primaryGradientH
       : null;
@@ -115,11 +114,11 @@ class _AppButtonState extends State<AppButton> with SingleTickerProviderStateMix
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           width: widget.width ?? double.infinity,
-          height: 56, // spec: 56dp
+          height: 56,
           decoration: BoxDecoration(
             color: isDisabled ? AppColors.border : (widget.variant == AppButtonVariant.primary ? null : _bgColor),
             gradient: isDisabled ? null : _gradient,
-            borderRadius: BorderRadius.circular(AppRadius.md), // 14dp spec
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: _border,
             boxShadow: isDisabled ? [] : _shadows,
           ),

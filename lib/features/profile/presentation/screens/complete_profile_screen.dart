@@ -26,18 +26,15 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   int _currentStep = 0;
   bool _isLoading = true;
 
-  // Step 1
   final _namaCtrl = TextEditingController();
   final _hpCtrl = TextEditingController();
   final _umurCtrl = TextEditingController();
   String? _suku;
 
-  // Step 2
   String? _pendidikan;
   final _pekerjaanCtrl = TextEditingController();
   String? _penghasilan;
 
-  // Step 3
   final _alamatCtrl = TextEditingController();
   String? _provinsi;
   String? _kota;
@@ -76,14 +73,12 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   @override
   void initState() {
     super.initState();
-    // Data akan di-load dari currentUserProvider yang sudah di-watch
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadExistingData();
     });
   }
 
   Future<void> _loadExistingData() async {
-    // Get current value without making extra network request
     final currentUserAsync = ref.read(currentUserProvider);
 
     currentUserAsync.whenData((currentUser) {
@@ -109,9 +104,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       }
     });
 
-    // Still show loading for initial state
     if (currentUserAsync.isLoading && mounted) {
-      // Keep _isLoading = true
     }
   }
 

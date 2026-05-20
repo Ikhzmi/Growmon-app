@@ -70,7 +70,6 @@ class KpspNotifier
     extends AutoDisposeFamilyAsyncNotifier<KpspResultModel?, String> {
   @override
   Future<KpspResultModel?> build(String arg) async {
-    // Load latest result as initial state
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return null;
     try {
@@ -104,9 +103,8 @@ class KpspNotifier
 
     state = const AsyncValue.loading();
     try {
-      // Buat model hasil KPSP
       final result = KpspResultModel.fromScore(
-        id: '', // ID akan di-generate oleh Firestore
+        id: '',
         childId: arg,
         ageGroup: ageGroup,
         answers: answers,
@@ -116,14 +114,12 @@ class KpspNotifier
         '🔵 KPSP Submit - Result created: score=${result.score}, interpretation=${result.interpretation.label}',
       );
 
-      // Simpan ke Firestore dan dapatkan ID dokumen
       final savedId = await ref
           .read(kpspRepositoryProvider)
           .saveResult(parentUid: user.uid, result: result);
 
       debugPrint('✅ KPSP Submit - Saved with ID: $savedId');
 
-      // Reload hasil terbaru dari Firestore untuk memastikan data tersinkronisasi
       final saved = await ref
           .read(kpspRepositoryProvider)
           .getLatestResult(parentUid: user.uid, childId: arg);
@@ -132,7 +128,6 @@ class KpspNotifier
 
       state = AsyncValue.data(saved);
 
-      // Invalidate semua KPSP providers untuk refresh data
       ref.invalidate(kpspHistoryProvider(arg));
       ref.invalidate(kpspResultProvider(arg));
 

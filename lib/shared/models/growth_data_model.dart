@@ -27,13 +27,12 @@ class GrowthDataModel {
   final double heightCm;
   final double? headCircCm;
 
-  // Z-Score results
-  final double? zscoreWfa;  // Weight for Age
-  final double? zscoreLhfa; // Length/Height for Age
-  final double? zscoreWfl;  // Weight for Length
-  final double? zscoreHcfa; // Head Circumference for Age
+  final double? zscoreWfa;
+  final double? zscoreLhfa;
+  final double? zscoreWfl;
+  final double? zscoreHcfa;
 
-  final String? nutritionalStatus; // 'good'|'under'|'severe'|'over'|'obese'
+  final String? nutritionalStatus;
   final DateTime? createdAt;
 
   factory GrowthDataModel.fromDoc(DocumentSnapshot doc) {

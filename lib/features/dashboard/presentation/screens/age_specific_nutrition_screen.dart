@@ -63,11 +63,11 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
 
   Color _getKomponenColor(int index) {
     const colors = [
-      Color(0xFFE53935), // Merah - Protein Hewani
-      Color(0xFF8E24AA), // Ungu - Makanan Pokok
-      Color(0xFF039BE5), // Biru - Lemak
-      Color(0xFF43A047), // Hijau - Buah & Sayur
-      Color(0xFFFF6F00), // Orange - Protein Nabati
+      Color(0xFFE53935),
+      Color(0xFF8E24AA),
+      Color(0xFF039BE5),
+      Color(0xFF43A047),
+      Color(0xFFFF6F00),
     ];
     return colors[index % colors.length];
   }

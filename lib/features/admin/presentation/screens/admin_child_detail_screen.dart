@@ -24,7 +24,6 @@ class AdminChildDetailScreen extends ConsumerStatefulWidget {
       _AdminChildDetailScreenState();
 }
 
-// Helper class for vaccine information
 class _VaccineInfo {
   final String name;
   final List<int> doses;
@@ -49,7 +48,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
   List<String> _childImmunizations = [];
   late AnimationController _shimmerCtrl;
 
-  // Vaccine definitions matching database immunization items
   static final List<_VaccineInfo> _vaccines = [
     _VaccineInfo('BCG', [1], 'Tuberkulosis', Icons.security_rounded, const Color(0xFF4FC3F7), dbKey: 'BCG'),
     _VaccineInfo('DPT 1', [2], 'Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, const Color(0xFFE57373), dbKey: 'DPT 1'),
@@ -262,7 +260,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Profile card skeleton (larger to match new layout with z-score badges)
           _ShimmerBox(
             controller: _shimmerCtrl,
             width: double.infinity,
@@ -270,7 +267,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
             borderRadius: 24,
           ),
           const SizedBox(height: 20),
-          // Immunization card skeleton
           _ShimmerBox(
             controller: _shimmerCtrl,
             width: double.infinity,
@@ -278,7 +274,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
             borderRadius: 16,
           ),
           const SizedBox(height: 24),
-          // Title skeleton
           _ShimmerBox(
             controller: _shimmerCtrl,
             width: 150,
@@ -286,7 +281,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
             borderRadius: 8,
           ),
           const SizedBox(height: 12),
-          // Growth record skeletons
           ...List.generate(3, (i) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: _ShimmerBox(
@@ -322,7 +316,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
       ),
       child: Stack(
         children: [
-          // Decorative circle - top right
           Positioned(
             top: -40,
             right: -40,
@@ -335,7 +328,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
               ),
             ),
           ),
-          // Decorative circle - bottom left
           Positioned(
             bottom: -30,
             left: -30,
@@ -348,13 +340,11 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
               ),
             ),
           ),
-          // Content
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Avatar and name row
                 Row(
                   children: [
                     Container(
@@ -414,7 +404,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                   ],
                 ),
                 const SizedBox(height: 16),
-                // Stats row (Berat & Tinggi dari database)
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
                   decoration: BoxDecoration(
@@ -442,7 +431,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                   ),
                 ),
                 const SizedBox(height: 12),
-                // All badges (Z-Scores, Statuses, Location) in a single Wrap
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -622,7 +610,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -666,7 +653,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
             ),
           ),
           const Divider(),
-          // Vaccine list
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -958,7 +944,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         ),
         child: Column(
           children: [
-            // TOP SECTION - Gradient Header with Status
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -975,7 +960,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
               ),
               child: Row(
                 children: [
-                  // Date info
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1011,7 +995,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                       ],
                     ),
                   ),
-                  // STATUS BADGE - Large and Prominent
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
@@ -1044,14 +1027,12 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                 ],
               ),
             ),
-            // BOTTOM SECTION - Score and Progress
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
                   Row(
                     children: [
-                      // Score Circle
                       Container(
                         width: 60,
                         height: 60,
@@ -1094,7 +1075,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                         ),
                       ),
                       const SizedBox(width: 16),
-                      // Progress Bar
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1249,7 +1229,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
   }
 }
 
-// Shimmer effect widget for loading skeleton
 class _ShimmerBox extends StatelessWidget {
   final AnimationController controller;
   final double width;

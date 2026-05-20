@@ -2,27 +2,25 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_web_plugins/flutter_web_plugins.dart' show usePathUrlStrategy;
 import 'package:hive_flutter/hive_flutter.dart';
 import 'core/cache/hive_cache_service.dart';
 import 'core/firebase/firebase_options.dart';
 import 'core/router/app_router.dart';
+import 'core/router/url_strategy_noop.dart'
+    if (dart.library.js_util) 'core/router/url_strategy_web.dart';
 import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
   try {
     WidgetsFlutterBinding.ensureInitialized();
 
-    // Gunakan path-based URL strategy untuk web (supaya deep links bekerja)
-    usePathUrlStrategy();
+    configureUrl();
 
-    // Firebase (Dibutuhkan segera oleh SplashScreen untuk auth)
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
     await FirebaseAuth.instance.setLanguageCode('id');
 
-    // Hive local storage + buka semua boxes (Dibutuhkan oleh provider awal)
     await Hive.initFlutter();
     await HiveCacheService.initBoxes();
 

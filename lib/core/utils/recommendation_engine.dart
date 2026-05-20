@@ -27,7 +27,6 @@ class RecommendationEngine {
     // ── Rekomendasi Gizi ─────────────────────────────────────────
     List<String> nutritionTips;
     if (engine.isInitialized) {
-      // Prioritas 1: panduan berdasarkan status gizi Z-Score
       GrowmonStatusGiziGuide? statusGuide;
       if (zscoreWfa != null) {
         statusGuide = engine.getStatusGuideFromZScore(zscoreWfa);
@@ -35,28 +34,23 @@ class RecommendationEngine {
         statusGuide = engine.getStatusGuide(normalizedStatus);
       }
 
-      // Prioritas 2: tambahkan panduan MPASI berdasarkan usia
       final nutritionEntry = engine.getNutritionForAge(ageMonths);
 
       nutritionTips = [];
-      // Panduan khusus status gizi (utama)
       if (statusGuide != null && statusGuide.panduanMakan.isNotEmpty) {
         nutritionTips.addAll(statusGuide.panduanMakan);
       }
-      // Tambahkan tips MPASI usia (pelengkap, max 3)
       if (nutritionEntry != null && nutritionTips.length < 5) {
         final extraTips = nutritionEntry.tips
             .where((t) => !nutritionTips.contains(t))
             .take(3);
         nutritionTips.addAll(extraTips);
       }
-      // Tambahkan tindak lanjut jika ada
       if (statusGuide?.tindakLanjut != null &&
           statusGuide!.tindakLanjut!.isNotEmpty) {
         nutritionTips.add('⚠ ${statusGuide.tindakLanjut}');
       }
     } else {
-      // Fallback ke data statis
       nutritionTips = NutritionRecommendationData.getByAge(
         ageMonths,
         normalizedStatus,
@@ -67,10 +61,8 @@ class RecommendationEngine {
     List<String> stimulationTips;
     if (engine.isInitialized) {
       final stimEntry = engine.getStimulasiForAge(ageMonths);
-      // Ambil stimulasi dasar dari growmondata.json
       stimulationTips = stimEntry?.stimulasi.toList() ?? [];
 
-      // Tambahkan intervensi KPSP sebagai stimulasi lanjutan
       final kpspKey = switch (kpspInterpretation) {
         KpspInterpretation.appropriate => 'sesuai',
         KpspInterpretation.doubtful => 'meragukan',
@@ -83,7 +75,6 @@ class RecommendationEngine {
         }
       }
 
-      // Tambahkan stimulasi tambahan dari panduan status gizi
       final statusGuide = engine.getStatusGuide(normalizedStatus);
       if (statusGuide != null &&
           statusGuide.stimulasiTambahan.isNotEmpty &&
@@ -91,7 +82,6 @@ class RecommendationEngine {
         stimulationTips.add(statusGuide.stimulasiTambahan);
       }
     } else {
-      // Fallback
       stimulationTips =
           StimulationRecommendationData.getByAgeAndInterpretation(
             ageMonths,

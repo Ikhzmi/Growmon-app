@@ -15,36 +15,28 @@ class SocialAuthService {
 
   Future<UserCredential?> signInWithGoogle() async {
     try {
-      // Sign out first to force account selection
       await _googleSignIn.signOut();
 
-      // Trigger Google Sign In flow with account picker
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
       if (googleUser == null) {
-        // User cancelled the sign-in — return null (bukan throw)
         return null;
       }
 
-      // Obtain auth details
       final GoogleSignInAuthentication googleAuth =
           await googleUser.authentication;
 
-      // Create credential
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
-      // Sign in to Firebase
       return await FirebaseAuth.instance.signInWithCredential(credential);
     } on FirebaseAuthException {
-      // Lempar langsung agar AuthRepositoryImpl bisa tangkap sebagai FirebaseAuthException
       rethrow;
     } catch (e) {
-      // Tangkap PlatformException (sign_in_canceled, network_error, dll)
       final msg = e.toString();
       if (msg.contains('sign_in_canceled') || msg.contains('canceled')) {
-        return null; // treat cancel sebagai null
+        return null;
       }
       if (msg.contains('network_error')) {
         throw Exception('Koneksi internet tidak stabil.');
@@ -61,10 +53,8 @@ class SocialAuthService {
   String? getPhotoUrl(UserCredential credential) {
     final user = credential.user;
     if (user?.photoURL != null) {
-      // Get high quality photo for Google
       final photoUrl = user!.photoURL!;
       if (photoUrl.contains('googleusercontent.com')) {
-        // Replace size parameter for higher quality
         return photoUrl.replaceAll(RegExp(r's\d+-c'), 's200-c');
       }
       return photoUrl;

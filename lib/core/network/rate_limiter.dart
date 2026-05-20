@@ -16,7 +16,6 @@ class RateLimiter {
   bool allow(String key) {
     final now = DateTime.now();
     _requests[key] ??= [];
-    // Hapus request yang sudah lebih dari 1 menit
     _requests[key]!.removeWhere((t) => now.difference(t) > _window);
 
     if (_requests[key]!.length >= _maxRequests) {
@@ -34,7 +33,6 @@ class RateLimiter {
       return Duration.zero;
     }
 
-    // Cari request paling lama yang masih dalam window
     requests.sort();
     final oldest = requests.first;
     final nextAllowedAt = oldest.add(_window);

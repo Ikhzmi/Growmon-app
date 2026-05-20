@@ -48,10 +48,8 @@ class _SplashScreenState extends State<SplashScreen>
 
     _ctrl.forward();
 
-    // Inisialisasi engine data secara paralel saat splash
     _initEngines();
 
-    // Navigate based on auth session + role after 3 seconds
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
         _navigateByRole();
@@ -75,7 +73,6 @@ class _SplashScreenState extends State<SplashScreen>
 
       debugPrint('🔵 [Splash] Fetching user role for UID: ${user.uid}');
 
-      // Add timeout to prevent hanging
       final doc = await FirebaseFirestore.instance
           .collection(AppConstants.colUsers)
           .doc(user.uid)
@@ -95,7 +92,6 @@ class _SplashScreenState extends State<SplashScreen>
 
       if (!doc.exists) {
         debugPrint('🔴 [Splash] User document does not exist, logging out');
-        // User document deleted but still authenticated → logout and redirect
         await FirebaseAuth.instance.signOut();
         if (mounted) context.go(Routes.welcome);
         return;
@@ -121,7 +117,6 @@ class _SplashScreenState extends State<SplashScreen>
     } catch (e, stackTrace) {
       debugPrint('🔴 [Splash] Error fetching role: $e');
       debugPrint('🔴 [Splash] StackTrace: $stackTrace');
-      // On error, logout and redirect to welcome (safer than guessing role)
       if (mounted) {
         final router = GoRouter.of(context);
         await FirebaseAuth.instance.signOut();
@@ -154,10 +149,8 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    // Making it responsive using MediaQuery and LayoutBuilder
     final size = MediaQuery.of(context).size;
 
-    // Calculate responsive sizes based on shortest side (handles both portrait and landscape gracefully)
     final logoSize = size.shortestSide * 0.35;
     const maxLogoSize = 200.0;
     final finalLogoSize = logoSize > maxLogoSize ? maxLogoSize : logoSize;
@@ -165,7 +158,7 @@ class _SplashScreenState extends State<SplashScreen>
     return Scaffold(
       backgroundColor: const Color(
         0xFF880E4F,
-      ), // Dark background matching Dashboard
+      ),
       body: LayoutBuilder(
         builder: (context, constraints) {
           return Center(
@@ -180,7 +173,6 @@ class _SplashScreenState extends State<SplashScreen>
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // App Logo Icon
                         Container(
                           width: finalLogoSize,
                           height: finalLogoSize,
@@ -207,7 +199,6 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ),
                         SizedBox(height: constraints.maxHeight * 0.04),
-                        // App Name
                         Text(
                           'Growmon',
                           style: AppTypography.displaySmall.copyWith(
@@ -217,7 +208,6 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ),
                         SizedBox(height: constraints.maxHeight * 0.01),
-                        // Tagline
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24.0),
                           child: Text(

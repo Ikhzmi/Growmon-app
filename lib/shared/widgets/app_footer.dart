@@ -17,7 +17,6 @@ class AppFooter extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Logo Kemenkes (Kiri)
           const _LogoBadge(
             assetPath: 'assets/images/logokemkes.png',
             height: 28,
@@ -25,13 +24,11 @@ class AppFooter extends StatelessWidget {
 
           const SizedBox(width: 8),
 
-          // Info Text (Tengah) - 3 baris center aligned
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: const [
-                // Baris 1: Ketua
                 Text(
                   'Ketua: Sukaisi, S.SiT, M.Biomed',
                   textAlign: TextAlign.center,
@@ -42,7 +39,6 @@ class AppFooter extends StatelessWidget {
                   ),
                 ),
 
-                // Baris 2: Anggota
                 Text(
                   'Anggota: Zuraidah, S.SiT, M.Kes & Alfrianne, SST, MKM',
                   textAlign: TextAlign.center,
@@ -53,7 +49,6 @@ class AppFooter extends StatelessWidget {
                   ),
                 ),
 
-                // Baris 3: Penelitian Hibah
                 Text(
                   'Penelitian Hibah Kementerian Kesehatan RI © 2026',
                   textAlign: TextAlign.center,
@@ -69,7 +64,6 @@ class AppFooter extends StatelessWidget {
 
           const SizedBox(width: 8),
 
-          // Logo Polkes (Kanan)
           const _LogoBadge(assetPath: 'assets/images/polkes.png', height: 60),
         ],
       ),
@@ -78,7 +72,6 @@ class AppFooter extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Logo badge — load dari asset, fallback ke ikon jika gagal
 // ─────────────────────────────────────────────────────────────────────────────
 class _LogoBadge extends StatelessWidget {
   final String assetPath;

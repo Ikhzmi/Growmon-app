@@ -16,7 +16,6 @@ class MockData {
   /// Hasil KPSP terakhir — null, diisi dari provider
   static KpspResultModel? kpspResult;
 
-  // Admin stats — default 0
   static const int totalChildren = 0;
   static const int gizibaik     = 0;
   static const int giziKurang   = 0;

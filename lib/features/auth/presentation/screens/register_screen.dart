@@ -34,12 +34,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
   late final Animation<double> _cardFade;
 
   // ── Palette ────────────────────────────────────────────────────────────────
-  static const _crimson = Color(0xFF8B1A4A); // deep hero bg
-  static const _crimsonMid = Color(0xFFAD2060); // gradient mid
-  static const _magenta = Color(0xFFD4246E); // gradient accent
-  static const _roseVivid = Color(0xFFE8287A); // primary action
-  static const _roseSoft = Color(0xFFFFF0F6); // field bg tint
-  static const _cream = Color(0xFFFAF9F7); // sheet bg
+  static const _crimson = Color(0xFF8B1A4A);
+  static const _crimsonMid = Color(0xFFAD2060);
+  static const _magenta = Color(0xFFD4246E);
+  static const _roseVivid = Color(0xFFE8287A);
+  static const _roseSoft = Color(0xFFFFF0F6);
+  static const _cream = Color(0xFFFAF9F7);
   static const _white = Colors.white;
   static const _textDark = Color(0xFF1A0A10);
   static const _textMed = Color(0xFF6B3F52);
@@ -139,7 +139,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       if (!mounted) return;
 
       if (success) {
-        // Navigasi ke halaman verifikasi email
         context.go(Routes.verifyEmail);
       } else {
         final error = ref.read(authNotifierProvider);
@@ -216,7 +215,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
             bottom: false,
             child: Column(
               children: [
-                // Back button row
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: Row(
@@ -235,7 +233,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                   ),
                 ),
 
-                // Hero zone
                 AnimatedSize(
                   duration: const Duration(milliseconds: 250),
                   curve: Curves.easeInOut,
@@ -254,7 +251,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                   ),
                 ),
 
-                // Form sheet
                 Expanded(
                   child: SlideTransition(
                     position: _cardSlide,
@@ -276,7 +272,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
   Widget _buildBg() {
     return Stack(
       children: [
-        // Base gradient
         Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -287,7 +282,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
             ),
           ),
         ),
-        // Radial glow
         Positioned(
           top: -80,
           right: -50,
@@ -302,7 +296,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
             ),
           ),
         ),
-        // Subtle dot constellation
         ...List.generate(6, (i) {
           final positions = [
             const Offset(40, 60),
@@ -335,7 +328,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // App icon container
           Container(
             width: 58,
             height: 58,
@@ -422,7 +414,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header
                   const Text(
                     'Daftar Akun Baru',
                     style: TextStyle(
@@ -445,7 +436,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                   ),
                   const SizedBox(height: 20),
 
-                  // Name Field
                   _fieldLabel('Nama Lengkap'),
                   const SizedBox(height: 8),
                   _inputField(
@@ -456,7 +446,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                   ),
                   const SizedBox(height: 16),
 
-                  // Email Field
                   _fieldLabel('Email'),
                   const SizedBox(height: 8),
                   _inputField(
@@ -467,7 +456,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                   ),
                   const SizedBox(height: 16),
 
-                  // HP Field
                   _fieldLabel('No. Handphone'),
                   const SizedBox(height: 8),
                   _inputField(
@@ -478,7 +466,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                   ),
                   const SizedBox(height: 16),
 
-                  // Password Field
                   _fieldLabel('Kata Sandi'),
                   const SizedBox(height: 8),
                   _inputField(
@@ -499,7 +486,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                   ),
                   const SizedBox(height: 16),
 
-                  // Repeat Password Field
                   _fieldLabel('Ulangi Kata Sandi'),
                   const SizedBox(height: 8),
                   _inputField(
@@ -520,7 +506,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                   ),
                   const SizedBox(height: 24),
 
-                  // Error Banner
                   AnimatedSize(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeInOut,
@@ -567,7 +552,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                             : const SizedBox.shrink(),
                   ),
 
-                  // Register Button
                   SizedBox(
                     width: double.infinity,
                     height: 54,
@@ -622,7 +606,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
 
                   const SizedBox(height: 24),
 
-                  // Social login divider
                   Row(
                     children: [
                       const Expanded(child: Divider(color: _divider)),
@@ -644,7 +627,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                   ),
                   const SizedBox(height: 16),
 
-                  // Google login button
                   _socialButtonWithImage(
                     imagePath: 'assets/images/icon_google.png',
                     label: 'Daftar dengan Google',
@@ -657,7 +639,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
 
                   const SizedBox(height: 24),
 
-                  // Back to Login link
                   Center(
                     child: GestureDetector(
                       onTap: () => context.go(Routes.login),

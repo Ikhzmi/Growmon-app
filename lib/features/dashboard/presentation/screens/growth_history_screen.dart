@@ -28,14 +28,12 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
   @override
   void initState() {
     super.initState();
-    // Default: last 30 days
     _toDate = DateTime.now();
     _fromDate = _toDate!.subtract(const Duration(days: 30));
     _loadRecords();
   }
 
   Future<void> _loadRecords() async {
-    // Records will be filtered in the build method using ref.watch
   }
 
   List<GrowthDataModel> _filterRecords(List<GrowthDataModel> records) {
@@ -45,7 +43,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
       return true;
     }).toList();
 
-    // Sort descending by measuredAt to ensure the latest records are at the top
     filtered.sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
     return filtered;
   }
@@ -105,7 +102,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
       ),
       body: Column(
         children: [
-          // Date filter
           Container(
             padding: const EdgeInsets.all(16),
             color: AppColors.surface,
@@ -140,7 +136,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
             ),
           ),
 
-          // Records list
           Expanded(
             child: recordsAsync.when(
               data: (records) {
@@ -212,7 +207,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
   }
 
   Widget _buildRecordCard(GrowthDataModel record, String? gender) {
-    // Calculate dynamic Z-scores on-the-fly based on gender to guarantee correctness!
     double? zscoreWfa = record.zscoreWfa;
     double? zscoreLhfa = record.zscoreLhfa;
     double? zscoreWfl = record.zscoreWfl;
@@ -285,7 +279,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Date header & Status Gizi at Top Right
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -312,7 +305,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
           ),
           const SizedBox(height: 18),
 
-          // Measurements
           Row(
             children: [
               Expanded(
@@ -367,7 +359,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
             ],
           ),
 
-          // Status chips at bottom (BB & TB)
           const SizedBox(height: 14),
           Row(
             children: [
@@ -387,7 +378,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
             ],
           ),
 
-          // Additional info
           if (record.headCircCm != null) ...[
             const SizedBox(height: 12),
             const Divider(color: AppColors.divider),

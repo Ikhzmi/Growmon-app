@@ -27,17 +27,14 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
   bool _isLoading = true;
   bool _isEditMode = false;
 
-  // Tahap 1
   final _namaCtrl = TextEditingController();
   final _umurCtrl = TextEditingController();
   String? _suku;
 
-  // Tahap 2
   String? _pendidikan;
   final _pekerjaanCtrl = TextEditingController();
   String? _penghasilan;
 
-  // Tahap 3
   final _alamatCtrl = TextEditingController();
   String? _provinsi;
   String? _kota;
@@ -80,11 +77,9 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
   }
 
   Future<void> _loadExistingData() async {
-    // Check if user already has parent profile (edit mode)
     final currentUser = await ref.read(currentUserProvider.future);
 
     if (currentUser != null && currentUser.fullName.isNotEmpty) {
-      // Edit mode - pre-fill form with existing data
       setState(() {
         _isEditMode = true;
         _namaCtrl.text = currentUser.fullName;
@@ -101,7 +96,6 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
         _isLoading = false;
       });
     } else {
-      // Create mode - empty form
       setState(() {
         _isEditMode = false;
         _isLoading = false;
@@ -140,7 +134,6 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
   }
 
   Future<void> _save() async {
-    // Validate all fields
     if (_namaCtrl.text.isEmpty ||
         _umurCtrl.text.isEmpty ||
         _suku == null ||
@@ -163,7 +156,6 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
       return;
     }
 
-    // Get UID from provider
     final uid = ref.read(onboardingNotifierProvider.notifier).uid;
     if (uid.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -179,11 +171,9 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
       return;
     }
 
-    // Get phone from current user profile
     final currentUser = await ref.read(currentUserProvider.future);
     final phone = currentUser?.phone ?? '';
 
-    // Create parent profile
     final profile = ParentModel(
       uid: uid,
       fullName: _namaCtrl.text.trim(),
@@ -200,7 +190,6 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
       updatedAt: DateTime.now(),
     );
 
-    // Save via provider (step 3 = final step)
     final success = await ref
         .read(onboardingNotifierProvider.notifier)
         .saveStep(profile, step: 3);
@@ -208,10 +197,8 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
     if (!mounted) return;
 
     if (success) {
-      // Invalidate currentUserProvider to refresh data
       ref.invalidate(currentUserProvider);
 
-      // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -227,16 +214,12 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
         ),
       );
 
-      // Navigate based on mode
       if (_isEditMode) {
-        // Edit mode: go back to profile
         context.go(Routes.profile);
       } else {
-        // Create mode: go to dashboard
         context.go(Routes.dashboard);
       }
     } else {
-      // Show error from provider
       final error = ref.read(onboardingNotifierProvider);
       final errorMsg =
           error.hasError
@@ -258,7 +241,6 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Show loading while fetching existing data
     if (_isLoading) {
       return Scaffold(
         backgroundColor: const Color(0xFFFFF0F4),
@@ -274,7 +256,6 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
       backgroundColor: const Color(0xFFFFF0F4),
       body: Stack(
         children: [
-          // Decorative background
           _BackgroundDecor(),
 
           SafeArea(
@@ -337,7 +318,6 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
                               ],
                             ),
                           ),
-                          // Step icon
                           Container(
                             width: 44,
                             height: 44,
@@ -539,7 +519,6 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
   }
 
   Widget _buildStep3() {
-    // Get available cities based on selected province
     final availableCities =
         _provinsi != null ? (IndonesiaLocations.kotaByProvinsi[_provinsi!] ?? []) : <String>[];
 
@@ -572,13 +551,11 @@ class _ParentFormScreenState extends ConsumerState<ParentFormScreen> {
                   onChanged: (v) {
                     setState(() {
                       _provinsi = v;
-                      // Reset city when province changes
                       _kota = null;
                     });
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
-                // City dropdown - only enabled if province is selected
                 if (_provinsi == null)
                   Container(
                     height: 56,
