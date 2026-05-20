@@ -1118,31 +1118,126 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   // ── Skeleton ───────────────────────────────────────────────────────────────
   Widget _buildSkeleton() {
     return Scaffold(
-      backgroundColor: _deepPink,
-      appBar: _appBar(),
-      body: Container(
-        margin: const EdgeInsets.only(top: 120),
-        decoration: const BoxDecoration(
-          color: _cream,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(36),
-            topRight: Radius.circular(36),
+      body: Stack(
+        children: [
+          // Real animated/glowing background
+          _heroBg(),
+          
+          // AppBar
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(child: _appBar()),
           ),
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-          child: Column(
-            children: const [
-              SkeletonCard(height: 130),
-              SizedBox(height: 16),
-              SkeletonCard(height: 130),
-              SizedBox(height: 16),
-              SkeletonCard(height: 110),
-              SizedBox(height: 16),
-              SkeletonCard(height: 60),
-            ],
+
+          // Hero Header Skeleton Text
+          Positioned(
+            top: 100,
+            left: 24,
+            right: 24,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Gold accent bar
+                Container(
+                  width: 36,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: _gold,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // Pantau Tumbuh title placeholder
+                Container(
+                  width: 200,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.25),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: 140,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.18),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // Pills placeholder
+                Row(
+                  children: [
+                    Container(
+                      width: 90,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 100,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
+
+          // Cream sheet content sliding/scrolling
+          Positioned.fill(
+            top: 220,
+            child: Container(
+              decoration: const BoxDecoration(
+                color: _cream,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(36),
+                  topRight: Radius.circular(36),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x22000000),
+                    blurRadius: 30,
+                    offset: Offset(0, -8),
+                  ),
+                ],
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    SkeletonCard(height: 20, width: 140), // Section title
+                    SizedBox(height: 12),
+                    SkeletonCard(height: 76), // Date field card
+                    SizedBox(height: 24),
+                    SkeletonCard(height: 20, width: 140), // Section title
+                    SizedBox(height: 12),
+                    SkeletonCard(height: 68), // BB Card
+                    SizedBox(height: 12),
+                    SkeletonCard(height: 68), // TB Card
+                    SizedBox(height: 20),
+                    SkeletonCard(height: 130), // Reference Card
+                    SizedBox(height: 16),
+                    SkeletonCard(height: 60), // Guide Card
+                    SizedBox(height: 24),
+                    SkeletonCard(height: 58), // Save Button
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

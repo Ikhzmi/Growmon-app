@@ -232,24 +232,140 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
   Widget _buildLoadingState() {
     return Scaffold(
       backgroundColor: _D.bg,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              const _AnimatedSkeleton(height: 220, radius: _D.radiusLg),
-              const SizedBox(height: 20),
-              Row(
-                children: const [
-                  Expanded(child: _AnimatedSkeleton(height: 140)),
-                  SizedBox(width: 16),
-                  Expanded(child: _AnimatedSkeleton(height: 140)),
+      body: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Column(
+          children: [
+            // Beautiful Header Skeleton mimicking the SliverAppBar
+            Container(
+              height: 280,
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    _D.roseDark,
+                    Color(0xFFFF8DA1),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(32),
+                  bottomRight: Radius.circular(32),
+                ),
+              ),
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Back button placeholder
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white, size: 18),
+                          onPressed: () => context.canPop() ? context.pop() : context.go(Routes.dashboard),
+                        ),
+                      ),
+                      const Spacer(),
+                      // Shimmer for child name/details inside the hero header
+                      const _AnimatedSkeleton(
+                        height: 24,
+                        width: 180,
+                        radius: 8,
+                        color: Colors.white24,
+                      ),
+                      const SizedBox(height: 8),
+                      const _AnimatedSkeleton(
+                        height: 16,
+                        width: 120,
+                        radius: 6,
+                        color: Colors.white12,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Body Content Shimmers
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+              child: Column(
+                children: [
+                  // Status Cards (BB & TB) shimmers
+                  Row(
+                    children: const [
+                      Expanded(
+                        child: _AnimatedSkeleton(
+                          height: 120,
+                          radius: 20,
+                        ),
+                      ),
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: _AnimatedSkeleton(
+                          height: 120,
+                          radius: 20,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  // Quick Actions Grid shimmer
+                  Row(
+                    children: const [
+                      Expanded(
+                        child: _AnimatedSkeleton(
+                          height: 100,
+                          radius: 16,
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: _AnimatedSkeleton(
+                          height: 100,
+                          radius: 16,
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: _AnimatedSkeleton(
+                          height: 100,
+                          radius: 16,
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: _AnimatedSkeleton(
+                          height: 100,
+                          radius: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  // Immunization card shimmer
+                  const _AnimatedSkeleton(
+                    height: 130,
+                    radius: 20,
+                  ),
+                  const SizedBox(height: 24),
+                  // KPSP card shimmer
+                  const _AnimatedSkeleton(
+                    height: 110,
+                    radius: 20,
+                  ),
                 ],
               ),
-              const SizedBox(height: 20),
-              const _AnimatedSkeleton(height: 100, radius: _D.radiusSm),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -523,7 +639,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const _SectionTitle(title: 'Aksi Cepat'),
-        const SizedBox(height: 14),
         GridView.count(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -566,7 +681,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
         // Result CTA
         _AnimatedButton(
           icon: Icons.analytics_rounded,
@@ -2040,9 +2155,16 @@ class _AnimatedBlobState extends State<_AnimatedBlob>
 // ── Animated Skeleton ──────────────────────────────────────────────────────────
 class _AnimatedSkeleton extends StatefulWidget {
   final double height;
+  final double? width;
   final double radius;
+  final Color? color;
 
-  const _AnimatedSkeleton({required this.height, this.radius = _D.radius});
+  const _AnimatedSkeleton({
+    required this.height,
+    this.width,
+    this.radius = _D.radius,
+    this.color,
+  });
 
   @override
   State<_AnimatedSkeleton> createState() => _AnimatedSkeletonState();
@@ -2079,8 +2201,9 @@ class _AnimatedSkeletonState extends State<_AnimatedSkeleton>
       builder:
           (_, __) => Container(
             height: widget.height,
+            width: widget.width,
             decoration: BoxDecoration(
-              color: _D.roseLight.withValues(alpha: _anim.value),
+              color: (widget.color ?? _D.roseLight).withValues(alpha: _anim.value),
               borderRadius: BorderRadius.circular(widget.radius),
             ),
           ),
