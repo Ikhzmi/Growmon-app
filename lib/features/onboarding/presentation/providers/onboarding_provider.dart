@@ -3,6 +3,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/models/child_model.dart';
 import '../../../../shared/models/parent_model.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../data/onboarding_repository_impl.dart';
 import '../../domain/onboarding_repository.dart';
 
@@ -77,9 +78,10 @@ final onboardingNotifierProvider =
 // ─── Child CRUD Notifier ──────────────────────────────────────
 
 class ChildNotifier extends StateNotifier<AsyncValue<void>> {
-  ChildNotifier(this._repo) : super(const AsyncValue.data(null));
+  ChildNotifier(this._repo, this._ref) : super(const AsyncValue.data(null));
 
   final OnboardingRepository _repo;
+  final Ref _ref;
 
   /// Tambah anak baru → return childId
   Future<String?> addChild(ChildModel child) async {
@@ -100,6 +102,15 @@ class ChildNotifier extends StateNotifier<AsyncValue<void>> {
     try {
       await _repo.updateChild(child);
       state = const AsyncValue.data(null);
+
+      // Invalidate all providers related to this child to ensure cache consistency and UI update!
+      _ref.invalidate(childDetailProvider(child.id));
+      _ref.invalidate(childrenProvider);
+      _ref.invalidate(selectedChildProvider);
+      _ref.invalidate(latestGrowthProvider(child.id));
+      _ref.invalidate(growthHistoryProvider(child.id));
+      _ref.invalidate(dashboardSummaryProvider(child.id));
+
       return true;
     } on AppException catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
@@ -132,7 +143,7 @@ class ChildNotifier extends StateNotifier<AsyncValue<void>> {
 
 final childNotifierProvider =
     StateNotifierProvider<ChildNotifier, AsyncValue<void>>((ref) {
-      return ChildNotifier(ref.watch(onboardingRepositoryProvider));
+      return ChildNotifier(ref.watch(onboardingRepositoryProvider), ref);
     });
 
 // ─── Child Detail Provider ────────────────────────────────────

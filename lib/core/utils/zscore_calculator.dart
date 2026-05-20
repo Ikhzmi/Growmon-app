@@ -43,6 +43,42 @@ class WhoReferenceRow {
   }
 }
 
+/// Satu baris data standar BB/PB (Weight for Length) WHO per panjang/tinggi
+class WflReferenceRow {
+  const WflReferenceRow({
+    required this.lengthCm,
+    required this.minus3SD,
+    required this.minus2SD,
+    required this.minus1SD,
+    required this.median,
+    required this.plus1SD,
+    required this.plus2SD,
+    required this.plus3SD,
+  });
+
+  final double lengthCm;
+  final double minus3SD;
+  final double minus2SD;
+  final double minus1SD;
+  final double median;
+  final double plus1SD;
+  final double plus2SD;
+  final double plus3SD;
+
+  factory WflReferenceRow.fromMap(Map<String, dynamic> map) {
+    return WflReferenceRow(
+      lengthCm: (map['panjang_cm'] as num).toDouble(),
+      minus3SD: (map['minus3SD'] as num).toDouble(),
+      minus2SD: (map['minus2SD'] as num).toDouble(),
+      minus1SD: (map['minus1SD'] as num).toDouble(),
+      median: (map['median'] as num).toDouble(),
+      plus1SD: (map['plus1SD'] as num).toDouble(),
+      plus2SD: (map['plus2SD'] as num).toDouble(),
+      plus3SD: (map['plus3SD'] as num).toDouble(),
+    );
+  }
+}
+
 /// Hasil Z-Score dan interpretasinya
 class ZScoreResult {
   const ZScoreResult({
@@ -107,6 +143,8 @@ class ZScoreCalculator {
 
   // In-memory cache setelah load dari Hive
   final Map<String, List<WhoReferenceRow>> _data = {};
+  // BB/PB (Weight for Length) data
+  final Map<String, List<WflReferenceRow>> _wflData = {};
   bool _initialized = false;
 
   /// Inisialisasi: load data.json → cache ke Hive → baca ke memory
@@ -132,7 +170,35 @@ class ZScoreCalculator {
       // Simpan ke Hive permanen
       await cache.set(CacheKeys.boxWhoData, CacheKeys.whoDataKey, json);
     }
+
+    // Load BB/PB data dari file terpisah
+    await _loadWflData();
+
     _initialized = true;
+  }
+
+  /// Load BB/PB (Weight for Length) data dari bb_per_pb_data.json
+  Future<void> _loadWflData() async {
+    try {
+      final raw = await rootBundle.loadString('assets/bb_per_pb_data.json');
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      final standar = json['standar_bb_per_pb'] as Map<String, dynamic>;
+
+      // Parse laki-laki
+      _parseAndStoreWfl(standar, 'laki_laki', 'L');
+      // Parse perempuan
+      _parseAndStoreWfl(standar, 'perempuan', 'P');
+    } catch (e, stack) {
+      print('❌ Error loading bb_per_pb_data.json: $e');
+      print(stack);
+    }
+  }
+
+  void _parseAndStoreWfl(Map<String, dynamic> standar, String genderKey, String genderCode) {
+    final genderData = standar[genderKey] as Map<String, dynamic>;
+    final dataList = (genderData['data'] as List).cast<Map<String, dynamic>>();
+    final key = 'BB_per_PB_$genderCode';
+    _wflData[key] = dataList.map(WflReferenceRow.fromMap).toList();
   }
 
   void _loadFromMap(Map<String, dynamic> json) {
@@ -243,50 +309,110 @@ class ZScoreCalculator {
     }
   }
 
+  /// Hitung Z-Score BB/TB (Weight for Height/Length)
+  /// Berdasarkan berat dan tinggi/panjang anak
+  double? calculateZScoreWeightForHeight({
+    required String gender, // 'L' | 'P'
+    required double weightKg,
+    required double heightCm,
+  }) {
+    if (!_initialized) return null;
+
+    final rows = _wflData['BB_per_PB_$gender'];
+    if (rows == null || rows.isEmpty) return null;
+
+    // Find nearest reference row based on height
+    WflReferenceRow? lower;
+    WflReferenceRow? upper;
+
+    for (final row in rows) {
+      if (row.lengthCm <= heightCm) lower = row;
+      if (row.lengthCm >= heightCm && upper == null) upper = row;
+    }
+
+    WflReferenceRow ref;
+    if (lower == null) {
+      ref = upper!;
+    } else if (upper == null) {
+      ref = lower;
+    } else if (lower.lengthCm == upper.lengthCm) {
+      ref = lower;
+    } else {
+      // Interpolasi linear
+      final t = (heightCm - lower.lengthCm) / (upper.lengthCm - lower.lengthCm);
+      final interpolatedMedian = lower.median + t * (upper.median - lower.median);
+      final interpolatedMinus1 = lower.minus1SD + t * (upper.minus1SD - lower.minus1SD);
+      final interpolatedPlus1 = lower.plus1SD + t * (upper.plus1SD - lower.plus1SD);
+
+      if (weightKg >= interpolatedMedian) {
+        final sd = interpolatedPlus1 - interpolatedMedian;
+        if (sd <= 0) return null;
+        return (weightKg - interpolatedMedian) / sd;
+      } else {
+        final sd = interpolatedMedian - interpolatedMinus1;
+        if (sd <= 0) return null;
+        return (weightKg - interpolatedMedian) / sd;
+      }
+    }
+
+    // Hitung Z-Score dengan SD berbeda untuk sisi + dan -
+    if (weightKg >= ref.median) {
+      final sd = ref.plus1SD - ref.median;
+      if (sd <= 0) return null;
+      return (weightKg - ref.median) / sd;
+    } else {
+      final sd = ref.median - ref.minus1SD;
+      if (sd <= 0) return null;
+      return (weightKg - ref.median) / sd;
+    }
+  }
+
   // ─── Interpretasi Status Gizi ─────────────────────────────
 
   /// Interpretasi BB/U (Berat Badan menurut Umur)
+  /// Label sesuai data.json Kemenkes
   ZScoreResult interpretWeightForAge(double zScore) {
     if (zScore < -3) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.severelyUnderweight,
-        statusLabel: 'Sangat Kurang',
+        statusLabel: 'Berat badan sangat kurang (severely underweight)',
       );
     } else if (zScore < -2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.underweight,
-        statusLabel: 'Kurang',
+        statusLabel: 'Berat badan kurang (underweight)',
       );
     } else if (zScore <= 1) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.normal,
-        statusLabel: 'Normal',
+        statusLabel: 'Berat badan normal',
       );
     } else {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.overweightRisk,
-        statusLabel: 'Risiko Lebih',
+        statusLabel: 'Risiko berat badan lebih',
       );
     }
   }
 
   /// Interpretasi PB/U atau TB/U (Tinggi/Panjang Badan menurut Umur)
+  /// Label sesuai data.json Kemenkes
   ZScoreResult interpretHeightForAge(double zScore) {
     if (zScore < -3) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.severelyStunted,
-        statusLabel: 'Sangat Pendek',
+        statusLabel: 'Sangat pendek (severely stunted)',
       );
     } else if (zScore < -2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.stunted,
-        statusLabel: 'Pendek',
+        statusLabel: 'Pendek (stunted)',
       );
     } else if (zScore <= 3) {
       return ZScoreResult(
@@ -304,42 +430,43 @@ class ZScoreCalculator {
   }
 
   /// Interpretasi BB/TB (Berat Badan menurut Tinggi/Panjang Badan)
+  /// Label sesuai data.json Kemenkes
   ZScoreResult interpretWeightForHeight(double zScore) {
     if (zScore < -3) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.severelyWasted,
-        statusLabel: 'Buruk',
+        statusLabel: 'Gizi buruk (severely wasted)',
       );
     } else if (zScore < -2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.wasted,
-        statusLabel: 'Kurang',
+        statusLabel: 'Gizi kurang (wasted)',
       );
     } else if (zScore <= 1) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.normal,
-        statusLabel: 'Baik',
+        statusLabel: 'Gizi baik (normal)',
       );
     } else if (zScore <= 2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.possibleOverweight,
-        statusLabel: 'Risiko Lebih',
+        statusLabel: 'Berisiko gizi lebih (possible risk of overweight)',
       );
     } else if (zScore <= 3) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.overweight,
-        statusLabel: 'Lebih',
+        statusLabel: 'Gizi lebih (overweight)',
       );
     } else {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.obese,
-        statusLabel: 'Obesitas',
+        statusLabel: 'Obesitas (obese)',
       );
     }
   }

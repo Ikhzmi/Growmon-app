@@ -13,6 +13,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/models/child_model.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../growth/presentation/providers/growth_provider.dart';
 import '../providers/onboarding_provider.dart';
 
 // ── Local colour constants ───────────────────────────────────────────────────
@@ -269,6 +270,14 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       );
 
       await ref.read(childNotifierProvider.notifier).updateChild(updatedChild);
+
+      // Force invalidation to ensure UI matches the updated state instantly
+      ref.invalidate(childDetailProvider(widget.childId));
+      ref.invalidate(childrenProvider);
+      ref.invalidate(selectedChildProvider);
+      ref.invalidate(latestGrowthProvider(widget.childId));
+      ref.invalidate(growthHistoryProvider(widget.childId));
+      ref.invalidate(dashboardSummaryProvider(widget.childId));
 
       if (mounted) {
         _showSnack('Data anak berhasil diperbarui');

@@ -7,6 +7,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/firebase/firebase_service.dart';
 import '../../../core/firebase/firestore_schema.dart';
 import '../../../core/network/rate_limiter.dart';
+import '../../../core/utils/zscore_calculator.dart';
 import '../../../shared/models/child_model.dart';
 import '../../../shared/models/parent_model.dart';
 import '../domain/onboarding_repository.dart';
@@ -128,15 +129,71 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
       throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
     }
     try {
-      await _db
+      final childRef = _db
           .collection(AppConstants.colUsers)
           .doc(child.parentUid)
           .collection(AppConstants.colChildren)
-          .doc(child.id)
-          .update({
-            ...child.toMap(),
-            FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
-          });
+          .doc(child.id);
+
+      final oldDoc = await childRef.get();
+      String? oldGender;
+      if (oldDoc.exists) {
+        final data = oldDoc.data();
+        if (data != null) {
+          oldGender = data['gender'] as String?;
+        }
+      }
+
+      await childRef.update({
+        ...child.toMap(),
+        FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
+      });
+
+      // Recalculate Z-scores for all growth records if gender is updated
+      if (oldGender != null && oldGender != child.gender) {
+        final recordsSnap = await childRef.collection('growth_records').get();
+
+        for (final doc in recordsSnap.docs) {
+          final data = doc.data();
+          final double? weightKg = (data[FirestoreSchema.fWeightKg] as num?)?.toDouble();
+          final double? heightCm = (data[FirestoreSchema.fHeightCm] as num?)?.toDouble();
+          final int? ageMonths = (data[FirestoreSchema.fAgeMonths] as num?)?.toInt();
+
+          if (weightKg != null && heightCm != null && ageMonths != null) {
+            final zWfa = ZScoreCalculator.instance.calculateZScore(
+              indicator: 'BB_per_U',
+              gender: child.gender,
+              ageMonths: ageMonths,
+              value: weightKg,
+            );
+
+            final zLhfa = ZScoreCalculator.instance.calculateZScore(
+              indicator: 'PB_per_U',
+              gender: child.gender,
+              ageMonths: ageMonths,
+              value: heightCm,
+            );
+
+            final zWfl = ZScoreCalculator.instance.calculateZScoreWeightForHeight(
+              gender: child.gender,
+              weightKg: weightKg,
+              heightCm: heightCm,
+            );
+
+            final String? nutritionStatus = zWfa != null
+                ? _mapStatusToString(ZScoreCalculator.instance.interpretWeightForAge(zWfa).status)
+                : null;
+
+            await doc.reference.update({
+              FirestoreSchema.fZscoreWfa: zWfa,
+              FirestoreSchema.fZscoreLhfa: zLhfa,
+              FirestoreSchema.fZscoreWfl: zWfl,
+              FirestoreSchema.fNutritionalStatus: nutritionStatus,
+            });
+          }
+        }
+      }
+
       await _cache.delete(
         CacheKeys.boxChildrenCache,
         CacheKeys.childrenKey(child.parentUid),
@@ -144,6 +201,23 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     } on FirebaseException catch (e) {
       throw NetworkException('Gagal update data anak: ${e.message}');
     }
+  }
+
+  String _mapStatusToString(NutritionalStatus status) {
+    return switch (status) {
+      NutritionalStatus.severelyUnderweight ||
+      NutritionalStatus.severelyWasted ||
+      NutritionalStatus.severelyStunted => 'severe',
+      NutritionalStatus.underweight ||
+      NutritionalStatus.wasted ||
+      NutritionalStatus.stunted => 'under',
+      NutritionalStatus.overweightRisk ||
+      NutritionalStatus.possibleOverweight => 'risk',
+      NutritionalStatus.overweight => 'over',
+      NutritionalStatus.obese => 'obese',
+      NutritionalStatus.tallStature => 'tall',
+      NutritionalStatus.normal => 'good',
+    };
   }
 
   @override

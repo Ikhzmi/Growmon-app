@@ -98,6 +98,12 @@ class GrowthRepositoryImpl implements GrowthRepository {
       ageMonths: ageMonths,
       value: heightCm,
     );
+    // BB/TB Z-Score (Weight for Height/Length)
+    final zWfl = _zscore.calculateZScoreWeightForHeight(
+      gender: gender,
+      weightKg: weightKg,
+      heightCm: heightCm,
+    );
 
     // Interpretasi status gizi dari Z-Score BB/U (primer)
     final nutritionStatus =
@@ -115,6 +121,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
       headCircCm: headCircCm,
       zscoreWfa: zWfa,
       zscoreLhfa: zLhfa,
+      zscoreWfl: zWfl,
       nutritionalStatus: nutritionStatus,
     );
 
@@ -310,6 +317,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
         headCircCm: (map[FirestoreSchema.fHeadCircCm] as num?)?.toDouble(),
         zscoreWfa: (map[FirestoreSchema.fZscoreWfa] as num?)?.toDouble(),
         zscoreLhfa: (map[FirestoreSchema.fZscoreLhfa] as num?)?.toDouble(),
+        zscoreWfl: (map[FirestoreSchema.fZscoreWfl] as num?)?.toDouble(),
         nutritionalStatus: map[FirestoreSchema.fNutritionalStatus] as String?,
       );
     } catch (_) {

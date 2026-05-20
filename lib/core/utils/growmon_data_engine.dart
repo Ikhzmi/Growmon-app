@@ -83,6 +83,62 @@ class GrowmonDataEngine {
   // Raw data from data.json for WHO reference access
   Map<String, dynamic> _rawData = {};
 
+  // Cached kategori_status_gizi data
+  Map<String, List<Map<String, String>>>? _kategoriStatusGizi;
+
+  /// Get all status labels for a specific indicator type
+  /// Returns list of maps with 'label' and 'zscore' keys
+  List<Map<String, String>> getKategoriStatusGizi(String indicatorType) {
+    if (_kategoriStatusGizi != null && _kategoriStatusGizi!.containsKey(indicatorType)) {
+      return _kategoriStatusGizi![indicatorType]!;
+    }
+    return [];
+  }
+
+  /// Get the full name/description for an indicator type
+  String getKategoriStatusGiziName(String indicatorType) {
+    final data = _rawData['kategori_status_gizi'] as Map<String, dynamic>?;
+    if (data == null) return '';
+    final item = data[indicatorType] as Map<String, dynamic>?;
+    return item?['nama'] as String? ?? '';
+  }
+
+  /// Get status label from Z-Score for BB_per_U (Weight for Age)
+  String getStatusBBU(double zScore) {
+    if (zScore < -3) return 'Berat badan sangat kurang (severely underweight)';
+    if (zScore < -2) return 'Berat badan kurang (underweight)';
+    if (zScore <= 1) return 'Berat badan normal';
+    return 'Risiko berat badan lebih';
+  }
+
+  /// Get status label from Z-Score for PB_per_U atau TB_per_U (Height for Age)
+  String getStatusTBU(double zScore) {
+    if (zScore < -3) return 'Sangat pendek (severely stunted)';
+    if (zScore < -2) return 'Pendek (stunted)';
+    if (zScore <= 3) return 'Normal';
+    return 'Tinggi';
+  }
+
+  /// Get status label from Z-Score for BB_per_PB atau BB_per_TB (Weight for Height)
+  String getStatusBBTB(double zScore) {
+    if (zScore < -3) return 'Gizi buruk (severely wasted)';
+    if (zScore < -2) return 'Gizi kurang (wasted)';
+    if (zScore <= 1) return 'Gizi baik (normal)';
+    if (zScore <= 2) return 'Berisiko gizi lebih (possible risk of overweight)';
+    if (zScore <= 3) return 'Gizi lebih (overweight)';
+    return 'Obesitas (obese)';
+  }
+
+  /// Get status label from Z-Score for IMT_per_U (BMI for Age)
+  String getStatusIMTU(double zScore) {
+    if (zScore < -3) return 'Gizi buruk (severely wasted)';
+    if (zScore < -2) return 'Gizi kurang (wasted)';
+    if (zScore <= 1) return 'Gizi baik (normal)';
+    if (zScore <= 2) return 'Berisiko gizi lebih (possible risk of overweight)';
+    if (zScore <= 3) return 'Gizi lebih (overweight)';
+    return 'Obesitas (obese)';
+  }
+
   /// Load growmondata.json dari assets
   Future<void> initialize() async {
     if (_initialized) return;
@@ -95,9 +151,33 @@ class GrowmonDataEngine {
     try {
       final whoRaw = await rootBundle.loadString('assets/data.json');
       _rawData = jsonDecode(whoRaw) as Map<String, dynamic>;
+      _parseKategoriStatusGizi();
     } catch (e) {
       // Silently fail if data.json not available
     }
+  }
+
+  void _parseKategoriStatusGizi() {
+    final data = _rawData['kategori_status_gizi'] as Map<String, dynamic>?;
+    if (data == null) return;
+
+    _kategoriStatusGizi = {};
+    data.forEach((key, value) {
+      if (value is Map<String, dynamic>) {
+        final kategori = value['kategori'] as List?;
+        if (kategori != null) {
+          _kategoriStatusGizi![key] = kategori.map((item) {
+            if (item is Map<String, dynamic>) {
+              return {
+                'label': item['label'] as String? ?? '',
+                'zscore': item['zscore'] as String? ?? '',
+              };
+            }
+            return <String, String>{};
+          }).toList();
+        }
+      }
+    });
   }
 
   void _parse(Map<String, dynamic> json) {

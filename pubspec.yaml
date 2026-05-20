@@ -86,6 +86,7 @@ flutter:
     - assets/illustrations/
     - assets/data.json
     - assets/growmondata.json
+    - assets/bb_per_pb_data.json
 
   fonts:
     - family: PlusJakartaSans

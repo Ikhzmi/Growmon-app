@@ -879,6 +879,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         'subtitle': 'Rekomendasi menu harian',
         'color': _D.rose,
         'route': Routes.ageSpecificNutrition,
+        'extra': ageMonths,
       },
       {
         'icon': Icons.soup_kitchen_rounded,
@@ -886,6 +887,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         'subtitle': 'Resep makanan tambahan',
         'color': _D.amberDark,
         'route': Routes.ageSpecificMpasi,
+        'extra': ageMonths,
       },
       {
         'icon': Icons.local_hospital_rounded,
@@ -893,6 +895,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         'subtitle': 'Temukan klinik & puskesmas',
         'color': _D.blueDark,
         'route': Routes.nearbyFaskes,
+        'extra': child,
       },
     ];
 
@@ -914,7 +917,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               onTap:
                   () => context.push(
                     service['route'] as String,
-                    extra: ageMonths,
+                    extra: service['extra'],
                   ),
               delay: i * 100,
             ),
@@ -1327,11 +1330,11 @@ class _StatusCard extends StatelessWidget {
     'severe' => 'Buruk',
     'over' => 'Lebih',
     'obese' => 'Obesitas',
-    'stunted' => 'Pendek',
-    'severelyStunted' => 'Sangat Pendek',
+    'stunted' => 'Pendek (stunted)',
+    'severelyStunted' => 'Sangat pendek (severely stunted)',
     'tall' => 'Tinggi',
-    'wasted' => 'Kurang',
-    'severelyWasted' => 'Buruk',
+    'wasted' => 'Gizi kurang (wasted)',
+    'severelyWasted' => 'Gizi buruk (severely wasted)',
     _ => '-',
   };
 
@@ -1343,10 +1346,13 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isNarrow = screenWidth < 350;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(isNarrow ? 12 : 16),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: gradient,
@@ -1368,20 +1374,20 @@ class _StatusCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: EdgeInsets.all(isNarrow ? 8 : 10),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, color: iconColor, size: 22),
+                  child: Icon(icon, color: iconColor, size: isNarrow ? 18 : 22),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: isNarrow ? 12 : 16),
             Text(
               title,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: isNarrow ? 10 : 11,
                 fontWeight: FontWeight.w700,
                 color: iconColor.withValues(alpha: 0.7),
                 letterSpacing: 0.5,
@@ -1391,7 +1397,7 @@ class _StatusCard extends StatelessWidget {
             Text(
               value,
               style: TextStyle(
-                fontSize: 26,
+                fontSize: isNarrow ? 22 : 26,
                 fontWeight: FontWeight.w900,
                 color: iconColor,
                 letterSpacing: -0.5,

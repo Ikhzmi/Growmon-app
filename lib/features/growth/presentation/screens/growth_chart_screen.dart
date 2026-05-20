@@ -285,6 +285,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             yLabels: ['12kg', '10kg', '8kg', '6kg', '4kg'],
             xLabels: ['0m', '3m', '6m', '9m', '12m'],
             dataColor: AppColors.secondary,
+            gender: child.gender,
           ),
           // ── Status BB/U di bawah grafik ────────────────────────────────────
           if (latestRecord != null)
@@ -303,6 +304,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             yLabels: ['90cm', '80cm', '70cm', '60cm', '50cm'],
             xLabels: ['0m', '3m', '6m', '9m', '12m'],
             dataColor: AppColors.primary,
+            gender: child.gender,
             footerNote:
                 records.length >= 2
                     ? _getGrowthNote(records, false)
@@ -326,6 +328,55 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
   }
 
   // ── Get Growth Note ───────────────────────────────────────────────────────────
+  // ── Calculate Y Interval ─────────────────────────────────────────────────────
+  double _calculateYInterval(double minY, double maxY, bool isWeight) {
+    final range = maxY - minY;
+    if (range <= 0) return isWeight ? 2 : 10;
+    final idealLabels = 5;
+    final rawInterval = range / idealLabels;
+    final magnitude = _magnitude(rawInterval);
+    final normalized = rawInterval / magnitude;
+    double niceInterval;
+    if (normalized <= 1) {
+      niceInterval = magnitude;
+    } else if (normalized <= 2) {
+      niceInterval = 2 * magnitude;
+    } else if (normalized <= 5) {
+      niceInterval = 5 * magnitude;
+    } else {
+      niceInterval = 10 * magnitude;
+    }
+    return niceInterval < (isWeight ? 2.0 : 10.0)
+        ? (isWeight ? 2.0 : 10.0)
+        : niceInterval;
+  }
+
+  double _magnitude(double value) {
+    if (value == 0) return 1;
+    final abs = value.abs();
+    // Calculate magnitude (power of 10) without using log10
+    int pow = 0;
+    double v = abs;
+    while (v >= 10) {
+      v /= 10;
+      pow++;
+    }
+    while (v < 1 && pow > -10) {
+      v *= 10;
+      pow--;
+    }
+    return _pow10(pow);
+  }
+
+  double _pow10(int exp) {
+    double result = 1;
+    final absExp = exp.abs();
+    for (int i = 0; i < absExp; i++) {
+      result *= 10;
+    }
+    return exp < 0 ? 1 / result : result;
+  }
+
   String _getGrowthNote(List<dynamic> records, bool isWeight) {
     if (records.length < 2) return '';
     final latest = records.last;
@@ -375,67 +426,124 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
 
     final icon = _statusIcon(info.color);
 
-    return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.md),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
-      decoration: BoxDecoration(
-        color: info.color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: info.color.withValues(alpha: 0.25)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: info.color.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: info.color, size: 18),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 300;
+        return Container(
+          margin: const EdgeInsets.only(top: AppSpacing.md),
+          padding: EdgeInsets.symmetric(
+            horizontal: isNarrow ? AppSpacing.md : AppSpacing.lg,
+            vertical: AppSpacing.md,
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Status $type',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textHint,
-                    fontSize: 10,
-                  ),
+          decoration: BoxDecoration(
+            color: info.color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: info.color.withValues(alpha: 0.25)),
+          ),
+          child: isNarrow
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: info.color.withValues(alpha: 0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(icon, color: info.color, size: 18),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          'Status $type',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.textHint,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      info.label,
+                      style: AppTypography.headlineSmall.copyWith(
+                        color: info.color,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: info.color.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                      ),
+                      child: Text(
+                        'Z = ${zScore.toStringAsFixed(2)}',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: info.color,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: info.color.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(icon, color: info.color, size: 18),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Status $type',
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.textHint,
+                              fontSize: 10,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            info.label,
+                            style: AppTypography.headlineSmall.copyWith(
+                              color: info.color,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: info.color.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                      ),
+                      child: Text(
+                        'Z = ${zScore.toStringAsFixed(2)}',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: info.color,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  info.label.replaceAll('\n', ' '),
-                  style: AppTypography.headlineSmall.copyWith(
-                    color: info.color,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: info.color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(AppRadius.full),
-            ),
-            child: Text(
-              'Z = ${zScore.toStringAsFixed(2)}',
-              style: AppTypography.labelSmall.copyWith(
-                color: info.color,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -954,21 +1062,13 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     required List<String> yLabels,
     required List<String> xLabels,
     required Color dataColor,
+    required String gender,
     String? footerNote,
     String? footerHighlight,
   }) {
     if (records.isEmpty) {
       return _buildEmptyChart(title);
     }
-
-    // Get child info for gender-specific reference
-    final childDetailAsync = ref.watch(
-      childDetailProvider(ref.watch(selectedChildProvider)!),
-    );
-    String? gender;
-    childDetailAsync.whenData((child) {
-      gender = child?.gender;
-    });
 
     final spots =
         records.asMap().entries.map<FlSpot>((e) {
@@ -989,7 +1089,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
       minAge: minAge,
       maxAge: maxAge,
       isWeight: isWeight,
-      gender: gender ?? 'male',
+      gender: gender,
     );
 
     // Calculate Y-axis range
@@ -1076,16 +1176,19 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
-                      reservedSize: 40,
-                      interval: isWeight ? 2 : 10,
+                      reservedSize: 52,
+                      interval: _calculateYInterval(minY, maxY, isWeight),
                       getTitlesWidget:
-                          (v, _) => Text(
-                            isWeight
-                                ? '${v.toStringAsFixed(0)}kg'
-                                : '${v.toStringAsFixed(0)}cm',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.textHint,
-                              fontSize: 9,
+                          (v, _) => Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Text(
+                              isWeight
+                                  ? '${v.toStringAsFixed(0)}kg'
+                                  : '${v.toStringAsFixed(0)}cm',
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.textHint,
+                                fontSize: 9,
+                              ),
                             ),
                           ),
                     ),
@@ -1341,7 +1444,9 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
 
     try {
       final genderKey =
-          gender.toLowerCase() == 'female' ? 'perempuan' : 'laki_laki';
+          (gender == 'P' || gender.toLowerCase() == 'female' || gender.toLowerCase() == 'p')
+              ? 'perempuan'
+              : 'laki_laki';
       final typeKey = isWeight ? 'BB_per_U' : 'PB_per_U';
 
       final data =

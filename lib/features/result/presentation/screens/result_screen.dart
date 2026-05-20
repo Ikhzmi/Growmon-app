@@ -358,7 +358,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Status Cards
-                  _buildStatusCards(growth, kpsp),
+                  _buildStatusCards(child, growth, kpsp),
                   const SizedBox(height: 28),
 
                   // Section label
@@ -560,17 +560,52 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   }
 
   // ── Status Cards ──────────────────────────────────────────────────────────────
-  Widget _buildStatusCards(dynamic growth, dynamic kpsp) {
+  Widget _buildStatusCards(dynamic child, dynamic growth, dynamic kpsp) {
     // Weight Status (BB/U)
     String weightLabel = 'Menunggu Data';
     Color weightColor = _RT.muted;
     Color weightBg = _RT.blush;
 
-    if (growth != null) {
-      if (growth.zscoreWfa != null) {
-        final result = ZScoreCalculator.instance.interpretWeightForAge(
-          growth.zscoreWfa!,
-        );
+    // Height Status (TB/U)
+    String heightLabel = 'Menunggu Data';
+    Color heightColor = _RT.muted;
+    Color heightBg = _RT.blush;
+
+    // BB/TB Status (Weight for Height)
+    String wflLabel = 'Menunggu Data';
+    Color wflColor = _RT.muted;
+    Color wflBg = _RT.blush;
+
+    if (growth != null && child != null) {
+      // Calculate dynamic Z-scores on-the-fly based on child's current gender to guarantee correctness!
+      final zscoreWfa = ZScoreCalculator.instance.calculateZScore(
+        indicator: 'BB_per_U',
+        gender: child.gender,
+        ageMonths: growth.ageMonths,
+        value: growth.weightKg,
+      );
+      
+      final zscoreLhfa = ZScoreCalculator.instance.calculateZScore(
+        indicator: 'PB_per_U',
+        gender: child.gender,
+        ageMonths: growth.ageMonths,
+        value: growth.heightCm,
+      );
+      
+      final zscoreWfl = ZScoreCalculator.instance.calculateZScoreWeightForHeight(
+        gender: child.gender,
+        weightKg: growth.weightKg,
+        heightCm: growth.heightCm,
+      );
+
+      // Interpret Weight Status (BB/U)
+      if (zscoreWfa != null) {
+        final result = ZScoreCalculator.instance.interpretWeightForAge(zscoreWfa);
+        weightLabel = result.statusLabel;
+        weightColor = _statusColor(result.status);
+        weightBg = _statusBg(result.status);
+      } else if (growth.zscoreWfa != null) {
+        final result = ZScoreCalculator.instance.interpretWeightForAge(growth.zscoreWfa!);
         weightLabel = result.statusLabel;
         weightColor = _statusColor(result.status);
         weightBg = _statusBg(result.status);
@@ -579,24 +614,56 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         weightColor = _nutritionalStatusColor(growth.nutritionalStatus!);
         weightBg = _nutritionalStatusBg(growth.nutritionalStatus!);
       }
-    }
 
-    // Height Status (TB/U)
-    String heightLabel = 'Menunggu Data';
-    Color heightColor = _RT.muted;
-    Color heightBg = _RT.blush;
+      // Interpret Height Status (TB/U)
+      if (zscoreLhfa != null) {
+        final result = ZScoreCalculator.instance.interpretHeightForAge(zscoreLhfa);
+        heightLabel = result.statusLabel;
+        heightColor = _heightStatusColor(result.status);
+        heightBg = _heightStatusBg(result.status);
+      } else if (growth.zscoreLhfa != null) {
+        final result = ZScoreCalculator.instance.interpretHeightForAge(growth.zscoreLhfa!);
+        heightLabel = result.statusLabel;
+        heightColor = _heightStatusColor(result.status);
+        heightBg = _heightStatusBg(result.status);
+      } else if (growth.heightStatus != null) {
+        heightLabel = _heightStatusLabel(growth.heightStatus!);
+        heightColor = _heightStatusColorByCode(growth.heightStatus!);
+        heightBg = _heightStatusBgByCode(growth.heightStatus!);
+      }
 
-    if (growth != null && growth.zscoreLhfa != null) {
-      final result = ZScoreCalculator.instance.interpretHeightForAge(
-        growth.zscoreLhfa!,
-      );
-      heightLabel = result.statusLabel;
-      heightColor = _heightStatusColor(result.status);
-      heightBg = _heightStatusBg(result.status);
-    } else if (growth != null && growth.heightStatus != null) {
-      heightLabel = _heightStatusLabel(growth.heightStatus!);
-      heightColor = _heightStatusColorByCode(growth.heightStatus!);
-      heightBg = _heightStatusBgByCode(growth.heightStatus!);
+      // Interpret BB/TB Status (Weight for Height)
+      if (zscoreWfl != null) {
+        final result = ZScoreCalculator.instance.interpretWeightForHeight(zscoreWfl);
+        wflLabel = result.statusLabel;
+        wflColor = _wflStatusColor(result.status);
+        wflBg = _wflStatusBg(result.status);
+      } else if (growth.zscoreWfl != null) {
+        final result = ZScoreCalculator.instance.interpretWeightForHeight(growth.zscoreWfl!);
+        wflLabel = result.statusLabel;
+        wflColor = _wflStatusColor(result.status);
+        wflBg = _wflStatusBg(result.status);
+      }
+    } else if (growth != null) {
+      // Fallback if child is null
+      if (growth.zscoreWfa != null) {
+        final result = ZScoreCalculator.instance.interpretWeightForAge(growth.zscoreWfa!);
+        weightLabel = result.statusLabel;
+        weightColor = _statusColor(result.status);
+        weightBg = _statusBg(result.status);
+      }
+      if (growth.zscoreLhfa != null) {
+        final result = ZScoreCalculator.instance.interpretHeightForAge(growth.zscoreLhfa!);
+        heightLabel = result.statusLabel;
+        heightColor = _heightStatusColor(result.status);
+        heightBg = _heightStatusBg(result.status);
+      }
+      if (growth.zscoreWfl != null) {
+        final result = ZScoreCalculator.instance.interpretWeightForHeight(growth.zscoreWfl!);
+        wflLabel = result.statusLabel;
+        wflColor = _wflStatusColor(result.status);
+        wflBg = _wflStatusBg(result.status);
+      }
     }
 
     // KPSP
@@ -613,6 +680,73 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Section BB/TB: Status Row (GIZI - AT THE VERY TOP!)
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: wflBg,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.monitor_weight_rounded,
+                      color: wflColor,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'STATUS GIZI (BB/TB)',
+                          style: TextStyle(
+                            fontSize: 10,
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w600,
+                            color: _RT.muted,
+                          ),
+                        ),
+                        Text(
+                          wflLabel,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: wflColor,
+                          ),
+                          softWrap: true,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: wflBg,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Icon(
+                      wflLabel.contains('Baik') || wflLabel.contains('normal')
+                          ? Icons.check_rounded
+                          : Icons.warning_amber_rounded,
+                      color: wflColor,
+                      size: 14,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Divider(color: _RT.divider, height: 1),
+              const SizedBox(height: 16),
+
               // Section BB: Status Row
               Row(
                 children: [
@@ -629,29 +763,34 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'STATUS BERAT BADAN',
-                        style: TextStyle(
-                          fontSize: 10,
-                          letterSpacing: 1.2,
-                          fontWeight: FontWeight.w600,
-                          color: _RT.muted,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'STATUS BERAT BADAN (BB/U)',
+                          style: TextStyle(
+                            fontSize: 10,
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w600,
+                            color: _RT.muted,
+                          ),
                         ),
-                      ),
-                      Text(
-                        weightLabel,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: weightColor,
+                        Text(
+                          weightLabel,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: weightColor,
+                          ),
+                          softWrap: true,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -689,6 +828,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               const SizedBox(height: 16),
               const Divider(color: _RT.divider, height: 1),
               const SizedBox(height: 16),
+
               // Section TB: Status Row
               Row(
                 children: [
@@ -705,29 +845,34 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'STATUS TINGGI BADAN',
-                        style: TextStyle(
-                          fontSize: 10,
-                          letterSpacing: 1.2,
-                          fontWeight: FontWeight.w600,
-                          color: _RT.muted,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'STATUS TINGGI BADAN (TB/U)',
+                          style: TextStyle(
+                            fontSize: 10,
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w600,
+                            color: _RT.muted,
+                          ),
                         ),
-                      ),
-                      Text(
-                        heightLabel,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: heightColor,
+                        Text(
+                          heightLabel,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: heightColor,
+                          ),
+                          softWrap: true,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -970,6 +1115,33 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   Color _heightStatusBgByCode(String code) => switch (code) {
     'normal' || 'tall' => _RT.sage,
     'stunted' || 'severelyStunted' => _RT.roseSoft,
+    _ => _RT.blush,
+  };
+
+  // BB/TB Status Helpers (Weight for Height)
+  Color _wflStatusColor(NutritionalStatus status) => switch (status) {
+    NutritionalStatus.normal => _RT.sageDark,
+    NutritionalStatus.wasted ||
+    NutritionalStatus.possibleOverweight ||
+    NutritionalStatus.overweightRisk =>
+      _RT.amberMid,
+    NutritionalStatus.severelyWasted ||
+    NutritionalStatus.overweight ||
+    NutritionalStatus.obese =>
+      _RT.roseDark,
+    _ => _RT.muted,
+  };
+
+  Color _wflStatusBg(NutritionalStatus status) => switch (status) {
+    NutritionalStatus.normal => _RT.sage,
+    NutritionalStatus.wasted ||
+    NutritionalStatus.possibleOverweight ||
+    NutritionalStatus.overweightRisk =>
+      _RT.amber,
+    NutritionalStatus.severelyWasted ||
+    NutritionalStatus.overweight ||
+    NutritionalStatus.obese =>
+      _RT.roseSoft,
     _ => _RT.blush,
   };
 

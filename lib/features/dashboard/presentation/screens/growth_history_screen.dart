@@ -10,6 +10,7 @@ import '../../../../shared/widgets/status_chip.dart';
 import '../../../../shared/models/growth_data_model.dart';
 import '../../../../core/utils/zscore_calculator.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
+import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 
 class GrowthHistoryScreen extends ConsumerStatefulWidget {
   final String childId;
@@ -79,6 +80,9 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final recordsAsync = ref.watch(growthHistoryProvider(widget.childId));
+    final childDetailAsync = ref.watch(childDetailProvider(widget.childId));
+    final child = childDetailAsync.valueOrNull;
+    final gender = child?.gender;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -148,7 +152,7 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final record = filtered[index];
-                    return _buildRecordCard(record);
+                    return _buildRecordCard(record, gender);
                   },
                 );
               },
@@ -203,26 +207,62 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
     );
   }
 
-  Widget _buildRecordCard(GrowthDataModel record) {
+  Widget _buildRecordCard(GrowthDataModel record, String? gender) {
+    // Calculate dynamic Z-scores on-the-fly based on gender to guarantee correctness!
+    double? zscoreWfa = record.zscoreWfa;
+    double? zscoreLhfa = record.zscoreLhfa;
+    double? zscoreWfl = record.zscoreWfl;
+
+    if (gender != null) {
+      zscoreWfa ??= ZScoreCalculator.instance.calculateZScore(
+        indicator: 'BB_per_U',
+        gender: gender,
+        ageMonths: record.ageMonths,
+        value: record.weightKg,
+      );
+      
+      zscoreLhfa ??= ZScoreCalculator.instance.calculateZScore(
+        indicator: 'PB_per_U',
+        gender: gender,
+        ageMonths: record.ageMonths,
+        value: record.heightCm,
+      );
+      
+      zscoreWfl ??= ZScoreCalculator.instance.calculateZScoreWeightForHeight(
+        gender: gender,
+        weightKg: record.weightKg,
+        heightCm: record.heightCm,
+      );
+    }
+
     String statusBBLabel = 'BB: -';
     ChipStatus statusBBChip = ChipStatus.neutral;
     
     String statusTBLabel = 'TB: -';
     ChipStatus statusTBChip = ChipStatus.neutral;
 
-    if (record.zscoreWfa != null) {
-      final resBB = ZScoreCalculator.instance.interpretWeightForAge(record.zscoreWfa!);
-      statusBBLabel = 'BB: ${resBB.statusLabel}';
+    String statusGiziLabel = 'Gizi: -';
+    ChipStatus statusGiziChip = ChipStatus.neutral;
+
+    if (zscoreWfa != null) {
+      final resBB = ZScoreCalculator.instance.interpretWeightForAge(zscoreWfa);
+      statusBBLabel = 'BB: ${_mapNutritionalStatusToLabel(resBB.status)}';
       statusBBChip = _mapNutritionalStatusToChip(resBB.status);
     } else if (record.nutritionalStatus != null && record.nutritionalStatus!.isNotEmpty) {
       statusBBLabel = 'BB: ${nutritionStatusLabel(record.nutritionalStatus ?? '')}';
       statusBBChip = nutritionStatusToChip(record.nutritionalStatus ?? '');
     }
 
-    if (record.zscoreLhfa != null) {
-      final resTB = ZScoreCalculator.instance.interpretHeightForAge(record.zscoreLhfa!);
-      statusTBLabel = 'TB: ${resTB.statusLabel}';
+    if (zscoreLhfa != null) {
+      final resTB = ZScoreCalculator.instance.interpretHeightForAge(zscoreLhfa);
+      statusTBLabel = 'TB: ${_mapNutritionalStatusToLabel(resTB.status)}';
       statusTBChip = _mapNutritionalStatusToChip(resTB.status);
+    }
+
+    if (zscoreWfl != null) {
+      final resGizi = ZScoreCalculator.instance.interpretWeightForHeight(zscoreWfl);
+      statusGiziLabel = 'Gizi: ${_mapNutritionalStatusToLabel(resGizi.status)}';
+      statusGiziChip = _mapNutritionalStatusToChip(resGizi.status);
     }
 
     return Container(
@@ -241,8 +281,9 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Date header
+          // Date header & Status Gizi at Top Right
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -258,6 +299,10 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                     color: AppColors.primaryDark,
                   ),
                 ),
+              ),
+              StatusChip(
+                label: statusGiziLabel,
+                status: statusGiziChip,
               ),
             ],
           ),
@@ -318,7 +363,7 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
             ],
           ),
 
-          // Status chips at bottom
+          // Status chips at bottom (BB & TB)
           const SizedBox(height: 14),
           Row(
             children: [
@@ -366,6 +411,23 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
       NutritionalStatus.normal || NutritionalStatus.tallStature => ChipStatus.good,
       NutritionalStatus.underweight || NutritionalStatus.overweightRisk || NutritionalStatus.possibleOverweight || NutritionalStatus.stunted => ChipStatus.warning,
       NutritionalStatus.severelyUnderweight || NutritionalStatus.overweight || NutritionalStatus.obese || NutritionalStatus.severelyStunted || NutritionalStatus.severelyWasted || NutritionalStatus.wasted => ChipStatus.danger,
+    };
+  }
+
+  String _mapNutritionalStatusToLabel(NutritionalStatus status) {
+    return switch (status) {
+      NutritionalStatus.severelyUnderweight => 'Sangat Kurang',
+      NutritionalStatus.underweight => 'Kurang',
+      NutritionalStatus.normal => 'Normal',
+      NutritionalStatus.overweightRisk => 'Risiko Lebih',
+      NutritionalStatus.overweight => 'Lebih',
+      NutritionalStatus.obese => 'Obesitas',
+      NutritionalStatus.severelyStunted => 'Sangat Pendek',
+      NutritionalStatus.stunted => 'Pendek',
+      NutritionalStatus.tallStature => 'Tinggi',
+      NutritionalStatus.severelyWasted => 'Sangat Kurang',
+      NutritionalStatus.wasted => 'Kurang',
+      NutritionalStatus.possibleOverweight => 'Risiko Lebih',
     };
   }
 }

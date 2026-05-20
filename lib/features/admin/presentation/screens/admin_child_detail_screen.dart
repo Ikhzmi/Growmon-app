@@ -864,18 +864,18 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return '-';
     final z = double.tryParse(zscoreStr);
     if (z == null) return '-';
-    if (z < -3.0) return 'Sangat Kurang';
-    if (z < -2.0) return 'Kurang';
-    if (z <= 1.0) return 'Normal';
-    return 'Risiko Lebih';
+    if (z < -3.0) return 'Berat badan sangat kurang';
+    if (z < -2.0) return 'Berat badan kurang';
+    if (z <= 1.0) return 'Berat badan normal';
+    return 'Risiko berat badan lebih';
   }
 
   String _getHeightStatus(String? zscoreStr) {
     if (zscoreStr == null) return '-';
     final z = double.tryParse(zscoreStr);
     if (z == null) return '-';
-    if (z < -3.0) return 'Sangat Pendek';
-    if (z < -2.0) return 'Pendek';
+    if (z < -3.0) return 'Sangat pendek (severely stunted)';
+    if (z < -2.0) return 'Pendek (stunted)';
     if (z <= 3.0) return 'Normal';
     return 'Tinggi';
   }

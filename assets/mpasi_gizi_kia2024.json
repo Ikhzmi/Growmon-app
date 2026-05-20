@@ -1,0 +1,597 @@
+{
+  "metadata": {
+    "judul": "Panduan Gizi Seimbang & MPASI Bayi 0–24 Bulan",
+    "sumber_utama": "Buku Kesehatan Ibu dan Anak (KIA) 2024 — Kementerian Kesehatan RI",
+    "isbn": "978-623-301-149-5",
+    "penerbit": "Direktorat Jenderal Kesehatan Masyarakat, Kemenkes RI",
+    "tahun_terbit": 2024,
+    "halaman_referensi": {
+      "mpasi_panduan_umum": "hal. 56–59",
+      "resep_mpasi_6_8_bulan": "hal. 60",
+      "resep_mpasi_9_12_bulan": "hal. 61",
+      "gizi_ibu_menyusui": "hal. 36–37",
+      "asi_eksklusif": "hal. 38–39",
+      "keterangan_tekstur": "hal. 58–59"
+    },
+    "catatan": "SELURUH data dalam file ini bersumber langsung dari Buku KIA 2024 Kemenkes RI. Tidak ada data yang ditambahkan dari sumber lain.",
+    "versi": "2.0",
+    "tanggal_dibuat": "2026-05-20"
+  },
+
+  "panduan_mpasi": [
+
+    {
+      "id": "mpasi_0_6",
+      "kelompok_usia": "0–6 Bulan",
+      "usia_bulan_min": 0,
+      "usia_bulan_max": 5,
+      "label": "ASI Eksklusif",
+      "sumber": "Buku KIA 2024, hal. 38–39",
+
+      "ringkasan": "Berikan HANYA ASI saja tanpa tambahan apapun hingga usia 6 bulan.",
+
+      "asi": {
+        "jenis": "ASI saja — 100% memenuhi kebutuhan gizi bayi",
+        "frekuensi": "8–12 kali per hari atau lebih (semau bayi / on demand)",
+        "catatan_menyusui": [
+          "Jangan tambahkan air putih, makanan, minuman, obat, vitamin, atau mineral kecuali atas anjuran dokter",
+          "Susui semau bayi (on demand)",
+          "Bila bayi tidur lebih dari 3 jam, bangunkan lalu susui",
+          "Susui sampai payudara terasa kosong, lalu pindah ke payudara sisi yang lain",
+          "Apabila bayi sudah kenyang tetapi payudara masih penuh/kencang, perah dan simpan ASI",
+          "Hindari penggunaan botol susu atau dot"
+        ],
+        "pola_menyusui_per_usia": [
+          {
+            "periode": "Hari ke-1",
+            "ukuran_lambung": "Seukuran kelereng",
+            "frekuensi": "5–12 kali dalam 24 jam pertama"
+          },
+          {
+            "periode": "Hari ke-2 s/d ke-3",
+            "ukuran_lambung": "Seukuran bola pingpong",
+            "frekuensi": "10–12 kali (masih belum stabil)"
+          },
+          {
+            "periode": "Minggu ke-1",
+            "ukuran_lambung": "Seukuran telur ayam",
+            "frekuensi": "Rata-rata 8 kali dalam 24 jam"
+          },
+          {
+            "periode": "Bulan ke-1",
+            "ukuran_lambung": "Seukuran telur bebek",
+            "frekuensi": "Rata-rata 8–12 kali dalam 24 jam"
+          }
+        ]
+      },
+
+      "posisi_dan_pelekatan_menyusui": {
+        "posisi": [
+          "Kepala dan badan bayi membentuk garis lurus",
+          "Wajah bayi menghadap payudara, hidung berhadapan dengan puting susu",
+          "Badan bayi dekat ke tubuh ibu",
+          "Ibu menggendong/mendekap badan bayi secara utuh"
+        ],
+        "pelekatan": [
+          "Bayi dekat dengan payudara dengan mulut terbuka lebar",
+          "Dagu bayi menyentuh payudara",
+          "Bagian areola di atas lebih banyak terlihat dibanding di bawah mulut bayi",
+          "Bibir bawah bayi memutar keluar (dower)"
+        ]
+      },
+
+      "penyimpanan_asi_perah": [
+        { "tempat": "Cooler bag (15°C)",             "lama": "24 jam" },
+        { "tempat": "Suhu ruangan 27°C–32°C",        "lama": "4 jam" },
+        { "tempat": "Suhu ruangan < 25°C",           "lama": "6–8 jam" },
+        { "tempat": "Kulkas < 4°C",                  "lama": "48–72 jam (2–3 hari)" },
+        { "tempat": "Freezer kulkas 1 pintu (-15°C s/d 0°C)", "lama": "2 minggu" },
+        { "tempat": "Freezer kulkas 2 pintu (-20°C s/d -18°C)", "lama": "3–6 bulan" }
+      ],
+
+      "mpasi": null,
+      "makanan_dihindari": null
+    },
+
+    {
+      "id": "mpasi_6_8",
+      "kelompok_usia": "6–8 Bulan",
+      "usia_bulan_min": 6,
+      "usia_bulan_max": 8,
+      "label": "MPASI Tahap 1 — Tekstur Disaring",
+      "sumber": "Buku KIA 2024, hal. 56–61",
+
+      "ringkasan": "Mulai MPASI dengan tekstur disaring/lumat kental. Utamakan protein hewani. Lanjutkan ASI.",
+
+      "asi": {
+        "status": "Lanjutkan menyusui",
+        "catatan": "ASI tetap diberikan sesering mungkin"
+      },
+
+      "mpasi": {
+        "tekstur": "DISARING — makanan dilumatkan kemudian disaring. Tekstur lumat dan kental.",
+        "takaran_per_sekali_makan": {
+          "awal": "2–3 sendok makan (sdm)",
+          "bertahap_hingga": "½ mangkok ukuran 250 ml = 125 ml",
+          "catatan": "Dimulai dari 2–3 sdm dan ditingkatkan bertahap hingga ½ mangkok"
+        },
+        "frekuensi_makan": {
+          "makanan_utama": "2–3 kali per hari",
+          "selingan": "1–2 kali per hari",
+          "total": "3–5 kali per hari"
+        },
+        "kebutuhan_energi_per_hari": {
+          "nilai_kkal": 200,
+          "catatan": "200 kkal/hari dari MPASI"
+        },
+        "kebutuhan_cairan_per_hari": {
+          "nilai_ml": 800,
+          "setara": "±3 gelas belimbing"
+        },
+        "lama_makan_maks_menit": 30,
+
+        "komponen_wajib": {
+          "urutan_prioritas": "Protein hewani diutamakan, lalu makanan pokok, lemak, sayur, buah",
+          "makanan_pokok": {
+            "fungsi": "Sumber karbohidrat/energi",
+            "contoh": ["beras", "jagung", "gandum", "sagu", "umbi", "kentang", "singkong"]
+          },
+          "protein_hewani": {
+            "fungsi": "DIPRIORITASKAN — sumber asam amino esensial, cegah stunting",
+            "contoh": ["ikan", "ayam", "daging", "hati", "udang", "telur", "susu dan hasil olahannya"]
+          },
+          "protein_nabati": {
+            "fungsi": "Pelengkap protein hewani",
+            "contoh": ["kedelai", "kacang hijau", "kacang polong", "kacang tanah", "tempe", "tahu"]
+          },
+          "lemak": {
+            "fungsi": "Sumber energi tambahan",
+            "contoh": ["minyak dari pengolahan", "santan", "lemak dari protein hewani dalam MPASI"]
+          },
+          "buah_sayur": {
+            "fungsi": "Vitamin A dan C",
+            "contoh": ["jeruk", "mangga", "tomat", "bayam", "wortel", "pepaya"]
+          }
+        },
+
+        "prinsip_mpasi": [
+          "1. TEPAT WAKTU — mulai saat ASI sudah tidak cukup memenuhi kebutuhan gizi, yaitu usia 6 bulan",
+          "2. ADEKUAT — mempertimbangkan jumlah, frekuensi, konsistensi/tekstur, dan variasi makanan",
+          "3. AMAN — perhatikan kebersihan makanan dan peralatan; cuci tangan sebelum menyiapkan",
+          "4. BENAR — diberikan secara teratur (pagi, siang, sore); lama makan maks 30 menit; lingkungan netral (tidak sambil bermain/TV); ajari makan sendiri dengan sendok dan minum dengan gelas"
+        ],
+
+        "cara_membuat_dari_makanan_keluarga": {
+          "bahan": [
+            "Nasi putih 30 g",
+            "Dadar telur 35 g",
+            "Sayur kare wortel tempe 20 g"
+          ],
+          "cara": [
+            "Nasi, telur dadar, tempe dan wortel (dari sayur kare) dilumatkan kemudian disaring",
+            "Ditambahkan kuah sayur (santan kare) sampai mendapatkan konsistensi bubur kental",
+            "Sajikan"
+          ]
+        },
+
+        "cara_membuat_dari_bahan_mentah": {
+          "bahan": [
+            "Beras putih 10 g",
+            "Telur ayam 30 g",
+            "Tempe kedelai 10 g",
+            "Wortel 10 g",
+            "Santan 30 g"
+          ],
+          "cara": [
+            "Masak beras, tambahkan santan dan bumbu yang telah ditumis dengan sedikit minyak (bawang merah, daun salam, kunyit)",
+            "Setelah nasi masak, masukkan telur yang telah dikocok lepas, tempe dan wortel yang telah dicincang",
+            "Aduk sampai mendapatkan konsistensi bubur kental lalu sajikan"
+          ]
+        },
+
+        "resep_terverifikasi": [
+          {
+            "nama": "Bubur Sup Daging Kacang Merah",
+            "usia": "6–8 bulan",
+            "jumlah_porsi": 3,
+            "bahan": [
+              { "nama": "Nasi putih",          "berat_g": 50,  "ukuran_rumah": "6 sdm" },
+              { "nama": "Daging ayam cincang",  "berat_g": 30,  "ukuran_rumah": "3 sdm" },
+              { "nama": "Telur ayam",           "berat_g": 25,  "ukuran_rumah": "½ butir" },
+              { "nama": "Buncis",               "berat_g": 10,  "ukuran_rumah": "1 sdm" },
+              { "nama": "Wortel",               "berat_g": 10,  "ukuran_rumah": "1 sdm" },
+              { "nama": "Kacang merah",         "berat_g": 10,  "ukuran_rumah": "1 sdm" },
+              { "nama": "Bawang daun",          "berat_g": 10,  "ukuran_rumah": "1 batang" },
+              { "nama": "Seledri",              "berat_g": null,"ukuran_rumah": "1 batang" },
+              { "nama": "Kaldu ayam",           "berat_g": null,"ukuran_rumah": "300 ml" },
+              { "nama": "Minyak untuk menumis", "berat_g": 2.5, "ukuran_rumah": "½ sdt" },
+              { "nama": "Bawang merah (bumbu)", "berat_g": null,"ukuran_rumah": "2 siung" },
+              { "nama": "Bawang putih (bumbu)", "berat_g": null,"ukuran_rumah": "2 siung" }
+            ],
+            "buah_pendamping": {
+              "nama": "Jeruk (diambil sarinya)",
+              "berat_g": 100,
+              "ukuran_rumah": "2 buah"
+            },
+            "cara_membuat": [
+              "Didihkan air kaldu ayam, masukkan kacang merah dan masak sampai empuk",
+              "Tumis bumbu halus sampai harum, masukkan daging ayam cincang, masak sampai berubah warna",
+              "Masukkan tumisan daging ayam ke dalam air kaldu, masak sampai daging empuk",
+              "Masukkan nasi, buncis, dan wortel",
+              "Tambahkan kocokan telur, aduk merata dan masak sampai matang",
+              "Haluskan bubur sampai mencapai tekstur yang diinginkan, lalu sajikan"
+            ]
+          }
+        ],
+
+        "makanan_selingan": [
+          {
+            "nama": "Perkedel Kentang Isi Daging",
+            "bahan": [
+              { "nama": "Kentang",       "berat_g": 25, "ukuran_rumah": null },
+              { "nama": "Daging giling", "berat_g": 5,  "ukuran_rumah": null },
+              { "nama": "Minyak",        "berat_g": 5,  "ukuran_rumah": null },
+              { "nama": "Telur ayam",    "berat_g": 5,  "ukuran_rumah": null }
+            ]
+          }
+        ]
+      },
+
+      "makanan_dihindari": [
+        "Makanan yang digoreng",
+        "Makanan mengandung bahan pengawet",
+        "Makanan tinggi gula dan garam",
+        "Perkenalkan makanan satu per satu untuk memantau kemungkinan alergi"
+      ]
+    },
+
+    {
+      "id": "mpasi_9_11",
+      "kelompok_usia": "9–11 Bulan",
+      "usia_bulan_min": 9,
+      "usia_bulan_max": 11,
+      "label": "MPASI Tahap 2 — Tekstur Dicincang",
+      "sumber": "Buku KIA 2024, hal. 56–61",
+
+      "ringkasan": "Tingkatkan tekstur menjadi dicincang. Perbanyak protein hewani. Lanjutkan ASI.",
+
+      "asi": {
+        "status": "Lanjutkan menyusui",
+        "catatan": "ASI tetap diberikan sesering mungkin"
+      },
+
+      "mpasi": {
+        "tekstur": "DICINCANG — bahan makanan sama dengan untuk orang dewasa tetapi dicincang. Perhatikan respons anak saat makan.",
+        "takaran_per_sekali_makan": {
+          "nilai": "½–¾ mangkok ukuran 250 ml",
+          "nilai_ml": "125–200 ml"
+        },
+        "frekuensi_makan": {
+          "makanan_utama": "3–4 kali per hari",
+          "selingan": "1–2 kali per hari",
+          "total": "4–6 kali per hari"
+        },
+        "kebutuhan_energi_per_hari": {
+          "nilai_kkal": 300,
+          "catatan": "300 kkal/hari dari MPASI"
+        },
+        "kebutuhan_cairan_per_hari": {
+          "catatan": "Kebutuhan meningkat seiring aktivitas bayi yang mulai merangkak"
+        },
+
+        "cara_membuat_dari_makanan_keluarga": {
+          "bahan": [
+            "Nasi putih 45 g",
+            "Ikan kembung bumbu kuning 30 g",
+            "Tumis buncis 25 g"
+          ],
+          "cara": [
+            "Nasi, ikan kembung bumbu kuning dan tumis buncis dicincang",
+            "Sajikan dengan kuah sayur (santan kare)"
+          ]
+        },
+
+        "cara_membuat_dari_bahan_mentah": {
+          "bahan": [
+            "Beras putih 15 g",
+            "Ikan kembung 30 g",
+            "Minyak kelapa 10 g",
+            "Wortel 15 g",
+            "Tempe 10 g"
+          ],
+          "cara": [
+            "Masak beras, tambahkan bumbu yang telah ditumis (bawang merah, daun salam, kunyit) dengan minyak kelapa",
+            "Setelah nasi masak, masukkan ikan kembung dan buncis yang telah dicincang",
+            "Aduk sampai mendapatkan konsistensi bubur kasar/cincang",
+            "Sajikan"
+          ]
+        },
+
+        "resep_terverifikasi": [
+          {
+            "nama": "Nasi Tim Ikan Kembung Telur Puyuh",
+            "usia": "9–12 bulan",
+            "jumlah_porsi": 3,
+            "bahan": [
+              { "nama": "Nasi putih",        "berat_g": 115,  "ukuran_rumah": "12 sdm" },
+              { "nama": "Ikan kembung segar (haluskan)", "berat_g": 30, "ukuran_rumah": "1 potong kecil" },
+              { "nama": "Telur puyuh",       "berat_g": 30,   "ukuran_rumah": "3 butir" },
+              { "nama": "Wortel",            "berat_g": 15,   "ukuran_rumah": "1 potong besar" },
+              { "nama": "Tomat",             "berat_g": 10,   "ukuran_rumah": "1 buah sedang" },
+              { "nama": "Minyak kelapa",     "berat_g": 7.5,  "ukuran_rumah": "1½ sdt" },
+              { "nama": "Kaldu ayam",        "berat_g": null, "ukuran_rumah": "75 cc (⅓ gelas belimbing)" }
+            ],
+            "buah_pendamping": [
+              {
+                "nama": "Pepaya (haluskan)",
+                "berat_g": 50,
+                "ukuran_rumah": "½ potong"
+              },
+              {
+                "nama": "Semangka",
+                "berat_g": 180,
+                "ukuran_rumah": "1 potong besar"
+              }
+            ],
+            "cara_membuat": [
+              "Masukkan nasi, ikan kembung, telur puyuh, dan minyak kelapa ke dalam mangkok tim",
+              "Tambahkan air kaldu",
+              "Masukkan wortel dan tomat, tim hingga matang",
+              "Angkat, sajikan dengan saus pepaya"
+            ]
+          }
+        ],
+
+        "makanan_selingan": [
+          {
+            "nama": "Perkedel Kentang Isi Daging",
+            "bahan": [
+              { "nama": "Kentang",       "berat_g": 25, "ukuran_rumah": null },
+              { "nama": "Daging giling", "berat_g": 5,  "ukuran_rumah": null },
+              { "nama": "Minyak",        "berat_g": 5,  "ukuran_rumah": null },
+              { "nama": "Telur ayam",    "berat_g": 5,  "ukuran_rumah": null }
+            ]
+          }
+        ]
+      },
+
+      "makanan_dihindari": [
+        "Makanan yang digoreng",
+        "Bahan pengawet",
+        "Makanan tinggi gula dan garam"
+      ]
+    },
+
+    {
+      "id": "mpasi_12_23",
+      "kelompok_usia": "12–23 Bulan",
+      "usia_bulan_min": 12,
+      "usia_bulan_max": 23,
+      "label": "MPASI Tahap 3 — Makanan Keluarga",
+      "sumber": "Buku KIA 2024, hal. 56–59, 64–65",
+
+      "ringkasan": "Anak sudah bisa makan makanan keluarga. Stunting paling banyak terjadi di usia ini — pantau rutin setiap bulan.",
+
+      "asi": {
+        "status": "Lanjutkan ASI hingga usia 2 tahun atau lebih",
+        "kontribusi_gizi_persen": 30,
+        "catatan": "ASI menyumbang 30% kebutuhan gizi anak di usia ini"
+      },
+
+      "mpasi": {
+        "tekstur": "MASAK BIASA — bahan makanan sama dengan untuk orang dewasa, tekstur diiris-iris. Perhatikan respons anak saat makan.",
+        "takaran_per_sekali_makan": {
+          "nilai": "¾–1 mangkok ukuran 250 ml",
+          "nilai_ml": "200–250 ml"
+        },
+        "frekuensi_makan": {
+          "makanan_utama": "3–4 kali per hari",
+          "selingan": "1–2 kali per hari",
+          "total": "4–6 kali per hari",
+          "catatan": "Frekuensi makan si kecil biasanya 3–4 kali dalam sehari"
+        },
+        "kebutuhan_energi_per_hari": {
+          "nilai_kkal": 550,
+          "catatan": "550 kkal/hari dari MPASI; sisanya dari ASI"
+        },
+        "kebutuhan_cairan_per_hari": {
+          "nilai_ml": 1300,
+          "setara": "±5 gelas belimbing"
+        },
+        "kontribusi_gizi_dari_mpasi_persen": 70,
+        "lama_makan_maks_menit": 30,
+
+        "cara_membuat_dari_makanan_keluarga": {
+          "bahan": [
+            "Nasi putih 55 g",
+            "Semur hati ayam 45 g",
+            "Bening/bobor bayam 20 g"
+          ],
+          "cara": [
+            "MPASI untuk anak 12–23 bulan disajikan dalam bentuk makanan keluarga",
+            "Dicincang agak besar jika diperlukan"
+          ]
+        },
+
+        "cara_membuat_dari_bahan_mentah": {
+          "bahan": [
+            "Beras putih 25 g",
+            "Hati ayam 50 g",
+            "Minyak kelapa 5 g",
+            "Bayam 20 g",
+            "Santan 50 g"
+          ],
+          "cara": [
+            "Masak beras sampai menjadi nasi",
+            "Membuat hati ayam goreng (goreng/tumis hati ayam dengan minyak kelapa)",
+            "Membuat sayur bayam",
+            "Sajikan"
+          ]
+        },
+
+        "contoh_menu_terverifikasi": [
+          "Nasi sup telur puyuh bola ayam",
+          "Nasi ikan kuah kuning",
+          "Sup telur puyuh ikan air tawar labu kuning",
+          "Nugget tempe ayam sayuran",
+          "Nasi putih + semur hati ayam + bening/bobor bayam"
+        ],
+
+        "komponen_makanan": {
+          "catatan": "Berikan menu makanan yang lengkap, bervariasi, dan bergizi seimbang selain ASI",
+          "makanan_pokok": "Nasi, jagung, kentang, singkong, dan lain-lain",
+          "protein_hewani": "Telur, ikan, daging, hati — UTAMAKAN karena mengandung asam amino esensial untuk otak dan sel tubuh",
+          "sayur_buah": "Setiap hari, beragam",
+          "pola_makan": "Biasakan makan 3 kali sehari bersama keluarga (pagi, siang, malam)"
+        }
+      },
+
+      "makanan_dihindari": [
+        "Susu atau yoghurt rendah lemak",
+        "Minuman bersoda",
+        "Makanan yang terlalu asam dan pedas",
+        "Makanan dan minuman yang tinggi kandungan gulanya atau terbuat dari pemanis buatan (minuman kemasan dan kalengan)",
+        "Makanan yang banyak mengandung MSG dan bahan pengawet seperti makanan instan",
+        "Jajanan yang rendah gizi, tinggi gula dan garam, berpengawet dan berpemanis"
+      ],
+
+      "suplemen_wajib": [
+        {
+          "nama": "Vitamin A Kapsul Merah",
+          "dosis": "200.000 IU",
+          "frekuensi": "2 kali setahun",
+          "jadwal": "Bulan Februari dan Agustus"
+        },
+        {
+          "nama": "Obat Cacing",
+          "frekuensi": "2 kali setahun"
+        }
+      ]
+    }
+  ],
+
+  "gizi_seimbang_ibu_menyusui": {
+    "sumber": "Buku KIA 2024, hal. 36–37",
+    "periode": "Ibu Menyusui 0–12 Bulan",
+    "catatan_umum": "Konsultasikan porsi makan kepada tenaga kesehatan, perhatikan Indeks Massa Tubuh.",
+
+    "porsi_per_hari": [
+      {
+        "kelompok": "Nasi / Makanan Pokok",
+        "jumlah_porsi": 6,
+        "ukuran_per_porsi": [
+          "100 g = ¾ gelas nasi",
+          "125 g = 3 buah jagung ukuran sedang",
+          "210 g = 2 kentang ukuran sedang",
+          "120 g = 1½ potong singkong",
+          "70 g = 3 iris roti putih",
+          "200 g = 2 gelas mie basah"
+        ]
+      },
+      {
+        "kelompok": "Protein Hewani (Ikan, Telur, Ayam, dll.)",
+        "jumlah_porsi": 4,
+        "ukuran_per_porsi": [
+          "50 g = 1 potong sedang ikan",
+          "55 g = 1 butir telur ayam"
+        ]
+      },
+      {
+        "kelompok": "Protein Nabati (Tempe, Tahu, dll.)",
+        "jumlah_porsi": 4,
+        "ukuran_per_porsi": [
+          "50 g = 1 potong sedang tempe",
+          "100 g = 2 potong sedang tahu"
+        ]
+      },
+      {
+        "kelompok": "Sayur-sayuran",
+        "jumlah_porsi": 4,
+        "ukuran_per_porsi": [
+          "100 g = 1 mangkuk sayur matang tanpa kuah"
+        ]
+      },
+      {
+        "kelompok": "Buah-buahan",
+        "jumlah_porsi": 4,
+        "ukuran_per_porsi": [
+          "100 g = 1 potong sedang pisang",
+          "100–190 g = 1 potong besar pepaya"
+        ]
+      },
+      {
+        "kelompok": "Minyak / Lemak",
+        "jumlah_porsi": 6,
+        "ukuran_per_porsi": [
+          "5 g = 1 sendok teh, bersumber dari menggoreng, menumis, santan, kemiri, mentega"
+        ],
+        "catatan": "Termasuk santan yang digunakan dalam pengolahan, makanan digoreng, ditumis, atau dimasak dengan santan"
+      },
+      {
+        "kelompok": "Gula",
+        "jumlah_porsi": 2,
+        "ukuran_per_porsi": [
+          "10 g = 1 sendok makan, bersumber dari kue-kue manis, minum teh manis, dll."
+        ]
+      }
+    ],
+
+    "kebutuhan_cairan": [
+      {
+        "periode": "6 bulan pertama menyusui",
+        "jumlah": "14 gelas per hari"
+      },
+      {
+        "periode": "6 bulan kedua menyusui",
+        "jumlah": "12 gelas per hari"
+      }
+    ]
+  },
+
+  "ringkasan_panduan_mpasi": {
+    "sumber": "Buku KIA 2024, hal. 58–59",
+    "catatan": "Tabel ringkasan pemenuhan gizi usia 6–24 bulan",
+
+    "tabel": [
+      {
+        "usia": "6–8 Bulan",
+        "usia_bulan_min": 6,
+        "usia_bulan_max": 8,
+        "tekstur": "Disaring",
+        "takaran_per_makan": "2–3 sdm → bertahap hingga ½ mangkok (125 ml)",
+        "frekuensi_utama": "2–3 kali/hari",
+        "frekuensi_selingan": "1–2 kali/hari",
+        "energi_kkal_per_hari": 200,
+        "cairan_ml_per_hari": 800,
+        "cairan_setara": "±3 gelas belimbing",
+        "asi": "Lanjutkan menyusui"
+      },
+      {
+        "usia": "9–11 Bulan",
+        "usia_bulan_min": 9,
+        "usia_bulan_max": 11,
+        "tekstur": "Dicincang",
+        "takaran_per_makan": "½–¾ mangkok (125–200 ml)",
+        "frekuensi_utama": "3–4 kali/hari",
+        "frekuensi_selingan": "1–2 kali/hari",
+        "energi_kkal_per_hari": 300,
+        "cairan_ml_per_hari": null,
+        "cairan_setara": null,
+        "asi": "Lanjutkan menyusui"
+      },
+      {
+        "usia": "12–23 Bulan",
+        "usia_bulan_min": 12,
+        "usia_bulan_max": 23,
+        "tekstur": "Masak Biasa (diiris-iris)",
+        "takaran_per_makan": "¾–1 mangkok (200–250 ml)",
+        "frekuensi_utama": "3–4 kali/hari",
+        "frekuensi_selingan": "1–2 kali/hari",
+        "energi_kkal_per_hari": 550,
+        "cairan_ml_per_hari": 1300,
+        "cairan_setara": "±5 gelas belimbing",
+        "asi": "Lanjutkan ASI hingga 2 tahun atau lebih"
+      }
+    ]
+  }
+}
