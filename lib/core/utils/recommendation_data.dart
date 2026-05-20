@@ -2,7 +2,6 @@
 /// Semua data adalah STATIC — tidak perlu fetch dari server
 library;
 
-// ─── Data Models ──────────────────────────────────────────────
 
 /// Hasil generate rekomendasi gabungan gizi + stimulasi
 class RecommendationResult {
@@ -39,7 +38,6 @@ class RecommendationResult {
   }
 }
 
-// ─── Rekomendasi Gizi ─────────────────────────────────────────
 
 /// Rekomendasi gizi per usia (bulan) dan status gizi
 /// Keys nutritional status: 'good' | 'under' | 'severe' | 'over' | 'obese'
@@ -283,7 +281,6 @@ class NutritionRecommendationData {
   }
 }
 
-// ─── Rekomendasi Stimulasi ─────────────────────────────────────
 
 /// Rekomendasi stimulasi berdasarkan interpretasi KPSP
 class StimulationRecommendationData {

@@ -14,7 +14,6 @@ import '../../../growth/presentation/providers/growth_provider.dart';
 import '../providers/onboarding_provider.dart';
 import '../../../../core/utils/avatar_utils.dart';
 
-// ── Local colour constants ───────────────────────────────────────────────────
 class _C {
   static const bg          = Color(0xFFFFF8FA);
   static const surface     = Color(0xFFFFFFFF);
@@ -246,11 +245,9 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ── Form Card ───────────────────────────────────────────────
                   _buildFormCard(child),
                   const SizedBox(height: 20),
 
-                  // ── Save Button ─────────────────────────────────────────────
                   _buildSaveButton(),
                 ],
               ),
@@ -261,7 +258,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     );
   }
 
-  // ── AppBar ───────────────────────────────────────────────────────────────────
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       backgroundColor: Colors.white,
@@ -402,7 +398,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     );
   }
 
-  // ── Save Button ──────────────────────────────────────────────────────────────
   Widget _buildSaveButton() {
     return SizedBox(
       width: double.infinity,
@@ -445,7 +440,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     );
   }
 
-  // ── Helpers ──────────────────────────────────────────────────────────────────
   Widget _fieldLabel(String text) {
     return Text(
       text,

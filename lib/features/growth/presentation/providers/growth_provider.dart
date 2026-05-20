@@ -8,13 +8,11 @@ import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../../data/growth_repository_impl.dart';
 import '../../domain/growth_repository.dart';
 
-// ─── Repository Provider ─────────────────────────────────────
 
 final growthRepositoryProvider = Provider<GrowthRepository>((ref) {
   return GrowthRepositoryImpl();
 });
 
-// ─── Latest Growth Record ─────────────────────────────────────
 /// ✅ Siap Sprint 2
 /// Dev B: ref.watch(latestGrowthProvider(childId)) di home dashboard card
 final latestGrowthProvider = StreamProvider.autoDispose
@@ -27,7 +25,6 @@ final latestGrowthProvider = StreamProvider.autoDispose
       return repo.watchLatestRecord(uid, childId);
     });
 
-// ─── Growth History ───────────────────────────────────────────
 /// ✅ Siap Sprint 2
 /// Dev B: ref.watch(growthHistoryProvider(childId)) untuk data fl_chart
 final growthHistoryProvider = FutureProvider.autoDispose
@@ -38,7 +35,6 @@ final growthHistoryProvider = FutureProvider.autoDispose
       return ref.watch(growthRepositoryProvider).getGrowthHistory(uid, childId);
     });
 
-// ─── Normal Range Provider (PROPER IMPL) ─────────────────────
 /// ✅ Siap Sprint 2
 /// Dev B: ref.watch(normalRangeProvider((ageMonths: 12, gender: 'L')))
 /// Returns map dengan minWeight, maxWeight, minHeight, maxHeight
@@ -53,7 +49,6 @@ final normalRangeProvider =
       );
     });
 
-// ─── Z-Score Result Provider ──────────────────────────────────
 /// ✅ Siap Sprint 2
 /// Dev B: gunakan saat menampilkan interpretasi hasil pengukuran
 final zScoreInterpretProvider =
@@ -70,7 +65,6 @@ final zScoreInterpretProvider =
       };
     });
 
-// ─── Growth Record Notifier ───────────────────────────────────
 
 class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
   GrowthNotifier(this._repo, this._ref) : super(const AsyncValue.data(null));
@@ -144,7 +138,6 @@ final growthNotifierProvider =
       return GrowthNotifier(ref.watch(growthRepositoryProvider), ref);
     });
 
-// ─── Dashboard Summary Provider ───────────────────────────────
 /// ✅ Siap Sprint 2
 /// Dev B: watch ini di home screen untuk summary status anak aktif
 final dashboardSummaryProvider = FutureProvider.autoDispose

@@ -2,7 +2,6 @@
 class CacheKeys {
   CacheKeys._();
 
-  // ─── Hive Box Names ──────────────────────────────────────
   static const String boxWhoData = 'who_data';
   static const String boxKpspData = 'kpsp_data';
   static const String boxChildrenCache = 'children_cache';
@@ -11,7 +10,6 @@ class CacheKeys {
   static const String boxUserProfile = 'user_profile';
   static const String boxAdminDashboard = 'admin_dashboard';
 
-  // ─── Cache Entry Keys ────────────────────────────────────
   static const String whoDataKey = 'who_reference_data';
   static const String kpspDataKey = 'kpsp_questions';
 
@@ -26,11 +24,9 @@ class CacheKeys {
   static String recommendationKey(String childId) => 'recommendation_$childId';
   static String userProfileKey(String uid) => 'profile_$uid';
 
-  // ─── Admin Dashboard Cache Keys ───────────────────────────
   static const String adminEntriesKey = 'admin_entries_v2';
   static const String adminLastOffsetKey = 'admin_last_offset_v2';
 
-  // ─── TTL Durations ──────────────────────────────────────
   static const Duration ttlPermanent = Duration(days: 36500);
   static const Duration ttlOneHour = Duration(hours: 1);
   static const Duration ttlOneDay = Duration(days: 1);

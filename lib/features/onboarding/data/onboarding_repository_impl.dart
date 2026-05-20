@@ -26,7 +26,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   final HiveCacheService _cache;
   final RateLimiter _limiter;
 
-  // ─── Parent Profile ──────────────────────────────────────────
 
   @override
   Future<void> saveParentProfile(ParentModel profile, {int step = 1}) async {
@@ -93,7 +92,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     return profile?.isProfileComplete ?? false;
   }
 
-  // ─── Child CRUD ───────────────────────────────────────────────
 
   @override
   Future<String> addChild(ChildModel child) async {
@@ -128,7 +126,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
         );
         return docId;
       } catch (_) {
-        // Fallback offline
       }
     }
 
@@ -216,7 +213,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
         );
         return;
       } catch (_) {
-        // Fallback offline
       }
     }
 
@@ -240,7 +236,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     );
     await SyncQueue.instance.enqueue(op);
 
-    // Update Cache
     final cached = await _cache.get<List<dynamic>>(
       CacheKeys.boxChildrenCache,
       CacheKeys.childrenKey(child.parentUid),
@@ -273,7 +268,6 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     );
     await SyncQueue.instance.enqueue(op);
 
-    // Update Cache
     final cached = await _cache.get<List<dynamic>>(
       CacheKeys.boxChildrenCache,
       CacheKeys.childrenKey(child.parentUid),

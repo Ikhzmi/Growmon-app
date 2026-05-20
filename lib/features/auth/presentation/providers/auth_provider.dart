@@ -10,20 +10,17 @@ import '../../../../shared/models/parent_model.dart';
 import '../../data/auth_repository_impl.dart';
 import '../../domain/auth_repository.dart';
 
-// ─── Repository Provider ─────────────────────────────────────
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepositoryImpl();
 });
 
-// ─── Auth State — Stream login/logout ────────────────────────
 /// ✅ Siap (Sprint 1)
 /// Dev B: watch ini untuk redirect ke login/home
 final authStateProvider = StreamProvider<User?>((ref) {
   return ref.watch(authRepositoryProvider).authStateChanges;
 });
 
-// ─── Current User Profile ─────────────────────────────────────
 /// ✅ Siap (Sprint 1)
 /// Dev B: watch ini untuk data profil ibu yang login
 final currentUserProvider = FutureProvider<ParentModel?>((ref) async {
@@ -38,7 +35,6 @@ final currentUserProvider = FutureProvider<ParentModel?>((ref) async {
   );
 });
 
-// ─── Children Provider — List anak dari akun aktif ───────────
 /// ✅ Siap (Sprint 1)
 /// Dev B: watch ini untuk daftar anak di dashboard
 final childrenProvider = StreamProvider.autoDispose<List<ChildModel>>((ref) {
@@ -65,12 +61,10 @@ final childrenProvider = StreamProvider.autoDispose<List<ChildModel>>((ref) {
   );
 });
 
-// ─── Selected Child — Anak yang sedang aktif/dipilih ─────────
 /// ✅ Siap (Sprint 1)
 /// Dev B: watch ini + gunakan notifier untuk ganti anak aktif
 final selectedChildProvider = StateProvider<String?>((ref) => null);
 
-// ─── Auth Notifier — Actions ──────────────────────────────────
 
 class AuthNotifier extends StateNotifier<AsyncValue<void>> {
   AuthNotifier(this._repo) : super(const AsyncValue.data(null));
@@ -189,7 +183,6 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) throw AuthException('User tidak ditemukan');
 
-      // ─── Step 1: Reauthenticate ──────────────────────────────────────────
       final providers = user.providerData.map((p) => p.providerId).toList();
       final isGoogle = providers.contains('google.com');
 
@@ -226,7 +219,6 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
         await user.getIdToken(true);
       }
 
-      // ─── Step 2: Hapus semua data anak ─────────────────────────────────
       final uid = user.uid;
       final db = FirebaseFirestore.instance;
 
@@ -253,10 +245,8 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
         await childDoc.reference.delete();
       }
 
-      // ─── Step 3: Hapus user document ───────────────────────────────────
       await db.collection(AppConstants.colUsers).doc(uid).delete();
 
-      // ─── Step 4: Hapus Firebase Auth account ───────────────────────────
       await user.delete();
 
       state = const AsyncValue.data(null);
@@ -375,14 +365,12 @@ final authNotifierProvider =
       return AuthNotifier(ref.watch(authRepositoryProvider));
     });
 
-// ─── Error Message Helper ────────────────────────────────────
 /// Membersihkan pesan error agar hanya menampilkan pesan dalam Bahasa Indonesia
 /// Tanpa prefix seperti "AuthException(user-not-found): " atau "Exception: "
 String cleanErrorMessage(Object error) {
   if (error is AppException) {
     return error.message;
   }
-  // Hapus prefix Exception: dan AuthException: dari pesan error
   return error
       .toString()
       .replaceAll('Exception: ', '')
@@ -390,7 +378,6 @@ String cleanErrorMessage(Object error) {
       .replaceAll(RegExp(r'^\w+\([^)]+\): '), '');
 }
 
-// ─── Normal Range Provider ────────────────────────────────────
 /// ✅ Siap (Sprint 2)
 final normalRangeProvider = FutureProvider.family<
   Map<String, dynamic>,

@@ -7,7 +7,6 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 
-// ─── Repository Provider ─────────────────────────────────────
 
 final recommendationRepositoryProvider = Provider<RecommendationRepository>((
   ref,
@@ -15,7 +14,6 @@ final recommendationRepositoryProvider = Provider<RecommendationRepository>((
   return RecommendationRepositoryImpl();
 });
 
-// ─── Recommendation Provider ──────────────────────────────────
 /// ✅ Siap (Sprint 3)
 /// Dev B: watch ini untuk mendapatkan rekomendasi gabungan gizi + KPSP
 ///

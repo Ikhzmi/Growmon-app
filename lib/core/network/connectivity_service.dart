@@ -16,12 +16,10 @@ class ConnectivityNotifier extends StateNotifier<bool> {
   }
 
   Future<void> _init() async {
-    // Tunggu hasil check awal sebelum set state ke true
-    await ConnectivityService.instance.initialCheckFuture;
     _subscription = ConnectivityService.instance.isOnline.listen((online) {
       state = online;
     });
-    // Set state awal dari service setelah check selesai
+    await ConnectivityService.instance.initialCheckFuture;
     if (mounted) {
       state = ConnectivityService.instance.currentStatus;
     }
@@ -72,8 +70,6 @@ class ConnectivityService {
       }
     });
 
-    // Lakukan pengecekan berkala setiap 10 detik untuk mendeteksi hilangnya internet
-    // meskipun interface koneksi (WiFi/Ethernet) masih terhubung.
     Timer.periodic(const Duration(seconds: 10), (timer) async {
       try {
         final results = await _connectivity.checkConnectivity();
@@ -84,7 +80,6 @@ class ConnectivityService {
           _controller.add(online);
         }
       } catch (e) {
-        // Jika check gagal, assume offline untuk keamanan
         if (_isOnline != false) {
           _isOnline = false;
           _controller.add(false);
@@ -107,13 +102,12 @@ class ConnectivityService {
 
   Future<bool> _checkRealInternet(bool hasInterface) async {
     if (!hasInterface) return false;
-    if (kIsWeb) return true; // Di platform web, andalkan status interface browser
+    if (kIsWeb) return true;
     try {
       final result = await InternetAddress.lookup('google.com')
           .timeout(const Duration(seconds: 3));
       return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
     } catch (e) {
-      // Jika lookup gagal (timeout, no internet, dll), return false
       return false;
     }
   }

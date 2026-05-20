@@ -5,7 +5,6 @@ import '../cache/hive_cache_service.dart';
 import '../cache/cache_keys.dart';
 import '../constants/app_constants.dart';
 
-// ─── Data Models ────────────────────────────────────────────
 
 /// Satu baris data standar antropometri WHO per usia
 class WhoReferenceRow {
@@ -128,7 +127,6 @@ enum NutritionalStatus {
   possibleOverweight,
 }
 
-// ─── Engine ─────────────────────────────────────────────────
 
 /// Engine Z-Score WHO untuk Growmon App
 /// Memuat data dari assets/data.json → cache ke Hive → kalkulasi Z-Score
@@ -346,7 +344,6 @@ class ZScoreCalculator {
     }
   }
 
-  // ─── Interpretasi Status Gizi ─────────────────────────────
 
   /// Interpretasi BB/U (Berat Badan menurut Umur)
   /// Label sesuai data.json Kemenkes

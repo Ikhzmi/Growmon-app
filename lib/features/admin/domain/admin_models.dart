@@ -73,7 +73,6 @@ class AdminChildEntry {
   final DateTime? lastMeasuredAt;
   final String? heightForAge;
 
-  // ── JSON Serialization (untuk Hive cache) ───────────────────
 
   Map<String, dynamic> toJson() => {
         'childId': childId,

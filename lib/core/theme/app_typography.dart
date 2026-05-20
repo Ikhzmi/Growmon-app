@@ -6,7 +6,6 @@ import 'app_colors.dart';
 class AppTypography {
   AppTypography._();
 
-  // ── Display ──────────────────────────────────────────────────────────────────
   static TextStyle get displayLarge => GoogleFonts.plusJakartaSans(
         fontSize: 32, fontWeight: FontWeight.w800, height: 1.15,
         letterSpacing: -0.8, color: AppColors.textPrimary);
@@ -19,7 +18,6 @@ class AppTypography {
         fontSize: 22, fontWeight: FontWeight.w700, height: 1.25,
         letterSpacing: -0.3, color: AppColors.textPrimary);
 
-  // ── Headline ─────────────────────────────────────────────────────────────────
   static TextStyle get headlineLarge => GoogleFonts.plusJakartaSans(
         fontSize: 20, fontWeight: FontWeight.w700, height: 1.35,
         color: AppColors.textPrimary);
@@ -32,7 +30,6 @@ class AppTypography {
         fontSize: 16, fontWeight: FontWeight.w600, height: 1.4,
         color: AppColors.textPrimary);
 
-  // ── Body ─────────────────────────────────────────────────────────────────────
   static TextStyle get bodyLarge => GoogleFonts.plusJakartaSans(
         fontSize: 16, fontWeight: FontWeight.w400, height: 1.55,
         color: AppColors.textPrimary);
@@ -45,7 +42,6 @@ class AppTypography {
         fontSize: 12, fontWeight: FontWeight.w400, height: 1.5,
         color: AppColors.textSecondary);
 
-  // ── Label ─────────────────────────────────────────────────────────────────────
   static TextStyle get labelLarge => GoogleFonts.plusJakartaSans(
         fontSize: 15, fontWeight: FontWeight.w600, height: 1.3,
         color: AppColors.textPrimary);
@@ -58,7 +54,6 @@ class AppTypography {
         fontSize: 11, fontWeight: FontWeight.w600, height: 1.3,
         letterSpacing: 0.3, color: AppColors.textHint);
 
-  // ── TextTheme ─────────────────────────────────────────────────────────────────
   /// TextTheme lengkap untuk MaterialApp
   static TextTheme get textTheme =>
       GoogleFonts.plusJakartaSansTextTheme().copyWith(

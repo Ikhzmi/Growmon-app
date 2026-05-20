@@ -65,7 +65,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      // ── AppBar ─────────────────────────────────────────────────────────────
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -114,7 +113,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
-  // ── Filter Records ────────────────────────────────────────────────────────────
   List<dynamic> _filterRecords(List<dynamic> records) {
     final now = DateTime.now();
     switch (_filterIdx) {
@@ -131,7 +129,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     }
   }
 
-  // ── Build Loading Skeleton ────────────────────────────────────────────────────
   Widget _buildLoadingSkeleton() {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -157,7 +154,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
-  // ── Build Error ───────────────────────────────────────────────────────────────
   Widget _buildError(BuildContext context, String errorMsg) {
     return Center(
       child: Padding(
@@ -219,7 +215,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
-  // ── Build Empty ───────────────────────────────────────────────────────────────
   Widget _buildEmpty(BuildContext context) {
     return Center(
       child: Padding(
@@ -281,7 +276,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
-  // ── Build Content ─────────────────────────────────────────────────────────────
   Widget _buildContent(
     BuildContext context,
     dynamic child,
@@ -294,11 +288,9 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Status Bento Grid ─────────────────────────────────────────────
           _buildStatusGrid(latestRecord),
           const SizedBox(height: AppSpacing.xl),
 
-          // ── BB/Umur Chart ─────────────────────────────────────────────────
           _buildChartCard(
             title: 'Grafik BB/Umur',
             records: records,
@@ -308,7 +300,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             dataColor: AppColors.secondary,
             gender: child.gender,
           ),
-          // ── Status BB/U di bawah grafik ────────────────────────────────────
           if (latestRecord != null)
             _buildStatusBannerBelow(
               zScore: latestRecord.zscoreWfa as double?,
@@ -317,7 +308,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             ),
           const SizedBox(height: AppSpacing.xl),
 
-          // ── TB/Umur Chart ─────────────────────────────────────────────────
           _buildChartCard(
             title: 'Grafik TB/Umur',
             records: records,
@@ -335,7 +325,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                     ? _getGrowthHighlight(records, false)
                     : null,
           ),
-          // ── Status TB/U di bawah grafik ────────────────────────────────────
           if (latestRecord != null)
             _buildStatusBannerBelow(
               zScore: latestRecord.zscoreLhfa as double?,
@@ -348,8 +337,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
-  // ── Get Growth Note ───────────────────────────────────────────────────────────
-  // ── Calculate Y Interval ─────────────────────────────────────────────────────
   double _calculateYInterval(double minY, double maxY, bool isWeight) {
     final range = maxY - minY;
     if (range <= 0) return isWeight ? 2 : 10;
@@ -435,7 +422,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     }
   }
 
-  // ── Status Banner Below Chart ─────────────────────────────────────────────────
   Widget _buildStatusBannerBelow({
     required double? zScore,
     required String type,
@@ -576,7 +562,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     return Icons.info_outline_rounded;
   }
 
-  // ── Rekomendasi Gizi & Stimulasi ───────────────────────────────────────────
   Widget _buildRecommendationSection(dynamic latestRecord) {
     final ageMonths = latestRecord.ageMonths as int;
     final zWfa = latestRecord.zscoreWfa as double?;
@@ -921,7 +906,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
-  // ── Filter Chips ──────────────────────────────────────────────────────────────
   Widget _buildFilterChips() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -962,7 +946,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
-  // ── Status Bento Grid ────────────────────────────────────────────────────────
   Widget _buildStatusGrid(dynamic latestRecord) {
     if (latestRecord == null) {
       return _StatusEmptyCard();
@@ -1029,7 +1012,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
-  // ── Z-Score Interpreters (sesuai data.json Kemenkes) ─────────────────────────
   _ZInfo _interpretBBU(double? z) {
     if (z == null) return _ZInfo('Belum Ada Data', AppColors.textHint);
     if (z < -3)
@@ -1062,7 +1044,6 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     return _ZInfo('Obesitas', AppColors.error);
   }
 
-  // ── Chart Card ────────────────────────────────────────────────────────────────
   Widget _buildChartCard({
     required String title,
     required List<dynamic> records,
@@ -1495,14 +1476,12 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
   }
 }
 
-// ── Z-Score Info Helper ───────────────────────────────────────────────────────
 class _ZInfo {
   final String label;
   final Color color;
   const _ZInfo(this.label, this.color);
 }
 
-// ── Status Empty Card ─────────────────────────────────────────────────────────
 class _StatusEmptyCard extends StatelessWidget {
   const _StatusEmptyCard();
   @override
@@ -1534,7 +1513,6 @@ class _StatusEmptyCard extends StatelessWidget {
   }
 }
 
-// ── Status Card (BB/U dan TB/U) ───────────────────────────────────────────────
 class _StatusCard extends StatelessWidget {
   final String indicatorLabel;
   final String indicatorDesc;
@@ -1629,7 +1607,6 @@ class _StatusCard extends StatelessWidget {
   }
 }
 
-// ── Status Card Wide (BB/TB) ──────────────────────────────────────────────────
 class _StatusCardWide extends StatelessWidget {
   final String indicatorLabel;
   final String indicatorDesc;
@@ -1774,7 +1751,6 @@ class _StatusCardWide extends StatelessWidget {
   }
 }
 
-// ── Dash Painter ──────────────────────────────────────────────────────────────
 class _DashPainter extends CustomPainter {
   final Color color;
   const _DashPainter({required this.color});

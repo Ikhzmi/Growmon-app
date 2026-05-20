@@ -71,8 +71,6 @@ class AppFooter extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
 class _LogoBadge extends StatelessWidget {
   final String assetPath;
   final double height;

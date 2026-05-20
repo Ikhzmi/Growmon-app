@@ -39,7 +39,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   late final Animation<double> _card2Fade;
   late final Animation<double> _card3Fade;
 
-  // ── Palette ────────────────────────────────────────────────────────────────
   static const _deepPink = Color(0xFF7B1F4E);
   static const _midPink = Color(0xFFA8355A);
   static const _rosePrimary = Color(0xFFE8527A);
@@ -119,7 +118,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     super.dispose();
   }
 
-  // ── Submit ─────────────────────────────────────────────────────────────────
   Future<void> _submit(dynamic child, String parentUid) async {
     if (_measuredDate != null && _measuredDate!.isAfter(DateTime.now())) {
       _showSnack('Tanggal tidak boleh di masa depan', isError: true);
@@ -203,7 +201,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── Build ──────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authStateProvider);
@@ -264,7 +261,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── Main scaffold ──────────────────────────────────────────────────────────
   Widget _buildMain(dynamic child, dynamic normalRange, String parentUid) {
     return PopScope(
       canPop: true,
@@ -278,7 +274,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
         body: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
-            // ── Hero App Bar ────────────────────────────────────────────────
             SliverAppBar(
               expandedHeight: 200,
               pinned: true,
@@ -325,7 +320,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                 ),
               ),
             ),
-            // ── Form Content ────────────────────────────────────────────────
             SliverToBoxAdapter(
               child: _formSheet(child, normalRange, parentUid),
             ),
@@ -335,7 +329,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── Hero Background ────────────────────────────────────────────────────────
   Widget _heroBg() {
     return Stack(
       children: [
@@ -401,7 +394,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── AppBar ─────────────────────────────────────────────────────────────────
   PreferredSizeWidget _appBar() {
     return AppBar(
       backgroundColor: Colors.transparent,
@@ -433,7 +425,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── Hero Zone ──────────────────────────────────────────────────────────────
   Widget _heroZone(dynamic child) {
     final latestGrowthAsync = ref.watch(latestGrowthProvider(child.id));
     String lastMeasured = 'Belum ada data';
@@ -523,7 +514,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── Form Sheet ─────────────────────────────────────────────────────────────
   Widget _formSheet(dynamic child, dynamic normalRange, String parentUid) {
     return Container(
       width: double.infinity,
@@ -615,7 +605,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── Section Label ──────────────────────────────────────────────────────────
   Widget _buildSectionLabel(String text) => Text(
     text,
     style: const TextStyle(
@@ -627,7 +616,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     ),
   );
 
-  // ── Date Selector ──────────────────────────────────────────────────────────
   Widget _buildDateSelector() {
     final now = DateTime.now();
     return GestureDetector(
@@ -695,7 +683,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── Reference Card ─────────────────────────────────────────────────────────
   Widget _buildReferenceCard(dynamic child, dynamic normalRange) {
     return Container(
       padding: const EdgeInsets.all(18),
@@ -830,7 +817,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── Guide Accordion ────────────────────────────────────────────────────────
   Widget _buildGuideAccordion() {
     return Container(
       decoration: BoxDecoration(
@@ -990,7 +976,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── CTA Button ─────────────────────────────────────────────────────────────
   Widget _buildCTA(dynamic child, String parentUid) {
     return Column(
       children: [
@@ -1061,7 +1046,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
 
 
 
-  // ── Skeleton ───────────────────────────────────────────────────────────────
   Widget _buildSkeleton() {
     return Scaffold(
       body: Stack(
@@ -1181,7 +1165,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── Error helpers ──────────────────────────────────────────────────────────
   Widget _errorScaffold({
     required String message,
     required VoidCallback onAction,
@@ -1270,7 +1253,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  // ── Success Animation ──────────────────────────────────────────────────────
   void _showSuccessAnimation({
     required String title,
     required String message,
@@ -1348,7 +1330,6 @@ class _CleanInputCardState extends State<_CleanInputCard> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            // ── Icon ──────────────────────────────────────────────────
             Container(
               width: 38,
               height: 38,
@@ -1360,7 +1341,6 @@ class _CleanInputCardState extends State<_CleanInputCard> {
             ),
             const SizedBox(width: 12),
             
-            // ── Label & Desc ──────────────────────────────────────────
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1388,7 +1368,6 @@ class _CleanInputCardState extends State<_CleanInputCard> {
             ),
             const SizedBox(width: 8),
 
-            // ── Input Field ───────────────────────────────────────────
             Container(
               width: 100,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

@@ -67,7 +67,6 @@ class RemoteConfigService {
     _initialized = true;
   }
 
-  // ─── String getters ─────────────────────────────────────────
 
   /// Versi minimum Android yang diizinkan (contoh: "1.2.0")
   String get minVersionAndroid => _rc.getString(RCKeys.minVersionAndroid);
@@ -87,7 +86,6 @@ class RemoteConfigService {
   /// Pesan maintenance mode
   String get maintenanceMessage => _rc.getString(RCKeys.maintenanceMessage);
 
-  // ─── Boolean getters ────────────────────────────────────────
 
   /// Apakah fitur KPSP aktif?
   bool get isKpspEnabled => _rc.getBool(RCKeys.featureKpspEnabled);
@@ -98,7 +96,6 @@ class RemoteConfigService {
   /// Apakah app sedang dalam mode maintenance?
   bool get isMaintenanceMode => _rc.getBool(RCKeys.maintenanceMode);
 
-  // ─── Number getters ─────────────────────────────────────────
 
   /// Interval pengingat pengukuran dalam hari
   int get reminderIntervalDays => _rc.getInt(RCKeys.reminderIntervalDays);
@@ -106,13 +103,11 @@ class RemoteConfigService {
   /// Ukuran maksimum foto upload (MB)
   double get maxPhotoSizeMb => _rc.getDouble(RCKeys.maxPhotoSizeMb);
 
-  // ─── Feature flag helper ─────────────────────────────────────
 
   /// Apakah banner sambutan perlu ditampilkan?
   bool get hasWelcomeBanner => welcomeBannerText.isNotEmpty;
 }
 
-// ─── Riverpod Providers ──────────────────────────────────────
 
 /// Provider akses RemoteConfigService — gunakan di widget untuk feature flags
 final remoteConfigProvider = Provider<RemoteConfigService>((ref) {

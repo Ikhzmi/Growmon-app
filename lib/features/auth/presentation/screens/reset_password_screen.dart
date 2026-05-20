@@ -25,7 +25,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
   late final Animation<Offset> _cardSlide;
   late final Animation<double> _cardFade;
 
-  // ── Palette ────────────────────────────────────────────────────────────────
   static const _crimson = Color(0xFF8B1A4A);
   static const _crimsonMid = Color(0xFFAD2060);
   static const _magenta = Color(0xFFD4246E);
@@ -126,10 +125,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
-          // ── Background ──────────────────────────────────────────────────
           _buildBg(),
 
-          // ── Main layout ─────────────────────────────────────────────────
           SafeArea(
             bottom: false,
             child: Column(
@@ -181,7 +178,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     );
   }
 
-  // ── Background ─────────────────────────────────────────────────────────────
   Widget _buildBg() {
     return Stack(
       children: [
@@ -235,7 +231,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     );
   }
 
-  // ── Hero Zone ──────────────────────────────────────────────────────────────
   Widget _buildHeroZone() {
     return Center(
       child: Column(
@@ -280,7 +275,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     );
   }
 
-  // ── Sheet ──────────────────────────────────────────────────────────────────
   Widget _buildSheet({bool keyboardVisible = false}) {
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Container(
@@ -331,7 +325,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     );
   }
 
-  // ── Success State ──────────────────────────────────────────────────────────
   Widget _buildSuccessState() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -467,7 +460,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     );
   }
 
-  // ── Form State ─────────────────────────────────────────────────────────────
   Widget _buildFormState() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -626,7 +618,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     );
   }
 
-  // ── Input Field ─────────────────────────────────────────────────────────────
   Widget _inputField({
     required TextEditingController controller,
     required String hint,
@@ -681,7 +672,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     );
   }
 
-  // ── Field Label ─────────────────────────────────────────────────────────────
   Widget _fieldLabel(String label) {
     return Text(
       label,
@@ -695,7 +685,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     );
   }
 
-  // ── Circle Button ───────────────────────────────────────────────────────────
   Widget _circleButton({required IconData icon, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,

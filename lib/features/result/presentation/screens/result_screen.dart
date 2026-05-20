@@ -15,7 +15,6 @@ import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 import '../../../recommendation/presentation/providers/recommendation_provider.dart';
 
-// ── Design Tokens ─────────────────────────────────────────────────────────────
 class _RT {
   static const cream = Color(0xFFFDF6F0);
   static const blush = Color(0xFFF9EDE8);
@@ -168,7 +167,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     );
   }
 
-  // ── AppBar ────────────────────────────────────────────────────────────────────
   PreferredSizeWidget _buildAppBar(BuildContext context, String selectedChild) {
     return AppBar(
       backgroundColor: Colors.transparent,
@@ -207,7 +205,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     );
   }
 
-  // ── Loading ───────────────────────────────────────────────────────────────────
   Widget _buildLoading() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 100, 20, 20),
@@ -225,7 +222,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     );
   }
 
-  // ── Error ─────────────────────────────────────────────────────────────────────
   Widget _buildError(BuildContext context, String msg) {
     return Center(
       child: Padding(
@@ -279,7 +275,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     );
   }
 
-  // ── Empty ─────────────────────────────────────────────────────────────────────
   Widget _buildEmpty(BuildContext context) {
     return Center(
       child: Padding(
@@ -332,7 +327,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     );
   }
 
-  // ── Content ───────────────────────────────────────────────────────────────────
   Widget _buildContent(
     BuildContext context,
     dynamic child,
@@ -433,7 +427,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     );
   }
 
-  // ── Hero Header ───────────────────────────────────────────────────────────────
   Widget _buildHeroHeader(dynamic child) {
     return Container(
       width: double.infinity,
@@ -547,7 +540,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     );
   }
 
-  // ── Status Cards ──────────────────────────────────────────────────────────────
   Widget _buildStatusCards(dynamic child, dynamic growth, dynamic kpsp) {
     String weightLabel = 'Menunggu Data';
     Color weightColor = _RT.muted;
@@ -654,7 +646,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
     return Column(
       children: [
-        // ── Status Gizi Card (BB & TB) ──────────────────────────────────────────
         _GlassCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -886,7 +877,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         ),
         const SizedBox(height: 12),
 
-        // ── KPSP Card ─────────────────────────────────────────────────────────
         _GlassCard(
           child: Row(
             children: [
@@ -973,7 +963,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     );
   }
 
-  // ── Color Helpers ─────────────────────────────────────────────────────────────
   Color _statusColor(NutritionalStatus status) => switch (status) {
     NutritionalStatus.normal => _RT.sageDark,
     NutritionalStatus.underweight ||
@@ -1159,7 +1148,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   }
 }
 
-// ── Glass Card ────────────────────────────────────────────────────────────────
 class _GlassCard extends StatelessWidget {
   final Widget child;
   const _GlassCard({required this.child});
@@ -1191,7 +1179,6 @@ class _GlassCard extends StatelessWidget {
   }
 }
 
-// ── Section Label ─────────────────────────────────────────────────────────────
 class _SectionLabel extends StatelessWidget {
   final String text;
   const _SectionLabel({required this.text});
@@ -1223,7 +1210,6 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-// ── Metric Tile ───────────────────────────────────────────────────────────────
 class _MetricTile extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -1265,7 +1251,6 @@ class _MetricTile extends StatelessWidget {
   }
 }
 
-// ── Arc Painter ───────────────────────────────────────────────────────────────
 class _ArcPainter extends CustomPainter {
   final double progress;
   final Color color;
@@ -1309,7 +1294,6 @@ class _ArcPainter extends CustomPainter {
       old.progress != progress || old.color != color;
 }
 
-// ── Expandable Card ───────────────────────────────────────────────────────────
 class _ExpandableCard extends StatelessWidget {
   final IconData icon;
   final Color accent;
@@ -1476,7 +1460,6 @@ class _ExpandableCard extends StatelessWidget {
   }
 }
 
-// ── Reminder Banner ───────────────────────────────────────────────────────────
 class _ReminderBanner extends StatelessWidget {
   const _ReminderBanner();
 
@@ -1540,7 +1523,6 @@ class _ReminderBanner extends StatelessWidget {
   }
 }
 
-// ── Pill Button ───────────────────────────────────────────────────────────────
 class _PillButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
@@ -1592,7 +1574,6 @@ class _PillButton extends StatelessWidget {
   }
 }
 
-// ── Shimmer Box (loading placeholder) ────────────────────────────────────────
 class _ShimmerBox extends StatefulWidget {
   final double height;
   final double radius;

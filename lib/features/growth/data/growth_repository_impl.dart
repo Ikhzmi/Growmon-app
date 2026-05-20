@@ -38,7 +38,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
       .doc(childId)
       .collection(AppConstants.colGrowthRecords);
 
-  // ─── Save ─────────────────────────────────────────────────────
 
   @override
   Future<String> saveGrowthRecord(GrowthDataModel record) async {
@@ -66,7 +65,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
         await _invalidateCache(enriched.childId);
         return docId;
       } catch (_) {
-        // Fallback ke penyimpanan offline jika gagal
       }
     }
 
@@ -89,7 +87,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
     final ageMonths = child.ageMonths;
     final gender = child.gender;
 
-    // ─ Kalkulasi Z-Score ────────────────────────────────────────
     final zWfa = _zscore.calculateZScore(
       indicator: 'BB_per_U',
       gender: gender,
@@ -142,7 +139,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
         await _invalidateCache(child.id);
         return docId;
       } catch (_) {
-        // Fallback ke penyimpanan offline jika gagal
       }
     }
 
@@ -171,7 +167,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
     );
     await SyncQueue.instance.enqueue(op);
 
-    // Update cache riwayat
     final cachedHistory = await _cache.get<List<dynamic>>(
       CacheKeys.boxGrowthCache,
       CacheKeys.growthHistoryKey(childId),
@@ -188,7 +183,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
       ttl: CacheKeys.ttlOneHour,
     );
 
-    // Update cache data terbaru
     await _cache.set(
       CacheKeys.boxGrowthCache,
       CacheKeys.latestGrowthKey(childId),
@@ -199,7 +193,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
     return docId;
   }
 
-  // ─── Read ──────────────────────────────────────────────────────
 
   @override
   Future<GrowthDataModel?> getLatestRecord(
@@ -304,7 +297,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
     }
   }
 
-  // ─── Helpers ──────────────────────────────────────────────────
 
   Future<GrowthDataModel> _enrichWithZScore(GrowthDataModel record) async {
     final zWfa = _zscore.calculateZScore(

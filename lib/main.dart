@@ -52,7 +52,7 @@ class GrowmonApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Inisialisasi listener SyncEngine saat aplikasi dimulai
+    
     ref.watch(syncOnConnectProvider);
 
     return MaterialApp.router(

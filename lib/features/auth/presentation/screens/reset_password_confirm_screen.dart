@@ -40,7 +40,6 @@ class _ResetPasswordConfirmScreenState
   late final Animation<Offset> _cardSlide;
   late final Animation<double> _cardFade;
 
-  // ── Palette ────────────────────────────────────────────────────────────────
   static const _crimson = Color(0xFF8B1A4A);
   static const _crimsonMid = Color(0xFFAD2060);
   static const _magenta = Color(0xFFD4246E);
@@ -197,10 +196,8 @@ class _ResetPasswordConfirmScreenState
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
-          // ── Background ──────────────────────────────────────────────────
           _buildBg(),
 
-          // ── Main layout ─────────────────────────────────────────────────
           SafeArea(
             bottom: false,
             child: Column(
@@ -252,7 +249,6 @@ class _ResetPasswordConfirmScreenState
     );
   }
 
-  // ── Background ─────────────────────────────────────────────────────────────
   Widget _buildBg() {
     return Stack(
       children: [
@@ -306,7 +302,6 @@ class _ResetPasswordConfirmScreenState
     );
   }
 
-  // ── Hero Zone ──────────────────────────────────────────────────────────────
   Widget _buildHeroZone() {
     return Center(
       child: Column(
@@ -351,7 +346,6 @@ class _ResetPasswordConfirmScreenState
     );
   }
 
-  // ── Sheet ──────────────────────────────────────────────────────────────────
   Widget _buildSheet({bool keyboardVisible = false}) {
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Container(
@@ -408,7 +402,6 @@ class _ResetPasswordConfirmScreenState
     );
   }
 
-  // ── Success State ──────────────────────────────────────────────────────────
   Widget _buildSuccessState() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -466,52 +459,21 @@ class _ResetPasswordConfirmScreenState
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 32),
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [_crimsonMid, _roseVivid],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: _roseVivid.withValues(alpha: 0.3),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: ElevatedButton(
-              onPressed: () => context.go(Routes.login),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              child: const Text(
-                'Masuk Sekarang',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: _white,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
+        const Text(
+          'Kata sandi berhasil diperbarui.\nSilakan buka aplikasi Growmon untuk masuk.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: _white,
+            letterSpacing: 0.3,
           ),
         ),
       ],
     );
   }
 
-  // ── Error State (Invalid Code) ─────────────────────────────────────────────
   Widget _buildErrorState() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -611,7 +573,6 @@ class _ResetPasswordConfirmScreenState
     );
   }
 
-  // ── Form State ─────────────────────────────────────────────────────────────
   Widget _buildFormState() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -898,7 +859,6 @@ class _ResetPasswordConfirmScreenState
     );
   }
 
-  // ── Circle Button ───────────────────────────────────────────────────────────
   Widget _circleButton({required IconData icon, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,

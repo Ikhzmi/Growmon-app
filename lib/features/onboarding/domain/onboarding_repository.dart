@@ -4,7 +4,6 @@ import '../../../shared/models/parent_model.dart';
 /// Interface repository untuk proses onboarding
 /// Mencakup: CRUD profil orang tua (3 step) dan CRUD data anak
 abstract class OnboardingRepository {
-  // ─── Parent Profile ──────────────────────────────────────────
 
   /// Simpan/update profil orang tua bertahap
   /// [step] 1-3: setiap tahap langsung save ke Firestore
@@ -16,7 +15,6 @@ abstract class OnboardingRepository {
   /// Cek apakah onboarding ortu sudah selesai (3 step)
   Future<bool> isParentProfileComplete(String uid);
 
-  // ─── Child CRUD ───────────────────────────────────────────────
 
   /// Tambah anak baru ke Firestore
   Future<String> addChild(ChildModel child);

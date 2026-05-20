@@ -16,7 +16,6 @@ class AdminRepositoryImpl implements AdminRepository {
   AdminRepositoryImpl() : _db = FirebaseService.instance.firestore;
   final FirebaseFirestore _db;
 
-  // ─── Stats (computed from entries, not separate query) ─────────
 
   @override
   Future<AdminStats> getStats() async => AdminStats.empty;
@@ -25,16 +24,13 @@ class AdminRepositoryImpl implements AdminRepository {
     int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
     for (final e in entries) {
       switch (e.nutritionalStatus) {
-        case 'good':
-          gb++;
-        case 'under':
-          gk++;
-        case 'severe':
-          gbr++;
-        case 'over' || 'obese' || 'risk':
-          gl++;
-        default:
-          bd++;
+        case 'good': gb++; break;
+        case 'under': gk++; break;
+        case 'severe': gbr++; break;
+        case 'over':
+        case 'obese':
+        case 'risk': gl++; break;
+        default: bd++;
       }
     }
     return AdminStats(
@@ -47,7 +43,6 @@ class AdminRepositoryImpl implements AdminRepository {
     );
   }
 
-  // ─── Children Page ────────────────────────────────────────────
 
   @override
   Future<({List<AdminChildEntry> entries, dynamic lastDoc, bool hasMore})>
@@ -58,20 +53,11 @@ class AdminRepositoryImpl implements AdminRepository {
     String? cityFilter,
   }) async {
     try {
-      debugPrint('🔵 [AdminRepository] getChildrenPage called');
-      debugPrint(
-        '🔵 [AdminRepository] lastDoc: $lastDoc, search: $searchQuery, status: $statusFilter, city: $cityFilter',
-      );
-
-      debugPrint('🔵 [AdminRepository] Executing Firestore collectionGroup query...');
       final snap = await _db
           .collectionGroup(FirestoreSchema.children)
           .get(const GetOptions(source: Source.serverAndCache));
 
-      debugPrint('✅ [AdminRepository] Fetched ${snap.docs.length} child docs total');
-
       if (snap.docs.isEmpty) {
-        debugPrint('⚠️ [AdminRepository] No documents found in collectionGroup children');
         return (entries: <AdminChildEntry>[], lastDoc: null, hasMore: false);
       }
 
@@ -89,10 +75,7 @@ class AdminRepositoryImpl implements AdminRepository {
       const hasMore = false;
       final nextOffset = docs.length;
 
-      debugPrint('✅ [AdminRepository] Fetched ALL: ${docs.length} docs (no server-side pagination)');
-
       if (docs.isEmpty) {
-        debugPrint('⚠️ [AdminRepository] No documents in this page');
         return (entries: <AdminChildEntry>[], lastDoc: null, hasMore: false);
       }
 
@@ -116,10 +99,6 @@ class AdminRepositoryImpl implements AdminRepository {
 
       final entries = <AdminChildEntry>[];
 
-      debugPrint(
-        '🔵 [AdminRepository] Building entries (skipping growth/KPSP for speed)...',
-      );
-
       for (final cd in docs) {
         final d = cd.data();
         final cid = cd.id;
@@ -142,12 +121,6 @@ class AdminRepositoryImpl implements AdminRepository {
         );
       }
 
-      debugPrint(
-        '✅ [AdminRepository] Built ${entries.length} entries (fast mode)',
-      );
-
-
-      debugPrint('✅ [AdminRepository] Returning ${entries.length} entries (hasMore=$hasMore)');
       return (entries: entries, lastDoc: nextOffset, hasMore: hasMore);
     } on FirebaseException catch (e) {
       debugPrint('❌ [AdminRepository] FirebaseException: code=${e.code}, msg=${e.message}');
@@ -160,7 +133,6 @@ class AdminRepositoryImpl implements AdminRepository {
     }
   }
 
-  // ─── Cities ───────────────────────────────────────────────────
 
   @override
   Future<List<String>> getAllCities() async {
@@ -177,7 +149,6 @@ class AdminRepositoryImpl implements AdminRepository {
     }
   }
 
-  // ─── Export PDF ───────────────────────────────────────────────
 
   @override
   Future<Uint8List> exportPdf(List<AdminChildEntry> data) async {
@@ -186,16 +157,13 @@ class AdminRepositoryImpl implements AdminRepository {
     int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
     for (final e in data) {
       switch (e.nutritionalStatus) {
-        case 'good':
-          gb++;
-        case 'under':
-          gk++;
-        case 'severe':
-          gbr++;
-        case 'over' || 'obese' || 'risk':
-          gl++;
-        default:
-          bd++;
+        case 'good': gb++; break;
+        case 'under': gk++; break;
+        case 'severe': gbr++; break;
+        case 'over':
+        case 'obese':
+        case 'risk': gl++; break;
+        default: bd++;
       }
     }
 
@@ -323,7 +291,6 @@ class AdminRepositoryImpl implements AdminRepository {
     ],
   );
 
-  // ─── Export Excel ─────────────────────────────────────────────
 
   /// Helper: thin border with hex color string
   xl.Border _border([String color = 'FF000000']) =>
@@ -335,7 +302,6 @@ class AdminRepositoryImpl implements AdminRepository {
     final sheet = excel['Data Anak Growmon'];
     excel.delete('Sheet1');
 
-    // ── Title ───────────────────────────────────────────────────
     sheet.appendRow([xl.TextCellValue('LAPORAN DATA ANAK — GROWMON')]);
     sheet.appendRow([
       xl.TextCellValue(
@@ -344,7 +310,6 @@ class AdminRepositoryImpl implements AdminRepository {
     ]);
     sheet.appendRow([]);
 
-    // ── Header row ─────────────────────────────────────────────
     final headers = [
       'No', 'Nama Anak', 'Jenis Kelamin', 'Usia (bulan)', 'Nama Ibu',
       'Kota/Kabupaten', 'Status Gizi', 'Hasil KPSP', 'Terakhir Diukur',
@@ -372,7 +337,6 @@ class AdminRepositoryImpl implements AdminRepository {
       );
     }
 
-    // ── Data rows ──────────────────────────────────────────────
     int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
     final borderGray = _border('FFE5E7EB');
 
@@ -380,10 +344,12 @@ class AdminRepositoryImpl implements AdminRepository {
       final c = data[i];
 
       switch (c.nutritionalStatus) {
-        case 'good': gb++;
-        case 'under': gk++;
-        case 'severe': gbr++;
-        case 'over' || 'obese' || 'risk': gl++;
+        case 'good': gb++; break;
+        case 'under': gk++; break;
+        case 'severe': gbr++; break;
+        case 'over':
+        case 'obese':
+        case 'risk': gl++; break;
         default: bd++;
       }
 
@@ -423,7 +389,6 @@ class AdminRepositoryImpl implements AdminRepository {
       }
     }
 
-    // ── Ringkasan di samping kanan data (col 10–11) ────────────
     const sumLabelCol = 10;
     const sumValueCol = 11;
     final borderSum = _border('FFD1D5DB');
@@ -474,7 +439,6 @@ class AdminRepositoryImpl implements AdminRepository {
       );
     }
 
-    // ── Column widths ──────────────────────────────────────────
     sheet.setColumnWidth(0, 6);
     sheet.setColumnWidth(1, 22);
     sheet.setColumnWidth(2, 14);
@@ -491,7 +455,6 @@ class AdminRepositoryImpl implements AdminRepository {
     return excel.encode() ?? [];
   }
 
-  // ─── Helpers ──────────────────────────────────────────────────
 
   List<AdminChildEntry> _filter(
     List<AdminChildEntry> e, {
@@ -523,7 +486,6 @@ class AdminRepositoryImpl implements AdminRepository {
     return r;
   }
 
-  // ─── Lazy Load Growth & KPSP Data ─────────────────────────────
 
   /// Fetch growth and KPSP data for a single child (for lazy loading)
   Future<

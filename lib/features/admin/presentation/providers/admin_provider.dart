@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,13 +10,11 @@ import '../../data/admin_repository_impl.dart';
 import '../../domain/admin_models.dart';
 import '../../domain/admin_repository.dart';
 
-// ─── Repository Provider ──────────────────────────────────────
 
 final adminRepositoryProvider = Provider<AdminRepository>((ref) {
   return AdminRepositoryImpl();
 });
 
-// ─── Stats Provider ───────────────────────────────────────────
 /// Stats computed from loaded children entries (no separate queries = no ANR)
 /// Tidak pakai autoDispose supaya state tetap hidup saat navigasi ke child detail
 final adminStatsProvider = Provider<AdminStats>((ref) {
@@ -25,7 +24,6 @@ final adminStatsProvider = Provider<AdminStats>((ref) {
   return repo.computeStatsFromEntries(state.entries);
 });
 
-// ─── Cities Provider ──────────────────────────────────────────
 /// Ambil semua kota/kabupaten yang terdaftar dari profil user
 final adminCitiesProvider = FutureProvider.autoDispose<List<String>>((
   ref,
@@ -33,7 +31,6 @@ final adminCitiesProvider = FutureProvider.autoDispose<List<String>>((
   return ref.watch(adminRepositoryProvider).getAllCities();
 });
 
-// ─── Paginated Children List ──────────────────────────────────
 /// Tidak pakai autoDispose supaya state tidak di-dispose saat admin navigasi ke
 /// AdminChildDetailScreen. Dengan begitu ketika back ke dashboard, data sudah
 /// ada di memory dan tidak perlu fetch ulang.
@@ -48,13 +45,8 @@ final adminChildrenProvider =
 ///   2. Persistent : Hive cache dengan TTL 30 menit untuk cold-restart cepat
 class AdminPaginationNotifier extends StateNotifier<AdminListState> {
   AdminPaginationNotifier(this._repo) : super(AdminListState.initial) {
-    debugPrint('🔵 [AdminPaginationNotifier] Constructor called');
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      debugPrint(
-        '🔵 [AdminPaginationNotifier] PostFrameCallback - mounted: $mounted',
-      );
       if (mounted) {
-        debugPrint('🔵 [AdminPaginationNotifier] Loading first page...');
         _loadFirstPage();
       }
     });
@@ -62,7 +54,6 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
 
   final AdminRepository _repo;
 
-  // ─── Public Actions ───────────────────────────────────────────
 
   /// Load halaman berikutnya (lazy load saat scroll ke bawah)
   Future<void> loadMore() async {
@@ -118,26 +109,15 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
   /// Lazy load health data (growth & KPSP) for all entries
   Future<void> lazyLoadHealthData() async {
     if (state.entries.isEmpty) {
-      debugPrint('⚠️ [AdminPaginationNotifier] No entries to lazy load');
       return;
     }
-
-    debugPrint(
-      '🔵 [AdminPaginationNotifier] Starting lazy load for ${state.entries.length} children...',
-    );
 
     try {
       final futures =
           state.entries.map((entry) async {
-            debugPrint(
-              '🔵 [AdminPaginationNotifier] Fetching health data for ${entry.childName}...',
-            );
             final healthData = await _repo.fetchChildHealthData(
               entry.parentUid,
               entry.childId,
-            );
-            debugPrint(
-              '✅ [AdminPaginationNotifier] Got health data for ${entry.childName}: nutrition=${healthData.nutritionalStatus}, kpsp=${healthData.kpspInterpretation}',
             );
             return entry.copyWith(
               nutritionalStatus: healthData.nutritionalStatus,
@@ -153,9 +133,6 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
 
       if (!mounted) return;
       state = state.copyWith(entries: updatedEntries);
-      debugPrint(
-        '✅ [AdminPaginationNotifier] Lazy load complete! Updated ${updatedEntries.length} children',
-      );
 
       await _saveToCache(updatedEntries);
     } catch (e, stackTrace) {
@@ -164,16 +141,12 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
     }
   }
 
-  // ─── Private ──────────────────────────────────────────────────
 
   /// Load halaman pertama:
   /// 1. Coba restore dari Hive cache (TTL 30 menit) → skip Firestore
   /// 2. Jika cache miss → fetch Firestore → lazy-load health data → simpan cache
   Future<void> _loadFirstPage() async {
     if (state.entries.isNotEmpty) {
-      debugPrint(
-        '✅ [AdminPaginationNotifier] In-memory state masih ada (${state.entries.length} entries) — skip fetch',
-      );
       return;
     }
 
@@ -182,7 +155,6 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
 
     await _fetchPage();
     if (mounted && state.entries.isNotEmpty) {
-      debugPrint('🔵 [AdminPaginationNotifier] Auto lazy-load after first page...');
       await lazyLoadHealthData();
     }
   }
@@ -197,7 +169,6 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
       );
 
       if (raw == null) {
-        debugPrint('🔵 [AdminPaginationNotifier] Cache MISS — akan fetch Firestore');
         return false;
       }
 
@@ -214,12 +185,8 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
         isLoading: false,
       );
 
-      debugPrint(
-        '✅ [AdminPaginationNotifier] Cache HIT — restored ${entries.length} entries dari Hive',
-      );
       return true;
     } catch (e) {
-      debugPrint('⚠️ [AdminPaginationNotifier] Gagal restore cache: $e');
       return false;
     }
   }
@@ -234,11 +201,7 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
         payload,
         ttl: CacheKeys.ttlAdminDashboard,
       );
-      debugPrint(
-        '✅ [AdminPaginationNotifier] Saved ${entries.length} entries ke Hive cache (TTL 30 menit)',
-      );
     } catch (e) {
-      debugPrint('⚠️ [AdminPaginationNotifier] Gagal simpan cache: $e');
     }
   }
 
@@ -249,21 +212,15 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
         CacheKeys.boxAdminDashboard,
         CacheKeys.adminEntriesKey,
       );
-      debugPrint('🗑️ [AdminPaginationNotifier] Cache invalidated');
     } catch (e) {
-      debugPrint('⚠️ [AdminPaginationNotifier] Gagal invalidate cache: $e');
     }
   }
 
   Future<void> _fetchPage({bool isLoadMore = false}) async {
     if (state.isLoading) return;
-    debugPrint(
-      '🔵 [AdminPaginationNotifier] Fetching page... isLoadMore: $isLoadMore',
-    );
     state = state.copyWith(isLoading: true, clearError: true);
 
     try {
-      debugPrint('🔵 [AdminPaginationNotifier] Calling repository...');
       final result = await _repo.getChildrenPage(
         lastDoc: isLoadMore ? state.lastDocument : null,
         searchQuery: state.searchQuery.isEmpty ? null : state.searchQuery,
@@ -271,9 +228,6 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
         cityFilter: state.cityFilter,
       );
 
-      debugPrint(
-        '✅ [AdminPaginationNotifier] Got ${result.entries.length} entries',
-      );
       final newEntries =
           isLoadMore ? [...state.entries, ...result.entries] : result.entries;
 
@@ -283,9 +237,6 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
         lastDocument: result.lastDoc,
         hasMore: result.hasMore,
         isLoading: false,
-      );
-      debugPrint(
-        '✅ [AdminPaginationNotifier] State updated with ${newEntries.length} total entries',
       );
     } on AppException catch (e) {
       debugPrint('❌ [AdminPaginationNotifier] AppException: ${e.message}');
@@ -302,7 +253,6 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
   }
 }
 
-// ─── Export Providers ─────────────────────────────────────────
 
 final exportPdfProvider = FutureProvider.autoDispose
     .family<List<int>, List<AdminChildEntry>>((ref, entries) async {

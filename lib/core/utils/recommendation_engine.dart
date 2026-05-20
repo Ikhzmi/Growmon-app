@@ -24,7 +24,6 @@ class RecommendationEngine {
     final normalizedStatus = _normalizeStatus(nutritionalStatus);
     final engine = GrowmonDataEngine.instance;
 
-    // ── Rekomendasi Gizi ─────────────────────────────────────────
     List<String> nutritionTips;
     if (engine.isInitialized) {
       GrowmonStatusGiziGuide? statusGuide;
@@ -57,7 +56,6 @@ class RecommendationEngine {
       );
     }
 
-    // ── Rekomendasi Stimulasi ─────────────────────────────────────
     List<String> stimulationTips;
     if (engine.isInitialized) {
       final stimEntry = engine.getStimulasiForAge(ageMonths);
@@ -89,14 +87,12 @@ class RecommendationEngine {
           );
     }
 
-    // ── Urgency Level ─────────────────────────────────────────────
     final giziUrgency = NutritionRecommendationData.getUrgencyLevel(
       normalizedStatus,
     );
     final kpspUrgency = _kpspUrgency(kpspInterpretation);
     final urgency = _maxUrgency(giziUrgency, kpspUrgency);
 
-    // ── Summary ───────────────────────────────────────────────────
     final summary = _buildSummary(
       nutritionalStatus: normalizedStatus,
       kpspInterpretation: kpspInterpretation,
@@ -116,7 +112,6 @@ class RecommendationEngine {
     );
   }
 
-  // ─── Helpers ─────────────────────────────────────────────────
 
   static String _normalizeStatus(String raw) {
     return switch (raw.toLowerCase()) {

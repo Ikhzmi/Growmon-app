@@ -14,7 +14,6 @@ import '../../../../shared/models/child_model.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../../../../core/network/connectivity_service.dart';
 
-// ─── Design Tokens ──────────────────────────────────────────────────────────
 class _Palette {
   static const rose900 = Color(0xFF880E4F);
 
@@ -44,7 +43,6 @@ class _R {
   static const pill = 100.0;
 }
 
-// ─── Screen ─────────────────────────────────────────────────────────────────
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
   @override
@@ -143,7 +141,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  // ── Dashboard Body Builder ─────────────────────────────────────────────────
   Widget _buildDashboardBody(List<ChildModel> children, String? selectedChildId) {
     final currentUserAsync = ref.watch(currentUserProvider);
     final hasChild = children.isNotEmpty;
@@ -161,7 +158,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          // ── Hero ─────────────────────────────────────────
           SliverToBoxAdapter(
             child: currentUserAsync.when(
               data: (user) => _HeroSection(
@@ -174,7 +170,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ),
           ),
 
-          // ── Profile Incomplete Banner (between Hero and Child List) ─────
           SliverToBoxAdapter(
             child: currentUserAsync.when(
               data: (user) {
@@ -193,13 +188,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ),
           ),
 
-          // ── Body ─────────────────────────────────────────
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(_R.md, 0, _R.md, 120),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
 
-                // ── Child List (Vertical) ─────────────────────────────────────
                 _ChildrenListSection(
                   children: children,
                   onChildTap: (childId) {
@@ -220,7 +213,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                 const SizedBox(height: _R.lg),
 
-                // ── Tips Hari Ini ──────────────────────────
                 const _TipsHariIniCard(),
               ]),
             ),
@@ -230,7 +222,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  // ── AppBar ─────────────────────────────────────────────────────────────────
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       backgroundColor: _Palette.rose900,
@@ -266,14 +257,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     ),
                   ),
                 ],
-              ),
-            ),
-            IconButton(
-              onPressed: () {},
-              icon: const Icon(
-                Icons.notifications_none_rounded,
-                color: Colors.white,
-                size: 24,
               ),
             ),
           ],
@@ -518,7 +501,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 }
 
-// ─── Hero Section ────────────────────────────────────────────────────────────
 class _HeroSection extends ConsumerWidget {
   final String name;
 
@@ -541,12 +523,12 @@ class _HeroSection extends ConsumerWidget {
       child: Stack(
         children: [
           Positioned(
-            top: 60,
+            top: MediaQuery.of(context).padding.top + 8,
             right: -30,
             child: _Blob(size: 180, color: Colors.white.withValues(alpha: 0.05)),
           ),
           Positioned(
-            top: 90,
+            top: MediaQuery.of(context).padding.top + 40,
             right: 40,
             child: _Blob(size: 90, color: _Palette.rose600.withValues(alpha: 0.35)),
           ),
@@ -652,7 +634,6 @@ class _Blob extends StatelessWidget {
 
 
 
-// ─── Children List Section (Vertical) ─────────────────────────────────────
 class _ChildrenListSection extends StatelessWidget {
   final List<ChildModel> children;
   final ValueChanged<String> onChildTap;
@@ -1038,10 +1019,8 @@ class _AgeBasedGuideSection extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Menu Gizi Seimbang sesuai usia ──────────────────────────────
             _NutritionMenuSection(ageMonths: ageMonths),
             const SizedBox(height: 24),
-            // ── Panduan MPASI sesuai usia ────────────────────────────────────
             _AgeFilteredMpasiSection(ageMonths: ageMonths),
           ],
         );
@@ -2393,7 +2372,6 @@ class _ToggleTab extends StatelessWidget {
   );
 }
 
-// ─── Shared Section Header ────────────────────────────────────────────────────
 class _SectionHeader extends StatelessWidget {
   final String label;
   final Color accentColor;
@@ -2424,7 +2402,6 @@ class _SectionHeader extends StatelessWidget {
   );
 }
 
-// ─── Profile Incomplete Banner ──────────────────────────────────────────────
 class _ProfileIncompleteBanner extends StatelessWidget {
   final VoidCallback onComplete;
 
@@ -2575,8 +2552,6 @@ class _ProfileIncompleteBanner extends StatelessWidget {
   }
 }
 
-// ─── Success Popup for Child Added ─────────────────────────────────────────
-// ─── Success Popup for Child Added ─────────────────────────────────────────
 class _ChildAddedSuccessPopup extends StatefulWidget {
   final String childName;
   final VoidCallback onDismiss;
@@ -2873,7 +2848,6 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
   }
 }
 
-// ─── Skeleton Loaders ─────────────────────────────────────────────────────────
 class _HeroSkeleton extends StatelessWidget {
   const _HeroSkeleton();
   @override

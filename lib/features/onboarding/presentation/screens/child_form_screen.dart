@@ -11,8 +11,6 @@ import '../../../../shared/models/child_model.dart';
 import '../providers/onboarding_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
 class _C {
   static const primaryLight = Color(0xFFFFF0F3);
   static const primaryMid = Color(0xFFFFD6DE);
@@ -27,8 +25,6 @@ class _C {
   static const checkedGreen = Color(0xFF1B9E6E);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
 class ChildFormScreen extends ConsumerStatefulWidget {
   const ChildFormScreen({super.key});
 
@@ -76,7 +72,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
 
 
 
-  // ── Date ────────────────────────────────────────────────────────────────────
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -102,7 +97,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       '${d.day.toString().padLeft(2, '0')}/'
       '${d.month.toString().padLeft(2, '0')}/${d.year}';
 
-  // ── Save ────────────────────────────────────────────────────────────────────
   Future<void> _save() async {
     if (_namaCtrl.text.isEmpty ||
         _tanggalLahir == null ||
@@ -166,7 +160,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Build ───────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -189,7 +182,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── AppBar ──────────────────────────────────────────────────────────────────
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       backgroundColor: Colors.white,
@@ -226,7 +218,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Form card ───────────────────────────────────────────────────────────────
   Widget _buildFormCard() {
     return Container(
       width: double.infinity,
@@ -298,7 +289,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Photo picker ────────────────────────────────────────────────────────────
   Widget _buildPhotoPicker() {
     return Center(
       child: Container(
@@ -323,7 +313,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Field label ─────────────────────────────────────────────────────────────
   Widget _buildFieldLabel(String text) {
     return Text(
       text.toUpperCase(),
@@ -336,7 +325,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Text field ──────────────────────────────────────────────────────────────
   Widget _buildTextField({
     required TextEditingController controller,
     required String hint,
@@ -377,7 +365,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Date field ──────────────────────────────────────────────────────────────
   Widget _buildDateField() {
     return GestureDetector(
       onTap: _pickDate,
@@ -415,7 +402,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Gender pills ────────────────────────────────────────────────────────────
   Widget _buildGenderPills() {
     return Row(
       children: [
@@ -467,7 +453,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Persalinan chips ────────────────────────────────────────────────────────
   Widget _buildPersalinanChips() {
     const options = [
       ('normal', 'Normal'),
@@ -510,7 +495,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Location dropdowns ──────────────────────────────────────────────────────
   Widget _buildLocationDropdowns() {
     return Column(
       children: [
@@ -612,7 +596,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Imunisasi ───────────────────────────────────────────────────────────────
   Widget _buildImunisasiSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -706,7 +689,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Info card ───────────────────────────────────────────────────────────────
   Widget _buildInfoCard() {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -736,7 +718,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     );
   }
 
-  // ── Submit button ───────────────────────────────────────────────────────────
   Widget _buildSubmitButton() {
     final isLoading = ref.watch(childNotifierProvider).isLoading;
 

@@ -36,7 +36,6 @@ class _EmailVerificationScreenState
   late final Animation<Offset> _cardSlide;
   late final Animation<double> _cardFade;
 
-  // ── Palette ────────────────────────────────────────────────────────────────
   static const _crimson = Color(0xFF8B1A4A);
   static const _crimsonMid = Color(0xFFAD2060);
   static const _magenta = Color(0xFFD4246E);
@@ -74,7 +73,6 @@ class _EmailVerificationScreenState
     final user = FirebaseAuth.instance.currentUser;
     _userEmail = user?.email ?? '';
 
-    // Mulai timer periodik untuk mengecek status verifikasi secara otomatis
     if (user != null && !user.emailVerified) {
       _timer = Timer.periodic(const Duration(seconds: 3), (timer) async {
         final currentUser = FirebaseAuth.instance.currentUser;
@@ -651,64 +649,12 @@ class _EmailVerificationScreenState
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 40),
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [_crimsonMid, _roseVivid],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: _roseVivid.withValues(alpha: 0.3),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: ElevatedButton(
-              onPressed: _goToParentForm,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    color: _white,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Lengkapi Data Diri',
-                    style: AppTypography.labelLarge.copyWith(
-                      color: _white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        TextButton(
-          onPressed: _goToLogin,
-          child: Text(
-            'Masuk Sekarang',
-            style: AppTypography.bodyMedium.copyWith(
-              color: _roseVivid,
-              fontWeight: FontWeight.w600,
-            ),
+        Text(
+          'Email berhasil diverifikasi.\nSilakan buka aplikasi Growmon untuk melanjutkan.',
+          textAlign: TextAlign.center,
+          style: AppTypography.bodyMedium.copyWith(
+            color: _white,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],

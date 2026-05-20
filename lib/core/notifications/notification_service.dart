@@ -5,7 +5,6 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../remote_config/remote_config_service.dart';
 
-// ─── Background message handler (top-level, wajib) ──────────────────────────
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
@@ -26,7 +25,6 @@ class NotificationService {
 
   bool _initialized = false;
 
-  // ─── Android notification channel ─────────────────────────────────────────
 
   static const AndroidNotificationChannel _mainChannel =
       AndroidNotificationChannel(
@@ -36,7 +34,6 @@ class NotificationService {
         importance: Importance.high,
       );
 
-  // ─── Initialize ───────────────────────────────────────────────────────────
 
   /// Panggil di `main()` setelah Firebase.initializeApp().
   Future<void> initialize() async {
@@ -79,7 +76,6 @@ class NotificationService {
     _initialized = true;
   }
 
-  // ─── Permission ───────────────────────────────────────────────────────────
 
   /// Request permission notifikasi. Return true jika diizinkan.
   /// Panggil saat onboarding selesai (bukan di splash).
@@ -94,7 +90,6 @@ class NotificationService {
         settings.authorizationStatus == AuthorizationStatus.provisional;
   }
 
-  // ─── FCM Token ────────────────────────────────────────────────────────────
 
   /// Ambil FCM token device saat ini.
   Future<String?> getToken() async {
@@ -128,7 +123,6 @@ class NotificationService {
     });
   }
 
-  // ─── Local Notification ───────────────────────────────────────────────────
 
   /// Tampilkan notifikasi lokal segera (tidak terjadwal).
   Future<void> showLocalNotification({
@@ -153,7 +147,6 @@ class NotificationService {
     );
   }
 
-  // ─── Schedulers ───────────────────────────────────────────────────────────
 
   /// Jadwalkan pengingat pengukuran bulanan.
   /// Interval dari RemoteConfig (`reminderIntervalDays`).
@@ -259,7 +252,6 @@ class NotificationService {
     await _localNotif.cancel(id);
   }
 
-  // ─── Helpers ──────────────────────────────────────────────────────────────
 
   /// Konversi DateTime ke TZDateTime zona WIB (Asia/Jakarta)
   tz.TZDateTime _toTZDateTime(DateTime dt) {
@@ -268,7 +260,6 @@ class NotificationService {
   }
 }
 
-// ─── Notification ID constants ─────────────────────────────────────────────
 class _NotifIds {
   static const int monthlyReminder = 1000;
   static const int immunizationReminder = 2000;

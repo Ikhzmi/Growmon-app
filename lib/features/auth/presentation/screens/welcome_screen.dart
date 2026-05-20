@@ -8,8 +8,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_footer.dart';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -99,10 +97,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       backgroundColor: const Color(0xFFFFF0F5),
       body: Stack(
         children: [
-          // ── Decorative background blobs ──────────────────────────────────
           const _DecorativeBackground(),
 
-          // ── Main content ─────────────────────────────────────────────────
           SafeArea(
             child: Column(
               children: [
@@ -135,8 +131,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
 class _DecorativeBackground extends StatelessWidget {
   const _DecorativeBackground();
 
@@ -247,8 +241,6 @@ class _BlobPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
 class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -313,8 +305,6 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
 class _HeroImage extends StatelessWidget {
   final Animation<double> bobAnim;
   final Size size;
@@ -452,8 +442,6 @@ class _FloatingBadge extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
 class _ContentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -495,7 +483,6 @@ class _ContentCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
 
-                // ── Title ──────────────────────────────────────────────────────
                 Text(
                   'Sistem Pemantauan\nTumbuh Kembang Anak',
                   textAlign: TextAlign.center,
@@ -506,7 +493,6 @@ class _ContentCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
 
-                // ── Subtitle ───────────────────────────────────────────────────
                 Text(
                   'Pantau pertumbuhan dan perkembangan anak\n'
                   'dengan standar WHO dan KPSP secara akurat\n'
@@ -519,7 +505,6 @@ class _ContentCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
 
-                // ── Feature badges ─────────────────────────────────────────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: const [
@@ -532,7 +517,6 @@ class _ContentCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
 
-                // ── Primary CTA ────────────────────────────────────────────────
                 GestureDetector(
                   onTap: () => context.push(Routes.register),
                   child: Container(
@@ -572,7 +556,6 @@ class _ContentCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
 
-                // ── Login Button ───────────────────────────────────────────────
                 GestureDetector(
                   onTap: () => context.push(Routes.login),
                   child: Container(
@@ -596,7 +579,6 @@ class _ContentCard extends StatelessWidget {
                   ),
                 ),
 
-                // ── Footer ─────────────────────────────────────────────────────
                 const AppFooter(),
               ],
             ),
@@ -607,8 +589,6 @@ class _ContentCard extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
 class _FeatureBadge extends StatelessWidget {
   final String emoji;
   final String label;

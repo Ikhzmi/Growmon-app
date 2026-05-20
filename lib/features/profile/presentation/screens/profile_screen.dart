@@ -95,7 +95,6 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  // ── Dialogs ───────────────────────────────────────────────────────────────────
   static void _showLogoutDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
@@ -205,7 +204,6 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-// ── Sliver Header ─────────────────────────────────────────────────────────────
 class _SliverProfileHeader extends StatelessWidget {
   const _SliverProfileHeader({
     required this.fullName,
@@ -308,7 +306,6 @@ class _SliverProfileHeader extends StatelessWidget {
   }
 }
 
-// ── Compact widgets ───────────────────────────────────────────────────────────
 class _ProfileAvatar extends StatelessWidget {
   const _ProfileAvatar({required this.photoUrl, required this.size});
   final String? photoUrl;
@@ -413,7 +410,6 @@ class _IconButtonCircle extends StatelessWidget {
   }
 }
 
-// ── Section Label ─────────────────────────────────────────────────────────────
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel({required this.icon, required this.label});
   final IconData icon;
@@ -438,7 +434,6 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-// ── Info Card ─────────────────────────────────────────────────────────────────
 class _InfoCard extends StatelessWidget {
   const _InfoCard({required this.fullName, required this.phone});
   final String fullName;
@@ -468,7 +463,6 @@ class _InfoCard extends StatelessWidget {
   }
 }
 
-// ── Sosial Ekonomi Card ───────────────────────────────────────────────────────
 class _SosialEkonomiCard extends StatelessWidget {
   const _SosialEkonomiCard({this.education, this.occupation, this.incomeRange});
   final String? education;
@@ -567,7 +561,6 @@ class _EkonMiniCard extends StatelessWidget {
   }
 }
 
-// ── Akun Card ─────────────────────────────────────────────────────────────────
 class _AkunCard extends StatelessWidget {
   const _AkunCard({required this.context, required this.ref});
   final BuildContext context;
@@ -601,7 +594,6 @@ class _AkunCard extends StatelessWidget {
   }
 }
 
-// ── Logout Button ─────────────────────────────────────────────────────────────
 class _LogoutButton extends StatelessWidget {
   const _LogoutButton({required this.onTap});
   final VoidCallback onTap;
@@ -640,7 +632,6 @@ class _LogoutButton extends StatelessWidget {
   }
 }
 
-// ── Tips Card ─────────────────────────────────────────────────────────────────
 class _TipsCard extends StatelessWidget {
   const _TipsCard();
 
@@ -710,7 +701,6 @@ class _TipsCard extends StatelessWidget {
   }
 }
 
-// ── Shared primitives ─────────────────────────────────────────────────────────
 class _RoundedCard extends StatelessWidget {
   const _RoundedCard({required this.children});
   final List<Widget> children;
@@ -815,7 +805,6 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-// ── Reusable confirm dialog ───────────────────────────────────────────────────
 class _ConfirmDialog extends StatelessWidget {
   const _ConfirmDialog({
     required this.icon,
@@ -919,7 +908,6 @@ class _ConfirmDialog extends StatelessWidget {
   }
 }
 
-// ── Delete With Password Dialog ───────────────────────────────────────────────
 class _DeleteWithPasswordDialog extends StatefulWidget {
   const _DeleteWithPasswordDialog({required this.onConfirm});
   final Future<void> Function(String password) onConfirm;
@@ -1081,7 +1069,6 @@ class _DeleteWithPasswordDialogState extends State<_DeleteWithPasswordDialog> {
   }
 }
 
-// ── Error View ────────────────────────────────────────────────────────────────
 class _ErrorView extends StatelessWidget {
   const _ErrorView({required this.error});
   final String error;
@@ -1116,7 +1103,6 @@ class _ErrorView extends StatelessWidget {
   }
 }
 
-// ── Skeleton Loading ──────────────────────────────────────────────────────────
 class _ProfileSkeleton extends StatelessWidget {
   const _ProfileSkeleton();
 

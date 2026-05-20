@@ -32,7 +32,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
   late final Animation<Offset> _cardSlide;
   late final Animation<double> _cardFade;
 
-  // ── Palette ────────────────────────────────────────────────────────────────
   static const _crimson = Color(0xFF8B1A4A);
   static const _crimsonMid = Color(0xFFAD2060);
   static const _magenta = Color(0xFFD4246E);
@@ -203,10 +202,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
-          // ── Background ──────────────────────────────────────────────────
           _buildBg(),
 
-          // ── Main layout ─────────────────────────────────────────────────
           SafeArea(
             bottom: false,
             child: Column(
@@ -264,7 +261,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     );
   }
 
-  // ── Background ─────────────────────────────────────────────────────────────
   Widget _buildBg() {
     return Stack(
       children: [
@@ -318,7 +314,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     );
   }
 
-  // ── Hero Zone ──────────────────────────────────────────────────────────────
   Widget _buildHeroZone() {
     return Center(
       child: Column(
@@ -364,7 +359,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     );
   }
 
-  // ── Sheet ──────────────────────────────────────────────────────────────────
   Widget _buildSheet({bool keyboardVisible = false}) {
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Container(
@@ -673,7 +667,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     );
   }
 
-  // ── Input Field ─────────────────────────────────────────────────────────────
   Widget _inputField({
     required TextEditingController controller,
     required String hint,
@@ -728,7 +721,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     );
   }
 
-  // ── Field Label ─────────────────────────────────────────────────────────────
   Widget _fieldLabel(String label) {
     return Text(
       label,
@@ -742,7 +734,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     );
   }
 
-  // ── Circle Button ───────────────────────────────────────────────────────────
   Widget _circleButton({required IconData icon, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
@@ -759,7 +750,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     );
   }
 
-  // ── Social Button ───────────────────────────────────────────────────────────
   Widget _socialButtonWithImage({
     required String imagePath,
     required String label,

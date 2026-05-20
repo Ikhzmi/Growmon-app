@@ -479,7 +479,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 }
 
-// ── Skeleton Loader for Edit Profile ─────────────────────────────────────────
 class _EditProfileSkeleton extends StatelessWidget {
   const _EditProfileSkeleton();
 

@@ -158,8 +158,6 @@ class _SplashScreenState extends State<SplashScreen>
       debugPrint('🔴 [Splash] Error fetching role (possibly offline): $e');
       debugPrint('🔴 [Splash] StackTrace: $stackTrace');
       if (mounted) {
-        // Jangan sign out jika error jaringan/timeout terjadi.
-        // Langsung arahkan ke parent dashboard agar fitur offline mode + sync bisa berjalan.
         context.go(Routes.dashboard);
       }
     }

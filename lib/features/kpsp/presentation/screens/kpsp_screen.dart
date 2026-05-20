@@ -463,7 +463,6 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Area Gambar ──────────────────────────────────────────────
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             child: imagePath != null

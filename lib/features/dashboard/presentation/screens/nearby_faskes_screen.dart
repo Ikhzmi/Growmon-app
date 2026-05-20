@@ -44,7 +44,6 @@ class NearbyFaskesScreen extends StatelessWidget {
       ),
       body: Stack(
         children: [
-          // ── Background Blobs & Gradients ──────────────────────────────────
           Positioned(
             top: -100,
             right: -100,
@@ -70,7 +69,6 @@ class NearbyFaskesScreen extends StatelessWidget {
             ),
           ),
 
-          // ── Main Content ──────────────────────────────────────────────────
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -80,7 +78,6 @@ class NearbyFaskesScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 40),
 
-                  // ── Premium Layered Illustration ────────────────────────────
                   Center(
                     child: Stack(
                       alignment: Alignment.center,
@@ -141,7 +138,6 @@ class NearbyFaskesScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 36),
 
-                  // ── Coming Soon Badge ───────────────────────────────────────
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                     decoration: BoxDecoration(
@@ -179,7 +175,6 @@ class NearbyFaskesScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
 
-                  // ── Screen Title ────────────────────────────────────────────
                   Text(
                     'Pencarian Faskes Terdekat',
                     textAlign: TextAlign.center,
@@ -190,7 +185,6 @@ class NearbyFaskesScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
 
-                  // ── Description ─────────────────────────────────────────────
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12.0),
                     child: Text(
@@ -204,7 +198,6 @@ class NearbyFaskesScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 32),
 
-                  // ── Features List Card ──────────────────────────────────────
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
@@ -259,7 +252,6 @@ class NearbyFaskesScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 40),
 
-                  // ── Go Back Button ──────────────────────────────────────────
                   GestureDetector(
                     onTap: () => context.pop(),
                     child: Container(

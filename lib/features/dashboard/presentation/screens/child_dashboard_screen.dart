@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
+import '../../../../core/network/connectivity_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/avatar_utils.dart';
@@ -12,7 +13,6 @@ import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 
-// ── Design Tokens ──────────────────────────────────────────────────────────────
 class _D {
   static const bg = Color(0xFFF8F5F7);
   static const surface = Color(0xFFFFFFFF);
@@ -37,7 +37,6 @@ class _D {
   static const radiusLg = 32.0;
 }
 
-// ── Main Screen ────────────────────────────────────────────────────────────────
 class ChildDashboardScreen extends ConsumerStatefulWidget {
   final String childId;
 
@@ -184,10 +183,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          // ── Animated Hero App Bar ──────────────────────────────────
           _buildAnimatedAppBar(child),
 
-          // ── Main Content ────────────────────────────────────────────
           SliverToBoxAdapter(
             child: FadeTransition(
               opacity: _fadeAnim,
@@ -198,23 +195,18 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // ── Status Cards (BB & TB) ──────────────────────────────
                       _buildStatusSection(child),
                       const SizedBox(height: 24),
 
-                      // ── Quick Actions ───────────────────────────────────
                       _buildQuickActions(child),
                       const SizedBox(height: 24),
 
-                      // ── Immunization Status ─────────────────────────────
                       _buildImmunizationSection(child),
                       const SizedBox(height: 24),
 
-                      // ── KPSP Score ─────────────────────────────────────
                       _buildKpspSection(child),
                       const SizedBox(height: 24),
 
-                      // ── Services ────────────────────────────────────────
                       _buildServicesSection(child, ageMonths),
                       const SizedBox(height: 40),
                     ],
@@ -228,7 +220,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     );
   }
 
-  // ── Loading & Empty States ───────────────────────────────────────────────────
   Widget _buildLoadingState() {
     return Scaffold(
       backgroundColor: _D.bg,
@@ -396,7 +387,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     );
   }
 
-  // ── Hero App Bar ──────────────────────────────────────────────────────────────
   Widget _buildAnimatedAppBar(ChildModel child) {
     return SliverAppBar(
       expandedHeight: 300,
@@ -443,7 +433,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               ),
             ),
             Positioned(
-              top: -50,
+              top: -20,
               right: -50,
               child: _AnimatedBlob(
                 color: Colors.white.withValues(alpha: 0.08),
@@ -459,7 +449,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               ),
             ),
             Positioned(
-              top: 100,
+              top: 80,
               right: 80,
               child: _AnimatedBlob(
                 color: Colors.white.withValues(alpha: 0.06),
@@ -541,6 +531,47 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                       ],
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Consumer(
+                          builder: (context, ref, _) {
+                            final isOnline = ref.watch(connectivityStatusProvider);
+                            return Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isOnline ? const Color(0xFF69F0AE) : const Color(0xFFB0B0B0),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 5),
+                        Consumer(
+                          builder: (context, ref, _) {
+                            final isOnline = ref.watch(connectivityStatusProvider);
+                            return Text(
+                              isOnline ? 'AKTIF' : 'OFFLINE',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.0,
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -550,7 +581,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     );
   }
 
-  // ── Status Section (BB & TB) ─────────────────────────────────────────────────
   Widget _buildStatusSection(ChildModel child) {
     final recordsAsync = ref.watch(growthHistoryProvider(child.id));
 
@@ -611,7 +641,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     );
   }
 
-  // ── Helper Methods ───────────────────────────────────────────────────────────
   String _getHeightStatus(double zscoreLhfa) {
     if (zscoreLhfa < -3) return 'severelyStunted';
     if (zscoreLhfa < -2) return 'stunted';
@@ -619,7 +648,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     return 'normal';
   }
 
-  // ── Quick Actions ─────────────────────────────────────────────────────────────
   Widget _buildQuickActions(ChildModel child) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -678,7 +706,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     );
   }
 
-  // ── Immunization Section ──────────────────────────────────────────────────────
   Widget _buildImmunizationSection(ChildModel child) {
     final imunisasiItems = [
       {'name': 'BCG', 'icon': Icons.healing_rounded},
@@ -803,7 +830,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     );
   }
 
-  // ── KPSP Section ──────────────────────────────────────────────────────────────
   Widget _buildKpspSection(ChildModel child) {
     final kpspAsync = ref.watch(kpspResultProvider(child.id));
 
@@ -967,7 +993,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     );
   }
 
-  // ── Services Section ──────────────────────────────────────────────────────────
   Widget _buildServicesSection(ChildModel child, int ageMonths) {
     final services = [
       {
@@ -1024,7 +1049,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     );
   }
 
-  // ── Immunization Dialog ───────────────────────────────────────────────────────
   void _showImmunizationDialog(ChildModel child) {
     final Set<String> selectedImmunizations = Set.from(child.immunizations);
     final imunisasiItems = [
@@ -1264,7 +1288,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     );
   }
 
-  // ── Delete Confirmation ───────────────────────────────────────────────────────
   Future<void> _confirmDeleteChild(ChildModel child) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -1365,7 +1388,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
   }
 }
 
-// ── Section Title ──────────────────────────────────────────────────────────────
 class _SectionTitle extends StatelessWidget {
   final String title;
   const _SectionTitle({required this.title});
@@ -1397,7 +1419,6 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-// ── Status Card ────────────────────────────────────────────────────────────────
 class _StatusCard extends StatelessWidget {
   final IconData icon;
   final List<Color> gradient;
@@ -1505,7 +1526,6 @@ class _StatusCard extends StatelessWidget {
   }
 }
 
-// ── Quick Action Tile ──────────────────────────────────────────────────────────
 class _QuickActionTile extends StatefulWidget {
   final IconData icon;
   final String label;
@@ -1604,7 +1624,6 @@ class _QuickActionTileState extends State<_QuickActionTile>
   }
 }
 
-// ── Animated Button ────────────────────────────────────────────────────────────
 class _AnimatedButton extends StatefulWidget {
   final IconData icon;
   final String label;
@@ -1697,7 +1716,6 @@ class _AnimatedButtonState extends State<_AnimatedButton>
   }
 }
 
-// ── Immunization Badge ──────────────────────────────────────────────────────────
 class _ImmunizationBadge extends StatefulWidget {
   final IconData icon;
   final String label;
@@ -1780,7 +1798,6 @@ class _ImmunizationBadgeState extends State<_ImmunizationBadge>
   }
 }
 
-// ── Circular Progress ─────────────────────────────────────────────────────────
 class _CircularProgress extends StatelessWidget {
   final double progress;
   final double size;
@@ -1833,7 +1850,6 @@ class _CircularProgress extends StatelessWidget {
   }
 }
 
-// ── Service Card ──────────────────────────────────────────────────────────────
 class _ServiceCard extends StatefulWidget {
   final IconData icon;
   final String title;
@@ -1965,7 +1981,6 @@ class _ServiceCardState extends State<_ServiceCard>
   }
 }
 
-// ── Animated Back Button ───────────────────────────────────────────────────────
 class _AnimatedBackButton extends StatefulWidget {
   final VoidCallback onPressed;
 
@@ -2026,7 +2041,6 @@ class _AnimatedBackButtonState extends State<_AnimatedBackButton>
   }
 }
 
-// ── Animated Icon Button ───────────────────────────────────────────────────────
 class _AnimatedIconButton extends StatefulWidget {
   final IconData icon;
   final VoidCallback onPressed;
@@ -2081,7 +2095,6 @@ class _AnimatedIconButtonState extends State<_AnimatedIconButton>
   }
 }
 
-// ── Animated Blob ──────────────────────────────────────────────────────────────
 class _AnimatedBlob extends StatefulWidget {
   final Color color;
   final double size;
@@ -2129,7 +2142,6 @@ class _AnimatedBlobState extends State<_AnimatedBlob>
   }
 }
 
-// ── Child Success Popup ─────────────────────────────────────────────────────
 class _ChildSuccessPopup extends StatefulWidget {
   final String title;
   final String message;

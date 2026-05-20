@@ -35,14 +35,12 @@ class KpspRepositoryImpl implements KpspRepository {
       .doc(childId)
       .collection(FirestoreSchema.kpspResults);
 
-  // ─── Questions (sync from in-memory engine) ──────────────────
 
   @override
   List<KpspQuestion> getQuestions(int ageMonths) {
     return KpspEngine.instance.getQuestions(ageMonths);
   }
 
-  // ─── Save ─────────────────────────────────────────────────────
 
   @override
   Future<String> saveResult({
@@ -76,14 +74,11 @@ class KpspRepositoryImpl implements KpspRepository {
         return docRef.id;
       } on FirebaseException catch (e) {
         debugPrint('❌ KPSP Save - Firebase Error: ${e.code} - ${e.message}');
-        // Fallback ke penyimpanan offline jika gagal koneksi
       } catch (e) {
         debugPrint('❌ KPSP Save - Error: $e');
-        // Fallback ke penyimpanan offline jika gagal koneksi
       }
     }
 
-    // Penyimpanan offline
     final docId = result.id.isNotEmpty
         ? result.id
         : _db.collection(AppConstants.colUsers).doc(parentUid).collection(AppConstants.colChildren).doc(result.childId).collection(AppConstants.colKpspResults).doc().id;
@@ -114,7 +109,6 @@ class KpspRepositoryImpl implements KpspRepository {
     );
     await SyncQueue.instance.enqueue(op);
 
-    // Update Cache Data Terbaru
     await _cache.set(
       CacheKeys.boxKpspData,
       CacheKeys.kpspResultKey(result.childId),
@@ -122,7 +116,6 @@ class KpspRepositoryImpl implements KpspRepository {
       ttl: CacheKeys.ttlOneHour,
     );
 
-    // Update Cache Riwayat
     final cachedHistory = await _cache.get<List<dynamic>>(
       CacheKeys.boxKpspData,
       '${CacheKeys.kpspResultKey(result.childId)}_history',
@@ -140,7 +133,6 @@ class KpspRepositoryImpl implements KpspRepository {
     );
   }
 
-  // ─── Read ──────────────────────────────────────────────────────
 
   @override
   Future<KpspResultModel?> getLatestResult({
@@ -216,7 +208,6 @@ class KpspRepositoryImpl implements KpspRepository {
     }
   }
 
-  // ─── Helpers ──────────────────────────────────────────────────
 
   KpspResultModel? _resultFromMap(Map<String, dynamic> map) {
     try {

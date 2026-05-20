@@ -42,9 +42,6 @@ class ChildModel {
   factory ChildModel.fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     final photoUrl = data[FirestoreSchema.fPhotoUrl] as String?;
-    debugPrint('📖 Reading child from Firestore: ${doc.id}');
-    debugPrint('   Name: ${data[FirestoreSchema.fName]}');
-    debugPrint('   PhotoURL: ${photoUrl ?? "null"}');
 
     return ChildModel(
       id: doc.id,

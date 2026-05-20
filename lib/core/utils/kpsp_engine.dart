@@ -117,7 +117,6 @@ class KpspEngine {
     return (value as List).cast<String>();
   }
 
-  // ─── Public API ──────────────────────────────────────────────
 
   /// Kembalikan path asset gambar untuk soal KPSP.
   /// Hanya usia 6 dan 9 bulan yang saat ini memiliki gambar.

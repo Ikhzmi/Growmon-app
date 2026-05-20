@@ -176,7 +176,6 @@ class GrowmonDataEngine {
   }
 
   void _parse(Map<String, dynamic> json) {
-    // ── Rekomendasi Gizi ─────────────────────────────────────────
     final giziList = json['rekomendasi_gizi'] as List? ?? [];
     for (final item in giziList) {
       final m = item as Map<String, dynamic>;
@@ -222,7 +221,6 @@ class GrowmonDataEngine {
       );
     }
 
-    // ── Rekomendasi Stimulasi ─────────────────────────────────────
     final stimList = json['rekomendasi_stimulasi'] as List? ?? [];
     for (final item in stimList) {
       final m = item as Map<String, dynamic>;
@@ -256,7 +254,6 @@ class GrowmonDataEngine {
       );
     }
 
-    // ── Rekomendasi Gizi Berdasar Status ──────────────────────────
     final statusMap =
         json['rekomendasi_gizi_berdasar_status'] as Map<String, dynamic>? ?? {};
     statusMap.forEach((key, val) {
@@ -279,7 +276,6 @@ class GrowmonDataEngine {
       );
     });
 
-    // ── KPSP Intervensi ───────────────────────────────────────────
     final kpspMap = json['interpretasi_kpsp'] as Map<String, dynamic>? ?? {};
     kpspMap.forEach((key, val) {
       final m = val as Map<String, dynamic>;
@@ -290,7 +286,6 @@ class GrowmonDataEngine {
     });
   }
 
-  // ── Public API ────────────────────────────────────────────────
 
   /// Dapatkan rekomendasi gizi untuk usia tertentu (bulan)
   GrowmonNutritionEntry? getNutritionForAge(int ageMonths) {

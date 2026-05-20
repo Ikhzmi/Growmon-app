@@ -348,7 +348,6 @@ void _checkUserData() {
             Text('Data terkini seluruh anak per hari ini.', style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary)),
             const SizedBox(height: AppSpacing.xl),
 
-            // ── Error Banner ─────────────────────────────────────────────
             if (adminState.error != null) ...[
               Container(
                 width: double.infinity,
@@ -424,7 +423,6 @@ void _checkUserData() {
     );
   }
 
-  // ── Helper methods (shared) ──────────────────────────────
   List<String> _userCities() {
     final entries = ref.watch(adminChildrenProvider).entries;
     final cities = entries.map((e) => e.city).whereType<String>().toSet().toList();
@@ -614,7 +612,6 @@ void _checkUserData() {
   }
 
 
-  // ── Animated Stat Cards (2-column grid) ──
   Widget _buildStatCards(AdminStats stats, bool isLoading) {
     if (isLoading && stats.total == 0) {
       return _buildStatCardsSkeleton();
@@ -683,7 +680,6 @@ void _checkUserData() {
     );
   }
 
-  // ── Search & Filter ──
   Widget _buildSearchFilter() {
     final citiesAsync = ref.watch(adminCitiesProvider);
     final cityList = citiesAsync.when(
@@ -835,7 +831,6 @@ void _checkUserData() {
     );
   }
 
-  // ── Table ──
   Widget _buildTable(
     AdminListState adminState,
     List<AdminChildEntry> entries, {
@@ -951,7 +946,6 @@ void _checkUserData() {
               (i) => _buildRow(entries[i], i + 1, i.isOdd),
             ),
 
-          // ── Pagination Footer ──────────────────────────────────────────
           Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             decoration: const BoxDecoration(
@@ -1194,7 +1188,6 @@ void _checkUserData() {
   };
 }
 
-// ── StatCard Data Model ────────────────────────────────────
 class _StatCardData {
   final IconData icon;
   final String label;
@@ -1213,7 +1206,6 @@ class _StatCardData {
   });
 }
 
-// ── Animated Stat Card (compact, fills Expanded) ──────────
 class _AnimatedStatCard extends StatelessWidget {
   final _StatCardData data;
   final int index;

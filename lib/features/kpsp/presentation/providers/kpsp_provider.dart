@@ -8,13 +8,11 @@ import '../../data/kpsp_repository_impl.dart';
 import '../../domain/kpsp_repository.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
-// ─── Repository Provider ─────────────────────────────────────
 
 final kpspRepositoryProvider = Provider<KpspRepository>((ref) {
   return KpspRepositoryImpl();
 });
 
-// ─── Questions Provider ───────────────────────────────────────
 /// ✅ Siap (Sprint 3)
 /// Dev B: watch ini untuk mendapatkan list pertanyaan KPSP
 /// Contoh: ref.watch(kpspQuestionsProvider(12)) → 10 pertanyaan usia 12 bulan
@@ -25,7 +23,6 @@ final kpspQuestionsProvider = Provider.family<List<KpspQuestion>, int>((
   return ref.watch(kpspRepositoryProvider).getQuestions(ageMonths);
 });
 
-// ─── Latest Result Provider ───────────────────────────────────
 /// ✅ Siap (Sprint 3)
 /// Dev B: watch ini untuk hasil KPSP terakhir satu anak
 /// Contoh: ref.watch(kpspResultProvider(childId))
@@ -44,7 +41,6 @@ final kpspResultProvider = FutureProvider.autoDispose
       );
     });
 
-// ─── History Provider ─────────────────────────────────────────
 /// ✅ Siap (Sprint 3)
 /// Dev B: watch ini untuk riwayat semua evaluasi KPSP satu anak
 final kpspHistoryProvider = FutureProvider.autoDispose
@@ -62,7 +58,6 @@ final kpspHistoryProvider = FutureProvider.autoDispose
       );
     });
 
-// ─── KPSP Notifier — Save & Refresh ──────────────────────────
 /// Dev B: gunakan notifier ini untuk submit jawaban KPSP
 /// ref.read(kpspNotifierProvider(childId).notifier).submit(answers, ageGroup)
 
@@ -90,16 +85,12 @@ class KpspNotifier
   }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      debugPrint('❌ KPSP Submit - User tidak terautentikasi');
       state = AsyncValue.error(
         NetworkException('User tidak terautentikasi'),
         StackTrace.current,
       );
       return false;
     }
-
-    debugPrint('🔵 KPSP Submit - Start for child: $arg, ageGroup: $ageGroup');
-    debugPrint('🔵 KPSP Submit - Answers: $answers');
 
     state = const AsyncValue.loading();
     try {
@@ -110,28 +101,19 @@ class KpspNotifier
         answers: answers,
       );
 
-      debugPrint(
-        '🔵 KPSP Submit - Result created: score=${result.score}, interpretation=${result.interpretation.label}',
-      );
-
-      final savedId = await ref
+      await ref
           .read(kpspRepositoryProvider)
           .saveResult(parentUid: user.uid, result: result);
-
-      debugPrint('✅ KPSP Submit - Saved with ID: $savedId');
 
       final saved = await ref
           .read(kpspRepositoryProvider)
           .getLatestResult(parentUid: user.uid, childId: arg);
-
-      debugPrint('✅ KPSP Submit - Reloaded result: ${saved?.id}');
 
       state = AsyncValue.data(saved);
 
       ref.invalidate(kpspHistoryProvider(arg));
       ref.invalidate(kpspResultProvider(arg));
 
-      debugPrint('✅ KPSP Submit - Complete!');
       return true;
     } on AppException catch (e) {
       debugPrint('❌ KPSP Submit - AppException: $e');

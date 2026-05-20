@@ -11,8 +11,6 @@ import '../../../../core/firebase/firestore_schema.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../providers/auth_provider.dart';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────────────────────────────────────────────────────────
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -36,7 +34,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   late final Animation<Offset> _cardSlide;
   late final Animation<double> _cardFade;
 
-  // ── Palette ────────────────────────────────────────────────────────────────
   static const _crimson = Color(0xFF8B1A4A);
   static const _crimsonMid = Color(0xFFAD2060);
   static const _magenta = Color(0xFFD4246E);
@@ -74,7 +71,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
     _bgCtrl.forward().then((_) => _cardCtrl.forward());
 
-    // Cek jika user sudah login tetapi email belum terverifikasi, tampilkan dialog secara otomatis
     final user = FirebaseAuth.instance.currentUser;
     if (user != null && !user.emailVerified) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -343,10 +339,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
-          // ── Background ──────────────────────────────────────────────────
           _buildBg(),
 
-          // ── Main layout ─────────────────────────────────────────────────
           SafeArea(
             bottom: false,
             child: Column(
@@ -404,7 +398,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
-  // ── Background ─────────────────────────────────────────────────────────────
   Widget _buildBg() {
     return Stack(
       children: [
@@ -458,7 +451,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
-  // ── Hero Zone ──────────────────────────────────────────────────────────────
   Widget _buildHeroZone() {
     return Center(
       child: Column(
@@ -522,7 +514,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
-  // ── Sheet ──────────────────────────────────────────────────────────────────
   Widget _buildSheet({bool keyboardVisible = false}) {
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     return Container(
@@ -637,7 +628,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   ),
                   const SizedBox(height: 24),
 
-                  // ── Error Banner Inline ───────────────────────────────────
                   AnimatedSize(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeInOut,
@@ -684,7 +674,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                             : const SizedBox.shrink(),
                   ),
 
-                  // ── Tombol Masuk Sekarang ─────────────────────────────────
                   SizedBox(
                     width: double.infinity,
                     height: 54,
@@ -841,7 +830,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
-  // ── Field Label ─────────────────────────────────────────────────────────────
   Widget _fieldLabel(String text) => Text(
     text,
     style: const TextStyle(
@@ -853,7 +841,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     ),
   );
 
-  // ── Input Field ─────────────────────────────────────────────────────────────
   Widget _inputField({
     required TextEditingController controller,
     required String hint,
@@ -908,7 +895,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
-  // ── Social Button with Image ────────────────────────────────────────────────
   Widget _socialButtonWithImage({
     required String imagePath,
     required String label,
@@ -970,7 +956,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
-  // ── Circle Button ───────────────────────────────────────────────────────────
   Widget _circleButton({required IconData icon, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,

@@ -245,7 +245,6 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
-  // ─── Helpers ─────────────────────────────────────────────
 
   bool _isPhoneNumber(String input) {
     return input.startsWith('0') || input.startsWith('+62');
@@ -263,7 +262,6 @@ class AuthRepositoryImpl implements AuthRepository {
     return phone;
   }
 
-  // ─── Social Auth ─────────────────────────────────────────────
 
   @override
   Future<User?> signInWithGoogle() async {
@@ -322,7 +320,6 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
-  // ─── Email Verification ─────────────────────────────────────────
 
   @override
   Future<void> sendEmailVerification() async {

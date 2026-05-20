@@ -11,7 +11,6 @@ class SocialAuthService {
     serverClientId: '724207295483-1jjrl9li81su34vul0g74vk7avgj61lo.apps.googleusercontent.com',
   );
 
-  // ─── Google Sign In ──────────────────────────────────────
 
   Future<UserCredential?> signInWithGoogle() async {
     try {
@@ -48,7 +47,6 @@ class SocialAuthService {
     }
   }
 
-  // ─── Helper Methods ──────────────────────────────────────
 
   String? getPhotoUrl(UserCredential credential) {
     final user = credential.user;
