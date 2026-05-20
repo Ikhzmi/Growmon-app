@@ -99,7 +99,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: Routes.dashboard,
       pageBuilder:
-          (ctx, state) => _fadeTransition(state, const DashboardScreen()),
+          (ctx, state) => _slideTransition(state, const DashboardScreen()),
     ),
     GoRoute(
       path: Routes.growthInput,
@@ -109,11 +109,11 @@ final appRouter = GoRouter(
     GoRoute(
       path: Routes.growthChart,
       pageBuilder:
-          (ctx, state) => _fadeTransition(state, const GrowthChartScreen()),
+          (ctx, state) => _slideTransition(state, const GrowthChartScreen()),
     ),
     GoRoute(
       path: Routes.kpsp,
-      pageBuilder: (ctx, state) => _fadeTransition(state, const KpspScreen()),
+      pageBuilder: (ctx, state) => _slideTransition(state, const KpspScreen()),
     ),
     GoRoute(
       path: Routes.result,
@@ -136,7 +136,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: Routes.profile,
       pageBuilder:
-          (ctx, state) => _fadeTransition(state, const ProfileScreen()),
+          (ctx, state) => _slideTransition(state, const ProfileScreen()),
     ),
     GoRoute(
       path: Routes.devMode,
@@ -162,7 +162,7 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: Routes.balancedNutritionMenu,
-      pageBuilder: (ctx, state) => _fadeTransition(state, const BalancedNutritionMenuScreen()),
+      pageBuilder: (ctx, state) => _slideTransition(state, const BalancedNutritionMenuScreen()),
     ),
     GoRoute(
       path: Routes.ageSpecificNutrition,
@@ -173,7 +173,7 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: Routes.mpasiGuide,
-      pageBuilder: (ctx, state) => _fadeTransition(state, const MpasiGuideScreen()),
+      pageBuilder: (ctx, state) => _slideTransition(state, const MpasiGuideScreen()),
     ),
     GoRoute(
       path: Routes.ageSpecificMpasi,
@@ -193,7 +193,7 @@ final appRouter = GoRouter(
       path: '/child/:childId',
       pageBuilder: (ctx, state) {
         final childId = state.pathParameters['childId'] ?? '';
-        return _fadeTransition(state, ChildDashboardScreen(childId: childId));
+        return _slideTransition(state, ChildDashboardScreen(childId: childId));
       },
     ),
     GoRoute(
@@ -206,7 +206,7 @@ final appRouter = GoRouter(
   ],
 );
 
-/// Slide from right transition — used for sub-pages (forms, input, result)
+/// Slide from right transition with fade effect
 CustomTransitionPage<void> _slideTransition(GoRouterState state, Widget child) {
   return CustomTransitionPage(
     key: state.pageKey,
@@ -230,26 +230,3 @@ CustomTransitionPage<void> _slideTransition(GoRouterState state, Widget child) {
   );
 }
 
-/// Smooth fade + subtle scale transition — used for bottom nav tab switching
-CustomTransitionPage<void> _fadeTransition(GoRouterState state, Widget child) {
-  return CustomTransitionPage(
-    key: state.pageKey,
-    child: child,
-    transitionDuration: const Duration(milliseconds: 250),
-    reverseTransitionDuration: const Duration(milliseconds: 200),
-    transitionsBuilder: (ctx, animation, secondaryAnimation, child) {
-      final fadeAnim = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeInOut,
-      );
-      final scaleAnim = Tween<double>(
-        begin: 0.96,
-        end: 1.0,
-      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
-      return FadeTransition(
-        opacity: fadeAnim,
-        child: ScaleTransition(scale: scaleAnim, child: child),
-      );
-    },
-  );
-}

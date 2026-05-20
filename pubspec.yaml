@@ -87,6 +87,7 @@ flutter:
     - assets/data.json
     - assets/growmondata.json
     - assets/bb_per_pb_data.json
+    - assets/mpasi_gizi_kia2024.json
 
   fonts:
     - family: PlusJakartaSans
