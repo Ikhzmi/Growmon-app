@@ -9,6 +9,10 @@ import '../../../core/network/rate_limiter.dart';
 import '../../../core/utils/kpsp_engine.dart';
 import '../../../shared/models/kpsp_result_model.dart';
 import '../domain/kpsp_repository.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/network/connectivity_service.dart';
+import '../../../core/sync/sync_queue.dart';
+
 
 /// Implementasi KpspRepository — offline-first dengan Hive cache
 class KpspRepositoryImpl implements KpspRepository {
@@ -45,35 +49,95 @@ class KpspRepositoryImpl implements KpspRepository {
     required String parentUid,
     required KpspResultModel result,
   }) async {
-    if (!_limiter.allow(RateLimitKeys.saveKpspResult)) {
-      throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
+    final isOnline = ConnectivityService.instance.currentStatus;
+
+    if (isOnline) {
+      if (!_limiter.allow(RateLimitKeys.saveKpspResult)) {
+        throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
+      }
+
+      try {
+        final docRef = _kpspCol(parentUid, result.childId).doc();
+
+        final data = {
+          ...result.toMap(),
+          FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
+        };
+
+        debugPrint('🔵 KPSP Save - Parent: $parentUid, Child: ${result.childId}');
+        debugPrint('🔵 KPSP Save - Data: $data');
+
+        await docRef.set(data);
+
+        debugPrint('✅ KPSP Save - Success! Doc ID: ${docRef.id}');
+
+        await _invalidateCache(result.childId);
+
+        return docRef.id;
+      } on FirebaseException catch (e) {
+        debugPrint('❌ KPSP Save - Firebase Error: ${e.code} - ${e.message}');
+        // Fallback ke penyimpanan offline jika gagal koneksi
+      } catch (e) {
+        debugPrint('❌ KPSP Save - Error: $e');
+        // Fallback ke penyimpanan offline jika gagal koneksi
+      }
     }
 
-    try {
-      final docRef = _kpspCol(parentUid, result.childId).doc();
+    // Penyimpanan offline
+    final docId = result.id.isNotEmpty
+        ? result.id
+        : _db.collection(AppConstants.colUsers).doc(parentUid).collection(AppConstants.colChildren).doc(result.childId).collection(AppConstants.colKpspResults).doc().id;
 
-      final data = {
+    final resultWithId = result.copyWith(id: docId);
+
+    await _saveKpspOffline(parentUid, resultWithId, docId);
+    return docId;
+  }
+
+  /// Helper untuk menyimpan hasil KPSP secara offline ke Hive cache dan Sync Queue
+  Future<void> _saveKpspOffline(
+    String parentUid,
+    KpspResultModel result,
+    String docId,
+  ) async {
+    final path = '${AppConstants.colUsers}/$parentUid/${AppConstants.colChildren}/${result.childId}/${AppConstants.colKpspResults}/$docId';
+
+    final op = SyncOperation(
+      id: 'kpsp_$docId',
+      type: SyncOperationType.createKpspResult,
+      payload: {
         ...result.toMap(),
-        FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
-      };
+        FirestoreSchema.fCreatedAt: DateTime.now().toIso8601String(),
+      },
+      path: path,
+      createdAt: DateTime.now(),
+    );
+    await SyncQueue.instance.enqueue(op);
 
-      debugPrint('🔵 KPSP Save - Parent: $parentUid, Child: ${result.childId}');
-      debugPrint('🔵 KPSP Save - Data: $data');
+    // Update Cache Data Terbaru
+    await _cache.set(
+      CacheKeys.boxKpspData,
+      CacheKeys.kpspResultKey(result.childId),
+      result.toCacheMap(),
+      ttl: CacheKeys.ttlOneHour,
+    );
 
-      await docRef.set(data);
+    // Update Cache Riwayat
+    final cachedHistory = await _cache.get<List<dynamic>>(
+      CacheKeys.boxKpspData,
+      '${CacheKeys.kpspResultKey(result.childId)}_history',
+    ) ?? [];
 
-      debugPrint('✅ KPSP Save - Success! Doc ID: ${docRef.id}');
+    final List<Map<String, dynamic>> updatedHistory = List.from(cachedHistory);
+    updatedHistory.removeWhere((item) => item['id'] == docId);
+    updatedHistory.add(result.toCacheMap());
 
-      await _invalidateCache(result.childId);
-
-      return docRef.id;
-    } on FirebaseException catch (e) {
-      debugPrint('❌ KPSP Save - Firebase Error: ${e.code} - ${e.message}');
-      throw NetworkException('Gagal menyimpan hasil KPSP: ${e.message}');
-    } catch (e) {
-      debugPrint('❌ KPSP Save - Error: $e');
-      throw NetworkException('Gagal menyimpan hasil KPSP: $e');
-    }
+    await _cache.set(
+      CacheKeys.boxKpspData,
+      '${CacheKeys.kpspResultKey(result.childId)}_history',
+      updatedHistory,
+      ttl: CacheKeys.ttlOneHour,
+    );
   }
 
   // ─── Read ──────────────────────────────────────────────────────

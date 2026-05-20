@@ -161,7 +161,9 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     } else {
       final error = ref.read(growthNotifierProvider);
       _showSnack(
-        error.hasError ? error.error.toString() : 'Gagal menyimpan data',
+        error.hasError && error.error != null
+            ? cleanErrorMessage(error.error!)
+            : 'Gagal menyimpan data',
         isError: true,
       );
     }

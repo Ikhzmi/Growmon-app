@@ -79,6 +79,8 @@ class ChildModel {
   };
 
   ChildModel copyWith({
+    String? id,
+    String? parentUid,
     String? name,
     DateTime? birthDate,
     String? gender,
@@ -89,8 +91,8 @@ class ChildModel {
     String? photoUrl,
   }) {
     return ChildModel(
-      id: id,
-      parentUid: parentUid,
+      id: id ?? this.id,
+      parentUid: parentUid ?? this.parentUid,
       name: name ?? this.name,
       birthDate: birthDate ?? this.birthDate,
       gender: gender ?? this.gender,

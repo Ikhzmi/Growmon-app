@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/avatar_utils.dart';
 import '../../../../shared/models/child_model.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -262,7 +263,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.15),
+                          color: Colors.white.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
@@ -271,18 +272,16 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         ),
                       ),
                       const Spacer(),
-                      const _AnimatedSkeleton(
-                        height: 24,
+                      const SkeletonBox(
                         width: 180,
+                        height: 24,
                         radius: 8,
-                        color: Colors.white24,
                       ),
                       const SizedBox(height: 8),
-                      const _AnimatedSkeleton(
-                        height: 16,
+                      const SkeletonBox(
                         width: 120,
+                        height: 16,
                         radius: 6,
-                        color: Colors.white12,
                       ),
                       const SizedBox(height: 16),
                     ],
@@ -297,16 +296,14 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   Row(
                     children: const [
                       Expanded(
-                        child: _AnimatedSkeleton(
+                        child: SkeletonCard(
                           height: 120,
-                          radius: 20,
                         ),
                       ),
                       SizedBox(width: 16),
                       Expanded(
-                        child: _AnimatedSkeleton(
+                        child: SkeletonCard(
                           height: 120,
-                          radius: 20,
                         ),
                       ),
                     ],
@@ -315,43 +312,37 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   Row(
                     children: const [
                       Expanded(
-                        child: _AnimatedSkeleton(
+                        child: SkeletonCard(
                           height: 100,
-                          radius: 16,
                         ),
                       ),
                       SizedBox(width: 12),
                       Expanded(
-                        child: _AnimatedSkeleton(
+                        child: SkeletonCard(
                           height: 100,
-                          radius: 16,
                         ),
                       ),
                       SizedBox(width: 12),
                       Expanded(
-                        child: _AnimatedSkeleton(
+                        child: SkeletonCard(
                           height: 100,
-                          radius: 16,
                         ),
                       ),
                       SizedBox(width: 12),
                       Expanded(
-                        child: _AnimatedSkeleton(
+                        child: SkeletonCard(
                           height: 100,
-                          radius: 16,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 24),
-                  const _AnimatedSkeleton(
+                  const SkeletonCard(
                     height: 130,
-                    radius: 20,
                   ),
                   const SizedBox(height: 24),
-                  const _AnimatedSkeleton(
+                  const SkeletonCard(
                     height: 110,
-                    radius: 20,
                   ),
                 ],
               ),
@@ -572,9 +563,9 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
           loading:
               () => Row(
                 children: const [
-                  Expanded(child: _AnimatedSkeleton(height: 160)),
+                  Expanded(child: SkeletonCard(height: 160)),
                   SizedBox(width: 16),
-                  Expanded(child: _AnimatedSkeleton(height: 160)),
+                  Expanded(child: SkeletonCard(height: 160)),
                 ],
               ),
           error: (_, __) => const SizedBox.shrink(),
@@ -823,7 +814,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         const SizedBox(height: 14),
         kpspAsync.when(
           loading:
-              () => const _AnimatedSkeleton(height: 140, radius: _D.radius),
+              () => const SkeletonCard(height: 140),
           error: (_, __) => const SizedBox.shrink(),
           data: (kpsp) {
             final hasData = kpsp != null;
@@ -2134,65 +2125,6 @@ class _AnimatedBlobState extends State<_AnimatedBlob>
         height: widget.size,
         decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color),
       ),
-    );
-  }
-}
-
-// ── Animated Skeleton ──────────────────────────────────────────────────────────
-class _AnimatedSkeleton extends StatefulWidget {
-  final double height;
-  final double? width;
-  final double radius;
-  final Color? color;
-
-  const _AnimatedSkeleton({
-    required this.height,
-    this.width,
-    this.radius = _D.radius,
-    this.color,
-  });
-
-  @override
-  State<_AnimatedSkeleton> createState() => _AnimatedSkeletonState();
-}
-
-class _AnimatedSkeletonState extends State<_AnimatedSkeleton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _anim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat(reverse: true);
-    _anim = Tween<double>(
-      begin: 0.4,
-      end: 0.9,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _anim,
-      builder:
-          (_, __) => Container(
-            height: widget.height,
-            width: widget.width,
-            decoration: BoxDecoration(
-              color: (widget.color ?? _D.roseLight).withValues(alpha: _anim.value),
-              borderRadius: BorderRadius.circular(widget.radius),
-            ),
-          ),
     );
   }
 }

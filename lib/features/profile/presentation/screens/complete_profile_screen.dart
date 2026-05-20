@@ -212,8 +212,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       context.go(Routes.dashboard);
     } else {
       final error = ref.read(onboardingNotifierProvider);
-      final errorMsg = error.hasError
-          ? error.error.toString().replaceAll('Exception: ', '')
+      final errorMsg = error.hasError && error.error != null
+          ? cleanErrorMessage(error.error!)
           : 'Gagal menyimpan data. Silakan coba lagi.';
 
       ScaffoldMessenger.of(context).showSnackBar(

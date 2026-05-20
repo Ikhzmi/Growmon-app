@@ -10,6 +10,9 @@ import '../../../core/utils/zscore_calculator.dart';
 import '../../../shared/models/child_model.dart';
 import '../../../shared/models/growth_data_model.dart';
 import '../domain/growth_repository.dart';
+import '../../../core/network/connectivity_service.dart';
+import '../../../core/sync/sync_queue.dart';
+
 
 /// Implementasi GrowthRepository
 /// Key feature: Z-Score kalkulasi otomatis sebelum save ke Firestore
@@ -50,18 +53,25 @@ class GrowthRepositoryImpl implements GrowthRepository {
       throw NetworkException('Sesi tidak ditemukan. Silakan login ulang.');
     }
 
-    try {
-      final docId = DateTime.now().millisecondsSinceEpoch.toString();
-      await _growthCol(parentUid, enriched.childId).doc(docId).set({
-        ...enriched.toMap(),
-        FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
-      });
+    final isOnline = ConnectivityService.instance.currentStatus;
+    final docId = record.id.isNotEmpty ? record.id : DateTime.now().millisecondsSinceEpoch.toString();
 
-      await _invalidateCache(enriched.childId);
-      return docId;
-    } on FirebaseException catch (e) {
-      throw NetworkException('Gagal menyimpan data pertumbuhan: ${e.message}');
+    if (isOnline) {
+      try {
+        await _growthCol(parentUid, enriched.childId).doc(docId).set({
+          ...enriched.toMap(),
+          FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
+        });
+
+        await _invalidateCache(enriched.childId);
+        return docId;
+      } catch (_) {
+        // Fallback ke penyimpanan offline jika gagal
+      }
     }
+
+    await _saveOffline(parentUid, enriched.childId, docId, enriched);
+    return docId;
   }
 
   /// Simpan dengan parentUid eksplisit (versi yang lebih akurat)
@@ -117,18 +127,76 @@ class GrowthRepositoryImpl implements GrowthRepository {
       nutritionalStatus: nutritionStatus,
     );
 
-    try {
-      final docRef = _growthCol(parentUid, child.id).doc();
-      await docRef.set({
-        ...record.toMap(),
-        FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
-      });
+    final isOnline = ConnectivityService.instance.currentStatus;
+    final docId = DateTime.now().millisecondsSinceEpoch.toString();
+    final recordWithId = record.copyWith(id: docId);
 
-      await _invalidateCache(child.id);
-      return docRef.id;
-    } on FirebaseException catch (e) {
-      throw NetworkException('Gagal menyimpan data pertumbuhan: ${e.message}');
+    if (isOnline) {
+      try {
+        final docRef = _growthCol(parentUid, child.id).doc(docId);
+        await docRef.set({
+          ...recordWithId.toMap(),
+          FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
+        });
+
+        await _invalidateCache(child.id);
+        return docId;
+      } catch (_) {
+        // Fallback ke penyimpanan offline jika gagal
+      }
     }
+
+    await _saveOffline(parentUid, child.id, docId, recordWithId);
+    return docId;
+  }
+
+  /// Helper untuk menyimpan data secara offline ke Hive cache dan Sync Queue
+  Future<String> _saveOffline(
+    String parentUid,
+    String childId,
+    String docId,
+    GrowthDataModel record,
+  ) async {
+    final path = '${AppConstants.colUsers}/$parentUid/${AppConstants.colChildren}/$childId/${AppConstants.colGrowthRecords}/$docId';
+
+    final op = SyncOperation(
+      id: 'growth_$docId',
+      type: SyncOperationType.createGrowthRecord,
+      payload: {
+        ...record.toMap(),
+        FirestoreSchema.fCreatedAt: DateTime.now().toIso8601String(),
+      },
+      path: path,
+      createdAt: DateTime.now(),
+    );
+    await SyncQueue.instance.enqueue(op);
+
+    // Update cache riwayat
+    final cachedHistory = await _cache.get<List<dynamic>>(
+      CacheKeys.boxGrowthCache,
+      CacheKeys.growthHistoryKey(childId),
+    ) ?? [];
+
+    final List<Map<String, dynamic>> updatedHistory = List.from(cachedHistory);
+    updatedHistory.removeWhere((item) => item['id'] == docId || (item['child_id'] == childId && item['measuredAt'] == record.measuredAt.toIso8601String()));
+    updatedHistory.add(record.copyWith(id: docId).toCacheMap());
+
+    await _cache.set(
+      CacheKeys.boxGrowthCache,
+      CacheKeys.growthHistoryKey(childId),
+      updatedHistory,
+      ttl: CacheKeys.ttlOneHour,
+    );
+
+    // Update cache data terbaru
+    await _cache.set(
+      CacheKeys.boxGrowthCache,
+      CacheKeys.latestGrowthKey(childId),
+      record.copyWith(id: docId).toCacheMap(),
+      ttl: CacheKeys.ttlOneHour,
+    );
+
+    return docId;
   }
 
   // ─── Read ──────────────────────────────────────────────────────

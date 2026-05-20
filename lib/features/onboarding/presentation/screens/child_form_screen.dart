@@ -147,8 +147,8 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     } else {
       final err = this.ref.read(childNotifierProvider);
       _showSnack(
-        err.hasError
-            ? err.error.toString().replaceAll('Exception: ', '')
+        err.hasError && err.error != null
+            ? cleanErrorMessage(err.error!)
             : 'Gagal menyimpan data anak. Silakan coba lagi.',
         isError: true,
       );

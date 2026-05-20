@@ -101,15 +101,15 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
       } else {
         final error = ref.read(authNotifierProvider);
         final errorMsg =
-            error.hasError
-                ? error.error.toString().replaceAll('Exception: ', '')
+            error.hasError && error.error != null
+                ? cleanErrorMessage(error.error!)
                 : 'Gagal mengirim link reset. Periksa email Anda.';
         setState(() => _errorMessage = errorMsg);
       }
     } catch (e) {
       if (mounted) {
         setState(
-          () => _errorMessage = e.toString().replaceAll('Exception: ', ''),
+          () => _errorMessage = cleanErrorMessage(e),
         );
       }
     } finally {

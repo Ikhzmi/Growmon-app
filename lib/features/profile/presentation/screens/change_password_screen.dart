@@ -58,15 +58,15 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         setState(() => _isSuccess = true);
       } else {
         final state = ref.read(authNotifierProvider);
-        final errorMsg = state.hasError
-            ? state.error.toString().replaceAll('Exception: ', '').replaceAll('AuthException: ', '')
+        final errorMsg = state.hasError && state.error != null
+            ? cleanErrorMessage(state.error!)
             : 'Gagal mengubah kata sandi.';
         setState(() => _errorMessage = errorMsg);
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = e.toString().replaceAll('Exception: ', '').replaceAll('AuthException: ', '');
+          _errorMessage = cleanErrorMessage(e);
         });
       }
     } finally {

@@ -132,4 +132,26 @@ class KpspResultModel {
   };
 
   bool get isAppropriate => interpretation == KpspInterpretation.appropriate;
+
+  KpspResultModel copyWith({
+    String? id,
+    String? childId,
+    DateTime? evaluatedAt,
+    int? ageGroup,
+    Map<String, bool>? answers,
+    int? score,
+    KpspInterpretation? interpretation,
+    DateTime? createdAt,
+  }) {
+    return KpspResultModel(
+      id: id ?? this.id,
+      childId: childId ?? this.childId,
+      evaluatedAt: evaluatedAt ?? this.evaluatedAt,
+      ageGroup: ageGroup ?? this.ageGroup,
+      answers: answers ?? this.answers,
+      score: score ?? this.score,
+      interpretation: interpretation ?? this.interpretation,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
 }

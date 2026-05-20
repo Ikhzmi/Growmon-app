@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,6 +28,7 @@ class _EmailVerificationScreenState
   bool _isVerified = false;
   bool _isResending = false;
   String _userEmail = '';
+  Timer? _timer;
 
   late final AnimationController _bgCtrl;
   late final AnimationController _cardCtrl;
@@ -72,6 +74,24 @@ class _EmailVerificationScreenState
     final user = FirebaseAuth.instance.currentUser;
     _userEmail = user?.email ?? '';
 
+    // Mulai timer periodik untuk mengecek status verifikasi secara otomatis
+    if (user != null && !user.emailVerified) {
+      _timer = Timer.periodic(const Duration(seconds: 3), (timer) async {
+        final currentUser = FirebaseAuth.instance.currentUser;
+        if (currentUser != null) {
+          await currentUser.reload();
+          if (currentUser.emailVerified) {
+            timer.cancel();
+            if (mounted) {
+              setState(() {
+                _isVerified = true;
+              });
+            }
+          }
+        }
+      });
+    }
+
     final effectiveOobCode = _getOobCode();
     print('=== EmailVerificationScreen ===');
     print('widget.oobCode: ${widget.oobCode}');
@@ -103,6 +123,7 @@ class _EmailVerificationScreenState
 
   @override
   void dispose() {
+    _timer?.cancel();
     _bgCtrl.dispose();
     _cardCtrl.dispose();
     super.dispose();
@@ -129,7 +150,9 @@ class _EmailVerificationScreenState
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Link verifikasi tidak valid atau sudah kedaluwarsa.'),
+            content: const Text(
+              'Link verifikasi tidak valid atau sudah kedaluwarsa.',
+            ),
             backgroundColor: AppColors.error,
           ),
         );
@@ -142,9 +165,8 @@ class _EmailVerificationScreenState
     setState(() => _isResending = true);
 
     try {
-      final success = await ref
-          .read(authNotifierProvider.notifier)
-          .sendEmailVerification();
+      final success =
+          await ref.read(authNotifierProvider.notifier).sendEmailVerification();
 
       if (mounted) {
         setState(() => _isResending = false);
@@ -158,14 +180,12 @@ class _EmailVerificationScreenState
           );
         } else {
           final error = ref.read(authNotifierProvider);
-          final errorMsg = error.hasError
-              ? error.error.toString().replaceAll('Exception: ', '')
-              : 'Gagal mengirim email verifikasi.';
+          final errorMsg =
+              error.hasError && error.error != null
+                  ? cleanErrorMessage(error.error!)
+                  : 'Gagal mengirim email verifikasi.';
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(errorMsg),
-              backgroundColor: AppColors.error,
-            ),
+            SnackBar(content: Text(errorMsg), backgroundColor: AppColors.error),
           );
         }
       }
@@ -214,13 +234,17 @@ class _EmailVerificationScreenState
                   duration: const Duration(milliseconds: 250),
                   curve: Curves.easeInOut,
                   child: SizedBox(
-                    height: keyboardVisible ? 0 : MediaQuery.of(context).size.height * 0.18,
-                    child: keyboardVisible
-                        ? const SizedBox.shrink()
-                        : FadeTransition(
-                            opacity: _bgFade,
-                            child: _buildHeroZone(),
-                          ),
+                    height:
+                        keyboardVisible
+                            ? 0
+                            : MediaQuery.of(context).size.height * 0.18,
+                    child:
+                        keyboardVisible
+                            ? const SizedBox.shrink()
+                            : FadeTransition(
+                              opacity: _bgFade,
+                              child: _buildHeroZone(),
+                            ),
                   ),
                 ),
                 Expanded(
@@ -262,7 +286,10 @@ class _EmailVerificationScreenState
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(
-                colors: [_roseVivid.withValues(alpha: 0.22), Colors.transparent],
+                colors: [
+                  _roseVivid.withValues(alpha: 0.22),
+                  Colors.transparent,
+                ],
               ),
             ),
           ),
@@ -304,7 +331,10 @@ class _EmailVerificationScreenState
             decoration: BoxDecoration(
               color: _white.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: _white.withValues(alpha: 0.22), width: 1.5),
+              border: Border.all(
+                color: _white.withValues(alpha: 0.22),
+                width: 1.5,
+              ),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
@@ -313,11 +343,12 @@ class _EmailVerificationScreenState
                 width: 58,
                 height: 58,
                 fit: BoxFit.cover,
-                errorBuilder: (ctx, err, stack) => const Icon(
-                  Icons.child_friendly_rounded,
-                  color: _white,
-                  size: 28,
-                ),
+                errorBuilder:
+                    (ctx, err, stack) => const Icon(
+                      Icons.child_friendly_rounded,
+                      color: _white,
+                      size: 28,
+                    ),
               ),
             ),
           ),
@@ -378,9 +409,10 @@ class _EmailVerificationScreenState
                 24,
                 bottomPad + 24,
               ),
-              child: _isLoading
-                  ? _buildLoadingState()
-                  : _isVerified
+              child:
+                  _isLoading
+                      ? _buildLoadingState()
+                      : _isVerified
                       ? _buildSuccessState()
                       : _buildAwaitingState(),
             ),
@@ -395,9 +427,7 @@ class _EmailVerificationScreenState
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         const SizedBox(height: 48),
-        const CircularProgressIndicator(
-          color: _crimsonMid,
-        ),
+        const CircularProgressIndicator(color: _crimsonMid),
         const SizedBox(height: 24),
         Text(
           'Memverifikasi email...',
@@ -501,11 +531,7 @@ class _EmailVerificationScreenState
           ),
           child: Row(
             children: [
-              const Icon(
-                Icons.info_outline_rounded,
-                color: _warning,
-                size: 24,
-              ),
+              const Icon(Icons.info_outline_rounded, color: _warning, size: 24),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -525,13 +551,14 @@ class _EmailVerificationScreenState
           height: 52,
           child: OutlinedButton.icon(
             onPressed: _isResending ? null : _resendVerification,
-            icon: _isResending
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.refresh_rounded),
+            icon:
+                _isResending
+                    ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                    : const Icon(Icons.refresh_rounded),
             label: Text(
               _isResending ? 'Mengirim...' : 'Kirim Ulang Email',
               style: AppTypography.labelLarge.copyWith(
@@ -655,7 +682,11 @@ class _EmailVerificationScreenState
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.arrow_forward_rounded, color: _white, size: 20),
+                  const Icon(
+                    Icons.arrow_forward_rounded,
+                    color: _white,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     'Lengkapi Data Diri',

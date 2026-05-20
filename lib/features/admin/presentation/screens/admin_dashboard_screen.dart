@@ -210,7 +210,7 @@ void _checkUserData() {
         XFile(file.path),
       ], text: 'Laporan Data Anak Growmon');
     } catch (e) {
-      _showSnack('Gagal export PDF: $e');
+      _showSnack('Gagal export PDF. Silakan coba lagi.');
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -233,7 +233,7 @@ void _checkUserData() {
       await file.writeAsBytes(bytes);
       await Share.shareXFiles([XFile(file.path)], text: 'Data Anak Growmon');
     } catch (e) {
-      _showSnack('Gagal export Excel: $e');
+      _showSnack('Gagal export Excel. Silakan coba lagi.');
     } finally {
       if (mounted) setState(() => _exporting = false);
     }

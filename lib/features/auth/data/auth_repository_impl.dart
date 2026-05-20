@@ -9,6 +9,7 @@ import '../../../core/firebase/firestore_schema.dart';
 import '../../../core/auth/social_auth_service.dart';
 import '../../../shared/models/parent_model.dart';
 import '../domain/auth_repository.dart';
+import '../presentation/providers/auth_provider.dart';
 
 /// Implementasi [AuthRepository] menggunakan Firebase Auth + Firestore
 class AuthRepositoryImpl implements AuthRepository {
@@ -70,7 +71,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on AuthException {
       rethrow;
     } catch (e) {
-      throw AuthException('Registrasi gagal: ${e.toString()}');
+      throw AuthException('Registrasi gagal. Silakan coba lagi.');
     }
   }
 
@@ -109,7 +110,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on AuthException {
       rethrow;
     } catch (e) {
-      throw AuthException('Login gagal: ${e.toString()}');
+      throw AuthException('Login gagal. Silakan coba lagi.');
     }
   }
 
@@ -157,7 +158,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       throw AuthException.fromFirebaseCode(e.code);
     } catch (e) {
-      throw AuthException('Gagal mengubah kata sandi: ${e.toString()}');
+      throw AuthException('Gagal mengubah kata sandi. Silakan coba lagi.');
     }
   }
 
@@ -172,7 +173,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await _cache.clearBox(CacheKeys.boxGrowthCache);
       await _cache.clearBox(CacheKeys.boxUserProfile);
     } catch (e) {
-      throw AuthException('Logout gagal: ${e.toString()}');
+      throw AuthException('Logout gagal. Silakan coba lagi.');
     }
   }
 
@@ -317,8 +318,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       throw AuthException.fromFirebaseCode(e.code);
     } catch (e) {
-      final msg = e.toString().replaceAll('Exception: ', '');
-      throw AuthException(msg);
+      throw AuthException(cleanErrorMessage(e));
     }
   }
 
@@ -335,7 +335,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       throw AuthException.fromFirebaseCode(e.code);
     } catch (e) {
-      throw AuthException('Gagal mengirim email verifikasi: ${e.toString()}');
+      throw AuthException('Gagal mengirim email verifikasi. Silakan coba lagi.');
     }
   }
 
@@ -352,7 +352,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on FirebaseAuthException catch (e) {
       throw AuthException.fromFirebaseCode(e.code);
     } catch (e) {
-      throw AuthException('Gagal verifikasi email: ${e.toString()}');
+      throw AuthException('Gagal verifikasi email. Silakan coba lagi.');
     }
   }
 }

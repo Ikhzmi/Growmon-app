@@ -73,6 +73,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     _cardFade = CurvedAnimation(parent: _cardCtrl, curve: Curves.easeOut);
 
     _bgCtrl.forward().then((_) => _cardCtrl.forward());
+
+    // Cek jika user sudah login tetapi email belum terverifikasi, tampilkan dialog secara otomatis
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null && !user.emailVerified) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _showUnverifiedEmailDialog();
+      });
+    }
   }
 
   @override
@@ -143,15 +151,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        contentPadding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
         title: Row(
           children: [
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFFFF3E0),
+                color: Color(0xFFFFF3E0),
               ),
               child: const Icon(
                 Icons.email_outlined,
@@ -172,43 +181,90 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             ),
           ],
         ),
-        content: const Text(
-          'Silakan verifikasi email Anda terlebih dahulu. Cek inbox atau folder spam email Anda untuk link verifikasi.',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 14,
-            color: Color(0xFF6B3F52),
-            height: 1.5,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tutup'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await ref.read(authNotifierProvider.notifier).sendEmailVerification();
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Email verifikasi telah dikirim ulang'),
-                    backgroundColor: AppColors.success,
-                  ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _crimsonMid,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Silakan verifikasi email Anda terlebih dahulu. Cek inbox atau folder spam email Anda untuk link verifikasi.',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 14,
+                color: Color(0xFF6B3F52),
+                height: 1.5,
               ),
             ),
-            child: const Text('Kirim Ulang'),
-          ),
-        ],
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      setState(() => _isLoading = false);
+                      _emailCtrl.clear();
+                      _passCtrl.clear();
+                      setState(() => _errorMessage = null);
+                      await FirebaseAuth.instance.signOut();
+                    },
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      side: const BorderSide(color: _fieldBorder, width: 1.5),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Batal',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 14,
+                        color: _textMed,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      await ref
+                          .read(authNotifierProvider.notifier)
+                          .sendEmailVerification();
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Email verifikasi telah dikirim ulang'),
+                            backgroundColor: AppColors.success,
+                          ),
+                        );
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _crimsonMid,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Kirim Ulang',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -262,7 +318,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         String msg = 'Email atau password salah. Periksa kembali.';
         authState.whenOrNull(
           error: (error, _) {
-            msg = error.toString().replaceAll('Exception: ', '');
+            msg = cleanErrorMessage(error);
           },
         );
         setState(() => _errorMessage = msg);
@@ -270,8 +326,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     } catch (e) {
       if (mounted) {
         setState(
-          () =>
-              _errorMessage = e.toString().replaceAll('Exception: ', ''),
+          () => _errorMessage = cleanErrorMessage(e),
         );
       }
     } finally {
@@ -732,12 +787,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                   if (mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text(
-                                          e.toString().replaceAll(
-                                            'Exception: ',
-                                            '',
-                                          ),
-                                        ),
+                                        content: Text(cleanErrorMessage(e)),
                                         backgroundColor: AppColors.error,
                                         behavior: SnackBarBehavior.floating,
                                       ),

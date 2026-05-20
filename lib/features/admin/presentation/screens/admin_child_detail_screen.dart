@@ -163,7 +163,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
       if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal memuat data: $e')),
+          SnackBar(content: Text('Gagal memuat data. Silakan coba lagi.')),
         );
       }
     }

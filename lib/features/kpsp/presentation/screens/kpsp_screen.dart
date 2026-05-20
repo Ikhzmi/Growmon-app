@@ -97,8 +97,8 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       } else {
         final state = ref.read(kpspNotifierProvider(childId));
         final errorMessage =
-            state.hasError
-                ? state.error.toString()
+            state.hasError && state.error != null
+                ? cleanErrorMessage(state.error!)
                 : 'Gagal menyimpan data. Coba lagi.';
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -113,7 +113,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error: $e'),
+          content: Text(cleanErrorMessage(e)),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
         ),

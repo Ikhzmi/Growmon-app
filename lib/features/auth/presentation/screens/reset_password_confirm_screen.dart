@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/utils/platform_storage.dart';
+import '../providers/auth_provider.dart';
 
 class ResetPasswordConfirmScreen extends ConsumerStatefulWidget {
   final String? oobCode;
@@ -181,8 +182,7 @@ class _ResetPasswordConfirmScreenState
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage =
-              'Gagal mengubah kata sandi: ${e.toString().replaceAll('Exception: ', '')}';
+          _errorMessage = cleanErrorMessage(e);
         });
       }
     }

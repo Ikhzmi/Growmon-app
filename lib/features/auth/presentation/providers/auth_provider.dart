@@ -273,7 +273,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
       rethrow;
     } catch (e) {
       state = AsyncValue.error(
-        AuthException('Gagal menghapus akun: ${e.toString()}'),
+        AuthException('Gagal menghapus akun. Silakan coba lagi.'),
         StackTrace.current,
       );
       rethrow;
@@ -375,11 +375,25 @@ final authNotifierProvider =
       return AuthNotifier(ref.watch(authRepositoryProvider));
     });
 
+// ─── Error Message Helper ────────────────────────────────────
+/// Membersihkan pesan error agar hanya menampilkan pesan dalam Bahasa Indonesia
+/// Tanpa prefix seperti "AuthException(user-not-found): " atau "Exception: "
+String cleanErrorMessage(Object error) {
+  if (error is AppException) {
+    return error.message;
+  }
+  // Hapus prefix Exception: dan AuthException: dari pesan error
+  return error
+      .toString()
+      .replaceAll('Exception: ', '')
+      .replaceAll('AuthException: ', '')
+      .replaceAll(RegExp(r'^\w+\([^)]+\): '), '');
+}
+
 // ─── Normal Range Provider ────────────────────────────────────
 /// ✅ Siap (Sprint 2)
-/// Dev B: watch normalRangeProvider((ageMonths: 12, gender: 'L')) di form input
 final normalRangeProvider = FutureProvider.family<
-  Map<String, dynamic>?,
+  Map<String, dynamic>,
   ({int ageMonths, String gender})
 >((ref, params) async {
   return {

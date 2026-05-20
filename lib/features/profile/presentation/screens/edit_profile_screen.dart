@@ -210,7 +210,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gagal memperbarui profil: $e'),
+            content: Text('Gagal memperbarui profil. Silakan coba lagi.'),
             backgroundColor: AppColors.error,
           ),
         );

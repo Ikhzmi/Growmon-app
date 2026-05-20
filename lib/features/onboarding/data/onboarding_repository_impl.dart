@@ -11,6 +11,9 @@ import '../../../core/utils/zscore_calculator.dart';
 import '../../../shared/models/child_model.dart';
 import '../../../shared/models/parent_model.dart';
 import '../domain/onboarding_repository.dart';
+import '../../../core/network/connectivity_service.dart';
+import '../../../core/sync/sync_queue.dart';
+
 
 /// Implementasi [OnboardingRepository] menggunakan Firebase + Hive
 class OnboardingRepositoryImpl implements OnboardingRepository {
@@ -27,7 +30,8 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
 
   @override
   Future<void> saveParentProfile(ParentModel profile, {int step = 1}) async {
-    if (!_limiter.allow(RateLimitKeys.updateUserProfile)) {
+    final isOnline = ConnectivityService.instance.currentStatus;
+    if (isOnline && !_limiter.allow(RateLimitKeys.updateUserProfile)) {
       throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
     }
     try {
@@ -93,110 +97,198 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
 
   @override
   Future<String> addChild(ChildModel child) async {
-    if (!_limiter.allow(RateLimitKeys.saveChildData)) {
+    final isOnline = ConnectivityService.instance.currentStatus;
+    if (isOnline && !_limiter.allow(RateLimitKeys.saveChildData)) {
       throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
     }
-    try {
-      final docRef =
-          _db
-              .collection(AppConstants.colUsers)
-              .doc(child.parentUid)
-              .collection(AppConstants.colChildren)
-              .doc();
 
-      await docRef.set({
-        ...child.toMap(),
-        FirestoreSchema.fChildId: docRef.id,
-        FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
-      });
+    final docId = child.id.isNotEmpty
+        ? child.id
+        : _db.collection(AppConstants.colUsers).doc(child.parentUid).collection(AppConstants.colChildren).doc().id;
 
-      await _cache.delete(
-        CacheKeys.boxChildrenCache,
-        CacheKeys.childrenKey(child.parentUid),
-      );
-      return docRef.id;
-    } on FirebaseException catch (e) {
-      throw NetworkException('Gagal menambah data anak: ${e.message}');
+    final childWithId = child.copyWith(id: docId);
+
+    if (isOnline) {
+      try {
+        final docRef = _db
+            .collection(AppConstants.colUsers)
+            .doc(child.parentUid)
+            .collection(AppConstants.colChildren)
+            .doc(docId);
+
+        await docRef.set({
+          ...childWithId.toMap(),
+          FirestoreSchema.fChildId: docId,
+          FirestoreSchema.fCreatedAt: FieldValue.serverTimestamp(),
+        });
+
+        await _cache.delete(
+          CacheKeys.boxChildrenCache,
+          CacheKeys.childrenKey(child.parentUid),
+        );
+        return docId;
+      } catch (_) {
+        // Fallback offline
+      }
     }
+
+    await _saveChildOffline(childWithId, docId);
+    return docId;
   }
 
   @override
   Future<void> updateChild(ChildModel child) async {
-    if (!_limiter.allow(RateLimitKeys.saveChildData)) {
+    final isOnline = ConnectivityService.instance.currentStatus;
+    if (isOnline && !_limiter.allow(RateLimitKeys.saveChildData)) {
       throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
     }
-    try {
-      final childRef = _db
-          .collection(AppConstants.colUsers)
-          .doc(child.parentUid)
-          .collection(AppConstants.colChildren)
-          .doc(child.id);
 
-      final oldDoc = await childRef.get();
-      String? oldGender;
-      if (oldDoc.exists) {
-        final data = oldDoc.data();
-        if (data != null) {
-          oldGender = data['gender'] as String?;
-        }
-      }
 
-      await childRef.update({
-        ...child.toMap(),
-        FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
-      });
+    if (isOnline) {
+      try {
+        final childRef = _db
+            .collection(AppConstants.colUsers)
+            .doc(child.parentUid)
+            .collection(AppConstants.colChildren)
+            .doc(child.id);
 
-      if (oldGender != null && oldGender != child.gender) {
-        final recordsSnap = await childRef.collection('growth_records').get();
-
-        for (final doc in recordsSnap.docs) {
-          final data = doc.data();
-          final double? weightKg = (data[FirestoreSchema.fWeightKg] as num?)?.toDouble();
-          final double? heightCm = (data[FirestoreSchema.fHeightCm] as num?)?.toDouble();
-          final int? ageMonths = (data[FirestoreSchema.fAgeMonths] as num?)?.toInt();
-
-          if (weightKg != null && heightCm != null && ageMonths != null) {
-            final zWfa = ZScoreCalculator.instance.calculateZScore(
-              indicator: 'BB_per_U',
-              gender: child.gender,
-              ageMonths: ageMonths,
-              value: weightKg,
-            );
-
-            final zLhfa = ZScoreCalculator.instance.calculateZScore(
-              indicator: 'PB_per_U',
-              gender: child.gender,
-              ageMonths: ageMonths,
-              value: heightCm,
-            );
-
-            final zWfl = ZScoreCalculator.instance.calculateZScoreWeightForHeight(
-              gender: child.gender,
-              weightKg: weightKg,
-              heightCm: heightCm,
-            );
-
-            final String? nutritionStatus = zWfa != null
-                ? _mapStatusToString(ZScoreCalculator.instance.interpretWeightForAge(zWfa).status)
-                : null;
-
-            await doc.reference.update({
-              FirestoreSchema.fZscoreWfa: zWfa,
-              FirestoreSchema.fZscoreLhfa: zLhfa,
-              FirestoreSchema.fZscoreWfl: zWfl,
-              FirestoreSchema.fNutritionalStatus: nutritionStatus,
-            });
+        final oldDoc = await childRef.get();
+        String? oldGender;
+        if (oldDoc.exists) {
+          final data = oldDoc.data();
+          if (data != null) {
+            oldGender = data['gender'] as String?;
           }
         }
-      }
 
-      await _cache.delete(
-        CacheKeys.boxChildrenCache,
-        CacheKeys.childrenKey(child.parentUid),
-      );
-    } on FirebaseException catch (e) {
-      throw NetworkException('Gagal update data anak: ${e.message}');
+        await childRef.update({
+          ...child.toMap(),
+          FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
+        });
+
+        if (oldGender != null && oldGender != child.gender) {
+          final recordsSnap = await childRef.collection('growth_records').get();
+
+          for (final doc in recordsSnap.docs) {
+            final data = doc.data();
+            final double? weightKg = (data[FirestoreSchema.fWeightKg] as num?)?.toDouble();
+            final double? heightCm = (data[FirestoreSchema.fHeightCm] as num?)?.toDouble();
+            final int? ageMonths = (data[FirestoreSchema.fAgeMonths] as num?)?.toInt();
+
+            if (weightKg != null && heightCm != null && ageMonths != null) {
+              final zWfa = ZScoreCalculator.instance.calculateZScore(
+                indicator: 'BB_per_U',
+                gender: child.gender,
+                ageMonths: ageMonths,
+                value: weightKg,
+              );
+
+              final zLhfa = ZScoreCalculator.instance.calculateZScore(
+                indicator: 'PB_per_U',
+                gender: child.gender,
+                ageMonths: ageMonths,
+                value: heightCm,
+              );
+
+              final zWfl = ZScoreCalculator.instance.calculateZScoreWeightForHeight(
+                gender: child.gender,
+                weightKg: weightKg,
+                heightCm: heightCm,
+              );
+
+              final String? nutritionStatus = zWfa != null
+                  ? _mapStatusToString(ZScoreCalculator.instance.interpretWeightForAge(zWfa).status)
+                  : null;
+
+              await doc.reference.update({
+                FirestoreSchema.fZscoreWfa: zWfa,
+                FirestoreSchema.fZscoreLhfa: zLhfa,
+                FirestoreSchema.fZscoreWfl: zWfl,
+                FirestoreSchema.fNutritionalStatus: nutritionStatus,
+              });
+            }
+          }
+        }
+
+        await _cache.delete(
+          CacheKeys.boxChildrenCache,
+          CacheKeys.childrenKey(child.parentUid),
+        );
+        return;
+      } catch (_) {
+        // Fallback offline
+      }
     }
+
+    await _updateChildOffline(child);
+  }
+
+  /// Helper untuk menyimpan data anak baru secara offline ke Hive cache dan Sync Queue
+  Future<void> _saveChildOffline(ChildModel child, String docId) async {
+    final path = '${AppConstants.colUsers}/${child.parentUid}/${AppConstants.colChildren}/$docId';
+
+    final op = SyncOperation(
+      id: 'child_create_$docId',
+      type: SyncOperationType.createChild,
+      payload: {
+        ...child.toMap(),
+        FirestoreSchema.fChildId: docId,
+        FirestoreSchema.fCreatedAt: DateTime.now().toIso8601String(),
+      },
+      path: path,
+      createdAt: DateTime.now(),
+    );
+    await SyncQueue.instance.enqueue(op);
+
+    // Update Cache
+    final cached = await _cache.get<List<dynamic>>(
+      CacheKeys.boxChildrenCache,
+      CacheKeys.childrenKey(child.parentUid),
+    ) ?? [];
+
+    final List<Map<String, dynamic>> updated = List.from(cached);
+    updated.add(child.toMap());
+
+    await _cache.set(
+      CacheKeys.boxChildrenCache,
+      CacheKeys.childrenKey(child.parentUid),
+      updated,
+      ttl: CacheKeys.ttlOneHour,
+    );
+  }
+
+  /// Helper untuk menyimpan update data anak secara offline ke Hive cache dan Sync Queue
+  Future<void> _updateChildOffline(ChildModel child) async {
+    final path = '${AppConstants.colUsers}/${child.parentUid}/${AppConstants.colChildren}/${child.id}';
+
+    final op = SyncOperation(
+      id: 'child_update_${child.id}',
+      type: SyncOperationType.updateChild,
+      payload: {
+        ...child.toMap(),
+        FirestoreSchema.fUpdatedAt: DateTime.now().toIso8601String(),
+      },
+      path: path,
+      createdAt: DateTime.now(),
+    );
+    await SyncQueue.instance.enqueue(op);
+
+    // Update Cache
+    final cached = await _cache.get<List<dynamic>>(
+      CacheKeys.boxChildrenCache,
+      CacheKeys.childrenKey(child.parentUid),
+    ) ?? [];
+
+    final List<Map<String, dynamic>> updated = List.from(cached);
+    updated.removeWhere((item) => item[FirestoreSchema.fChildId] == child.id || item['id'] == child.id);
+    updated.add(child.toMap());
+
+    await _cache.set(
+      CacheKeys.boxChildrenCache,
+      CacheKeys.childrenKey(child.parentUid),
+      updated,
+      ttl: CacheKeys.ttlOneHour,
+    );
   }
 
   String _mapStatusToString(NutritionalStatus status) {

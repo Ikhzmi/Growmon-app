@@ -7,6 +7,7 @@ class RCKeys {
   RCKeys._();
 
   static const String minVersionAndroid = 'min_version_android';
+  static const String appUpdateUrl = 'app_update_url';
   static const String featureKpspEnabled = 'feature_kpsp_enabled';
   static const String featureAdminExport = 'feature_admin_export_enabled';
   static const String reminderIntervalDays = 'reminder_interval_days';
@@ -21,6 +22,7 @@ class RCKeys {
 /// Default values — fallback offline / sebelum fetch RC
 const Map<String, dynamic> _rcDefaults = {
   RCKeys.minVersionAndroid: '1.0.0',
+  RCKeys.appUpdateUrl: 'https://growmon-app.web.app',
   RCKeys.featureKpspEnabled: true,
   RCKeys.featureAdminExport: true,
   RCKeys.reminderIntervalDays: 30,
@@ -59,7 +61,7 @@ class RemoteConfigService {
     await _rc.setDefaults(_rcDefaults);
 
     try {
-      await _rc.fetchAndActivate();
+      await _rc.fetchAndActivate().timeout(const Duration(milliseconds: 1200));
     } catch (_) {
     }
     _initialized = true;
@@ -69,6 +71,9 @@ class RemoteConfigService {
 
   /// Versi minimum Android yang diizinkan (contoh: "1.2.0")
   String get minVersionAndroid => _rc.getString(RCKeys.minVersionAndroid);
+
+  /// URL untuk memperbarui aplikasi
+  String get appUpdateUrl => _rc.getString(RCKeys.appUpdateUrl);
 
   /// Judul notifikasi reminder pengukuran
   String get reminderNotifTitle => _rc.getString(RCKeys.reminderNotifTitle);

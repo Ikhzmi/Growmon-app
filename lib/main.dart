@@ -9,6 +9,7 @@ import 'core/router/app_router.dart';
 import 'core/router/url_strategy_noop.dart'
     if (dart.library.js_util) 'core/router/url_strategy_web.dart';
 import 'core/theme/app_theme.dart';
+import 'core/sync/sync_engine.dart';
 
 Future<void> main() async {
   try {
@@ -51,6 +52,9 @@ class GrowmonApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Inisialisasi listener SyncEngine saat aplikasi dimulai
+    ref.watch(syncOnConnectProvider);
+
     return MaterialApp.router(
       title: 'Growmon — Pemantauan Tumbuh Kembang Anak',
       debugShowCheckedModeBanner: false,
@@ -59,3 +63,4 @@ class GrowmonApp extends ConsumerWidget {
     );
   }
 }
+

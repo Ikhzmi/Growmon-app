@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/firebase/firestore_schema.dart';
@@ -12,9 +13,11 @@ import '../../../../core/utils/growmon_data_engine.dart';
 import '../../../../core/utils/zscore_calculator.dart';
 import '../../../../core/utils/kpsp_engine.dart';
 import '../../../../core/remote_config/remote_config_service.dart';
+import '../../../../core/remote_config/app_version_service.dart';
 import '../../../../core/notifications/notification_service.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz;
+
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -29,12 +32,16 @@ class _SplashScreenState extends State<SplashScreen>
   late final Animation<double> _fadeAnim;
   late final Animation<double> _scaleAnim;
 
+  bool _updateRequired = false;
+  String _minVersion = '1.0.0';
+  String _currentVersion = '1.0.0';
+
   @override
   void initState() {
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(seconds: 2),
     );
 
     _fadeAnim = Tween<double>(
@@ -48,13 +55,40 @@ class _SplashScreenState extends State<SplashScreen>
 
     _ctrl.forward();
 
-    _initEngines();
+    _initializeApp();
+  }
 
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        _navigateByRole();
+  Future<void> _initializeApp() async {
+    final startTime = DateTime.now();
+    await _initEngines();
+
+    try {
+      final status = await AppVersionService.instance.checkVersion();
+      if (status == VersionStatus.updateRequired) {
+        final minV = RemoteConfigService.instance.minVersionAndroid;
+        final currV = await AppVersionService.instance.getCurrentVersion();
+        if (mounted) {
+          setState(() {
+            _updateRequired = true;
+            _minVersion = minV;
+            _currentVersion = currV;
+          });
+        }
+        return;
       }
-    });
+    } catch (e) {
+      debugPrint('Error checking app version: $e');
+    }
+
+    final elapsed = DateTime.now().difference(startTime);
+    final remainingDelay = const Duration(seconds: 2) - elapsed;
+
+    if (remainingDelay.isNegative) {
+      if (mounted) _navigateByRole();
+    } else {
+      await Future.delayed(remainingDelay);
+      if (mounted) _navigateByRole();
+    }
   }
 
   Future<void> _navigateByRole() async {
@@ -68,6 +102,12 @@ class _SplashScreenState extends State<SplashScreen>
       if (user == null) {
         debugPrint('🔴 [Splash] No user logged in, redirecting to welcome');
         if (mounted) context.go(Routes.welcome);
+        return;
+      }
+
+      if (!user.emailVerified) {
+        debugPrint('🔴 [Splash] User email not verified, redirecting to login');
+        if (mounted) context.go(Routes.login);
         return;
       }
 
@@ -115,12 +155,12 @@ class _SplashScreenState extends State<SplashScreen>
         context.go(Routes.dashboard);
       }
     } catch (e, stackTrace) {
-      debugPrint('🔴 [Splash] Error fetching role: $e');
+      debugPrint('🔴 [Splash] Error fetching role (possibly offline): $e');
       debugPrint('🔴 [Splash] StackTrace: $stackTrace');
       if (mounted) {
-        final router = GoRouter.of(context);
-        await FirebaseAuth.instance.signOut();
-        router.go(Routes.welcome);
+        // Jangan sign out jika error jaringan/timeout terjadi.
+        // Langsung arahkan ke parent dashboard agar fitur offline mode + sync bisa berjalan.
+        context.go(Routes.dashboard);
       }
     }
   }
@@ -149,6 +189,163 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (_updateRequired) {
+      return Scaffold(
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFF880E4F),
+                Color(0xFF4A0027),
+              ],
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.2),
+                        width: 2,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.system_update_rounded,
+                      size: 72,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  const Text(
+                    'Pembaruan Wajib!',
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Versi baru Growmon telah tersedia demi kenyamanan, keamanan data, serta performa offline sync terbaru.\n\nMohon perbarui aplikasi Anda untuk terus memantau tumbuh kembang si kecil.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 14,
+                      height: 1.6,
+                      color: Colors.white.withOpacity(0.9),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Versi Anda: $_currentVersion',
+                          style: TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 12,
+                            color: Colors.white.withOpacity(0.7),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          width: 4,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.4),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Versi Minimum: $_minVersion',
+                          style: const TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 12,
+                            color: Color(0xFF69F0AE),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    width: double.infinity,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF69F0AE).withOpacity(0.3),
+                          blurRadius: 15,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        final url = Uri.parse(RemoteConfigService.instance.appUpdateUrl);
+                        if (await canLaunchUrl(url)) {
+                          await launchUrl(url, mode: LaunchMode.externalApplication);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF69F0AE),
+                        foregroundColor: const Color(0xFF003311),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                      ),
+                      child: const Text(
+                        'Perbarui Sekarang',
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Dibuat oleh Tim Growmon App',
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 11,
+                      color: Colors.white.withOpacity(0.5),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final size = MediaQuery.of(context).size;
 
     final logoSize = size.shortestSide * 0.35;

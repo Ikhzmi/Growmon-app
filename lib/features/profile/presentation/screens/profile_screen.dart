@@ -192,7 +192,7 @@ class ProfileScreen extends ConsumerWidget {
         } else if (e.toString().contains('dibatalkan')) {
           msg = 'Penghapusan dibatalkan.';
         } else {
-          msg = 'Gagal: ${e.toString()}';
+          msg = 'Gagal menghapus akun. Silakan coba lagi.';
         }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

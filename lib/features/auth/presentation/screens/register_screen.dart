@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
-import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/widgets/app_footer.dart';
 import '../providers/auth_provider.dart';
 
@@ -143,15 +142,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       } else {
         final error = ref.read(authNotifierProvider);
         final errorMsg =
-            error.hasError
-                ? error.error.toString().replaceAll('Exception: ', '')
+            error.hasError && error.error != null
+                ? cleanErrorMessage(error.error!)
                 : 'Registrasi gagal. Silakan coba lagi.';
         setState(() => _errorMessage = errorMsg);
       }
     } catch (e) {
       if (mounted) {
         setState(
-          () => _errorMessage = e.toString().replaceAll('Exception: ', ''),
+          () => _errorMessage = cleanErrorMessage(e),
         );
       }
     } finally {
@@ -177,10 +176,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       } else {
         final authState = ref.read(authNotifierProvider);
         final errorMsg = authState.maybeWhen(
-          error: (e, _) {
-            if (e is AppException) return e.message;
-            return e.toString().replaceAll('Exception: ', '');
-          },
+          error: (e, _) => cleanErrorMessage(e),
           orElse: () => null,
         );
         if (errorMsg != null) {
@@ -190,7 +186,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     } catch (e) {
       if (mounted) {
         setState(
-          () => _errorMessage = e.toString().replaceAll('Exception: ', ''),
+          () => _errorMessage = cleanErrorMessage(e),
         );
       }
     } finally {

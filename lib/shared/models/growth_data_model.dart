@@ -90,4 +90,36 @@ class GrowthDataModel {
   };
 
   bool get isGood => nutritionalStatus == 'good';
+
+  GrowthDataModel copyWith({
+    String? id,
+    String? childId,
+    DateTime? measuredAt,
+    int? ageMonths,
+    double? weightKg,
+    double? heightCm,
+    double? headCircCm,
+    double? zscoreWfa,
+    double? zscoreLhfa,
+    double? zscoreWfl,
+    double? zscoreHcfa,
+    String? nutritionalStatus,
+    DateTime? createdAt,
+  }) {
+    return GrowthDataModel(
+      id: id ?? this.id,
+      childId: childId ?? this.childId,
+      measuredAt: measuredAt ?? this.measuredAt,
+      ageMonths: ageMonths ?? this.ageMonths,
+      weightKg: weightKg ?? this.weightKg,
+      heightCm: heightCm ?? this.heightCm,
+      headCircCm: headCircCm ?? this.headCircCm,
+      zscoreWfa: zscoreWfa ?? this.zscoreWfa,
+      zscoreLhfa: zscoreLhfa ?? this.zscoreLhfa,
+      zscoreWfl: zscoreWfl ?? this.zscoreWfl,
+      zscoreHcfa: zscoreHcfa ?? this.zscoreHcfa,
+      nutritionalStatus: nutritionalStatus ?? this.nutritionalStatus,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
 }

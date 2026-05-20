@@ -12,6 +12,7 @@ import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 import '../../../../shared/models/child_model.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../../../../core/network/connectivity_service.dart';
 
 // ─── Design Tokens ──────────────────────────────────────────────────────────
 class _Palette {
@@ -518,7 +519,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 }
 
 // ─── Hero Section ────────────────────────────────────────────────────────────
-class _HeroSection extends StatelessWidget {
+class _HeroSection extends ConsumerWidget {
   final String name;
 
   const _HeroSection({
@@ -526,7 +527,9 @@ class _HeroSection extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isOnline = ref.watch(connectivityStatusProvider);
+
     return Container(
       decoration: const BoxDecoration(
         color: _Palette.rose900,
@@ -580,14 +583,14 @@ class _HeroSection extends StatelessWidget {
                                   Container(
                                     width: 6,
                                     height: 6,
-                                    decoration: const BoxDecoration(
+                                    decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: Color(0xFF69F0AE),
+                                      color: isOnline ? const Color(0xFF69F0AE) : const Color(0xFFB0B0B0),
                                     ),
                                   ),
                                   const SizedBox(width: 5),
                                   Text(
-                                    'AKTIF SEKARANG',
+                                    isOnline ? 'AKTIF SEKARANG' : 'MODE OFFLINE',
                                     style: TextStyle(
                                       color: Colors.white.withValues(alpha: 0.9),
                                       fontSize: 9,
@@ -600,7 +603,7 @@ class _HeroSection extends StatelessWidget {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              'Halo, $name!',
+                               'Halo, $name!',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 26,
