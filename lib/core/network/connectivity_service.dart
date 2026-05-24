@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 /// Provider untuk memantau status koneksi secara realtime (true = online, false = offline)
 /// Default value adalah false (offline) sampai connectivity check selesai
@@ -105,9 +106,31 @@ class ConnectivityService {
     if (kIsWeb) return true;
     try {
       final result = await InternetAddress.lookup('google.com')
+          .timeout(const Duration(seconds: 2));
+      if (result.isEmpty || result[0].rawAddress.isEmpty) return false;
+
+      final response = await http.get(Uri.parse('https://clients3.google.com/generate_204'))
           .timeout(const Duration(seconds: 3));
-      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+      return response.statusCode == 204;
     } catch (e) {
+      return false;
+    }
+  }
+
+  /// Melakukan pengecekan status internet secara langsung (realtime)
+  Future<bool> checkConnectionRealtime() async {
+    try {
+      final results = await _connectivity.checkConnectivity();
+      final hasInterface = results.any((r) => r != ConnectivityResult.none);
+      final online = await _checkRealInternet(hasInterface);
+      if (online != _isOnline) {
+        _isOnline = online;
+        _controller.add(online);
+      }
+      return online;
+    } catch (e) {
+      _isOnline = false;
+      _controller.add(false);
       return false;
     }
   }

@@ -335,20 +335,57 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
 
   @override
   Future<void> deleteChild(String parentUid, String childId) async {
-    try {
-      await _db
-          .collection(AppConstants.colUsers)
-          .doc(parentUid)
-          .collection(AppConstants.colChildren)
-          .doc(childId)
-          .delete();
-      await _cache.delete(
-        CacheKeys.boxChildrenCache,
-        CacheKeys.childrenKey(parentUid),
-      );
-    } on FirebaseException catch (e) {
-      throw NetworkException('Gagal menghapus data anak: ${e.message}');
+    final isOnline = ConnectivityService.instance.currentStatus;
+
+    if (isOnline) {
+      try {
+        await _db
+            .collection(AppConstants.colUsers)
+            .doc(parentUid)
+            .collection(AppConstants.colChildren)
+            .doc(childId)
+            .delete();
+        await _cache.delete(
+          CacheKeys.boxChildrenCache,
+          CacheKeys.childrenKey(parentUid),
+        );
+        return;
+      } on FirebaseException catch (e) {
+        throw NetworkException('Gagal menghapus data anak: ${e.message}');
+      }
     }
+
+    await _deleteChildOffline(parentUid, childId);
+  }
+
+  Future<void> _deleteChildOffline(String parentUid, String childId) async {
+    final path = '${AppConstants.colUsers}/$parentUid/${AppConstants.colChildren}/$childId';
+
+    final op = SyncOperation(
+      id: 'child_delete_$childId',
+      type: SyncOperationType.deleteChild,
+      payload: {
+        'child_id': childId,
+      },
+      path: path,
+      createdAt: DateTime.now(),
+    );
+    await SyncQueue.instance.enqueue(op);
+
+    final cached = await _cache.get<List<dynamic>>(
+      CacheKeys.boxChildrenCache,
+      CacheKeys.childrenKey(parentUid),
+    ) ?? [];
+
+    final List<Map<String, dynamic>> updated = List.from(cached);
+    updated.removeWhere((item) => item[FirestoreSchema.fChildId] == childId || item['id'] == childId);
+
+    await _cache.set(
+      CacheKeys.boxChildrenCache,
+      CacheKeys.childrenKey(parentUid),
+      updated,
+      ttl: CacheKeys.ttlOneHour,
+    );
   }
 
   @override

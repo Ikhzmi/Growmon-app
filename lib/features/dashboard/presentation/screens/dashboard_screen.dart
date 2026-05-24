@@ -161,10 +161,37 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         backgroundColor: _Palette.canvas,
         extendBodyBehindAppBar: true,
         appBar: _buildAppBar(),
-        body: childrenAsync.when(
-          loading: () => const _BodySkeleton(),
-          error: (e, _) => Center(child: Text('Error: $e')),
-          data: (children) => _buildDashboardBody(children, selectedChildId),
+        body: RefreshIndicator(
+          color: _Palette.rose600,
+          edgeOffset: MediaQuery.of(context).padding.top + kToolbarHeight,
+          onRefresh: () async {
+            await ConnectivityService.instance.checkConnectionRealtime();
+            ref.invalidate(currentUserProvider);
+            ref.invalidate(childrenProvider);
+            if (selectedChildId != null) {
+              ref.invalidate(latestGrowthProvider(selectedChildId));
+              ref.invalidate(growthHistoryProvider(selectedChildId));
+              ref.invalidate(dashboardSummaryProvider(selectedChildId));
+            }
+            try {
+              await Future.wait([
+                ref.read(currentUserProvider.future),
+                ref.read(childrenProvider.future),
+              ]);
+            } catch (_) {}
+          },
+          child: childrenAsync.when(
+            loading: () => const _BodySkeleton(),
+            error: (e, _) => SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Container(
+                height: MediaQuery.of(context).size.height - 150,
+                alignment: Alignment.center,
+                child: Text('Error: $e'),
+              ),
+            ),
+            data: (children) => _buildDashboardBody(children, selectedChildId),
+          ),
         ),
         bottomNavigationBar: const AppBottomNav(
           activeTab: BottomNavTab.beranda,
@@ -188,7 +215,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     return FadeTransition(
       opacity: _fadeAnim,
       child: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
         slivers: [
           SliverToBoxAdapter(
             child: currentUserAsync.when(

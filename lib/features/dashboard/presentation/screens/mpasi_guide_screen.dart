@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
@@ -79,6 +81,101 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
       return _panduanMpasi[index];
     }
     return null;
+  }
+
+  Future<void> _openYouTube(String query) async {
+    final encoded = Uri.encodeComponent(query);
+    final appUrl = Uri.parse('youtube://www.youtube.com/results?search_query=$encoded');
+    final webUrl = Uri.parse('https://www.youtube.com/results?search_query=$encoded');
+
+    try {
+      final canLaunch = await canLaunchUrl(appUrl);
+      if (canLaunch) {
+        await launchUrl(appUrl, mode: LaunchMode.externalApplication);
+      } else {
+        await launchUrl(webUrl, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      await launchUrl(webUrl, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  String _getYouTubeQuery() {
+    switch (_selectedGroup) {
+      case 0:
+        return 'menu makan sehat bayi 0-6 bulan asi eksklusif';
+      case 1:
+        return 'resep mpasi 6-8 bulan homemade padat gizi';
+      case 2:
+        return 'resep mpasi 9-11 bulan padat gizi lengkap';
+      case 3:
+        return 'menu keluarga 12-23 bulan recipes sehat';
+      default:
+        return 'menu makan sehat keluarga食谱';
+    }
+  }
+
+  Widget _buildYouTubeCtaCard(Color color, Color bg) {
+    if (_selectedGroup == 0) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 0),
+      child: InkWell(
+        onTap: () => _openYouTube(_getYouTubeQuery()),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFB71C1C),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFB71C1C).withValues(alpha: 0.25),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Center(
+                  child: FaIcon(
+                    FontAwesomeIcons.youtube,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Tonton di YouTube',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Panduan video MPASI untuk usia ${_ageGroupLabels[_selectedGroup]}',
+                      style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.85)),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.open_in_new_rounded, color: Colors.white.withValues(alpha: 0.8), size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -203,6 +300,9 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
           color: color,
           bg: bg,
         ),
+        const SizedBox(height: 16),
+
+        _buildYouTubeCtaCard(color, bg),
         const SizedBox(height: 16),
 
         if (resepList.isNotEmpty) ...[

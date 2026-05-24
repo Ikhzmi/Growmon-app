@@ -293,13 +293,18 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!ConnectivityService.instance.currentStatus) {
+    _checkInitialConnection();
+  }
+
+  Future<void> _checkInitialConnection() async {
+    final isOnline = await ConnectivityService.instance.checkConnectionRealtime();
+    if (!isOnline) {
+      if (mounted) {
         showOfflineBlockDialog(context, featureName: 'Lengkapi Profil');
-        return;
       }
+    } else {
       _loadExistingData();
-    });
+    }
   }
 
   Future<void> _loadExistingData() async {
@@ -384,8 +389,11 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   }
 
   Future<void> _save() async {
-    if (!ConnectivityService.instance.currentStatus) {
-      showOfflineBlockDialog(context, featureName: 'Lengkapi Profil');
+    final isOnline = await ConnectivityService.instance.checkConnectionRealtime();
+    if (!isOnline) {
+      if (mounted) {
+        showOfflineBlockDialog(context, featureName: 'Lengkapi Profil');
+      }
       return;
     }
     if (_namaCtrl.text.isEmpty ||
@@ -482,21 +490,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Scaffold(
-        backgroundColor: const Color(0xFFFFF0F4),
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SkeletonBox(width: 100, height: 100, radius: 50),
-              const SizedBox(height: 24),
-              const SkeletonBox(width: 180, height: 20, radius: 10),
-              const SizedBox(height: 12),
-              const SkeletonBox(width: 140, height: 16, radius: 8),
-            ],
-          ),
-        ),
-      );
+      return const _CompleteProfileSkeleton();
     }
 
     return Scaffold(
@@ -993,6 +987,111 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CompleteProfileSkeleton extends StatelessWidget {
+  const _CompleteProfileSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF0F4),
+      body: Stack(
+        children: [
+          SizedBox.expand(
+            child: CustomPaint(painter: _DecorPainter()),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: const [
+                          SkeletonBox(width: 40, height: 40, radius: 12),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SkeletonBox(width: 140, height: 20, radius: 8),
+                                SizedBox(height: 4),
+                                SkeletonBox(width: 100, height: 14, radius: 6),
+                              ],
+                            ),
+                          ),
+                          SkeletonBox(width: 44, height: 44, radius: 22),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: const [
+                          Expanded(child: SkeletonBox(width: double.infinity, height: 6, radius: 3)),
+                          SizedBox(width: 8),
+                          Expanded(child: SkeletonBox(width: double.infinity, height: 6, radius: 3)),
+                          SizedBox(width: 8),
+                          Expanded(child: SkeletonBox(width: double.infinity, height: 6, radius: 3)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(top: 4, bottom: 30),
+                    child: Column(
+                      children: [
+                        _buildSkeletonCard(),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeletonCard() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SkeletonBox(width: 120, height: 18, radius: 8),
+          SizedBox(height: 8),
+          SkeletonBox(width: 180, height: 14, radius: 6),
+          SizedBox(height: 24),
+          SkeletonCard(height: 56),
+          SizedBox(height: 16),
+          SkeletonCard(height: 56),
+          SizedBox(height: 16),
+          SkeletonCard(height: 56),
+          SizedBox(height: 16),
+          SkeletonCard(height: 56),
+          SizedBox(height: 32),
+          SkeletonCard(height: 52),
         ],
       ),
     );

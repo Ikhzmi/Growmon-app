@@ -38,6 +38,7 @@ class ChildFormScreen extends ConsumerStatefulWidget {
 }
 
 class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
+  bool _isCheckingConnection = true;
   final _namaCtrl = TextEditingController();
   final _persalinanLainCtrl = TextEditingController();
 
@@ -78,13 +79,23 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!ConnectivityService.instance.currentStatus) {
+    _checkInitialConnection();
+  }
+
+  Future<void> _checkInitialConnection() async {
+    final isOnline = await ConnectivityService.instance.checkConnectionRealtime();
+    if (!isOnline) {
+      if (mounted) {
         showOfflineBlockDialog(context, featureName: 'Tambah Data Anak');
-        return;
       }
-      _loadParentAddress();
-    });
+    } else {
+      if (mounted) {
+        setState(() {
+          _isCheckingConnection = false;
+        });
+        _loadParentAddress();
+      }
+    }
   }
 
   Future<void> _loadParentAddress() async {
@@ -193,8 +204,11 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       '${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   Future<void> _save() async {
-    if (!ConnectivityService.instance.currentStatus) {
-      showOfflineBlockDialog(context, featureName: 'Tambah Data Anak');
+    final isOnline = await ConnectivityService.instance.checkConnectionRealtime();
+    if (!isOnline) {
+      if (mounted) {
+        showOfflineBlockDialog(context, featureName: 'Tambah Data Anak');
+      }
       return;
     }
 
@@ -271,8 +285,23 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     return Scaffold(
       backgroundColor: _C.bg,
       appBar: _buildAppBar(),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
+      body: _isCheckingConnection
+          ? const Padding(
+              padding: EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  SkeletonCard(height: 60),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 60),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 60),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 120),
+                ],
+              ),
+            )
+          : SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

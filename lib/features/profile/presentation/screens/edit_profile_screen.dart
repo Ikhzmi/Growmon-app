@@ -41,6 +41,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   bool _isLoading = false;
   bool _controllersPopulated = false;
+  bool _isCheckingConnection = true;
 
   String? _selectedKecamatan;
   String? _selectedKelurahan;
@@ -308,11 +309,22 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _phoneCtrl = TextEditingController();
     _ageCtrl = TextEditingController();
     _addressCtrl = TextEditingController();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!ConnectivityService.instance.currentStatus) {
+    _checkInitialConnection();
+  }
+
+  Future<void> _checkInitialConnection() async {
+    final isOnline = await ConnectivityService.instance.checkConnectionRealtime();
+    if (!isOnline) {
+      if (mounted) {
         showOfflineBlockDialog(context, featureName: 'Edit Profil');
       }
-    });
+    } else {
+      if (mounted) {
+        setState(() {
+          _isCheckingConnection = false;
+        });
+      }
+    }
   }
 
   @override
@@ -400,8 +412,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (!ConnectivityService.instance.currentStatus) {
-      showOfflineBlockDialog(context, featureName: 'Edit Profil');
+    final isOnline = await ConnectivityService.instance.checkConnectionRealtime();
+    if (!isOnline) {
+      if (mounted) {
+        showOfflineBlockDialog(context, featureName: 'Edit Profil');
+      }
       return;
     }
 
@@ -489,10 +504,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           child: Container(height: 1, color: const Color(0xFFFCE4EC)),
         ),
       ),
-      body: parentAsync.when(
-        loading: () => const _EditProfileSkeleton(),
-        error: (e, _) => Center(child: Text('Error: $e')),
-        data: (parent) {
+      body: _isCheckingConnection
+          ? const _EditProfileSkeleton()
+          : parentAsync.when(
+              loading: () => const _EditProfileSkeleton(),
+              error: (e, _) => Center(child: Text('Error: $e')),
+              data: (parent) {
           if (parent == null) {
             return const Center(child: Text('Data tidak ditemukan'));
           }

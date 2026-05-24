@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../cache/cache_keys.dart';
+import '../cache/hive_cache_service.dart';
 import '../network/connectivity_service.dart';
 import 'sync_queue.dart';
 
@@ -55,7 +57,58 @@ class SyncEngine {
       case SyncOperationType.updateChild:
         await docRef.update(op.payload);
         break;
+      case SyncOperationType.deleteGrowthRecord:
+      case SyncOperationType.deleteChild:
+        await docRef.delete();
+        break;
     }
+
+    await _invalidateCacheForOp(op);
+  }
+
+  Future<void> _invalidateCacheForOp(SyncOperation op) async {
+    final cache = HiveCacheService.instance;
+    final childId = op.payload['child_id'] as String? ??
+                   op.payload['childId'] as String?;
+
+    switch (op.type) {
+      case SyncOperationType.createGrowthRecord:
+      case SyncOperationType.updateGrowthRecord:
+      case SyncOperationType.deleteGrowthRecord:
+        if (childId != null) {
+          await Future.wait([
+            cache.delete(CacheKeys.boxGrowthCache, CacheKeys.latestGrowthKey(childId)),
+            cache.delete(CacheKeys.boxGrowthCache, CacheKeys.growthHistoryKey(childId)),
+          ]);
+        }
+        break;
+      case SyncOperationType.createKpspResult:
+        if (childId != null) {
+          await Future.wait([
+            cache.delete(CacheKeys.boxKpspData, CacheKeys.kpspResultKey(childId)),
+            cache.delete(CacheKeys.boxKpspData, '${CacheKeys.kpspResultKey(childId)}_history'),
+          ]);
+        }
+        break;
+      case SyncOperationType.createChild:
+      case SyncOperationType.updateChild:
+      case SyncOperationType.deleteChild:
+        final parentUid = _extractParentUidFromPath(op.path);
+        if (parentUid != null) {
+          await cache.delete(CacheKeys.boxChildrenCache, CacheKeys.childrenKey(parentUid));
+        }
+        break;
+      case SyncOperationType.updateUserProfile:
+        break;
+    }
+  }
+
+  String? _extractParentUidFromPath(String path) {
+    final parts = path.split('/');
+    if (parts.length >= 2 && parts[0] == 'users') {
+      return parts[1];
+    }
+    return null;
   }
 
   int get pendingCount => _queue.getAll().length;

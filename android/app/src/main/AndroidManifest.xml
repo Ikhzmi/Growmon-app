@@ -22,7 +22,7 @@
     <application
         android:label="Growmon"
         android:name="${applicationName}"
-        android:icon="@mipmap/icon"
+        android:icon="@mipmap/launcher_icon"
         android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"

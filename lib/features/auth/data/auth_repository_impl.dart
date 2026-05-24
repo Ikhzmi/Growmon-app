@@ -7,6 +7,8 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/firebase/firebase_service.dart';
 import '../../../core/firebase/firestore_schema.dart';
 import '../../../core/auth/social_auth_service.dart';
+import '../../../core/network/connectivity_service.dart';
+import '../../../core/sync/sync_queue.dart';
 import '../../../shared/models/parent_model.dart';
 import '../domain/auth_repository.dart';
 import '../presentation/providers/auth_provider.dart';
@@ -213,22 +215,52 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> updateProfile(ParentModel profile) async {
-    try {
-      await _firestore
-          .collection(AppConstants.colUsers)
-          .doc(profile.uid)
-          .update({
-            ...profile.toMap(),
-            FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
-          });
+    final isOnline = ConnectivityService.instance.currentStatus;
 
-      await _cache.delete(
-        CacheKeys.boxUserProfile,
-        CacheKeys.userProfileKey(profile.uid),
-      );
-    } on FirebaseException catch (e) {
-      throw NetworkException('Gagal update profil: ${e.message}');
+    if (isOnline) {
+      try {
+        await _firestore
+            .collection(AppConstants.colUsers)
+            .doc(profile.uid)
+            .update({
+              ...profile.toMap(),
+              FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
+            });
+
+        await _cache.delete(
+          CacheKeys.boxUserProfile,
+          CacheKeys.userProfileKey(profile.uid),
+        );
+        return;
+      } on FirebaseException catch (e) {
+        throw NetworkException('Gagal update profil: ${e.message}');
+      }
     }
+
+    await _updateProfileOffline(profile);
+  }
+
+  Future<void> _updateProfileOffline(ParentModel profile) async {
+    final path = '${AppConstants.colUsers}/${profile.uid}';
+
+    final op = SyncOperation(
+      id: 'user_profile_update_${profile.uid}',
+      type: SyncOperationType.updateUserProfile,
+      payload: {
+        ...profile.toMap(),
+        FirestoreSchema.fUpdatedAt: DateTime.now().toIso8601String(),
+      },
+      path: path,
+      createdAt: DateTime.now(),
+    );
+    await SyncQueue.instance.enqueue(op);
+
+    await _cache.set(
+      CacheKeys.boxUserProfile,
+      CacheKeys.userProfileKey(profile.uid),
+      profile.toMap(),
+      ttl: CacheKeys.ttlOneHour,
+    );
   }
 
   @override

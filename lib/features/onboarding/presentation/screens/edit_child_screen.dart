@@ -50,6 +50,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   DateTime? _birthDate;
   bool _isLoading = false;
   bool _isInitialized = false;
+  bool _isCheckingConnection = true;
 
   Future<ChildModel?>? _childFuture;
 
@@ -75,11 +76,22 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     super.initState();
     _nameCtrl = TextEditingController();
     _birthDateCtrl = TextEditingController();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!ConnectivityService.instance.currentStatus) {
+    _checkInitialConnection();
+  }
+
+  Future<void> _checkInitialConnection() async {
+    final isOnline = await ConnectivityService.instance.checkConnectionRealtime();
+    if (!isOnline) {
+      if (mounted) {
         showOfflineBlockDialog(context, featureName: 'Edit Data Anak');
       }
-    });
+    } else {
+      if (mounted) {
+        setState(() {
+          _isCheckingConnection = false;
+        });
+      }
+    }
   }
 
   @override
@@ -306,8 +318,11 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       return;
     }
 
-    if (!ConnectivityService.instance.currentStatus) {
-      showOfflineBlockDialog(context, featureName: 'Edit Data Anak');
+    final isOnline = await ConnectivityService.instance.checkConnectionRealtime();
+    if (!isOnline) {
+      if (mounted) {
+        showOfflineBlockDialog(context, featureName: 'Edit Data Anak');
+      }
       return;
     }
 
@@ -389,7 +404,22 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     return Scaffold(
       backgroundColor: _C.bg,
       appBar: _buildAppBar(),
-      body: FutureBuilder<ChildModel?>(
+      body: _isCheckingConnection
+          ? const Padding(
+              padding: EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  SkeletonCard(height: 60),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 60),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 60),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 120),
+                ],
+              ),
+            )
+          : FutureBuilder<ChildModel?>(
         future: _childFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {

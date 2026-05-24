@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
@@ -121,7 +123,8 @@ class _AgeSpecificMpasiScreenState extends State<AgeSpecificMpasiScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildHeaderChip(color, ageKey),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
+                  _buildYouTubeCtaCard(color, bg),
                   if (_isAsiOnly())
                     _buildAsiCard(color)
                   else
@@ -585,6 +588,108 @@ class _AgeSpecificMpasiScreenState extends State<AgeSpecificMpasiScreen> {
             )),
           ],
         ],
+      ),
+    );
+  }
+
+  Future<void> _openYouTube(String query) async {
+    final encoded = Uri.encodeComponent(query);
+    final appUrl = Uri.parse('youtube://www.youtube.com/results?search_query=$encoded');
+    final webUrl = Uri.parse('https://www.youtube.com/results?search_query=$encoded');
+
+    try {
+      final canLaunch = await canLaunchUrl(appUrl);
+      if (canLaunch) {
+        await launchUrl(appUrl, mode: LaunchMode.externalApplication);
+      } else {
+        await launchUrl(webUrl, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      await launchUrl(webUrl, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  String _getYouTubeQuery() {
+    final age = _effectiveAgeMonths;
+    if (age < 6) return 'cara menyusui bayi baru lahir asi eksklusif';
+    if (age < 9) return 'resep mpasi 6-8 bulan homemade padat gizi';
+    if (age < 12) return 'resep mpasi 9-11 bulan padat gizi lengkap';
+    if (age < 24) return 'menu keluarga 12-23 bulan recipes sehat';
+    return 'resep makanan sehat balita diatas 2 tahun';
+  }
+
+  Widget _buildYouTubeCtaCard(Color color, Color bg) {
+    if (_effectiveAgeMonths < 6) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: InkWell(
+        onTap: () => _openYouTube(_getYouTubeQuery()),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFB71C1C),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFB71C1C).withValues(alpha: 0.25),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Center(
+                  child: FaIcon(
+                    FontAwesomeIcons.youtube,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Tutorial Video MPASI',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Tonton video tutorial pembuatan MPASI sehat di YouTube resmi.',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.white.withValues(alpha: 0.8),
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: Colors.white,
+                size: 16,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

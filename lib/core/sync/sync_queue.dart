@@ -6,10 +6,12 @@ import '../cache/cache_keys.dart';
 enum SyncOperationType {
   createGrowthRecord,
   updateGrowthRecord,
+  deleteGrowthRecord,
   createKpspResult,
   updateUserProfile,
   createChild,
   updateChild,
+  deleteChild,
 }
 
 /// Model satu operasi yang perlu di-sync ke Firestore

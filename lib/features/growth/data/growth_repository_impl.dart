@@ -216,13 +216,49 @@ class GrowthRepositoryImpl implements GrowthRepository {
         await _invalidateCache(childId);
         return true;
       } catch (e) {
-        throw NetworkException('Gagal memperbarui data: ${e.toString()}');
+        // Fall through to offline mode
       }
     }
 
-    // Offline mode - update cache saja
-    await _invalidateCache(childId);
+    await _updateOffline(parentUid, childId, recordId, weightKg, heightCm, headCircCm, zWfa, zLhfa, zWfl, nutritionStatus);
     return true;
+  }
+
+  Future<void> _updateOffline(
+    String parentUid,
+    String childId,
+    String recordId,
+    double weightKg,
+    double heightCm,
+    double? headCircCm,
+    double? zWfa,
+    double? zLhfa,
+    double? zWfl,
+    String? nutritionStatus,
+  ) async {
+    final path = '${AppConstants.colUsers}/$parentUid/${AppConstants.colChildren}/$childId/${AppConstants.colGrowthRecords}/$recordId';
+
+    final op = SyncOperation(
+      id: 'growth_update_$recordId',
+      type: SyncOperationType.updateGrowthRecord,
+      payload: {
+        'child_id': childId,
+        'record_id': recordId,
+        FirestoreSchema.fWeightKg: weightKg,
+        FirestoreSchema.fHeightCm: heightCm,
+        FirestoreSchema.fHeadCircCm: headCircCm,
+        FirestoreSchema.fZscoreWfa: zWfa,
+        FirestoreSchema.fZscoreLhfa: zLhfa,
+        FirestoreSchema.fZscoreWfl: zWfl,
+        FirestoreSchema.fNutritionalStatus: nutritionStatus,
+        'updated_at': DateTime.now().toIso8601String(),
+      },
+      path: path,
+      createdAt: DateTime.now(),
+    );
+    await SyncQueue.instance.enqueue(op);
+
+    await _invalidateCache(childId);
   }
 
   /// Helper untuk menyimpan data secara offline ke Hive cache dan Sync Queue
@@ -368,11 +404,61 @@ class GrowthRepositoryImpl implements GrowthRepository {
     String childId,
     String recordId,
   ) async {
-    try {
-      await _growthCol(parentUid, childId).doc(recordId).delete();
-      await _invalidateCache(childId);
-    } on FirebaseException catch (e) {
-      throw NetworkException('Gagal menghapus data: ${e.message}');
+    final isOnline = ConnectivityService.instance.currentStatus;
+
+    if (isOnline) {
+      try {
+        await _growthCol(parentUid, childId).doc(recordId).delete();
+        await _invalidateCache(childId);
+        return;
+      } on FirebaseException catch (e) {
+        throw NetworkException('Gagal menghapus data: ${e.message}');
+      }
+    }
+
+    await _deleteOffline(parentUid, childId, recordId);
+  }
+
+  Future<void> _deleteOffline(
+    String parentUid,
+    String childId,
+    String recordId,
+  ) async {
+    final path = '${AppConstants.colUsers}/$parentUid/${AppConstants.colChildren}/$childId/${AppConstants.colGrowthRecords}/$recordId';
+
+    final op = SyncOperation(
+      id: 'growth_delete_$recordId',
+      type: SyncOperationType.deleteGrowthRecord,
+      payload: {
+        'child_id': childId,
+        'record_id': recordId,
+      },
+      path: path,
+      createdAt: DateTime.now(),
+    );
+    await SyncQueue.instance.enqueue(op);
+
+    final cachedHistory = await _cache.get<List<dynamic>>(
+      CacheKeys.boxGrowthCache,
+      CacheKeys.growthHistoryKey(childId),
+    ) ?? [];
+
+    final List<Map<String, dynamic>> updatedHistory = List.from(cachedHistory);
+    updatedHistory.removeWhere((item) => item['id'] == recordId);
+
+    await _cache.set(
+      CacheKeys.boxGrowthCache,
+      CacheKeys.growthHistoryKey(childId),
+      updatedHistory,
+      ttl: CacheKeys.ttlOneHour,
+    );
+
+    final latestCache = await _cache.get<Map<String, dynamic>>(
+      CacheKeys.boxGrowthCache,
+      CacheKeys.latestGrowthKey(childId),
+    );
+    if (latestCache != null && latestCache['id'] == recordId) {
+      await _cache.delete(CacheKeys.boxGrowthCache, CacheKeys.latestGrowthKey(childId));
     }
   }
 
