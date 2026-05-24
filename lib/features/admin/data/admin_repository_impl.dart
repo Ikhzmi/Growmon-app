@@ -9,6 +9,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../../core/firebase/firebase_service.dart';
 import '../../../core/firebase/firestore_schema.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/utils/zscore_calculator.dart';
 import '../domain/admin_models.dart';
 import '../domain/admin_repository.dart';
 
@@ -23,13 +24,15 @@ class AdminRepositoryImpl implements AdminRepository {
   AdminStats computeStatsFromEntries(List<AdminChildEntry> entries) {
     int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
     for (final e in entries) {
-      switch (e.nutritionalStatus) {
+      switch (e.weightForHeightStatus) {
+        case 'normal':
         case 'good': gb++; break;
-        case 'under': gk++; break;
+        case 'wasted':
+        case 'underweight': gk++; break;
+        case 'severelyWasted':
         case 'severe': gbr++; break;
-        case 'over':
-        case 'obese':
-        case 'risk': gl++; break;
+        case 'overweight':
+        case 'obese': gl++; break;
         default: bd++;
       }
     }
@@ -51,6 +54,10 @@ class AdminRepositoryImpl implements AdminRepository {
     String? searchQuery,
     String? statusFilter,
     String? cityFilter,
+    String? provinceFilter,
+    String? kecamatanFilter,
+    String? kelurahanFilter,
+    String? sortBy,
   }) async {
     try {
       final snap = await _db
@@ -61,23 +68,9 @@ class AdminRepositoryImpl implements AdminRepository {
         return (entries: <AdminChildEntry>[], lastDoc: null, hasMore: false);
       }
 
-      final allDocs = List.of(snap.docs)
-        ..sort((a, b) {
-          final aTs = a.data()[FirestoreSchema.fCreatedAt];
-          final bTs = b.data()[FirestoreSchema.fCreatedAt];
-          if (aTs is Timestamp && bTs is Timestamp) {
-            return aTs.compareTo(bTs);
-          }
-          return 0;
-        });
-
-      final docs = allDocs;
+      final docs = List.of(snap.docs);
       const hasMore = false;
       final nextOffset = docs.length;
-
-      if (docs.isEmpty) {
-        return (entries: <AdminChildEntry>[], lastDoc: null, hasMore: false);
-      }
 
       final uids = <String>{};
       for (final d in docs) {
@@ -114,14 +107,65 @@ class AdminRepositoryImpl implements AdminRepository {
             ageMonths: _age(d[FirestoreSchema.fBirthDate]),
             gender: d[FirestoreSchema.fGender] as String? ?? 'L',
             city: pd?[FirestoreSchema.fCity] as String?,
-            nutritionalStatus: null,
+            province: pd?[FirestoreSchema.fProvince] as String?,
+            kecamatan: pd?[FirestoreSchema.fKecamatan] as String?,
+            kelurahan: pd?[FirestoreSchema.fKelurahan] as String?,
+            weightForHeight: null,
+            weightForHeightStatus: null,
             kpspInterpretation: null,
             lastMeasuredAt: null,
+            createdAt: d[FirestoreSchema.fCreatedAt] is Timestamp
+                ? (d[FirestoreSchema.fCreatedAt] as Timestamp).toDate()
+                : (d[FirestoreSchema.fCreatedAt] != null
+                    ? DateTime.tryParse(d[FirestoreSchema.fCreatedAt].toString())
+                    : null),
           ),
         );
       }
 
-      return (entries: entries, lastDoc: nextOffset, hasMore: hasMore);
+      var filteredEntries = entries;
+      if (searchQuery != null && searchQuery.isNotEmpty) {
+        final q = searchQuery.toLowerCase();
+        filteredEntries = filteredEntries.where((x) =>
+          x.childName.toLowerCase().contains(q) ||
+          x.parentName.toLowerCase().contains(q)
+        ).toList();
+      }
+      if (statusFilter != null && statusFilter.isNotEmpty) {
+        filteredEntries = filteredEntries.where((x) =>
+          x.weightForHeightStatus == statusFilter || x.bbtbLabel == statusFilter
+        ).toList();
+      }
+      if (provinceFilter != null && provinceFilter.isNotEmpty) {
+        filteredEntries = filteredEntries.where((x) => x.province?.toLowerCase() == provinceFilter.toLowerCase()).toList();
+      }
+      if (cityFilter != null && cityFilter.isNotEmpty) {
+        filteredEntries = filteredEntries.where((x) => x.city?.toLowerCase() == cityFilter.toLowerCase()).toList();
+      }
+      if (kecamatanFilter != null && kecamatanFilter.isNotEmpty) {
+        filteredEntries = filteredEntries.where((x) => x.kecamatan?.toLowerCase() == kecamatanFilter.toLowerCase()).toList();
+      }
+      if (kelurahanFilter != null && kelurahanFilter.isNotEmpty) {
+        filteredEntries = filteredEntries.where((x) => x.kelurahan?.toLowerCase() == kelurahanFilter.toLowerCase()).toList();
+      }
+
+      if (sortBy == 'oldest') {
+        filteredEntries.sort((a, b) {
+          final aTime = a.createdAt;
+          final bTime = b.createdAt;
+          if (aTime != null && bTime != null) return aTime.compareTo(bTime);
+          return 0;
+        });
+      } else {
+        filteredEntries.sort((a, b) {
+          final aTime = a.createdAt;
+          final bTime = b.createdAt;
+          if (aTime != null && bTime != null) return bTime.compareTo(aTime);
+          return 0;
+        });
+      }
+
+      return (entries: filteredEntries, lastDoc: nextOffset, hasMore: hasMore);
     } on FirebaseException catch (e) {
       debugPrint('❌ [AdminRepository] FirebaseException: code=${e.code}, msg=${e.message}');
       debugPrint('❌ [AdminRepository] stackTrace: ${e.stackTrace}');
@@ -156,13 +200,15 @@ class AdminRepositoryImpl implements AdminRepository {
     final now = DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.now());
     int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
     for (final e in data) {
-      switch (e.nutritionalStatus) {
+      switch (e.weightForHeightStatus) {
+        case 'normal':
         case 'good': gb++; break;
-        case 'under': gk++; break;
+        case 'wasted':
+        case 'underweight': gk++; break;
+        case 'severelyWasted':
         case 'severe': gbr++; break;
-        case 'over':
-        case 'obese':
-        case 'risk': gl++; break;
+        case 'overweight':
+        case 'obese': gl++; break;
         default: bd++;
       }
     }
@@ -186,7 +232,7 @@ class AdminRepositoryImpl implements AdminRepository {
                       ),
                     ),
                     pw.Text(
-                      'Growmon — Pemantauan Tumbuh Kembang',
+                      'Growmon - Pemantauan Tumbuh Kembang',
                       style: const pw.TextStyle(fontSize: 10),
                     ),
                   ],
@@ -223,7 +269,7 @@ class AdminRepositoryImpl implements AdminRepository {
                   'Nama Ibu',
                   'Kota/Kab',
                   'JK',
-                  'Usia',
+                  'Usia (Bulan)',
                   'Status Gizi',
                   'KPSP',
                 ],
@@ -237,7 +283,7 @@ class AdminRepositoryImpl implements AdminRepository {
                         c.city ?? '-',
                         c.gender == 'L' ? 'L' : 'P',
                         '${c.ageMonths}',
-                        c.nutritionLabel,
+                        c.bbtbLabel,
                         c.kpspLabel,
                       ];
                     }).toList(),
@@ -255,6 +301,14 @@ class AdminRepositoryImpl implements AdminRepository {
                   width: 0.5,
                   color: PdfColors.grey400,
                 ),
+                cellDecoration: (int colIndex, dynamic cellValue, int rowIndex) {
+                  if (rowIndex > 0 && rowIndex % 2 == 0) {
+                    return const pw.BoxDecoration(
+                      color: PdfColor.fromInt(0xFFFFEBEE),
+                    );
+                  }
+                  return const pw.BoxDecoration();
+                },
               ),
               pw.SizedBox(height: 16),
               pw.Container(
@@ -343,13 +397,15 @@ class AdminRepositoryImpl implements AdminRepository {
     for (var i = 0; i < data.length; i++) {
       final c = data[i];
 
-      switch (c.nutritionalStatus) {
+      switch (c.weightForHeightStatus) {
+        case 'normal':
         case 'good': gb++; break;
-        case 'under': gk++; break;
+        case 'wasted':
+        case 'underweight': gk++; break;
+        case 'severelyWasted':
         case 'severe': gbr++; break;
-        case 'over':
-        case 'obese':
-        case 'risk': gl++; break;
+        case 'overweight':
+        case 'obese': gl++; break;
         default: bd++;
       }
 
@@ -363,10 +419,10 @@ class AdminRepositoryImpl implements AdminRepository {
         xl.IntCellValue(i + 1),
         xl.TextCellValue(c.childName),
         xl.TextCellValue(c.gender == 'L' ? 'Laki-laki' : 'Perempuan'),
-        xl.IntCellValue(c.ageMonths),
+        xl.TextCellValue('${c.ageMonths}'),
         xl.TextCellValue(c.parentName),
         xl.TextCellValue(c.city ?? '-'),
-        xl.TextCellValue(c.nutritionLabel),
+        xl.TextCellValue(c.bbtbLabel),
         xl.TextCellValue(c.kpspLabel),
         xl.TextCellValue(lastMeasured),
       ];
@@ -387,7 +443,7 @@ class AdminRepositoryImpl implements AdminRepository {
           ),
         );
       }
-    }
+    }//
 
     const sumLabelCol = 10;
     const sumValueCol = 11;
@@ -474,8 +530,8 @@ class AdminRepositoryImpl implements AdminRepository {
               )
               .toList();
     }
-    if (statusFilter != null) {
-      r = r.where((x) => x.nutritionalStatus == statusFilter).toList();
+    if (statusFilter != null && statusFilter.isNotEmpty) {
+      r = r.where((x) => x.weightForHeightStatus == statusFilter || x.bbtbLabel == statusFilter).toList();
     }
     if (cityFilter != null && cityFilter.isNotEmpty) {
       r =
@@ -490,7 +546,8 @@ class AdminRepositoryImpl implements AdminRepository {
   /// Fetch growth and KPSP data for a single child (for lazy loading)
   Future<
     ({
-      String? nutritionalStatus,
+      String? weightForHeight,
+      String? weightForHeightStatus,
       String? kpspInterpretation,
       DateTime? lastMeasuredAt,
     })
@@ -519,10 +576,17 @@ class AdminRepositoryImpl implements AdminRepository {
       String? ns;
       DateTime? lm;
       String? ki;
+      num? wfhForReturn;
 
       if (results[0].docs.isNotEmpty) {
         final g = results[0].docs.first.data();
-        ns = g[FirestoreSchema.fNutritionalStatus] as String?;
+        // Get weight for height status (formerly stored as nutritionalStatus)
+        final wfhValue = g[FirestoreSchema.fZscoreWfl] as num?;
+        if (wfhValue != null) {
+          wfhForReturn = wfhValue;
+          final result = ZScoreCalculator.instance.interpretWeightForHeight(wfhValue.toDouble());
+          ns = result.status.name;
+        }
         final measuredAt = g[FirestoreSchema.fMeasuredAt];
         if (measuredAt is Timestamp) {
           lm = measuredAt.toDate();
@@ -538,7 +602,8 @@ class AdminRepositoryImpl implements AdminRepository {
       }
 
       return (
-        nutritionalStatus: ns,
+        weightForHeight: wfhForReturn?.toString(),
+        weightForHeightStatus: ns,
         kpspInterpretation: ki,
         lastMeasuredAt: lm,
       );
@@ -547,7 +612,8 @@ class AdminRepositoryImpl implements AdminRepository {
         '❌ [AdminRepository] Error fetching health data for child $childId: $e',
       );
       return (
-        nutritionalStatus: null,
+        weightForHeight: null,
+        weightForHeightStatus: null,
         kpspInterpretation: null,
         lastMeasuredAt: null,
       );

@@ -8,7 +8,6 @@ class Routes {
   static const resetPassword = '/reset-password';
   static const resetPasswordConfirm = '/reset-password/confirm';
   static const verifyEmail = '/verify-email';
-  static const parentForm = '/parent-form';
   static const childForm = '/child-form';
   static const dashboard = '/dashboard';
   static const growthInput = '/growth-input';
@@ -27,8 +26,10 @@ class Routes {
   static const ageSpecificNutrition = '/age-specific-nutrition';
   static const ageSpecificMpasi = '/age-specific-mpasi';
   static const nearbyFaskes = '/nearby-faskes';
+  static const kpspResult = '/kpsp-result';
 
   static String editChildWithId(String childId) => '/edit-child/$childId';
   static String childDashboard(String childId) => '/child/$childId';
   static String growthHistoryWithId(String childId) => '/growth-history/$childId';
+  static String kpspResultWithId(String childId) => '/kpsp-result/$childId';
 }

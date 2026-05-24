@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
@@ -10,6 +11,7 @@ import '../../../../shared/widgets/status_chip.dart';
 import '../../../../shared/models/growth_data_model.dart';
 import '../../../../core/utils/zscore_calculator.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
+import '../../../growth/presentation/screens/growth_input_screen.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 
 class GrowthHistoryScreen extends ConsumerStatefulWidget {
@@ -34,6 +36,16 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
   }
 
   Future<void> _loadRecords() async {
+  }
+
+  void _editRecord(GrowthDataModel record) {
+    context.push(
+      Routes.growthInput,
+      extra: {
+        'recordId': record.id,
+        'existingData': record,
+      },
+    );
   }
 
   List<GrowthDataModel> _filterRecords(List<GrowthDataModel> records) {
@@ -297,9 +309,29 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                   ),
                 ),
               ),
-              StatusChip(
-                label: statusGiziLabel,
-                status: statusGiziChip,
+              Row(
+                children: [
+                  StatusChip(
+                    label: statusGiziLabel,
+                    status: statusGiziChip,
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () => _editRecord(record),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryContainer,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.edit_rounded,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

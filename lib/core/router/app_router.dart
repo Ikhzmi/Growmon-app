@@ -3,19 +3,20 @@ import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../constants/route_names.dart';
 import '../../shared/models/child_model.dart';
+import '../../shared/models/growth_data_model.dart';
 import '../../features/splash/presentation/screens/splash_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/reset_password_confirm_screen.dart';
-import '../../features/onboarding/presentation/screens/parent_form_screen.dart';
 import '../../features/onboarding/presentation/screens/child_form_screen.dart';
 import '../../features/onboarding/presentation/screens/edit_child_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/growth/presentation/screens/growth_input_screen.dart';
 import '../../features/growth/presentation/screens/growth_chart_screen.dart';
 import '../../features/kpsp/presentation/screens/kpsp_screen.dart';
+import '../../features/kpsp/presentation/screens/kpsp_result_screen.dart';
 import '../../features/result/presentation/screens/result_screen.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/admin/presentation/screens/admin_child_detail_screen.dart';
@@ -134,11 +135,7 @@ final appRouter = GoRouter(
         );
       },
     ),
-    GoRoute(
-      path: Routes.parentForm,
-      pageBuilder:
-          (ctx, state) => _fadeTransition(state, const ParentFormScreen()),
-    ),
+
     GoRoute(
       path: Routes.childForm,
       pageBuilder:
@@ -151,8 +148,15 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: Routes.growthInput,
-      pageBuilder:
-          (ctx, state) => _fadeTransition(state, const GrowthInputScreen()),
+      pageBuilder: (ctx, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        final recordId = extra?['recordId'] as String?;
+        final existingData = extra?['existingData'] as GrowthDataModel?;
+        return _fadeTransition(
+          state,
+          GrowthInputScreen(recordId: recordId, existingData: existingData),
+        );
+      },
     ),
     GoRoute(
       path: Routes.growthChart,
@@ -162,6 +166,18 @@ final appRouter = GoRouter(
     GoRoute(
       path: Routes.kpsp,
       pageBuilder: (ctx, state) => _fadeTransition(state, const KpspScreen()),
+    ),
+    GoRoute(
+      path: Routes.kpspResult,
+      pageBuilder: (ctx, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        final childId = extra?['childId'] as String? ?? '';
+        final result = extra?['result'];
+        return _fadeTransition(
+          state,
+          KpspResultScreen(childId: childId, result: result),
+        );
+      },
     ),
     GoRoute(
       path: Routes.result,
@@ -216,8 +232,16 @@ final appRouter = GoRouter(
     GoRoute(
       path: Routes.ageSpecificNutrition,
       pageBuilder: (ctx, state) {
-        final ageMonths = state.extra as int? ?? 0;
-        return _fadeTransition(state, AgeSpecificNutritionScreen(ageMonths: ageMonths));
+        final extra = state.extra;
+        int ageMonths = 0;
+        DateTime? birthDate;
+        if (extra is Map<String, dynamic>) {
+          ageMonths = extra['ageMonths'] as int? ?? 0;
+          birthDate = extra['birthDate'] as DateTime?;
+        } else if (extra is int) {
+          ageMonths = extra;
+        }
+        return _fadeTransition(state, AgeSpecificNutritionScreen(ageMonths: ageMonths, birthDate: birthDate));
       },
     ),
     GoRoute(
@@ -227,8 +251,16 @@ final appRouter = GoRouter(
     GoRoute(
       path: Routes.ageSpecificMpasi,
       pageBuilder: (ctx, state) {
-        final ageMonths = state.extra as int? ?? 0;
-        return _fadeTransition(state, AgeSpecificMpasiScreen(ageMonths: ageMonths));
+        final extra = state.extra;
+        int ageMonths = 0;
+        DateTime? birthDate;
+        if (extra is Map<String, dynamic>) {
+          ageMonths = extra['ageMonths'] as int? ?? 0;
+          birthDate = extra['birthDate'] as DateTime?;
+        } else if (extra is int) {
+          ageMonths = extra;
+        }
+        return _fadeTransition(state, AgeSpecificMpasiScreen(ageMonths: ageMonths, birthDate: birthDate));
       },
     ),
     GoRoute(

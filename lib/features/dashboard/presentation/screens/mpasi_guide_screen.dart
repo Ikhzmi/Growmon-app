@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
@@ -35,14 +34,14 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
   ];
 
   static const _ageGroupLabels = [
-    '0–5 Bulan',
+    '0–6 Bulan',
     '6–8 Bulan',
     '9–11 Bulan',
     '12–23 Bulan',
   ];
 
   static const _ageGroupFullLabels = [
-    '0–5 Bulan',
+    '0–6 Bulan',
     '6–8 Bulan',
     '9–11 Bulan',
     '12–23 Bulan',
@@ -93,10 +92,7 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
-          onPressed: () => context.pop(),
-        ),
+        automaticallyImplyLeading: false,
         title: Text(
           'Panduan Resep MPASI',
           style: AppTypography.headlineMedium.copyWith(color: AppColors.primary),
@@ -325,7 +321,7 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Bayi usia 0–5 bulan cukup\nmendapat ASI eksklusif tanpa\nmakanan tambahan apapun.',
+            'Bayi usia 0–6 bulan cukup\nmendapat ASI eksklusif tanpa\nmakanan tambahan apapun.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: Color(0xFF888888), height: 1.5),
           ),

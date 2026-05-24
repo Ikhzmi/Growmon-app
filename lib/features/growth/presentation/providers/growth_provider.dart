@@ -131,6 +131,45 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
       return false;
     }
   }
+
+  /// Update record pertumbuhan yang sudah ada
+  Future<bool> updateRecord({
+    required String parentUid,
+    required String childId,
+    required String recordId,
+    required double weightKg,
+    required double heightCm,
+    double? headCircCm,
+  }) async {
+    state = const AsyncValue.loading();
+    try {
+      final impl = _repo as GrowthRepositoryImpl;
+      await impl.updateRecord(
+        parentUid: parentUid,
+        childId: childId,
+        recordId: recordId,
+        weightKg: weightKg,
+        heightCm: heightCm,
+        headCircCm: headCircCm,
+      );
+      state = const AsyncValue.data(null);
+
+      _ref.invalidate(growthHistoryProvider(childId));
+      _ref.invalidate(latestGrowthProvider(childId));
+      _ref.invalidate(dashboardSummaryProvider(childId));
+
+      return true;
+    } on AppException catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
+      return false;
+    } catch (e) {
+      state = AsyncValue.error(
+        NetworkException('Gagal memperbarui. Coba lagi.'),
+        StackTrace.current,
+      );
+      return false;
+    }
+  }
 }
 
 final growthNotifierProvider =

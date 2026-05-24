@@ -66,7 +66,7 @@ class WflReferenceRow {
 
   factory WflReferenceRow.fromMap(Map<String, dynamic> map) {
     return WflReferenceRow(
-      lengthCm: (map['panjang_cm'] as num).toDouble(),
+      lengthCm: (map['panjang_badan_cm'] as num).toDouble(),
       minus3SD: (map['minus3SD'] as num).toDouble(),
       minus2SD: (map['minus2SD'] as num).toDouble(),
       minus1SD: (map['minus1SD'] as num).toDouble(),
@@ -166,26 +166,29 @@ class ZScoreCalculator {
     _initialized = true;
   }
 
-  /// Load BB/PB (Weight for Length) data dari bb_per_pb_data.json
+  /// Load BB/PB (Weight for Length) data dari dua file terpisah
   Future<void> _loadWflData() async {
     try {
-      final raw = await rootBundle.loadString('assets/bb_per_pb_data.json');
-      final json = jsonDecode(raw) as Map<String, dynamic>;
-      final standar = json['standar_bb_per_pb'] as Map<String, dynamic>;
+      final lakiLakiRaw = await rootBundle.loadString('assets/bb_per_pb_laki_laki.json');
+      final perempuanRaw = await rootBundle.loadString('assets/bb_per_pb_perempuan.json');
 
-      _parseAndStoreWfl(standar, 'laki_laki', 'L');
-      _parseAndStoreWfl(standar, 'perempuan', 'P');
+      final lakiJson = jsonDecode(lakiLakiRaw) as Map<String, dynamic>;
+      final perempuanJson = jsonDecode(perempuanRaw) as Map<String, dynamic>;
+
+      _parseAndStoreWfl(lakiJson['data'] as List, 'L');
+      _parseAndStoreWfl(perempuanJson['data'] as List, 'P');
     } catch (e, stack) {
-      print('❌ Error loading bb_per_pb_data.json: $e');
+      print('❌ Error loading BB/PB data: $e');
       print(stack);
     }
   }
 
-  void _parseAndStoreWfl(Map<String, dynamic> standar, String genderKey, String genderCode) {
-    final genderData = standar[genderKey] as Map<String, dynamic>;
-    final dataList = (genderData['data'] as List).cast<Map<String, dynamic>>();
+  void _parseAndStoreWfl(List dataList, String genderCode) {
     final key = 'BB_per_PB_$genderCode';
-    _wflData[key] = dataList.map(WflReferenceRow.fromMap).toList();
+    _wflData[key] = dataList
+        .cast<Map<String, dynamic>>()
+        .map(WflReferenceRow.fromMap)
+        .toList();
   }
 
   void _loadFromMap(Map<String, dynamic> json) {
@@ -348,7 +351,7 @@ class ZScoreCalculator {
   /// Interpretasi BB/U (Berat Badan menurut Umur)
   /// Label sesuai data.json Kemenkes
   ZScoreResult interpretWeightForAge(double zScore) {
-    if (zScore < -3) {
+    if (zScore <= -3) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.severelyUnderweight,
@@ -378,7 +381,7 @@ class ZScoreCalculator {
   /// Interpretasi PB/U atau TB/U (Tinggi/Panjang Badan menurut Umur)
   /// Label sesuai data.json Kemenkes
   ZScoreResult interpretHeightForAge(double zScore) {
-    if (zScore < -3) {
+    if (zScore <= -3) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.severelyStunted,
@@ -406,43 +409,49 @@ class ZScoreCalculator {
   }
 
   /// Interpretasi BB/TB (Berat Badan menurut Tinggi/Panjang Badan)
-  /// Label sesuai data.json Kemenkes
+  /// Pembagian status berdasarkan Z-Score:
+  /// < -3    → Gizi buruk (obese)
+  /// >= -3 and < -2 → Gizi kurang (wasted)
+  /// >= -2 and <= 1  → Gizi baik (normal)
+  /// > 1 and <= 2   → Berisiko (possibleOverweight)
+  /// > 2 and <= 3   → Gizi lebih (overweight)
+  /// > 3            → Obesitas (obese)
   ZScoreResult interpretWeightForHeight(double zScore) {
     if (zScore < -3) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.severelyWasted,
-        statusLabel: 'Gizi buruk (severely wasted)',
+        statusLabel: 'Gizi buruk',
       );
-    } else if (zScore < -2) {
+    } else if (zScore >= -3 && zScore < -2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.wasted,
-        statusLabel: 'Gizi kurang (wasted)',
+        statusLabel: 'Gizi kurang',
       );
-    } else if (zScore <= 1) {
+    } else if (zScore >= -2 && zScore <= 1) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.normal,
-        statusLabel: 'Gizi baik (normal)',
+        statusLabel: 'Gizi baik',
       );
-    } else if (zScore <= 2) {
+    } else if (zScore > 1 && zScore <= 2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.possibleOverweight,
-        statusLabel: 'Berisiko gizi lebih (possible risk of overweight)',
+        statusLabel: 'Berisiko BB Lebih',
       );
-    } else if (zScore <= 3) {
+    } else if (zScore > 2 && zScore <= 3) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.overweight,
-        statusLabel: 'Gizi lebih (overweight)',
+        statusLabel: 'Gizi lebih',
       );
     } else {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.obese,
-        statusLabel: 'Obesitas (obese)',
+        statusLabel: 'Obesitas',
       );
     }
   }
@@ -461,6 +470,54 @@ class ZScoreCalculator {
       minHeight: pbRef.minus2SD,
       maxHeight: pbRef.plus2SD,
     );
+  }
+
+  /// Dapatkan nilai referensi BB/PB (WFL) untuk tinggi tertentu, gender, dan SD key
+  /// [sdKey]: 'minus3SD' | 'minus2SD' | 'median' | 'plus2SD' | 'plus3SD'
+  /// [gender]: 'L' atau 'P'
+  double? getWflReferenceValue(double heightCm, String gender, String sdKey) {
+    if (!_initialized) return null;
+    final rows = _wflData['BB_per_PB_$gender'];
+    if (rows == null || rows.isEmpty) return null;
+
+    WflReferenceRow? lower;
+    WflReferenceRow? upper;
+
+    for (final row in rows) {
+      if (row.lengthCm <= heightCm) lower = row;
+      if (row.lengthCm >= heightCm && upper == null) upper = row;
+    }
+
+    WflReferenceRow ref;
+    if (lower == null && upper == null) return null;
+    if (lower == null) {
+      ref = upper!;
+    } else if (upper == null) {
+      ref = lower;
+    } else if (lower.lengthCm == upper.lengthCm) {
+      ref = lower;
+    } else {
+      // Interpolasi linear
+      final t = (heightCm - lower.lengthCm) / (upper.lengthCm - lower.lengthCm);
+      double interpolate(double a, double b) => a + t * (b - a);
+      switch (sdKey) {
+        case 'minus3SD': return interpolate(lower.minus3SD, upper.minus3SD);
+        case 'minus2SD': return interpolate(lower.minus2SD, upper.minus2SD);
+        case 'median':   return interpolate(lower.median, upper.median);
+        case 'plus2SD':  return interpolate(lower.plus2SD, upper.plus2SD);
+        case 'plus3SD':  return interpolate(lower.plus3SD, upper.plus3SD);
+        default: return null;
+      }
+    }
+
+    switch (sdKey) {
+      case 'minus3SD': return ref.minus3SD;
+      case 'minus2SD': return ref.minus2SD;
+      case 'median':   return ref.median;
+      case 'plus2SD':  return ref.plus2SD;
+      case 'plus3SD':  return ref.plus3SD;
+      default: return null;
+    }
   }
 
   /// Init langsung dari JSON (untuk unit test, bypass Hive/asset)

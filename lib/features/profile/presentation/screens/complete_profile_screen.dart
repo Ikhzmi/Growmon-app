@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/data/indonesia_locations.dart';
+import '../../../../core/location/location_service.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/app_dropdown.dart';
@@ -13,12 +14,16 @@ import '../../../../shared/widgets/app_stepper.dart';
 import '../../../../shared/models/parent_model.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../core/network/connectivity_service.dart';
+import '../../../../shared/widgets/offline_block_dialog.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
 
 class CompleteProfileScreen extends ConsumerStatefulWidget {
   const CompleteProfileScreen({super.key});
 
   @override
-  ConsumerState<CompleteProfileScreen> createState() => _CompleteProfileScreenState();
+  ConsumerState<CompleteProfileScreen> createState() =>
+      _CompleteProfileScreenState();
 }
 
 class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
@@ -32,22 +37,237 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   String? _suku;
 
   String? _pendidikan;
-  final _pekerjaanCtrl = TextEditingController();
+  String? _pekerjaan;
   String? _penghasilan;
 
   final _alamatCtrl = TextEditingController();
   String? _provinsi;
   String? _kota;
+  String? _kecamatan;
+  String? _kelurahan;
+  String? _selectedDistrictId;
+
+  List<LocationItem> _districtOptions = [];
+  List<LocationItem> _villageOptions = [];
+  bool _isLoadingLocations = false;
+
+  LocationItem? get selectedDistrictItem {
+    if (_kecamatan == null) return null;
+    for (final option in _districtOptions) {
+      if (option.name.toUpperCase() == _kecamatan!.toUpperCase()) return option;
+    }
+    return null;
+  }
+
+  LocationItem? get selectedVillageItem {
+    if (_kelurahan == null) return null;
+    for (final option in _villageOptions) {
+      if (option.name.toUpperCase() == _kelurahan!.toUpperCase()) return option;
+    }
+    return null;
+  }
+
+  Future<void> _loadDistricts(String cityName) async {
+    if (_provinsi == null) return;
+    setState(() {
+      _isLoadingLocations = true;
+      _selectedDistrictId = null;
+      _kecamatan = null;
+      _kelurahan = null;
+      _districtOptions = [];
+      _villageOptions = [];
+    });
+    try {
+      var list = await LocationService.instance.getCachedDistricts(cityName);
+      if (list.isEmpty && ConnectivityService.instance.currentStatus) {
+        await LocationService.instance.preCacheLocationsForCity(
+          provinceName: _provinsi!,
+          cityName: cityName,
+        );
+        list = await LocationService.instance.getCachedDistricts(cityName);
+      }
+      if (!mounted) return;
+      setState(() {
+        _districtOptions = list;
+      });
+    } catch (e) {
+      debugPrint('Error loading districts: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingLocations = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadDistrictsAndMatch(
+    String cityName, {
+    String? targetDistrict,
+    String? targetVillage,
+  }) async {
+    if (_provinsi == null) return;
+    setState(() {
+      _isLoadingLocations = true;
+      _selectedDistrictId = null;
+      _kecamatan = null;
+      _kelurahan = null;
+      _districtOptions = [];
+      _villageOptions = [];
+    });
+    try {
+      var list = await LocationService.instance.getCachedDistricts(cityName);
+      if (list.isEmpty && ConnectivityService.instance.currentStatus) {
+        await LocationService.instance.preCacheLocationsForCity(
+          provinceName: _provinsi!,
+          cityName: cityName,
+        );
+        list = await LocationService.instance.getCachedDistricts(cityName);
+      }
+      if (!mounted) return;
+      setState(() {
+        _districtOptions = list;
+      });
+
+      if (targetDistrict != null && list.isNotEmpty) {
+        final match = list.firstWhere(
+          (d) => d.name.toUpperCase() == targetDistrict.toUpperCase(),
+          orElse: () => LocationItem(id: '', name: ''),
+        );
+        if (match.id.isNotEmpty) {
+          if (!mounted) return;
+          setState(() {
+            _selectedDistrictId = match.id;
+            _kecamatan = match.name;
+          });
+          await _loadVillagesAndMatch(match.id, targetVillage: targetVillage);
+        }
+      }
+    } catch (e) {
+      debugPrint('Error loading districts: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingLocations = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadVillages(String districtId) async {
+    setState(() {
+      _isLoadingLocations = true;
+      _kelurahan = null;
+      _villageOptions = [];
+    });
+    try {
+      final list = await LocationService.instance.getCachedVillages(districtId);
+      if (!mounted) return;
+      setState(() {
+        _villageOptions = list;
+      });
+    } catch (e) {
+      debugPrint('Error loading villages: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingLocations = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadVillagesAndMatch(
+    String districtId, {
+    String? targetVillage,
+  }) async {
+    setState(() {
+      _isLoadingLocations = true;
+      _kelurahan = null;
+      _villageOptions = [];
+    });
+    try {
+      final list = await LocationService.instance.getCachedVillages(districtId);
+      if (!mounted) return;
+      setState(() {
+        _villageOptions = list;
+      });
+
+      if (targetVillage != null && list.isNotEmpty) {
+        final match = list.firstWhere(
+          (v) => v.name.toUpperCase() == targetVillage.toUpperCase(),
+          orElse: () => LocationItem(id: '', name: ''),
+        );
+        if (match.id.isNotEmpty) {
+          if (!mounted) return;
+          setState(() {
+            _kelurahan = match.name;
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('Error loading villages: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingLocations = false;
+        });
+      }
+    }
+  }
 
   static const _sukuOptions = [
     'Jawa',
     'Sunda',
     'Batak',
-    'Minang',
+    'Melayu',
+    'Minang / Minangkabau',
+    'Betawi',
     'Bugis',
+    'Madura',
+    'Makassar',
+    'Bali',
+    'Banjar',
+    'Aceh',
+    'Dayak',
+    'Sasak',
+    'Toraja',
+    'Minahasa / Manado',
+    'Ambon / Maluku',
+    'Papua / Melanesia',
+    'Flores / NTT',
     'Tionghoa',
     'Arab',
     'India',
+    'Lainnya',
+  ];
+  static const _ethnicityAliasMap = <String, String>{
+    'Minang': 'Minang / Minangkabau',
+    'Minangkabau': 'Minang / Minangkabau',
+    'Manado': 'Minahasa / Manado',
+    'Minahasa': 'Minahasa / Manado',
+    'Ambon': 'Ambon / Maluku',
+    'Maluku': 'Ambon / Maluku',
+    'Papua': 'Papua / Melanesia',
+    'Flores': 'Flores / NTT',
+    'NTT': 'Flores / NTT',
+  };
+  static const _pekerjaanOptions = [
+    'Ibu Rumah Tangga (IRT)',
+    'PNS / Pegawai Negeri',
+    'Guru / Dosen',
+    'Dokter / Tenaga Kesehatan',
+    'Karyawan Swasta',
+    'Wiraswasta / Pengusaha',
+    'Pedagang',
+    'Petani / Pekebun',
+    'Nelayan',
+    'Seniman / Pengrajin',
+    'Freelancer',
+    'Artis / Influencer',
+    'Kurator / Content Creator',
+    'Beautician / Make Up Artist',
+    'Chef / Cook',
     'Lainnya',
   ];
   static const _pendidikanOptions = [
@@ -74,6 +294,10 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!ConnectivityService.instance.currentStatus) {
+        showOfflineBlockDialog(context, featureName: 'Lengkapi Profil');
+        return;
+      }
       _loadExistingData();
     });
   }
@@ -88,15 +312,37 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
           _hpCtrl.text = currentUser.phone;
           final age = currentUser.age;
           _umurCtrl.text = (age != null && age > 0) ? age.toString() : '';
-          _suku = currentUser.ethnicity;
+          final rawSuku = currentUser.ethnicity;
+          _suku =
+              rawSuku != null
+                  ? (_sukuOptions.contains(rawSuku)
+                      ? rawSuku
+                      : _ethnicityAliasMap[rawSuku])
+                  : null;
           _pendidikan = currentUser.education;
-          _pekerjaanCtrl.text = currentUser.occupation ?? '';
+          _pekerjaan =
+              (_pekerjaanOptions.contains(currentUser.occupation))
+                  ? currentUser.occupation
+                  : null;
           _penghasilan = currentUser.incomeRange;
           _alamatCtrl.text = currentUser.address ?? '';
           _provinsi = currentUser.province;
           _kota = currentUser.city;
+          _kecamatan = currentUser.kecamatan;
+          _kelurahan = currentUser.kelurahan;
           _isLoading = false;
         });
+        if (currentUser.city != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              _loadDistrictsAndMatch(
+                currentUser.city!,
+                targetDistrict: currentUser.kecamatan,
+                targetVillage: currentUser.kelurahan,
+              );
+            }
+          });
+        }
       } else if (mounted) {
         setState(() {
           _isLoading = false;
@@ -104,8 +350,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       }
     });
 
-    if (currentUserAsync.isLoading && mounted) {
-    }
+    if (currentUserAsync.isLoading && mounted) {}
   }
 
   @override
@@ -114,7 +359,6 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     _namaCtrl.dispose();
     _hpCtrl.dispose();
     _umurCtrl.dispose();
-    _pekerjaanCtrl.dispose();
     _alamatCtrl.dispose();
     super.dispose();
   }
@@ -140,16 +384,22 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   }
 
   Future<void> _save() async {
+    if (!ConnectivityService.instance.currentStatus) {
+      showOfflineBlockDialog(context, featureName: 'Lengkapi Profil');
+      return;
+    }
     if (_namaCtrl.text.isEmpty ||
         _hpCtrl.text.isEmpty ||
         _umurCtrl.text.isEmpty ||
         _suku == null ||
         _pendidikan == null ||
-        _pekerjaanCtrl.text.isEmpty ||
+        _pekerjaan == null ||
         _penghasilan == null ||
         _alamatCtrl.text.isEmpty ||
         _kota == null ||
-        _provinsi == null) {
+        _provinsi == null ||
+        _kecamatan == null ||
+        _kelurahan == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Semua field harus diisi'),
@@ -182,11 +432,13 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       age: int.tryParse(_umurCtrl.text) ?? 0,
       ethnicity: _suku,
       education: _pendidikan!,
-      occupation: _pekerjaanCtrl.text.trim(),
+      occupation: _pekerjaan!,
       incomeRange: _penghasilan!,
       address: _alamatCtrl.text.trim(),
       city: _kota!,
       province: _provinsi!,
+      kecamatan: _kecamatan,
+      kelurahan: _kelurahan,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
@@ -209,12 +461,13 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
           ),
         ),
       );
-      context.go(Routes.dashboard);
+      context.go(Routes.dashboard, extra: {'profileCompleted': true});
     } else {
       final error = ref.read(onboardingNotifierProvider);
-      final errorMsg = error.hasError && error.error != null
-          ? cleanErrorMessage(error.error!)
-          : 'Gagal menyimpan data. Silakan coba lagi.';
+      final errorMsg =
+          error.hasError && error.error != null
+              ? cleanErrorMessage(error.error!)
+              : 'Gagal menyimpan data. Silakan coba lagi.';
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -231,9 +484,16 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     if (_isLoading) {
       return Scaffold(
         backgroundColor: const Color(0xFFFFF0F4),
-        body: const Center(
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SkeletonBox(width: 100, height: 100, radius: 50),
+              const SizedBox(height: 24),
+              const SkeletonBox(width: 180, height: 20, radius: 10),
+              const SizedBox(height: 12),
+              const SkeletonBox(width: 140, height: 16, radius: 8),
+            ],
           ),
         ),
       );
@@ -263,7 +523,9 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                                 borderRadius: BorderRadius.circular(12),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppColors.primary.withValues(alpha: 0.12),
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.12,
+                                    ),
                                     blurRadius: 8,
                                   ),
                                 ],
@@ -301,7 +563,9 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primary.withValues(alpha: 0.30),
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.30,
+                                  ),
                                   blurRadius: 10,
                                 ),
                               ],
@@ -310,8 +574,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                               _currentStep == 0
                                   ? Icons.person_outline_rounded
                                   : _currentStep == 1
-                                      ? Icons.school_outlined
-                                      : Icons.location_on_outlined,
+                                  ? Icons.school_outlined
+                                  : Icons.location_on_outlined,
                               color: Colors.white,
                               size: 22,
                             ),
@@ -373,11 +637,15 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
               children: [
                 Text(
                   'Data Pribadi',
-                  style: AppTypography.headlineSmall.copyWith(color: AppColors.primary),
+                  style: AppTypography.headlineSmall.copyWith(
+                    color: AppColors.primary,
+                  ),
                 ),
                 Text(
                   'Isi informasi dasar Anda',
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
@@ -434,11 +702,15 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
               children: [
                 Text(
                   'Pendidikan & Pekerjaan',
-                  style: AppTypography.headlineSmall.copyWith(color: AppColors.primary),
+                  style: AppTypography.headlineSmall.copyWith(
+                    color: AppColors.primary,
+                  ),
                 ),
                 Text(
                   'Informasi sosial ekonomi',
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppDropdown<String>(
@@ -449,12 +721,12 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                   onChanged: (v) => setState(() => _pendidikan = v),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                AppTextField(
+                AppDropdown<String>(
                   label: 'Pekerjaan',
-                  hint: 'Contoh: Guru, Karyawan...',
-                  controller: _pekerjaanCtrl,
+                  items: _pekerjaanOptions,
+                  value: _pekerjaan,
                   prefixIcon: Icons.work_outline_rounded,
-                  textInputAction: TextInputAction.next,
+                  onChanged: (v) => setState(() => _pekerjaan = v),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppDropdown<String>(
@@ -468,11 +740,17 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: AppButton.outlined(label: '← Kembali', onPressed: _prevPage),
+                      child: AppButton.outlined(
+                        label: '← Kembali',
+                        onPressed: _prevPage,
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
-                      child: AppButton.primary(label: 'Lanjut →', onPressed: _nextPage),
+                      child: AppButton.primary(
+                        label: 'Lanjut →',
+                        onPressed: _nextPage,
+                      ),
                     ),
                   ],
                 ),
@@ -485,9 +763,10 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   }
 
   Widget _buildStep3() {
-    final availableCities = _provinsi != null
-        ? (IndonesiaLocations.kotaByProvinsi[_provinsi!] ?? [])
-        : <String>[];
+    final availableCities =
+        _provinsi != null
+            ? (IndonesiaLocations.kotaByProvinsi[_provinsi!] ?? [])
+            : <String>[];
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(top: 4, bottom: 30),
@@ -499,11 +778,15 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
               children: [
                 Text(
                   'Alamat',
-                  style: AppTypography.headlineSmall.copyWith(color: AppColors.primary),
+                  style: AppTypography.headlineSmall.copyWith(
+                    color: AppColors.primary,
+                  ),
                 ),
                 Text(
                   'Lokasi tempat tinggal Anda',
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppDropdown<String>(
@@ -522,7 +805,9 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                 if (_provinsi == null)
                   Container(
                     height: 56,
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceAlt.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -552,8 +837,123 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                     items: availableCities,
                     value: _kota,
                     prefixIcon: Icons.location_city_outlined,
-                    onChanged: (v) => setState(() => _kota = v),
+                    onChanged: (v) {
+                      setState(() {
+                        _kota = v;
+                      });
+                      _loadDistricts(v);
+                    },
                   ),
+                const SizedBox(height: AppSpacing.md),
+                if (_kota == null)
+                  Container(
+                    height: 56,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceAlt.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.location_city_outlined,
+                          color: AppColors.textHint.withValues(alpha: 0.5),
+                          size: 20,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            'Pilih kota/kabupaten terlebih dahulu',
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: AppColors.textHint,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (_isLoadingLocations)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Column(
+                      children: [
+                        const SkeletonBox(
+                          width: double.infinity,
+                          height: 48,
+                          radius: 12,
+                        ),
+                        const SizedBox(height: 10),
+                        const SkeletonBox(
+                          width: double.infinity,
+                          height: 48,
+                          radius: 12,
+                        ),
+                      ],
+                    ),
+                  )
+                else ...[
+                  AppDropdown<LocationItem>(
+                    label: 'Kecamatan',
+                    items: _districtOptions,
+                    value: selectedDistrictItem,
+                    itemLabel: (item) => item.name,
+                    prefixIcon: Icons.map_outlined,
+                    onChanged: (v) {
+                      setState(() {
+                        _kecamatan = v.name;
+                        _selectedDistrictId = v.id;
+                        _kelurahan = null;
+                        _villageOptions = [];
+                      });
+                      _loadVillages(v.id);
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (_kecamatan == null)
+                    Container(
+                      height: 56,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceAlt.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.location_city_outlined,
+                            color: AppColors.textHint.withValues(alpha: 0.5),
+                            size: 20,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              'Pilih kecamatan terlebih dahulu',
+                              style: AppTypography.bodyMedium.copyWith(
+                                color: AppColors.textHint,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    AppDropdown<LocationItem>(
+                      label: 'Kelurahan/Desa',
+                      items: _villageOptions,
+                      value: selectedVillageItem,
+                      itemLabel: (item) => item.name,
+                      prefixIcon: Icons.home_outlined,
+                      onChanged: (v) {
+                        setState(() {
+                          _kelurahan = v.name;
+                        });
+                      },
+                    ),
+                ],
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(
                   label: 'Alamat Lengkap',
@@ -567,13 +967,18 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: AppButton.outlined(label: '← Kembali', onPressed: _prevPage),
+                      child: AppButton.outlined(
+                        label: '← Kembali',
+                        onPressed: _prevPage,
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Builder(
                         builder: (context) {
-                          final onboardingState = ref.watch(onboardingNotifierProvider);
+                          final onboardingState = ref.watch(
+                            onboardingNotifierProvider,
+                          );
                           final isLoading = onboardingState.isLoading;
                           return AppButton.primary(
                             label: 'Simpan ✓',

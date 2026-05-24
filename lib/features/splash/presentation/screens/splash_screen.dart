@@ -113,14 +113,17 @@ class _SplashScreenState extends State<SplashScreen>
 
       debugPrint('🔵 [Splash] Fetching user role for UID: ${user.uid}');
 
+      // Wait for Firebase to be fully ready
+      await Future.delayed(const Duration(milliseconds: 500));
+
       final doc = await FirebaseFirestore.instance
           .collection(AppConstants.colUsers)
           .doc(user.uid)
           .get()
           .timeout(
-            const Duration(seconds: 10),
+            const Duration(seconds: 15),
             onTimeout: () {
-              debugPrint('🔴 [Splash] Timeout fetching user data');
+              debugPrint('🟡 [Splash] Timeout fetching user data, using cached auth');
               throw TimeoutException('Failed to fetch user data');
             },
           );

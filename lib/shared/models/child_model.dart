@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import '../../../core/firebase/firestore_schema.dart';
 import '../../../core/utils/date_utils.dart';
 
@@ -17,6 +16,8 @@ class ChildModel {
     this.immunizations = const [],
     this.photoUrl,
     this.createdAt,
+    this.kecamatan,
+    this.kelurahan,
   });
 
   final String id;
@@ -30,6 +31,8 @@ class ChildModel {
   final List<String> immunizations;
   final String? photoUrl;
   final DateTime? createdAt;
+  final String? kecamatan;
+  final String? kelurahan;
 
   /// Usia dalam bulan dihitung dari hari ini
   int get ageMonths => AppDateUtils.calculateAgeMonths(birthDate);
@@ -59,6 +62,8 @@ class ChildModel {
       ),
       photoUrl: photoUrl,
       createdAt: (data[FirestoreSchema.fCreatedAt] as Timestamp?)?.toDate(),
+      kecamatan: data[FirestoreSchema.fKecamatan] as String?,
+      kelurahan: data[FirestoreSchema.fKelurahan] as String?,
     );
   }
 
@@ -73,6 +78,8 @@ class ChildModel {
       FirestoreSchema.fDeliveryTypeOther: deliveryTypeOther,
     FirestoreSchema.fImmunizations: immunizations,
     if (photoUrl != null) FirestoreSchema.fPhotoUrl: photoUrl,
+    if (kecamatan != null) FirestoreSchema.fKecamatan: kecamatan,
+    if (kelurahan != null) FirestoreSchema.fKelurahan: kelurahan,
   };
 
   ChildModel copyWith({
@@ -98,6 +105,8 @@ class ChildModel {
       deliveryTypeOther: deliveryTypeOther ?? this.deliveryTypeOther,
       immunizations: immunizations ?? this.immunizations,
       photoUrl: photoUrl ?? this.photoUrl,
+      kecamatan: kecamatan ?? this.kecamatan,
+      kelurahan: kelurahan ?? this.kelurahan,
       createdAt: createdAt,
     );
   }

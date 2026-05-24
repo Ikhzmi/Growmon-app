@@ -669,9 +669,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'STATUS GIZI (BB/TB)',
-                          style: TextStyle(
+                        Text(
+                          child.ageMonths < 24 ? 'STATUS GIZI (BB/PB)' : 'STATUS GIZI (BB/TB)',
+                          style: const TextStyle(
                             fontSize: 10,
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w600,
@@ -693,29 +693,33 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: wflBg,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Icon(
-                      wflLabel.contains('Baik') || wflLabel.contains('normal')
-                          ? Icons.check_rounded
-                          : Icons.warning_amber_rounded,
-                      color: wflColor,
-                      size: 14,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: wflBg,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Icon(
+                          wflLabel.contains('Baik') || wflLabel.contains('Normal')
+                              ? Icons.check_rounded
+                              : Icons.warning_amber_rounded,
+                          color: wflColor,
+                          size: 14,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
               const SizedBox(height: 16),
               const Divider(color: _RT.divider, height: 1),
               const SizedBox(height: 16),
-
               Row(
                 children: [
                   Container(
@@ -795,7 +799,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               const SizedBox(height: 16),
               const Divider(color: _RT.divider, height: 1),
               const SizedBox(height: 16),
-
+ 
               Row(
                 children: [
                   Container(
@@ -815,9 +819,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'STATUS TINGGI BADAN (TB/U)',
-                          style: TextStyle(
+                        Text(
+                          child.ageMonths < 24 ? 'STATUS TINGGI BADAN (PB/U)' : 'STATUS TINGGI BADAN (TB/U)',
+                          style: const TextStyle(
                             fontSize: 10,
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w600,
@@ -984,27 +988,29 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   };
 
   String _nutritionalStatusLabel(String code) => switch (code) {
-    'good' => 'Baik',
-    'under' => 'Kurang',
-    'severe' => 'Buruk',
-    'over' => 'Lebih',
+    'good' => 'Gizi Baik',
+    'under' => 'Gizi Kurang',
+    'severe' => 'Gizi Buruk',
+    'over' => 'Gizi Lebih',
     'obese' => 'Obesitas',
     'normal' => 'Normal',
-    _ => 'Tidak Diketahui',
+    _ => 'Belum Diukur',
   };
 
   Color _nutritionalStatusColor(String code) => switch (code) {
-    'good' => _RT.sageDark,
-    'under' || 'over' => _RT.amberMid,
-    'severe' || 'obese' => _RT.roseDark,
-    _ => _RT.muted,
+    'good' => AppColors.success,
+    'under' => AppColors.warning,
+    'severe' => AppColors.primaryDark,
+    'over' || 'obese' => const Color(0xFFE11D48),
+    _ => AppColors.textHint,
   };
 
   Color _nutritionalStatusBg(String code) => switch (code) {
-    'good' => _RT.sage,
-    'under' || 'over' => _RT.amber,
-    'severe' || 'obese' => _RT.roseSoft,
-    _ => _RT.blush,
+    'good' => const Color(0xFFECFDF5),
+    'under' => const Color(0xFFFFFBEB),
+    'severe' => const Color(0xFFFEF2F2),
+    'over' || 'obese' => const Color(0xFFFFF1F2),
+    _ => const Color(0xFFF3F4F6),
   };
 
   Color _kpspColor(dynamic interpretation) => switch (
@@ -1080,28 +1086,34 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   };
 
   Color _wflStatusColor(NutritionalStatus status) => switch (status) {
+    // Gizi baik - hijau
     NutritionalStatus.normal => _RT.sageDark,
-    NutritionalStatus.wasted ||
-    NutritionalStatus.possibleOverweight ||
-    NutritionalStatus.overweightRisk =>
-      _RT.amberMid,
-    NutritionalStatus.severelyWasted ||
-    NutritionalStatus.overweight ||
-    NutritionalStatus.obese =>
-      _RT.roseDark,
+    // Berisiko gizi lebih - orange
+    NutritionalStatus.possibleOverweight => _RT.amberMid,
+    // Gizi kurang - orange
+    NutritionalStatus.wasted => _RT.amberMid,
+    // Gizi lebih - merah
+    NutritionalStatus.overweight => _RT.roseDark,
+    // Obesitas - merah
+    NutritionalStatus.obese => _RT.roseDark,
+    // Gizi buruk - merah
+    NutritionalStatus.severelyWasted => _RT.roseDark,
     _ => _RT.muted,
   };
 
   Color _wflStatusBg(NutritionalStatus status) => switch (status) {
+    // Gizi baik - hijau
     NutritionalStatus.normal => _RT.sage,
-    NutritionalStatus.wasted ||
-    NutritionalStatus.possibleOverweight ||
-    NutritionalStatus.overweightRisk =>
-      _RT.amber,
-    NutritionalStatus.severelyWasted ||
-    NutritionalStatus.overweight ||
-    NutritionalStatus.obese =>
-      _RT.roseSoft,
+    // Berisiko gizi lebih - orange
+    NutritionalStatus.possibleOverweight => _RT.amber,
+    // Gizi kurang - orange
+    NutritionalStatus.wasted => _RT.amber,
+    // Gizi lebih - merah
+    NutritionalStatus.overweight => _RT.roseSoft,
+    // Obesitas - merah
+    NutritionalStatus.obese => _RT.roseSoft,
+    // Gizi buruk - merah
+    NutritionalStatus.severelyWasted => _RT.roseSoft,
     _ => _RT.blush,
   };
 

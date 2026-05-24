@@ -7,10 +7,12 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/kpsp_engine.dart';
+import '../../../../shared/models/kpsp_result_model.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../providers/kpsp_provider.dart';
+import 'kpsp_result_screen.dart';
 
 class KpspScreen extends ConsumerStatefulWidget {
   const KpspScreen({super.key});
@@ -22,6 +24,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
     with SingleTickerProviderStateMixin {
   int _current = 0;
   final Map<String, bool> _answers = {};
+  bool _isSubmitting = false;
   late AnimationController _slideCtrl;
   late Animation<Offset> _slideAnim;
   late Animation<double> _fadeAnim;
@@ -71,8 +74,9 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
     }
   }
 
-  Future<void> _submitAndReturn(String childId, int ageMonths) async {
+  Future<void> _submitAndShowResult(String childId, int ageMonths) async {
     HapticFeedback.mediumImpact();
+    setState(() => _isSubmitting = true);
 
     final effectiveAgeGroup = KpspEngine.instance.getEffectiveAgeGroup(
       ageMonths,
@@ -80,19 +84,41 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
     final notifier = ref.read(kpspNotifierProvider(childId).notifier);
 
     try {
+      final score = _answers.values.where((v) => v).length;
+      KpspInterpretation interpretation;
+      if (score >= 9) {
+        interpretation = KpspInterpretation.appropriate;
+      } else if (score >= 7) {
+        interpretation = KpspInterpretation.doubtful;
+      } else {
+        interpretation = KpspInterpretation.deviation;
+      }
+
       final success = await notifier.submit(
         answers: _answers,
         ageGroup: effectiveAgeGroup,
       );
 
       if (!mounted) return;
+      setState(() => _isSubmitting = false);
 
       if (success) {
-        _showSuccessAnimation(
-          title: 'Evaluasi Tersimpan!',
-          message: 'Data KPSP si kecil berhasil disimpan.',
-          icon: Icons.check_circle_rounded,
+        final result = KpspResultModel(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
           childId: childId,
+          evaluatedAt: DateTime.now(),
+          ageGroup: effectiveAgeGroup,
+          answers: Map<String, bool>.from(_answers),
+          score: score,
+          interpretation: interpretation,
+        );
+
+        context.push(
+          Routes.kpspResult,
+          extra: {
+            'childId': childId,
+            'result': result,
+          },
         );
       } else {
         final state = ref.read(kpspNotifierProvider(childId));
@@ -111,6 +137,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       }
     } catch (e) {
       if (!mounted) return;
+      setState(() => _isSubmitting = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(cleanErrorMessage(e)),
@@ -477,43 +504,22 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
           ),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Row(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.child_care_rounded,
-                    color: AppColors.primary,
-                    size: 20,
+                Text(
+                  question,
+                  style: AppTypography.headlineSmall.copyWith(
+                    color: AppColors.textPrimary,
+                    height: 1.5,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        question,
-                        style: AppTypography.headlineSmall.copyWith(
-                          color: AppColors.textPrimary,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        hint,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  hint,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                    height: 1.5,
                   ),
                 ),
               ],
@@ -700,7 +706,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
                                   ),
                                 );
                               } else {
-                                _submitAndReturn(childId, ageMonths);
+                                _submitAndShowResult(childId, ageMonths);
                               }
                             },
                     child: Container(
@@ -710,7 +716,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
                         borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
                       child:
-                          isSubmitting
+                          _isSubmitting
                               ? const SizedBox(
                                 width: 20,
                                 height: 20,
@@ -727,13 +733,13 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       const Icon(
-                                        Icons.save_rounded,
+                                        Icons.visibility_rounded,
                                         size: 16,
                                         color: Colors.white,
                                       ),
                                       const SizedBox(width: 6),
                                       Text(
-                                        'Simpan & Kembali',
+                                        'Lihat Hasil',
                                         style: AppTypography.labelLarge.copyWith(
                                           color: Colors.white,
                                           fontWeight: FontWeight.w700,

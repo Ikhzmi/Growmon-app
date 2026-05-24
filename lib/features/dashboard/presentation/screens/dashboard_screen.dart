@@ -12,6 +12,7 @@ import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 import '../../../../shared/models/child_model.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../core/network/connectivity_service.dart';
 
 class _Palette {
@@ -54,6 +55,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   late final AnimationController _fadeCtrl;
   late final Animation<double> _fadeAnim;
 
+  bool _popupShown = false;
+  Object? _lastProcessedExtra;
+
   @override
   void initState() {
     super.initState();
@@ -62,20 +66,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       duration: const Duration(milliseconds: 600),
     )..forward();
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOutCubic);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _checkForSuccessArgs();
-      }
-    });
   }
 
-  void _checkForSuccessArgs() {
-    final extra = GoRouter.of(context).routerDelegate.currentConfiguration.extra;
+  void _checkForSuccessArgs(Object? extra) {
+    if (_popupShown) return;
     if (extra != null && extra is Map<String, dynamic>) {
       final addedChildName = extra['addedChildName'] as String?;
+      final profileCompleted = extra['profileCompleted'] as bool?;
       if (addedChildName != null) {
+        _popupShown = true;
         _showChildAddedSuccessPopup(addedChildName);
+      } else if (profileCompleted == true) {
+        _popupShown = true;
+        _showProfileCompletedSuccessPopup();
       }
     }
   }
@@ -88,6 +91,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         childName: childName,
         onDismiss: () {
           Navigator.pop(ctx);
+          setState(() => _popupShown = false);
+        },
+      ),
+    );
+  }
+
+  void _showProfileCompletedSuccessPopup() {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.4),
+      builder: (ctx) => _ChildAddedSuccessPopup(
+        childName: '\u2728 Profil Lengkap!',
+        subtitle: 'Data profil orang tua berhasil disimpan. Pantau tumbuh kembang si kecil sekarang!',
+        icon: Icons.person_pin_rounded,
+        onDismiss: () {
+          Navigator.pop(ctx);
+          setState(() => _popupShown = false);
         },
       ),
     );
@@ -101,6 +121,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   @override
   Widget build(BuildContext context) {
+    final extra = GoRouterState.of(context).extra;
+    if (extra != _lastProcessedExtra) {
+      _lastProcessedExtra = extra;
+      if (extra != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _checkForSuccessArgs(extra);
+          }
+        });
+      }
+    }
+
     final currentUserAsync = ref.watch(currentUserProvider);
     final childrenAsync = ref.watch(childrenProvider);
     final selectedChildId = ref.watch(selectedChildProvider);
@@ -2555,10 +2587,14 @@ class _ProfileIncompleteBanner extends StatelessWidget {
 class _ChildAddedSuccessPopup extends StatefulWidget {
   final String childName;
   final VoidCallback onDismiss;
+  final String? subtitle;
+  final IconData? icon;
 
   const _ChildAddedSuccessPopup({
     required this.childName,
     required this.onDismiss,
+    this.subtitle,
+    this.icon,
   });
 
   @override
@@ -2737,8 +2773,8 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                                 width: 2,
                               ),
                             ),
-                            child: const Icon(
-                              Icons.child_care_rounded,
+                            child: Icon(
+                              widget.icon ?? Icons.child_care_rounded,
                               size: 46,
                               color: Colors.white,
                             ),
@@ -2759,29 +2795,44 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
-                    RichText(
-                      textAlign: TextAlign.center,
-                      text: TextSpan(
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 14,
-                          color: _Palette.ink600,
-                          height: 1.5,
+                    if (widget.subtitle != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                          widget.subtitle!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13,
+                            color: _Palette.ink600,
+                            height: 1.5,
+                          ),
                         ),
-                        children: [
-                          TextSpan(
-                            text: widget.childName,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: _Palette.rose900,
+                      )
+                    else
+                      RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 14,
+                            color: _Palette.ink600,
+                            height: 1.5,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: widget.childName,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: _Palette.rose900,
+                              ),
                             ),
-                          ),
-                          const TextSpan(
-                            text: ' berhasil ditambahkan.\nMulai pantau tumbuh kembangnya!',
-                          ),
-                        ],
+                            const TextSpan(
+                              text: ' berhasil ditambahkan.\nMulai pantau tumbuh kembangnya!',
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
                     const SizedBox(height: 32),
                     AnimatedBuilder(
                       animation: _checkAnim,
@@ -2885,34 +2936,31 @@ class _HeroSkeleton extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 5),
-                    Container(
+                    SkeletonBox(
                       width: 60,
                       height: 10,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+                      radius: 4,
+                      baseColor: Colors.white.withValues(alpha: 0.15),
+                      highlightColor: Colors.white.withValues(alpha: 0.35),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
-              Container(
+              SkeletonBox(
                 width: 180,
                 height: 28,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(6),
-                ),
+                radius: 6,
+                baseColor: Colors.white.withValues(alpha: 0.15),
+                highlightColor: Colors.white.withValues(alpha: 0.35),
               ),
               const SizedBox(height: 10),
-              Container(
+              SkeletonBox(
                 width: 220,
                 height: 16,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6),
-                ),
+                radius: 6,
+                baseColor: Colors.white.withValues(alpha: 0.1),
+                highlightColor: Colors.white.withValues(alpha: 0.3),
               ),
             ],
           ),
@@ -2944,14 +2992,7 @@ class _BodySkeleton extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Container(
-                width: 60,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: _Palette.ink300.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
+              const SkeletonText(width: 60, height: 12),
             ],
           ),
           const SizedBox(height: 14),
@@ -2970,35 +3011,22 @@ class _BodySkeleton extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: _Palette.rose50,
-                    shape: BoxShape.circle,
-                  ),
-                ),
+                const SkeletonAvatar(size: 56),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
+                      const SkeletonBox(
                         width: 120,
                         height: 18,
-                        decoration: BoxDecoration(
-                          color: _Palette.ink300.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
+                        radius: 6,
                       ),
                       const SizedBox(height: 8),
-                      Container(
+                      const SkeletonBox(
                         width: 80,
                         height: 14,
-                        decoration: BoxDecoration(
-                          color: _Palette.ink300.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
+                        radius: 6,
                       ),
                     ],
                   ),
@@ -3028,13 +3056,10 @@ class _BodySkeleton extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Container(
+                const SkeletonBox(
                   width: 80,
                   height: 14,
-                  decoration: BoxDecoration(
-                    color: _Palette.rose600.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
+                  radius: 6,
                 ),
               ],
             ),
@@ -3051,25 +3076,11 @@ class _BodySkeleton extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Container(
-                width: 70,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: _Palette.ink300.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
+              const SkeletonText(width: 70, height: 12),
             ],
           ),
           const SizedBox(height: 14),
-          Container(
-            width: double.infinity,
-            height: 160,
-            decoration: BoxDecoration(
-              color: const Color(0xFF1A0A12),
-              borderRadius: BorderRadius.circular(20),
-            ),
-          ),
+          const SkeletonCard(height: 160),
           const SizedBox(height: 120),
         ],
       ),

@@ -120,10 +120,11 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
               entry.childId,
             );
             return entry.copyWith(
-              nutritionalStatus: healthData.nutritionalStatus,
+              weightForHeight: healthData.weightForHeight,
+              weightForHeightStatus: healthData.weightForHeightStatus,
               kpspInterpretation: healthData.kpspInterpretation,
               lastMeasuredAt: healthData.lastMeasuredAt,
-              updateNutritionalStatus: true,
+              updateWeightForHeight: true,
               updateKpspInterpretation: true,
               updateLastMeasuredAt: true,
             );

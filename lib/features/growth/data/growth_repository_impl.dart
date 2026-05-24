@@ -146,6 +146,85 @@ class GrowthRepositoryImpl implements GrowthRepository {
     return docId;
   }
 
+  /// Update record pertumbuhan yang sudah ada
+  Future<bool> updateRecord({
+    required String parentUid,
+    required String childId,
+    required String recordId,
+    required double weightKg,
+    required double heightCm,
+    double? headCircCm,
+    int? ageMonths,
+    String? gender,
+  }) async {
+    if (!_limiter.allow(RateLimitKeys.saveGrowthRecord)) {
+      throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
+    }
+
+    // Ambil record existing untuk dapat gender & ageMonths
+    int useAgeMonths = ageMonths ?? 0;
+    String useGender = gender ?? 'L';
+
+    if (ageMonths == null || gender == null) {
+      final existing = await _growthCol(parentUid, childId).doc(recordId).get();
+      if (existing.exists) {
+        final data = existing.data();
+        useAgeMonths = ageMonths ?? (data?[FirestoreSchema.fAgeMonths] as num?)?.toInt() ?? 0;
+        useGender = gender ?? 'L';
+      }
+    }
+
+    // Hitung ulang Z-Score
+    final zWfa = _zscore.calculateZScore(
+      indicator: 'BB_per_U',
+      gender: useGender,
+      ageMonths: useAgeMonths,
+      value: weightKg,
+    );
+    final zLhfa = _zscore.calculateZScore(
+      indicator: 'PB_per_U',
+      gender: useGender,
+      ageMonths: useAgeMonths,
+      value: heightCm,
+    );
+    final zWfl = _zscore.calculateZScoreWeightForHeight(
+      gender: useGender,
+      weightKg: weightKg,
+      heightCm: heightCm,
+    );
+
+    final nutritionStatus =
+        zWfa != null
+            ? _mapStatusToString(_zscore.interpretWeightForAge(zWfa).status)
+            : null;
+
+    final isOnline = ConnectivityService.instance.currentStatus;
+
+    if (isOnline) {
+      try {
+        await _growthCol(parentUid, childId).doc(recordId).update({
+          FirestoreSchema.fWeightKg: weightKg,
+          FirestoreSchema.fHeightCm: heightCm,
+          FirestoreSchema.fHeadCircCm: headCircCm,
+          FirestoreSchema.fZscoreWfa: zWfa,
+          FirestoreSchema.fZscoreLhfa: zLhfa,
+          FirestoreSchema.fZscoreWfl: zWfl,
+          FirestoreSchema.fNutritionalStatus: nutritionStatus,
+          'updated_at': FieldValue.serverTimestamp(),
+        });
+
+        await _invalidateCache(childId);
+        return true;
+      } catch (e) {
+        throw NetworkException('Gagal memperbarui data: ${e.toString()}');
+      }
+    }
+
+    // Offline mode - update cache saja
+    await _invalidateCache(childId);
+    return true;
+  }
+
   /// Helper untuk menyimpan data secara offline ke Hive cache dan Sync Queue
   Future<String> _saveOffline(
     String parentUid,

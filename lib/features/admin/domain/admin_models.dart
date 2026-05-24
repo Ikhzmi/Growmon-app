@@ -55,10 +55,15 @@ class AdminChildEntry {
     required this.ageMonths,
     required this.gender,
     this.city,
-    this.nutritionalStatus,
+    this.province,
+    this.kecamatan,
+    this.kelurahan,
+    this.weightForHeight,
+    this.weightForHeightStatus,
     this.kpspInterpretation,
     this.lastMeasuredAt,
     this.heightForAge,
+    this.createdAt,
   });
 
   final String childId;
@@ -68,10 +73,15 @@ class AdminChildEntry {
   final int ageMonths;
   final String gender;
   final String? city;
-  final String? nutritionalStatus;
+  final String? province;
+  final String? kecamatan;
+  final String? kelurahan;
+  final String? weightForHeight;
+  final String? weightForHeightStatus;
   final String? kpspInterpretation;
   final DateTime? lastMeasuredAt;
   final String? heightForAge;
+  final DateTime? createdAt;
 
 
   Map<String, dynamic> toJson() => {
@@ -82,10 +92,15 @@ class AdminChildEntry {
         'ageMonths': ageMonths,
         'gender': gender,
         'city': city,
-        'nutritionalStatus': nutritionalStatus,
+        'province': province,
+        'kecamatan': kecamatan,
+        'kelurahan': kelurahan,
+        'weightForHeight': weightForHeight,
+        'weightForHeightStatus': weightForHeightStatus,
         'kpspInterpretation': kpspInterpretation,
         'lastMeasuredAt': lastMeasuredAt?.toIso8601String(),
         'heightForAge': heightForAge,
+        'createdAt': createdAt?.toIso8601String(),
       };
 
   factory AdminChildEntry.fromJson(Map<String, dynamic> json) =>
@@ -97,25 +112,31 @@ class AdminChildEntry {
         ageMonths: json['ageMonths'] as int,
         gender: json['gender'] as String,
         city: json['city'] as String?,
-        nutritionalStatus: json['nutritionalStatus'] as String?,
+        province: json['province'] as String?,
+        kecamatan: json['kecamatan'] as String?,
+        kelurahan: json['kelurahan'] as String?,
+        weightForHeight: json['weightForHeight'] as String?,
+        weightForHeightStatus: json['weightForHeightStatus'] as String?,
         kpspInterpretation: json['kpspInterpretation'] as String?,
         lastMeasuredAt: json['lastMeasuredAt'] != null
             ? DateTime.tryParse(json['lastMeasuredAt'] as String)
             : null,
         heightForAge: json['heightForAge'] as String?,
+        createdAt: json['createdAt'] != null
+            ? DateTime.tryParse(json['createdAt'] as String)
+            : null,
       );
 
-  /// Label tampilan status gizi untuk DataTable
-  String get nutritionLabel {
-    return switch (nutritionalStatus) {
-      'good' => 'Baik',
-      'under' => 'Kurang',
-      'severe' => 'Buruk',
-      'risk' || 'over' => 'Risiko',
+  /// Label tampilan status BB/TB atau BB/PB untuk DataTable
+  String get bbtbLabel {
+    return switch (weightForHeightStatus) {
+      'normal' || 'good' => 'Gizi Baik',
+      'possibleOverweight' => 'Berisiko BB Lebih',
+      'wasted' || 'underweight' => 'Gizi Kurang',
+      'overweight' => 'Gizi Lebih',
       'obese' => 'Obesitas',
-      'stunted' => 'Pendek',
-      'severelyStunted' => 'Sangat Pendek',
-      _ => 'Belum',
+      'severelyWasted' || 'severe' => 'Gizi Buruk',
+      _ => 'Belum Diukur',
     };
   }
 
@@ -125,7 +146,7 @@ class AdminChildEntry {
       'appropriate' => 'Sesuai',
       'doubtful' => 'Meragukan',
       'deviation' => 'Penyimpangan',
-      _ => '-',
+      _ => 'Belum Tes',
     };
   }
 
@@ -138,11 +159,16 @@ class AdminChildEntry {
     int? ageMonths,
     String? gender,
     String? city,
-    String? nutritionalStatus,
+    String? province,
+    String? kecamatan,
+    String? kelurahan,
+    String? weightForHeight,
+    String? weightForHeightStatus,
     String? kpspInterpretation,
     DateTime? lastMeasuredAt,
     String? heightForAge,
-    bool updateNutritionalStatus = false,
+    DateTime? createdAt,
+    bool updateWeightForHeight = false,
     bool updateKpspInterpretation = false,
     bool updateLastMeasuredAt = false,
   }) {
@@ -154,8 +180,13 @@ class AdminChildEntry {
       ageMonths: ageMonths ?? this.ageMonths,
       gender: gender ?? this.gender,
       city: city ?? this.city,
-      nutritionalStatus:
-          updateNutritionalStatus ? nutritionalStatus : this.nutritionalStatus,
+      province: province ?? this.province,
+      kecamatan: kecamatan ?? this.kecamatan,
+      kelurahan: kelurahan ?? this.kelurahan,
+      weightForHeight:
+          updateWeightForHeight ? weightForHeight : this.weightForHeight,
+      weightForHeightStatus:
+          updateWeightForHeight ? weightForHeightStatus : this.weightForHeightStatus,
       kpspInterpretation:
           updateKpspInterpretation
               ? kpspInterpretation
@@ -163,6 +194,7 @@ class AdminChildEntry {
       lastMeasuredAt:
           updateLastMeasuredAt ? lastMeasuredAt : this.lastMeasuredAt,
       heightForAge: heightForAge ?? this.heightForAge,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 }

@@ -6,10 +6,15 @@ import '../../../../core/constants/route_names.dart';
 import '../../../../core/data/indonesia_locations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/avatar_utils.dart';
 import '../../../../shared/models/child_model.dart';
+import '../../../../shared/widgets/skeleton_loader.dart';
 import '../providers/onboarding_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../core/location/location_service.dart';
+import '../../../../core/network/connectivity_service.dart';
+import '../../../../shared/widgets/offline_block_dialog.dart';
 
 class _C {
   static const primaryLight = Color(0xFFFFF0F3);
@@ -43,6 +48,13 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
 
   String? _selectedProvince;
   String? _selectedCity;
+  String? _selectedDistrictId;
+  String? _selectedDistrictName;
+  String? _selectedVillageName;
+
+  List<LocationItem> _districtOptions = [];
+  List<LocationItem> _villageOptions = [];
+  bool _isLoadingLocations = false;
 
 
 
@@ -62,6 +74,89 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       _selectedProvince == null
           ? []
           : IndonesiaLocations.kotaByProvinsi[_selectedProvince] ?? [];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!ConnectivityService.instance.currentStatus) {
+        showOfflineBlockDialog(context, featureName: 'Tambah Data Anak');
+        return;
+      }
+      _loadParentAddress();
+    });
+  }
+
+  Future<void> _loadParentAddress() async {
+    final parentAsync = ref.read(currentUserProvider);
+    final parent = parentAsync.asData?.value;
+    if (parent != null && parent.province != null && parent.city != null) {
+      setState(() {
+        _selectedProvince = parent.province;
+        _selectedCity = parent.city;
+      });
+      _loadDistricts(parent.city!);
+    }
+  }
+
+  Future<void> _loadDistricts(String cityName) async {
+    if (_selectedProvince == null) return;
+    setState(() {
+      _isLoadingLocations = true;
+      _selectedDistrictId = null;
+      _selectedDistrictName = null;
+      _selectedVillageName = null;
+      _districtOptions = [];
+      _villageOptions = [];
+    });
+    try {
+      var list = await LocationService.instance.getCachedDistricts(cityName);
+      if (list.isEmpty && ConnectivityService.instance.currentStatus) {
+        await LocationService.instance.preCacheLocationsForCity(
+          provinceName: _selectedProvince!,
+          cityName: cityName,
+        );
+        list = await LocationService.instance.getCachedDistricts(cityName);
+      }
+      if (!mounted) return;
+      setState(() {
+        _districtOptions = list;
+      });
+    } catch (e) {
+      debugPrint('Error loading districts: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingLocations = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadVillages(String districtId) async {
+    setState(() {
+      _isLoadingLocations = true;
+      _selectedVillageName = null;
+      _villageOptions = [];
+    });
+    try {
+      final list = await LocationService.instance.getCachedVillages(districtId);
+      if (!mounted) return;
+      setState(() {
+        _villageOptions = list;
+      });
+    } catch (e) {
+      debugPrint('Error loading villages: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoadingLocations = false;
+        });
+      }
+    }
+  }
+
+
 
   @override
   void dispose() {
@@ -98,10 +193,19 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       '${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   Future<void> _save() async {
+    if (!ConnectivityService.instance.currentStatus) {
+      showOfflineBlockDialog(context, featureName: 'Tambah Data Anak');
+      return;
+    }
+
     if (_namaCtrl.text.isEmpty ||
         _tanggalLahir == null ||
         _jenisKelamin == null ||
-        _jenisPersalinan == null) {
+        _jenisPersalinan == null ||
+        _selectedProvince == null ||
+        _selectedCity == null ||
+        _selectedDistrictName == null ||
+        _selectedVillageName == null) {
       _showSnack('Lengkapi semua data anak terlebih dahulu', isError: true);
       return;
     }
@@ -126,6 +230,8 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           _jenisPersalinan == 'other' ? _persalinanLainCtrl.text.trim() : null,
       immunizations: _imunisasi.toList(),
       photoUrl: photoUrl,
+      kecamatan: _selectedDistrictName,
+      kelurahan: _selectedVillageName,
       createdAt: DateTime.now(),
     );
 
@@ -497,17 +603,22 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
 
   Widget _buildLocationDropdowns() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildStyledDropdown<String>(
           value: _selectedProvince,
           hint: 'Pilih Provinsi',
           icon: Icons.map_outlined,
           items: IndonesiaLocations.provinsiOptions,
-          onChanged:
-              (v) => setState(() {
-                _selectedProvince = v;
-                _selectedCity = null;
-              }),
+          onChanged: (v) => setState(() {
+            _selectedProvince = v;
+            _selectedCity = null;
+            _selectedDistrictId = null;
+            _selectedDistrictName = null;
+            _selectedVillageName = null;
+            _districtOptions = [];
+            _villageOptions = [];
+          }),
         ),
         const SizedBox(height: 10),
         _buildStyledDropdown<String>(
@@ -515,12 +626,67 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           hint: 'Pilih Kota/Kabupaten',
           icon: Icons.location_city_outlined,
           items: _kotaOptions,
-          onChanged:
-              _selectedProvince == null
-                  ? null
-                  : (v) => setState(() => _selectedCity = v),
+          onChanged: _selectedProvince == null
+              ? null
+              : (v) {
+                  setState(() {
+                    _selectedCity = v;
+                  });
+                  if (v != null) {
+                    _loadDistricts(v);
+                  }
+                },
           disabled: _selectedProvince == null,
         ),
+        if (_isLoadingLocations)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Column(
+              children: [
+                const SkeletonBox(width: double.infinity, height: 48, radius: 12),
+                const SizedBox(height: 10),
+                const SkeletonBox(width: double.infinity, height: 48, radius: 12),
+              ],
+            ),
+          ),
+        if (_selectedCity != null && !_isLoadingLocations) ...[
+          const SizedBox(height: 10),
+          _buildStyledDropdown<LocationItem>(
+            value: _districtOptions.any((d) => d.id == _selectedDistrictId)
+                ? _districtOptions.firstWhere((d) => d.id == _selectedDistrictId)
+                : null,
+            hint: 'Pilih Kecamatan',
+            icon: Icons.holiday_village_outlined,
+            items: _districtOptions,
+            itemLabel: (item) => item.name,
+            onChanged: (v) {
+              setState(() {
+                _selectedDistrictId = v?.id;
+                _selectedDistrictName = v?.name;
+              });
+              if (v != null) {
+                _loadVillages(v.id);
+              }
+            },
+          ),
+        ],
+        if (_selectedDistrictId != null && !_isLoadingLocations) ...[
+          const SizedBox(height: 10),
+          _buildStyledDropdown<LocationItem>(
+            value: _villageOptions.any((v) => v.name == _selectedVillageName)
+                ? _villageOptions.firstWhere((v) => v.name == _selectedVillageName)
+                : null,
+            hint: 'Pilih Kelurahan/Desa',
+            icon: Icons.home_work_outlined,
+            items: _villageOptions,
+            itemLabel: (item) => item.name,
+            onChanged: (v) {
+              setState(() {
+                _selectedVillageName = v?.name;
+              });
+            },
+          ),
+        ],
       ],
     );
   }
@@ -532,6 +698,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     required List<T> items,
     required void Function(T?)? onChanged,
     bool disabled = false,
+    String Function(T)? itemLabel,
   }) {
     return Container(
       decoration: BoxDecoration(
@@ -585,7 +752,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                 .map(
                   (item) => DropdownMenuItem<T>(
                     value: item,
-                    child: Text(item.toString()),
+                    child: Text(itemLabel != null ? itemLabel(item) : item.toString()),
                   ),
                 )
                 .toList(),

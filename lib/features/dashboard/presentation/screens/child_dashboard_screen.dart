@@ -56,6 +56,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
   String _successTitle = '';
   String _successMessage = '';
   IconData _successIcon = Icons.check_circle_rounded;
+  bool _popupShown = false;
+  Object? _lastProcessedExtra;
 
   late AnimationController _fadeController;
   late AnimationController _slideController;
@@ -71,15 +73,14 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         ref.read(selectedChildProvider.notifier).state = widget.childId;
-        _checkForSuccessArgs();
       }
     });
     _loadChildData();
   }
 
-  void _checkForSuccessArgs() {
-    final extra = GoRouterState.of(context).extra;
-    if (extra != null && extra is Map<String, dynamic>) {
+  void _checkForSuccessArgs(Object? extra) {
+    if (extra != null && extra is Map<String, dynamic> && !_popupShown) {
+      _popupShown = true;
       setState(() {
         _showSuccess = true;
         _successTitle = extra['title'] ?? 'Berhasil!';
@@ -102,7 +103,10 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             icon: _successIcon,
             onDismiss: () {
               Navigator.pop(ctx);
-              setState(() => _showSuccess = false);
+              setState(() {
+                _showSuccess = false;
+                _popupShown = false;
+              });
             },
           ),
     );
@@ -167,6 +171,18 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
 
   @override
   Widget build(BuildContext context) {
+    final extra = GoRouterState.of(context).extra;
+    if (extra != _lastProcessedExtra) {
+      _lastProcessedExtra = extra;
+      if (extra != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _checkForSuccessArgs(extra);
+          }
+        });
+      }
+    }
+
     if (_isLoading) {
       return _buildLoadingState();
     }
@@ -228,55 +244,52 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         child: Column(
           children: [
             Container(
-              height: 280,
+              height: 300,
               width: double.infinity,
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [
-                    _D.roseDark,
-                    Color(0xFFFF8DA1),
-                  ],
+                  colors: [_D.roseDeep, _D.roseDark, _D.rose],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(32),
-                  bottomRight: Radius.circular(32),
-                ),
               ),
               child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white, size: 18),
-                          onPressed: () => context.canPop() ? context.pop() : context.go(Routes.dashboard),
-                        ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const SizedBox(height: 20),
+                    SkeletonBox(
+                      width: 100,
+                      height: 100,
+                      radius: 50,
+                      baseColor: Colors.white.withValues(alpha: 0.15),
+                      highlightColor: Colors.white.withValues(alpha: 0.35),
+                    ),
+                    const SizedBox(height: 16),
+                    SkeletonBox(
+                      width: 180,
+                      height: 24,
+                      radius: 8,
+                      baseColor: Colors.white.withValues(alpha: 0.15),
+                      highlightColor: Colors.white.withValues(alpha: 0.35),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                      const Spacer(),
-                      const SkeletonBox(
-                        width: 180,
-                        height: 24,
-                        radius: 8,
-                      ),
-                      const SizedBox(height: 8),
-                      const SkeletonBox(
-                        width: 120,
+                      child: SkeletonBox(
+                        width: 160,
                         height: 16,
-                        radius: 6,
+                        radius: 8,
+                        baseColor: Colors.white.withValues(alpha: 0.15),
+                        highlightColor: Colors.white.withValues(alpha: 0.35),
                       ),
-                      const SizedBox(height: 16),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                 ),
               ),
             ),
@@ -284,6 +297,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
               child: Column(
                 children: [
+                  const SkeletonCard(height: 70),
+                  const SizedBox(height: 12),
                   Row(
                     children: const [
                       Expanded(
@@ -291,7 +306,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                           height: 120,
                         ),
                       ),
-                      SizedBox(width: 16),
+                      SizedBox(width: 12),
                       Expanded(
                         child: SkeletonCard(
                           height: 120,
@@ -603,35 +618,55 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             final sorted = [...records]
               ..sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
             final latest = sorted.isNotEmpty ? sorted.first : null;
-            return Row(
+            return Column(
               children: [
-                Expanded(
-                  child: _StatusCard(
-                    icon: Icons.monitor_weight_rounded,
-                    gradient: const [Color(0xFFFFE5DC), Color(0xFFFFD6CC)],
-                    iconColor: _D.roseDark,
-                    title: 'BERAT BADAN',
-                    value: latest != null ? '${latest.weightKg} kg' : '- kg',
-                    status: latest?.nutritionalStatus ?? 'unknown',
-                    isLoading: latest == null,
-                    onTap: () => context.push(Routes.growthInput),
-                  ),
+                // Status Gizi Card 
+                _CompactStatusCard(
+                  icon: Icons.favorite_rounded,
+                  gradient: const [Color(0xFFE8F5E9), Color(0xFFC8E6C9)],
+                  iconColor: _D.sageDark,
+                  title: 'STATUS GIZI :',
+                  status: latest?.zscoreWfl != null
+                      ? _getWeightForHeightStatus(latest!.zscoreWfl!)
+                      : 'unknown',
+                  isLoading: latest == null,
+                  onTap: () => context.push(Routes.growthInput),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _StatusCard(
-                    icon: Icons.height_rounded,
-                    gradient: const [Color(0xFFD4E8F0), Color(0xFFB8E0F0)],
-                    iconColor: _D.blueDark,
-                    title: 'TINGGI BADAN',
-                    value: latest != null ? '${latest.heightCm} cm' : '- cm',
-                    status:
-                        latest?.zscoreLhfa != null
-                            ? _getHeightStatus(latest!.zscoreLhfa!)
+                const SizedBox(height: 12),
+                // BB and PB/TB cards side by side
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatusCard(
+                        icon: Icons.monitor_weight_rounded,
+                        gradient: const [Color(0xFFFFE5DC), Color(0xFFFFD6CC)],
+                        iconColor: _D.roseDark,
+                        title: 'BERAT BADAN',
+                        value: latest != null ? '${latest.weightKg} kg' : '- kg',
+                        status: latest?.zscoreWfa != null
+                            ? _getWeightForAgeStatus(latest!.zscoreWfa!)
                             : 'unknown',
-                    isLoading: latest == null,
-                    onTap: () => context.push(Routes.growthInput),
-                  ),
+                        isLoading: latest == null,
+                        onTap: () => context.push(Routes.growthInput),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StatusCard(
+                        icon: Icons.straighten_rounded,
+                        gradient: const [Color(0xFFD4E8F0), Color(0xFFB8E0F0)],
+                        iconColor: _D.blueDark,
+                        title: child.ageMonths < 24 ? 'PANJANG BADAN' : 'TINGGI BADAN',
+                        value: latest != null ? '${latest.heightCm} cm' : '- cm',
+                        status:
+                            latest?.zscoreLhfa != null
+                                ? _getHeightStatus(latest!.zscoreLhfa!)
+                                : 'unknown',
+                        isLoading: latest == null,
+                        onTap: () => context.push(Routes.growthInput),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             );
@@ -646,6 +681,22 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     if (zscoreLhfa < -2) return 'stunted';
     if (zscoreLhfa > 3) return 'tall';
     return 'normal';
+  }
+
+  String _getWeightForAgeStatus(double zscoreWfa) {
+    if (zscoreWfa < -3) return 'severelyUnderweight'; // Gizi Buruk
+    if (zscoreWfa < -2) return 'underweight'; // Gizi Kurang
+    if (zscoreWfa <= 1) return 'normal';
+    return 'overweight';
+  }
+
+  String _getWeightForHeightStatus(double zscoreWfl) {
+    if (zscoreWfl < -3) return 'severelyWasted'; // Gizi Buruk
+    if (zscoreWfl >= -3 && zscoreWfl < -2) return 'wasted'; // Gizi Kurang
+    if (zscoreWfl >= -2 && zscoreWfl <= 1) return 'normal'; // Gizi baik
+    if (zscoreWfl > 1 && zscoreWfl <= 2) return 'possibleOverweight'; // Berisiko
+    if (zscoreWfl > 2 && zscoreWfl <= 3) return 'overweight'; // Gizi lebih
+    return 'obese'; // Obesitas
   }
 
   Widget _buildQuickActions(ChildModel child) {
@@ -1440,30 +1491,87 @@ class _StatusCard extends StatelessWidget {
     required this.onTap,
   });
 
-  String get statusLabel => switch (status) {
-    'good' || 'normal' => 'Baik',
-    'under' => 'Kurang',
-    'severe' => 'Buruk',
-    'over' => 'Lebih',
-    'obese' => 'Obesitas',
-    'stunted' => 'Pendek (stunted)',
-    'severelyStunted' => 'Sangat pendek (severely stunted)',
-    'tall' => 'Tinggi',
-    'wasted' => 'Gizi kurang (wasted)',
-    'severelyWasted' => 'Gizi buruk (severely wasted)',
-    _ => '-',
-  };
+  static const _goodStatuses = ['normal', 'good', 'tall'];
+  static const _warningStatuses = ['underweight', 'stunted', 'wasted', 'possibleOverweight'];
+  static const _severeStatuses = ['severe', 'severelyUnderweight', 'obese', 'over', 'severelyWasted', 'overweight', 'severelyStunted'];
+
+  List<Color> get statusGradient {
+    if (_goodStatuses.contains(status)) {
+      return [const Color(0xFFE8F5E9), const Color(0xFFC8E6C9)];
+    } else if (_warningStatuses.contains(status)) {
+      return [const Color(0xFFFFF3E0), const Color(0xFFFFE0B2)];
+    } else if (_severeStatuses.contains(status)) {
+      return [const Color(0xFFFFEBEE), const Color(0xFFFFCDD2)];
+    }
+    return [const Color(0xFFF5F5F5), const Color(0xFFE0E0E0)];
+  }
+
+  Color get statusIconColor {
+    if (_goodStatuses.contains(status)) {
+      return const Color(0xFF4CAF50);
+    } else if (_warningStatuses.contains(status)) {
+      return const Color(0xFFF57C00);
+    } else if (_severeStatuses.contains(status)) {
+      return const Color(0xFFE11D48);
+    }
+    return AppColors.textHint;
+  }
+
+  IconData? get statusIndicatorIcon {
+    if (_goodStatuses.contains(status)) {
+      return Icons.check_circle_rounded;
+    } else if (_warningStatuses.contains(status)) {
+      return Icons.warning_rounded;
+    } else if (_severeStatuses.contains(status)) {
+      return Icons.error_rounded;
+    }
+    return null;
+  }
+
+  String get statusLabel {
+    if (title == 'BERAT BADAN') {
+      return switch (status) {
+        'severelyUnderweight' => 'Berat Badan Sangat Kurang',
+        'underweight' => 'Berat Badan Kurang',
+        'normal' => 'Berat Badan Normal',
+        'overweight' => 'Risiko Berat Badan Lebih',
+        _ => '-',
+      };
+    }
+    return switch (status) {
+      'good' => 'Gizi Baik',
+      'under' => 'Gizi Kurang',
+      'severe' => 'Gizi Buruk',
+      'over' => 'Gizi Lebih',
+      'obese' => 'Obesitas',
+      'normal' => 'Normal',
+      'stunted' => 'Pendek (stunted)',
+      'severelyStunted' => 'Sangat Pendek',
+      'tall' => 'Tinggi',
+      'wasted' => 'Gizi Kurang',
+      'severelyWasted' => 'Gizi Buruk',
+      'severelyUnderweight' => 'Berat Badan Sangat Kurang',
+      'underweight' => 'Berat Badan Kurang',
+      'overweight' => 'Gizi Lebih',
+      'possibleOverweight' => 'Berisiko BB Lebih',
+      _ => '-',
+    };
+  }
 
   Color get statusColor => switch (status) {
-    'good' || 'normal' || 'tall' => _D.sageDark,
-    'under' || 'stunted' => _D.amberDark,
-    _ => _D.roseDark,
+    'good' || 'normal' || 'tall' => const Color(0xFF4CAF50), // Hijau - Gizi baik
+    'underweight' || 'stunted' || 'wasted' || 'possibleOverweight' => const Color(0xFFF57C00), // Orange - Gizi kurang / berisiko
+    'over' || 'obese' || 'severe' || 'severelyWasted' || 'severelyStunted' || 'severelyUnderweight' || 'overweight' => const Color(0xFFE11D48), // Merah - Gizi lebih / buruk
+    _ => AppColors.textHint,
   };
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isNarrow = screenWidth < 350;
+    final currentGradient = statusGradient;
+    final currentIconColor = statusIconColor;
+    final statusIndicator = statusIndicatorIcon;
 
     return GestureDetector(
       onTap: onTap,
@@ -1471,54 +1579,286 @@ class _StatusCard extends StatelessWidget {
         padding: EdgeInsets.all(isNarrow ? 12 : 16),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: gradient,
+            colors: currentGradient,
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(_D.radius),
           boxShadow: [
             BoxShadow(
-              color: iconColor.withValues(alpha: 0.2),
+              color: currentIconColor.withValues(alpha: 0.2),
               blurRadius: 16,
               offset: const Offset(0, 8),
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(isNarrow ? 8 : 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(icon, color: currentIconColor, size: isNarrow ? 18 : 22),
+                    ),
+                  ],
+                ),
+                SizedBox(height: isNarrow ? 12 : 16),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: isNarrow ? 10 : 11,
+                    fontWeight: FontWeight.w700,
+                    color: currentIconColor.withValues(alpha: 0.7),
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: isNarrow ? 22 : 26,
+                    fontWeight: FontWeight.w900,
+                    color: currentIconColor,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                if (status != 'unknown' && statusLabel != '-') ...[
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      statusLabel,
+                      style: TextStyle(
+                        fontSize: isNarrow ? 9 : 10,
+                        fontWeight: FontWeight.w700,
+                        color: statusColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            if (statusIndicator != null)
+              Positioned(
+                right: 0,
+                top: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: currentIconColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    statusIndicator,
+                    color: Colors.white,
+                    size: isNarrow ? 12 : 14,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactStatusCard extends StatelessWidget {
+  final IconData icon;
+  final List<Color> gradient;
+  final Color iconColor;
+  final String title;
+  final String status;
+  final bool isLoading;
+  final VoidCallback onTap;
+
+  const _CompactStatusCard({
+    required this.icon,
+    required this.gradient,
+    required this.iconColor,
+    required this.title,
+    required this.status,
+    required this.isLoading,
+    required this.onTap,
+  });
+
+  static const _goodStatuses = ['normal', 'good', 'tall'];
+  static const _warningStatuses = ['underweight', 'stunted', 'wasted', 'possibleOverweight'];
+  static const _severeStatuses = ['severe', 'severelyUnderweight', 'obese', 'over', 'severelyWasted', 'overweight', 'severelyStunted'];
+
+  List<Color> get statusGradient {
+    if (_goodStatuses.contains(status)) {
+      return [const Color(0xFFE8F5E9), const Color(0xFFC8E6C9)];
+    } else if (_warningStatuses.contains(status)) {
+      return [const Color(0xFFFFF3E0), const Color(0xFFFFE0B2)];
+    } else if (_severeStatuses.contains(status)) {
+      return [const Color(0xFFFFEBEE), const Color(0xFFFFCDD2)];
+    }
+    return [const Color(0xFFF5F5F5), const Color(0xFFE0E0E0)];
+  }
+
+  Color get statusIconColor {
+    if (_goodStatuses.contains(status)) {
+      return const Color(0xFF4CAF50);
+    } else if (_warningStatuses.contains(status)) {
+      return const Color(0xFFF57C00);
+    } else if (_severeStatuses.contains(status)) {
+      return const Color(0xFFE11D48);
+    }
+    return AppColors.textHint;
+  }
+
+  IconData? get statusIndicatorIcon {
+    if (_goodStatuses.contains(status)) {
+      return Icons.check_circle_rounded;
+    } else if (_warningStatuses.contains(status)) {
+      return Icons.warning_rounded;
+    } else if (_severeStatuses.contains(status)) {
+      return Icons.error_rounded;
+    }
+    return null;
+  }
+
+  String get statusLabel => switch (status) {
+    'good' => 'Gizi Baik',
+    'under' => 'Gizi Kurang',
+    'severe' => 'Gizi Buruk',
+    'over' => 'Gizi Lebih',
+    'obese' => 'Obesitas',
+    'normal' => 'Normal',
+    'stunted' => 'Pendek (stunted)',
+    'severelyStunted' => 'Sangat Pendek',
+    'tall' => 'Tinggi',
+    'wasted' => 'Gizi Kurang',
+    'severelyWasted' => 'Gizi Buruk',
+    'severelyUnderweight' => 'Berat Badan Sangat Kurang',
+    'underweight' => 'Berat Badan Kurang',
+    'overweight' => 'Gizi Lebih',
+    'possibleOverweight' => 'Berisiko BB Lebih',
+    _ => '-',
+  };
+
+  Color get statusColor => switch (status) {
+    'good' || 'normal' || 'tall' => const Color(0xFF4CAF50), // Hijau - Gizi baik
+    'underweight' || 'stunted' || 'wasted' || 'possibleOverweight' => const Color(0xFFF57C00), // Orange - Gizi kurang / berisiko
+    'over' || 'obese' || 'severe' || 'severelyWasted' || 'severelyStunted' || 'severelyUnderweight' || 'overweight' => const Color(0xFFE11D48), // Merah - Gizi lebih / buruk
+    _ => AppColors.textHint,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final currentGradient = statusGradient;
+    final currentIconColor = statusIconColor;
+    final statusIndicator = statusIndicatorIcon;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: currentGradient,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(_D.radius),
+          boxShadow: [
+            BoxShadow(
+              color: currentIconColor.withValues(alpha: 0.2),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Stack(
           children: [
             Row(
               children: [
                 Container(
-                  padding: EdgeInsets.all(isNarrow ? 8 : 10),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, color: iconColor, size: isNarrow ? 18 : 22),
+                  child: Icon(icon, color: statusIconColor, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: currentIconColor.withValues(alpha: 0.7),
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                      if (status != 'unknown' && statusLabel != '-') ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: statusColor.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            statusLabel,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: statusColor,
+                            ),
+                          ),
+                        ),
+                      ] else ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          isLoading ? 'Memuat...' : '-',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: currentIconColor.withValues(alpha: 0.5),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ],
             ),
-            SizedBox(height: isNarrow ? 12 : 16),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: isNarrow ? 10 : 11,
-                fontWeight: FontWeight.w700,
-                color: iconColor.withValues(alpha: 0.7),
-                letterSpacing: 0.5,
+            if (statusIndicator != null)
+              Positioned(
+                right: 0,
+                top: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: currentIconColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    statusIndicator,
+                    color: Colors.white,
+                    size: 14,
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: isNarrow ? 22 : 26,
-                fontWeight: FontWeight.w900,
-                color: iconColor,
-                letterSpacing: -0.5,
-              ),
-            ),
           ],
         ),
       ),

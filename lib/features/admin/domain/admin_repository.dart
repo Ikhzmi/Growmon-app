@@ -19,6 +19,10 @@ abstract class AdminRepository {
     String? searchQuery,
     String? statusFilter,
     String? cityFilter,
+    String? provinceFilter,
+    String? kecamatanFilter,
+    String? kelurahanFilter,
+    String? sortBy,
   });
 
   /// Ambil semua kota/kabupaten yang terdaftar dari user profiles
@@ -27,7 +31,8 @@ abstract class AdminRepository {
   /// Lazy load growth and KPSP data for a single child
   Future<
     ({
-      String? nutritionalStatus,
+      String? weightForHeight,
+      String? weightForHeightStatus,
       String? kpspInterpretation,
       DateTime? lastMeasuredAt,
     })

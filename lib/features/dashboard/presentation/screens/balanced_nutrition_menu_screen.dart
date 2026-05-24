@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
@@ -35,7 +34,7 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
   ];
 
   static const _ageGroupLabels = [
-    '0–5 Bulan',
+    '0–6 Bulan',
     '6–8 Bulan',
     '9–11 Bulan',
     '12–23 Bulan',
@@ -94,10 +93,7 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
-          onPressed: () => context.pop(),
-        ),
+        automaticallyImplyLeading: false,
         title: Text(
           'Menu Gizi Seimbang',
           style: AppTypography.headlineMedium.copyWith(color: AppColors.primary),

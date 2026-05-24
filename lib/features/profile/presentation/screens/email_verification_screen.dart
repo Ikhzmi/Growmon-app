@@ -198,10 +198,6 @@ class _EmailVerificationScreenState
     context.go(Routes.login);
   }
 
-  void _goToParentForm() {
-    context.go(Routes.parentForm);
-  }
-
   @override
   Widget build(BuildContext context) {
     final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -574,21 +570,25 @@ class _EmailVerificationScreenState
           ),
         ),
         const SizedBox(height: 16),
-        TextButton(
-          onPressed: _goToLogin,
-          child: RichText(
-            text: TextSpan(
-              style: AppTypography.bodyMedium.copyWith(color: _textMed),
-              children: [
-                const TextSpan(text: 'Sudah verifikasi? '),
-                TextSpan(
-                  text: 'Masuk',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: _roseVivid,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: OutlinedButton.icon(
+            onPressed: _goToLogin,
+            icon: const Icon(Icons.login_rounded, size: 18),
+            label: Text(
+              'Sudah verifikasi? Masuk',
+              style: AppTypography.labelMedium.copyWith(
+                color: _crimsonMid,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: _crimsonMid,
+              side: BorderSide(color: _crimsonMid.withValues(alpha: 0.5), width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
           ),
         ),
@@ -649,12 +649,27 @@ class _EmailVerificationScreenState
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 40),
-        Text(
-          'Email berhasil diverifikasi.\nSilakan buka aplikasi Growmon untuk melanjutkan.',
-          textAlign: TextAlign.center,
-          style: AppTypography.bodyMedium.copyWith(
-            color: _white,
-            fontWeight: FontWeight.w600,
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton.icon(
+            onPressed: _goToLogin,
+            icon: const Icon(Icons.login_rounded),
+            label: Text(
+              'Kembali ke Halaman Login',
+              style: AppTypography.labelLarge.copyWith(
+                color: _white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _success,
+              foregroundColor: _white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
           ),
         ),
       ],

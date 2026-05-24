@@ -15,6 +15,8 @@ class ParentModel {
     this.address,
     this.city,
     this.province,
+    this.kecamatan,
+    this.kelurahan,
     this.role = 'parent',
     this.fcmToken,
     this.photoUrl,
@@ -34,6 +36,8 @@ class ParentModel {
   final String? address;
   final String? city;
   final String? province;
+  final String? kecamatan;
+  final String? kelurahan;
   final String role;
   final String? fcmToken;
   final String? photoUrl;
@@ -56,6 +60,8 @@ class ParentModel {
       address: data[FirestoreSchema.fAddress] as String?,
       city: data[FirestoreSchema.fCity] as String?,
       province: data[FirestoreSchema.fProvince] as String?,
+      kecamatan: data[FirestoreSchema.fKecamatan] as String?,
+      kelurahan: data[FirestoreSchema.fKelurahan] as String?,
       role: data[FirestoreSchema.fRole] as String? ?? 'parent',
       fcmToken: data[FirestoreSchema.fFcmToken] as String?,
       photoUrl: data[FirestoreSchema.fPhotoUrl] as String?,
@@ -78,6 +84,8 @@ class ParentModel {
       address: data[FirestoreSchema.fAddress] as String?,
       city: data[FirestoreSchema.fCity] as String?,
       province: data[FirestoreSchema.fProvince] as String?,
+      kecamatan: data[FirestoreSchema.fKecamatan] as String?,
+      kelurahan: data[FirestoreSchema.fKelurahan] as String?,
       role: data[FirestoreSchema.fRole] as String? ?? 'parent',
       fcmToken: data[FirestoreSchema.fFcmToken] as String?,
       photoUrl: data[FirestoreSchema.fPhotoUrl] as String?,
@@ -101,6 +109,8 @@ class ParentModel {
     if (address != null) FirestoreSchema.fAddress: address,
     if (city != null) FirestoreSchema.fCity: city,
     if (province != null) FirestoreSchema.fProvince: province,
+    if (kecamatan != null) FirestoreSchema.fKecamatan: kecamatan,
+    if (kelurahan != null) FirestoreSchema.fKelurahan: kelurahan,
     FirestoreSchema.fRole: role,
     if (fcmToken != null) FirestoreSchema.fFcmToken: fcmToken,
     if (photoUrl != null) FirestoreSchema.fPhotoUrl: photoUrl,
@@ -127,6 +137,8 @@ class ParentModel {
     String? address,
     String? city,
     String? province,
+    String? kecamatan,
+    String? kelurahan,
     String? fcmToken,
     String? photoUrl,
     String? authProvider,
@@ -143,6 +155,8 @@ class ParentModel {
       address: address ?? this.address,
       city: city ?? this.city,
       province: province ?? this.province,
+      kecamatan: kecamatan ?? this.kecamatan,
+      kelurahan: kelurahan ?? this.kelurahan,
       role: role,
       fcmToken: fcmToken ?? this.fcmToken,
       photoUrl: photoUrl ?? this.photoUrl,

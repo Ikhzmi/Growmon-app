@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/growmon_data_engine.dart';
+import '../../../../core/utils/zscore_calculator.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -22,6 +23,8 @@ class GrowthChartScreen extends ConsumerStatefulWidget {
 class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
   int _filterIdx = 0;
   final _filters = ['3 Bln', '6 Bln', 'Semua'];
+  int? _selectedSpotIndex;
+  int? _bbtbSelectedSpotIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -288,7 +291,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildStatusGrid(latestRecord),
+          _buildStatusGrid(latestRecord, child),
           const SizedBox(height: AppSpacing.xl),
 
           _buildChartCard(
@@ -299,6 +302,12 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             xLabels: ['0m', '3m', '6m', '9m', '12m'],
             dataColor: AppColors.secondary,
             gender: child.gender,
+            footerNote: records.length >= 2
+                ? _getGrowthNote(records, true)
+                : 'Tambahkan lebih banyak data untuk melihat tren pertumbuhan.',
+            footerHighlight: records.length >= 2
+                ? _getGrowthHighlight(records, true)
+                : null,
           ),
           if (latestRecord != null)
             _buildStatusBannerBelow(
@@ -309,7 +318,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           const SizedBox(height: AppSpacing.xl),
 
           _buildChartCard(
-            title: 'Grafik TB/Umur',
+            title: child.ageMonths < 24 ? 'Grafik PB/Umur' : 'Grafik TB/Umur',
             records: records,
             isWeight: false,
             yLabels: ['90cm', '80cm', '70cm', '60cm', '50cm'],
@@ -328,8 +337,27 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           if (latestRecord != null)
             _buildStatusBannerBelow(
               zScore: latestRecord.zscoreLhfa as double?,
-              type: 'TB/U',
+              type: child.ageMonths < 24 ? 'PB/U' : 'TB/U',
               interpretFn: _interpretTBU,
+            ),
+          const SizedBox(height: AppSpacing.xl),
+
+          _buildBBTBChartCard(
+            records: records,
+            gender: child.gender,
+            ageMonths: child.ageMonths,
+            footerNote: records.length >= 2
+                ? _getGrowthNote(records, true)
+                : 'Tambahkan lebih banyak data untuk melihat tren pertumbuhan.',
+            footerHighlight: records.length >= 2
+                ? _getGrowthHighlight(records, true)
+                : null,
+          ),
+          if (latestRecord != null)
+            _buildStatusBannerBelow(
+              zScore: latestRecord.zscoreWfl as double?,
+              type: child.ageMonths < 24 ? 'BB/PB' : 'BB/TB',
+              interpretFn: _interpretBBTB,
             ),
           const SizedBox(height: AppSpacing.huge),
         ],
@@ -357,6 +385,12 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     return niceInterval < (isWeight ? 2.0 : 10.0)
         ? (isWeight ? 2.0 : 10.0)
         : niceInterval;
+  }
+
+  double _calculateYPosition(double yValue, double minY, double maxY, double chartHeight) {
+    if (maxY == minY) return chartHeight / 2;
+    final normalizedY = (yValue - minY) / (maxY - minY);
+    return chartHeight - (normalizedY * chartHeight);
   }
 
   double _magnitude(double value) {
@@ -393,7 +427,9 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             ? latest.weightKg - previous.weightKg
             : latest.heightCm - previous.heightCm;
     final unit = isWeight ? 'kg' : 'cm';
-    final type = isWeight ? 'Berat badan' : 'Tinggi badan';
+    final type = isWeight
+        ? 'Berat badan'
+        : (latest.ageMonths < 24 ? 'Panjang badan' : 'Tinggi badan');
 
     if (diff > 0) {
       return '$type si kecil meningkat ${diff.toStringAsFixed(1)}$unit dari pengukuran sebelumnya.';
@@ -946,7 +982,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
-  Widget _buildStatusGrid(dynamic latestRecord) {
+  Widget _buildStatusGrid(dynamic latestRecord, dynamic child) {
     if (latestRecord == null) {
       return _StatusEmptyCard();
     }
@@ -957,8 +993,10 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     final tbZ = latestRecord.zscoreLhfa as double?;
     final tbInfo = _interpretTBU(tbZ);
 
-    final wflZ = latestRecord.zscoreWfl as double?;
-    final wflInfo = _interpretBBTB(wflZ);
+    final bbtbZ = latestRecord.zscoreWfl as double?;
+    final bbtbInfo = _interpretBBTB(bbtbZ);
+    final weight = latestRecord.weightKg as double;
+    final height = latestRecord.heightCm as double;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -998,8 +1036,8 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: _StatusCard(
-                indicatorLabel: 'TB/Umur',
-                indicatorDesc: 'Tinggi Badan menurut Umur',
+                indicatorLabel: child.ageMonths < 24 ? 'PB/Umur' : 'TB/Umur',
+                indicatorDesc: child.ageMonths < 24 ? 'Panjang Badan menurut Umur' : 'Tinggi Badan menurut Umur',
                 zscoreVal: tbZ,
                 statusLabel: tbInfo.label,
                 statusColor: tbInfo.color,
@@ -1007,6 +1045,16 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _StatusCardWide(
+          indicatorLabel: child.ageMonths < 24 ? 'BB/PB' : 'BB/TB',
+          indicatorDesc: child.ageMonths < 24 ? 'Berat Badan menurut Panjang Badan' : 'Berat Badan menurut Tinggi Badan',
+          zscoreVal: bbtbZ,
+          statusLabel: bbtbInfo.label,
+          statusColor: bbtbInfo.color,
+          weight: weight,
+          height: height,
         ),
       ],
     );
@@ -1073,6 +1121,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     final maxAge = ages.reduce((a, b) => a > b ? a : b);
 
     final refLines = _generateReferenceLines(
+      records: records,
       minAge: minAge,
       maxAge: maxAge,
       isWeight: isWeight,
@@ -1134,144 +1183,209 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
 
           SizedBox(
             height: 220,
-            child: LineChart(
-              LineChartData(
-                minY: minY,
-                maxY: maxY,
-                clipData: const FlClipData.all(),
+            child: Stack(
+              children: [
+                LineChart(
+                  LineChartData(
+                    minY: minY,
+                    maxY: maxY,
+                    clipData: const FlClipData.all(),
                 gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine:
-                      (_) => FlLine(
-                        color: AppColors.divider,
-                        strokeWidth: 1,
-                        dashArray: [4, 4],
+                      show: true,
+                      drawVerticalLine: true,
+                      getDrawingHorizontalLine:
+                          (_) => FlLine(
+                            color: AppColors.divider,
+                            strokeWidth: 1,
+                            dashArray: [4, 4],
+                          ),
+                      getDrawingVerticalLine:
+                          (_) => FlLine(
+                            color: AppColors.divider,
+                            strokeWidth: 1,
+                            dashArray: [4, 4],
+                          ),
+                    ),
+                    borderData: FlBorderData(
+                      show: true,
+                      border: Border(
+                        left: BorderSide(color: AppColors.divider, width: 1.5),
+                        bottom: BorderSide(color: AppColors.divider, width: 1.5),
                       ),
-                ),
-                borderData: FlBorderData(
-                  show: true,
-                  border: Border(
-                    left: BorderSide(color: AppColors.divider, width: 1.5),
-                    bottom: BorderSide(color: AppColors.divider, width: 1.5),
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 52,
-                      interval: _calculateYInterval(minY, maxY, isWeight),
-                      getTitlesWidget:
-                          (v, _) => Padding(
-                            padding: const EdgeInsets.only(right: 4),
-                            child: Text(
-                              isWeight
-                                  ? '${v.toStringAsFixed(0)}kg'
-                                  : '${v.toStringAsFixed(0)}cm',
+                    ),
+                    titlesData: FlTitlesData(
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 52,
+                          interval: _calculateYInterval(minY, maxY, isWeight),
+                          getTitlesWidget:
+                              (v, _) => Padding(
+                                padding: const EdgeInsets.only(right: 4),
+                                child: Text(
+                                  isWeight
+                                      ? '${v.toStringAsFixed(0)}kg'
+                                      : '${v.toStringAsFixed(0)}cm',
+                                  style: AppTypography.labelSmall.copyWith(
+                                    color: AppColors.textHint,
+                                    fontSize: 9,
+                                  ),
+                                ),
+                              ),
+                        ),
+                      ),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          interval: 1,
+                          getTitlesWidget: (v, _) {
+                            final idx = v.toInt();
+                            if (idx < 0 || idx >= records.length) {
+                              return const SizedBox.shrink();
+                            }
+                            final age = records[idx].ageMonths as int;
+                            return Text(
+                              '${age}b',
                               style: AppTypography.labelSmall.copyWith(
                                 color: AppColors.textHint,
                                 fontSize: 9,
                               ),
-                            ),
-                          ),
+                            );
+                          },
+                        ),
+                      ),
+                      topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
+                      rightTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
                     ),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      interval: 1,
-                      getTitlesWidget: (v, _) {
-                        final idx = v.toInt();
-                        if (idx < 0 || idx >= records.length) {
-                          return const SizedBox.shrink();
-                        }
-                        final age = records[idx].ageMonths as int;
-                        return Text(
-                          '${age}m',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.textHint,
-                            fontSize: 9,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  topTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  rightTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                ),
                 lineTouchData: LineTouchData(
-                  touchTooltipData: LineTouchTooltipData(
-                    getTooltipColor: (_) => AppColors.textPrimary,
-                    tooltipRoundedRadius: 8,
-                    getTooltipItems:
-                        (spots) =>
-                            spots.map((s) {
-                              if (s.barIndex != 0) return null;
-                              final unit = isWeight ? 'kg' : 'cm';
-                              final age = records[s.spotIndex].ageMonths;
-                              return LineTooltipItem(
-                                '${age}m: ${s.y.toStringAsFixed(1)} $unit',
-                                AppTypography.labelMedium.copyWith(
-                                  color: Colors.white,
-                                ),
-                              );
-                            }).toList(),
+                      touchCallback: (event, response) {
+                        if (response != null && response.lineBarSpots != null && response.lineBarSpots!.isNotEmpty) {
+                          final spotIndex = response.lineBarSpots!.first.spotIndex;
+                          if (event is FlTapDownEvent || event is FlPanDownEvent) {
+                            setState(() => _selectedSpotIndex = spotIndex);
+                          }
+                        }
+                        if (event is FlTapUpEvent || event is FlPanEndEvent || event is FlLongPressEnd) {
+                          setState(() => _selectedSpotIndex = null);
+                        }
+                      },
+                      touchTooltipData: LineTouchTooltipData(
+                        getTooltipColor: (_) => AppColors.textPrimary,
+                        tooltipRoundedRadius: 8,
+                        fitInsideHorizontally: true,
+                        fitInsideVertically: true,
+                        getTooltipItems:
+                            (spots) =>
+                                spots.map((s) {
+                                  if (s.barIndex != 0) return null;
+                                  final unit = isWeight ? 'kg' : 'cm';
+                                  final age = records[s.spotIndex].ageMonths;
+                                  final value = s.y.toStringAsFixed(1).replaceAll('.', ',');
+                                  return LineTooltipItem(
+                                    '${age}b\n$value $unit',
+                                    AppTypography.labelMedium.copyWith(
+                                      color: Colors.white,
+                                    ),
+                                  );
+                                }).toList(),
+                      ),
+                    ),
+                lineBarsData: [
+                      LineChartBarData(
+                        spots: spots,
+                        isCurved: true,
+                        color: dataColor,
+                        barWidth: 3.5,
+                        dotData: FlDotData(
+                          show: true,
+                          getDotPainter:
+                              (_, __, ___, i) => FlDotCirclePainter(
+                                radius: i == spots.length - 1 ? 6 : 4,
+                                color: dataColor,
+                                strokeWidth: 2,
+                                strokeColor: Colors.white,
+                              ),
+                        ),
+                        belowBarData: BarAreaData(
+                          show: true,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              dataColor.withValues(alpha: 0.15),
+                              dataColor.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                      ...refLines,
+                    ],
                   ),
                 ),
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: spots,
-                    isCurved: true,
-                    color: dataColor,
-                    barWidth: 3.5,
-                    dotData: FlDotData(
-                      show: true,
-                      getDotPainter:
-                          (_, __, ___, i) => FlDotCirclePainter(
-                            radius: i == spots.length - 1 ? 6 : 4,
-                            color: dataColor,
-                            strokeWidth: 2,
-                            strokeColor: Colors.white,
+                if (_selectedSpotIndex != null && _selectedSpotIndex! < spots.length)
+                  Positioned(
+                    left: 0,
+                    top: _calculateYPosition(spots[_selectedSpotIndex!].y, minY, maxY, 220),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: dataColor,
+                        borderRadius: BorderRadius.circular(4),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.2),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
                           ),
-                    ),
-                    belowBarData: BarAreaData(
-                      show: true,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          dataColor.withValues(alpha: 0.15),
-                          dataColor.withValues(alpha: 0.0),
                         ],
+                      ),
+                      child: Text(
+                        '${spots[_selectedSpotIndex!].y.toStringAsFixed(1).replaceAll('.', ',')} ${isWeight ? 'kg' : 'cm'}',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 10,
+                        ),
                       ),
                     ),
                   ),
-                  ...refLines,
-                ],
-              ),
+              ],
             ),
           ),
 
-          const SizedBox(height: AppSpacing.lg),
-          const Divider(color: AppColors.divider),
-          const SizedBox(height: AppSpacing.md),
-
           Wrap(
-            spacing: AppSpacing.xl,
+            spacing: AppSpacing.md,
             runSpacing: AppSpacing.sm,
             children: [
+              _legendItem(
+                AppColors.zScoreMinus3,
+                '-3SD (Sangat Kurang)',
+                dashed: true,
+              ),
+              _legendItem(
+                AppColors.zScoreMinus2,
+                '-2SD (Kurang)',
+                dashed: true,
+              ),
               _legendItem(
                 AppColors.zScoreMedian,
                 'Median (Normal)',
                 dashed: false,
               ),
-              _legendItem(AppColors.zScoreMinus2, '-2SD', dashed: true),
-              _legendItem(AppColors.zScorePlus2, '+2SD', dashed: true),
+              _legendItem(
+                AppColors.zScorePlus2,
+                '+2SD (Tinggi)',
+                dashed: true,
+              ),
+              _legendItem(
+                const Color(0xFFF48FB1),
+                '+3SD (Sangat Tinggi)',
+                dashed: true,
+              ),
               _legendItem(dataColor, 'Data Anak', dashed: false, thick: true),
             ],
           ),
@@ -1333,6 +1447,324 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     );
   }
 
+  Widget _buildBBTBChartCard({
+    required List<dynamic> records,
+    required String gender,
+    required int ageMonths,
+    String? footerNote,
+    String? footerHighlight,
+  }) {
+    if (records.isEmpty) return _buildEmptyChart(ageMonths < 24 ? 'Grafik BB/PB' : 'Grafik BB/TB');
+    const dataColor = Color(0xFF5C6BC0);
+
+    final spots = records.asMap().entries.map<FlSpot>((e) {
+      return FlSpot(e.key.toDouble(), e.value.weightKg as double);
+    }).toList();
+
+    final refLines = _generateBBTBReferenceLines(records: records, gender: gender);
+
+    final allY = [
+      ...spots.map((s) => s.y),
+      ...refLines.expand((l) => l.spots.map((s) => s.y)),
+    ];
+    final maxY = allY.reduce((a, b) => a > b ? a : b) * 1.1;
+    final minY = allY.reduce((a, b) => a < b ? a : b) * 0.9;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(color: Color(0x0DAD2B57), blurRadius: 8, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  ageMonths < 24 ? 'Grafik BB/PB' : 'Grafik BB/TB',
+                  style: AppTypography.headlineMedium.copyWith(color: AppColors.textPrimary),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEDE7F6),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                ),
+                child: Text(
+                  '${records.length} data',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: dataColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          SizedBox(
+            height: 220,
+            child: Stack(
+              children: [
+                LineChart(
+                  LineChartData(
+                    minY: minY,
+                    maxY: maxY,
+                    clipData: const FlClipData.all(),
+                    gridData: FlGridData(
+                      show: true,
+                      drawVerticalLine: true,
+                      getDrawingHorizontalLine: (_) =>
+                          FlLine(color: AppColors.divider, strokeWidth: 1, dashArray: [4, 4]),
+                      getDrawingVerticalLine: (_) =>
+                          FlLine(color: AppColors.divider, strokeWidth: 1, dashArray: [4, 4]),
+                    ),
+                    borderData: FlBorderData(
+                      show: true,
+                      border: Border(
+                        left: BorderSide(color: AppColors.divider, width: 1.5),
+                        bottom: BorderSide(color: AppColors.divider, width: 1.5),
+                      ),
+                    ),
+                    titlesData: FlTitlesData(
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 52,
+                          interval: _calculateYInterval(minY, maxY, true),
+                          getTitlesWidget: (v, _) => Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Text(
+                              '${v.toStringAsFixed(0)}kg',
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.textHint,
+                                fontSize: 9,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          interval: 1,
+                          getTitlesWidget: (v, _) {
+                            final idx = v.toInt();
+                            if (idx < 0 || idx >= records.length) return const SizedBox.shrink();
+                            final h = records[idx].heightCm as double;
+                            return Text(
+                              '${h.toStringAsFixed(0)}cm',
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.textHint,
+                                fontSize: 9,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    ),
+                    lineTouchData: LineTouchData(
+                      touchCallback: (event, response) {
+                        if (response != null && response.lineBarSpots != null && response.lineBarSpots!.isNotEmpty) {
+                          final spotIndex = response.lineBarSpots!.first.spotIndex;
+                          if (event is FlTapDownEvent || event is FlPanDownEvent) {
+                            setState(() => _bbtbSelectedSpotIndex = spotIndex);
+                          }
+                        }
+                        if (event is FlTapUpEvent || event is FlPanEndEvent || event is FlLongPressEnd) {
+                          setState(() => _bbtbSelectedSpotIndex = null);
+                        }
+                      },
+                      touchTooltipData: LineTouchTooltipData(
+                        getTooltipColor: (_) => AppColors.textPrimary,
+                        tooltipRoundedRadius: 8,
+                        fitInsideHorizontally: true,
+                        fitInsideVertically: true,
+                        getTooltipItems: (touchedSpots) => touchedSpots.map((s) {
+                          if (s.barIndex != 0) return null;
+                          final h = records[s.spotIndex].heightCm as double;
+                          final val = s.y.toStringAsFixed(1).replaceAll('.', ',');
+                          return LineTooltipItem(
+                            '${h.toStringAsFixed(1)}cm\n$val kg',
+                            AppTypography.labelMedium.copyWith(color: Colors.white),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    lineBarsData: [
+                      LineChartBarData(
+                        spots: spots,
+                        isCurved: true,
+                        color: dataColor,
+                        barWidth: 3.5,
+                        dotData: FlDotData(
+                          show: true,
+                          getDotPainter: (_, __, ___, i) => FlDotCirclePainter(
+                            radius: i == spots.length - 1 ? 6 : 4,
+                            color: dataColor,
+                            strokeWidth: 2,
+                            strokeColor: Colors.white,
+                          ),
+                        ),
+                        belowBarData: BarAreaData(
+                          show: true,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              dataColor.withValues(alpha: 0.15),
+                              dataColor.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                      ...refLines,
+                    ],
+                  ),
+                ),
+                if (_bbtbSelectedSpotIndex != null && _bbtbSelectedSpotIndex! < spots.length)
+                  Positioned(
+                    left: 0,
+                    top: _calculateYPosition(spots[_bbtbSelectedSpotIndex!].y, minY, maxY, 220),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: dataColor,
+                        borderRadius: BorderRadius.circular(4),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.2),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        '${spots[_bbtbSelectedSpotIndex!].y.toStringAsFixed(1).replaceAll('.', ',')} kg',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.sm,
+            children: [
+              _legendItem(AppColors.zScoreMinus3, '-3SD (Gizi Buruk)', dashed: true),
+              _legendItem(AppColors.zScoreMinus2, '-2SD (Gizi Kurang)', dashed: true),
+              _legendItem(AppColors.zScoreMedian, 'Median (Normal)', dashed: false),
+              _legendItem(AppColors.zScorePlus2, '+2SD (Gizi Lebih)', dashed: true),
+              _legendItem(const Color(0xFFF48FB1), '+3SD (Obesitas)', dashed: true),
+              _legendItem(dataColor, 'Data Anak', dashed: false, thick: true),
+            ],
+          ),
+          if (footerNote != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Icon(Icons.scale_rounded, color: dataColor, size: 20),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          footerNote,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        if (footerHighlight != null)
+                          Text(
+                            footerHighlight,
+                            style: AppTypography.labelSmall.copyWith(
+                              color: const Color(0xFF007152),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<LineChartBarData> _generateBBTBReferenceLines({
+    required List<dynamic> records,
+    required String gender,
+  }) {
+    final zscore = ZScoreCalculator.instance;
+    const sdKeys = ['minus3SD', 'minus2SD', 'median', 'plus2SD', 'plus3SD'];
+    final colors = {
+      'minus3SD': AppColors.zScoreMinus3,
+      'minus2SD': AppColors.zScoreMinus2,
+      'median': AppColors.zScoreMedian,
+      'plus2SD': AppColors.zScorePlus2,
+      'plus3SD': const Color(0xFFF48FB1),
+    };
+    final genderCode =
+        (gender == 'P' || gender.toLowerCase() == 'female' || gender.toLowerCase() == 'p')
+            ? 'P'
+            : 'L';
+
+    final List<LineChartBarData> lines = [];
+    for (final sdKey in sdKeys) {
+      final spots = <FlSpot>[];
+      for (int i = 0; i < records.length; i++) {
+        final h = records[i].heightCm as double;
+        final val = zscore.getWflReferenceValue(h, genderCode, sdKey);
+        if (val != null) spots.add(FlSpot(i.toDouble(), val));
+      }
+      if (spots.isNotEmpty) {
+        lines.add(LineChartBarData(
+          spots: spots,
+          isCurved: true,
+          color: colors[sdKey] ?? AppColors.textHint,
+          barWidth: sdKey == 'median' ? 2 : 1.5,
+          dotData: const FlDotData(show: false),
+          dashArray: sdKey == 'median' ? null : [4, 4],
+        ));
+      }
+    }
+    return lines;
+  }
+
   Widget _buildEmptyChart(String title) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -1366,6 +1798,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
   }
 
   List<LineChartBarData> _generateReferenceLines({
+    required List<dynamic> records,
     required int minAge,
     required int maxAge,
     required bool isWeight,
@@ -1387,8 +1820,8 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     for (final sdKey in sdKeys) {
       final spots = <FlSpot>[];
 
-      for (int i = 0; i <= (maxAge - minAge); i++) {
-        final age = minAge + i;
+      for (int i = 0; i < records.length; i++) {
+        final age = records[i].ageMonths as int;
         final value = _getWHOValue(age, sdKey, isWeight, gender);
         if (value != null) {
           spots.add(FlSpot(i.toDouble(), value));

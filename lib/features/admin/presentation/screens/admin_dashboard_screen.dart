@@ -18,6 +18,7 @@ import '../../../../core/utils/avatar_utils.dart';
 import '../../../../shared/widgets/app_footer.dart';
 import '../../domain/admin_models.dart';
 import '../providers/admin_provider.dart';
+import '../../../../core/location/location_service.dart';
 
 const _statusOptions = [
   'Semua Status',
@@ -26,8 +27,9 @@ const _statusOptions = [
   'Gizi Buruk',
   'Gizi Lebih',
   'Belum Diukur',
-  'TB/U',
 ];
+
+const _adminPrimary = Color(0xFF880E4F);
 
 const _navItems = [
   (Icons.dashboard_rounded, 'Dashboard'),
@@ -42,18 +44,28 @@ class AdminDashboardScreen extends ConsumerStatefulWidget {
       _AdminDashboardScreenV2State();
 }
 
-class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
+class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
+    with TickerProviderStateMixin {
   final _searchCtrl = TextEditingController();
   String _filterStatus = 'Semua Status';
   String _filterCity = 'Semua Kota';
+  String _sortBy = 'newest';
+  String _filterProvince = 'Semua Provinsi';
+  String _filterKecamatan = 'Semua Kecamatan';
+  String _filterKelurahan = 'Semua Kelurahan/Desa';
   int _navIdx = 0;
   bool _exporting = false;
   int _currentPage = 0;
   static const _kPageSize = 10;
+  late AnimationController _shimmerCtrl;
 
   @override
   void initState() {
     super.initState();
+    _shimmerCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       debugPrint('🔵 [AdminDashboard] Initializing provider...');
       ref.read(adminChildrenProvider);
@@ -61,28 +73,35 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen> {
     });
   }
 
-void _checkUserData() {
-  Future.microtask(() async {
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
-        debugPrint('🔴 [AdminDashboard] No user logged in');
-        if (mounted) context.go(Routes.welcome);
-        return;
-      }
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    _shimmerCtrl.dispose();
+    super.dispose();
+  }
 
-      final doc = await FirebaseFirestore.instance
-          .collection(FirestoreSchema.users)
-          .doc(user.uid)
-          .get(const GetOptions(source: Source.serverAndCache));
+  void _checkUserData() {
+    Future.microtask(() async {
+      try {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user == null) {
+          debugPrint('🔴 [AdminDashboard] No user logged in');
+          if (mounted) context.go(Routes.welcome);
+          return;
+        }
 
-      if (!mounted) return;
+        final doc = await FirebaseFirestore.instance
+            .collection(FirestoreSchema.users)
+            .doc(user.uid)
+            .get(const GetOptions(source: Source.serverAndCache));
 
-      if (!doc.exists) {
-        await FirebaseAuth.instance.signOut();
-        if (mounted) context.go(Routes.welcome);
-        return;
-      }
+        if (!mounted) return;
+
+        if (!doc.exists) {
+          await FirebaseAuth.instance.signOut();
+          if (mounted) context.go(Routes.welcome);
+          return;
+        }
 
       final role = doc.data()?[FirestoreSchema.fRole] as String? ?? 'parent';
       if (role != 'admin') {
@@ -94,23 +113,8 @@ void _checkUserData() {
   });
 }
 
-  @override
-  void dispose() {
-    _searchCtrl.dispose();
-    super.dispose();
-  }
-
-  String? _statusToCode(String label) => switch (label) {
-    'Gizi Baik' => 'good',
-    'Gizi Kurang' => 'under',
-    'Gizi Buruk' => 'severe',
-    'Gizi Lebih' => 'over',
-    'Belum Diukur' => null,
-    _ => null,
-  };
-
   List<AdminChildEntry> _applyClientFilters(List<AdminChildEntry> allEntries) {
-    return allEntries.where((entry) {
+    final filtered = allEntries.where((entry) {
       final searchQuery = _searchCtrl.text.toLowerCase();
       if (searchQuery.isNotEmpty) {
         final matchName = entry.childName.toLowerCase().contains(searchQuery);
@@ -121,33 +125,63 @@ void _checkUserData() {
       }
 
       if (_filterStatus != 'Semua Status') {
-        final code = _statusToCode(_filterStatus);
-        if (code == null) {
-          if (entry.nutritionalStatus != null) return false;
-        } else {
-          if (entry.nutritionalStatus != code) return false;
-        }
+        if (entry.bbtbLabel != _filterStatus) return false;
+      }
+
+      if (_filterProvince != 'Semua Provinsi') {
+        if (entry.province?.toLowerCase() != _filterProvince.toLowerCase()) return false;
       }
 
       if (_filterCity != 'Semua Kota') {
-        if (entry.city != _filterCity) return false;
+        if (entry.city?.toLowerCase() != _filterCity.toLowerCase()) return false;
+      }
+
+      if (_filterKecamatan != 'Semua Kecamatan') {
+        if (entry.kecamatan?.toLowerCase() != _filterKecamatan.toLowerCase()) return false;
+      }
+
+      if (_filterKelurahan != 'Semua Kelurahan/Desa') {
+        if (entry.kelurahan?.toLowerCase() != _filterKelurahan.toLowerCase()) return false;
       }
 
       return true;
     }).toList();
+
+    final sortedList = List<AdminChildEntry>.from(filtered);
+    if (_sortBy == 'oldest') {
+      sortedList.sort((a, b) {
+        final aTime = a.createdAt;
+        final bTime = b.createdAt;
+        if (aTime != null && bTime != null) return aTime.compareTo(bTime);
+        return 0;
+      });
+    } else {
+      sortedList.sort((a, b) {
+        final aTime = a.createdAt;
+        final bTime = b.createdAt;
+        if (aTime != null && bTime != null) return bTime.compareTo(aTime);
+        return 0;
+      });
+    }
+    return sortedList;
   }
-
-
 
   bool get _hasActiveFilter =>
       _filterStatus != 'Semua Status' ||
+      _filterProvince != 'Semua Provinsi' ||
       _filterCity != 'Semua Kota' ||
+      _filterKecamatan != 'Semua Kecamatan' ||
+      _filterKelurahan != 'Semua Kelurahan/Desa' ||
       _searchCtrl.text.isNotEmpty;
 
   void _resetFilters() {
     setState(() {
       _filterStatus = 'Semua Status';
+      _filterProvince = 'Semua Provinsi';
       _filterCity = 'Semua Kota';
+      _filterKecamatan = 'Semua Kecamatan';
+      _filterKelurahan = 'Semua Kelurahan/Desa';
+      _sortBy = 'newest';
       _searchCtrl.clear();
       _currentPage = 0;
     });
@@ -160,7 +194,7 @@ void _checkUserData() {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.logout_rounded, color: AppColors.primary, size: 28),
+            Icon(Icons.logout_rounded, color: _adminPrimary, size: 28),
             SizedBox(width: 12),
             Text('Logout', style: TextStyle(fontWeight: FontWeight.w700)),
           ],
@@ -181,7 +215,7 @@ void _checkUserData() {
               if (context.mounted) context.go(Routes.welcome);
             },
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: _adminPrimary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -197,7 +231,7 @@ void _checkUserData() {
     if (_exporting) return;
     setState(() => _exporting = true);
     try {
-      final entries = ref.read(adminChildrenProvider).entries;
+      final entries = _applyClientFilters(ref.read(adminChildrenProvider).entries);
       if (entries.isEmpty) {
         _showSnack('Tidak ada data untuk diekspor');
         return;
@@ -220,7 +254,7 @@ void _checkUserData() {
     if (_exporting) return;
     setState(() => _exporting = true);
     try {
-      final entries = ref.read(adminChildrenProvider).entries;
+      final entries = _applyClientFilters(ref.read(adminChildrenProvider).entries);
       if (entries.isEmpty) {
         _showSnack('Tidak ada data untuk diekspor');
         return;
@@ -261,11 +295,11 @@ void _checkUserData() {
       backgroundColor: const Color(0xFFF8F0F4),
       appBar: AppBar(
         toolbarHeight: 70,
-        backgroundColor: AppColors.primary,
+        backgroundColor: _adminPrimary,
         elevation: 0,
         scrolledUnderElevation: 4,
         shadowColor: const Color(0x1AF06292),
-        surfaceTintColor: AppColors.primary,
+        surfaceTintColor: _adminPrimary,
         automaticallyImplyLeading: false,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
@@ -333,7 +367,7 @@ void _checkUserData() {
     final pageEntries = filtered.skip(safePage * _kPageSize).take(_kPageSize).toList();
 
     return RefreshIndicator(
-      color: AppColors.primary,
+      color: _adminPrimary,
       onRefresh: () async {
         await ref.read(adminChildrenProvider.notifier).refresh();
       },
@@ -389,7 +423,7 @@ void _checkUserData() {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
+                          color: _adminPrimary,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -511,13 +545,13 @@ void _checkUserData() {
       onTap: _exporting ? null : onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: const Color(0xFFFFF0F4), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.primary.withValues(alpha: 0.3))),
+        decoration: BoxDecoration(color: const Color(0xFFFFF0F4), borderRadius: BorderRadius.circular(16), border: Border.all(color: _adminPrimary.withValues(alpha: 0.3))),
         child: Column(
           children: [
             Container(
               width: 48, height: 48,
-              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), shape: BoxShape.circle),
-              child: Icon(icon, color: AppColors.primary),
+              decoration: BoxDecoration(color: _adminPrimary.withValues(alpha: 0.1), shape: BoxShape.circle),
+              child: Icon(icon, color: _adminPrimary),
             ),
             const SizedBox(height: 12),
             Text(title, style: AppTypography.labelMedium.copyWith(fontWeight: FontWeight.w700)),
@@ -573,7 +607,7 @@ void _checkUserData() {
                             ),
                             decoration: BoxDecoration(
                               color: active
-                                  ? AppColors.primary.withValues(alpha: 0.13)
+                                  ? _adminPrimary.withValues(alpha: 0.13)
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(22),
                             ),
@@ -581,7 +615,7 @@ void _checkUserData() {
                               item.$1,
                               size: 22,
                               color: active
-                                  ? AppColors.primary
+                                  ? _adminPrimary
                                   : const Color(0xFF94A3B8),
                             ),
                           ),
@@ -593,7 +627,7 @@ void _checkUserData() {
                               fontSize: 10.5,
                               fontWeight: active ? FontWeight.w700 : FontWeight.w400,
                               color: active
-                                  ? AppColors.primary
+                                  ? _adminPrimary
                                   : const Color(0xFF94A3B8),
                             ),
                             child: Text(item.$2),
@@ -659,12 +693,11 @@ void _checkUserData() {
   }
 
   Widget _buildStatCardsSkeleton() {
-    Widget skeletonCard() => Container(
+    Widget skeletonCard() => _ShimmerBox(
+      controller: _shimmerCtrl,
+      width: double.infinity,
       height: 90,
-      decoration: BoxDecoration(
-        color: AppColors.skeleton,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      borderRadius: 16,
     );
     return Column(
       children: List.generate(3, (i) => Padding(
@@ -681,13 +714,6 @@ void _checkUserData() {
   }
 
   Widget _buildSearchFilter() {
-    final citiesAsync = ref.watch(adminCitiesProvider);
-    final cityList = citiesAsync.when(
-      data: (cities) => cities,
-      loading: () => <String>[],
-      error: (_, __) => <String>[],
-    );
-
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -696,7 +722,7 @@ void _checkUserData() {
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.04),
+            color: _adminPrimary.withValues(alpha: 0.04),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -787,11 +813,11 @@ void _checkUserData() {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: _DropdownField(
-                  value: _filterCity,
-                  items: ['Semua Kota', ...cityList],
+                  value: _sortBy == 'newest' ? 'Terbaru' : 'Terlama',
+                  items: const ['Terbaru', 'Terlama'],
                   onChanged: (v) {
                     setState(() {
-                      _filterCity = v!;
+                      _sortBy = v == 'Terbaru' ? 'newest' : 'oldest';
                       _currentPage = 0;
                     });
                   },
@@ -799,6 +825,97 @@ void _checkUserData() {
               ),
             ],
           ),
+          const SizedBox(height: AppSpacing.sm),
+
+          GestureDetector(
+            onTap: _showRegionFilterBottomSheet,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.skeleton,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.pin_drop_rounded,
+                    size: 16,
+                    color: AppColors.textPrimary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _filterProvince == 'Semua Provinsi'
+                          ? 'Filter Wilayah'
+                          : 'Ubah Wilayah (${_getRegionSummary()})',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.arrow_drop_down,
+                    size: 20,
+                    color: AppColors.textPrimary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_filterProvince != 'Semua Provinsi') ...[
+            const SizedBox(height: AppSpacing.xs),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _buildRegionChip(
+                    _filterProvince,
+                    onClear: () => setState(() {
+                      _filterProvince = 'Semua Provinsi';
+                      _filterCity = 'Semua Kota';
+                      _filterKecamatan = 'Semua Kecamatan';
+                      _filterKelurahan = 'Semua Kelurahan/Desa';
+                      _currentPage = 0;
+                    }),
+                  ),
+                  if (_filterCity != 'Semua Kota') ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    _buildRegionChip(
+                      _filterCity,
+                      onClear: () => setState(() {
+                        _filterCity = 'Semua Kota';
+                        _filterKecamatan = 'Semua Kecamatan';
+                        _filterKelurahan = 'Semua Kelurahan/Desa';
+                        _currentPage = 0;
+                      }),
+                    ),
+                  ],
+                  if (_filterKecamatan != 'Semua Kecamatan') ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    _buildRegionChip(
+                      _filterKecamatan,
+                      onClear: () => setState(() {
+                        _filterKecamatan = 'Semua Kecamatan';
+                        _filterKelurahan = 'Semua Kelurahan/Desa';
+                        _currentPage = 0;
+                      }),
+                    ),
+                  ],
+                  if (_filterKelurahan != 'Semua Kelurahan/Desa') ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    _buildRegionChip(
+                      _filterKelurahan,
+                      onClear: () => setState(() {
+                        _filterKelurahan = 'Semua Kelurahan/Desa';
+                        _currentPage = 0;
+                      }),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
 
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
@@ -831,6 +948,69 @@ void _checkUserData() {
     );
   }
 
+  String _getRegionSummary() {
+    if (_filterKelurahan != 'Semua Kelurahan/Desa') return _filterKelurahan;
+    if (_filterKecamatan != 'Semua Kecamatan') return _filterKecamatan;
+    if (_filterCity != 'Semua Kota') return _filterCity;
+    if (_filterProvince != 'Semua Provinsi') return _filterProvince;
+    return '';
+  }
+
+  void _showRegionFilterBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _RegionFilterBottomSheet(
+        initialProvince: _filterProvince,
+        initialCity: _filterCity,
+        initialKecamatan: _filterKecamatan,
+        initialKelurahan: _filterKelurahan,
+        onApply: (prov, city, kec, kel) {
+          setState(() {
+            _filterProvince = prov;
+            _filterCity = city;
+            _filterKecamatan = kec;
+            _filterKelurahan = kel;
+            _currentPage = 0;
+          });
+        },
+      ),
+    );
+  }
+
+  Widget _buildRegionChip(String label, {required VoidCallback onClear}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: _adminPrimary.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: _adminPrimary.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: AppTypography.labelSmall.copyWith(
+              color: _adminPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(width: 4),
+          GestureDetector(
+            onTap: onClear,
+            child: const Icon(
+              Icons.close,
+              size: 14,
+              color: _adminPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTable(
     AdminListState adminState,
     List<AdminChildEntry> entries, {
@@ -839,6 +1019,7 @@ void _checkUserData() {
     required int totalPages,
   }) {
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -862,7 +1043,7 @@ void _checkUserData() {
             child: Text(
               'DATA ANAK TERDAFTAR',
               style: AppTypography.labelMedium.copyWith(
-                color: AppColors.primary,
+                color: _adminPrimary,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
               ),
@@ -870,7 +1051,7 @@ void _checkUserData() {
           ),
           const Divider(height: 1, color: AppColors.border),
 
-          if (adminState.isLoading && adminState.entries.isEmpty)
+          if (adminState.isLoading)
             _buildTableSkeleton()
           else if (adminState.error != null && adminState.entries.isEmpty)
             Padding(
@@ -987,9 +1168,9 @@ void _checkUserData() {
                         icon: const Icon(Icons.chevron_left_rounded, size: 20),
                         label: const Text('Sebelumnya'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
+                          foregroundColor: _adminPrimary,
                           side: BorderSide(
-                            color: currentPage > 0 ? AppColors.primary : AppColors.border,
+                            color: currentPage > 0 ? _adminPrimary : AppColors.border,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppRadius.full),
@@ -1000,7 +1181,7 @@ void _checkUserData() {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: ElevatedButton.icon(
+                      child: ElevatedButton(
                         onPressed: (currentPage < totalPages - 1 || adminState.hasMore) && !adminState.isLoading
                             ? () {
                                 if (currentPage < totalPages - 1) {
@@ -1011,17 +1192,8 @@ void _checkUserData() {
                                 }
                               }
                             : null,
-                        icon: adminState.isLoading
-                            ? const SizedBox(
-                                width: 16, height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: Colors.white))
-                            : const Icon(Icons.chevron_right_rounded, size: 20),
-                        label: Text(
-                          adminState.isLoading ? 'Memuat...' : 'Berikutnya',
-                        ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: _adminPrimary,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -1030,6 +1202,22 @@ void _checkUserData() {
                           padding: const EdgeInsets.symmetric(vertical: 11),
                           disabledBackgroundColor: const Color(0xFFE5E7EB),
                           disabledForegroundColor: AppColors.textHint,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              adminState.isLoading ? 'Memuat...' : 'Berikutnya',
+                            ),
+                            const SizedBox(width: 8),
+                            adminState.isLoading
+                                ? const SizedBox(
+                                    width: 16, height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2, color: Colors.white))
+                                : const Icon(Icons.chevron_right_rounded, size: 20),
+                          ],
                         ),
                       ),
                     ),
@@ -1044,7 +1232,7 @@ void _checkUserData() {
   }
 
   Widget _buildTableSkeleton() {
-    return Column(children: List.generate(5, (i) => _SkeletonRow()));
+    return Column(children: List.generate(5, (i) => _SkeletonRow(controller: _shimmerCtrl)));
   }
 
   Widget _buildRow(AdminChildEntry entry, int no, bool isAlt) {
@@ -1075,7 +1263,7 @@ void _checkUserData() {
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF0F5),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.2), width: 1.5),
+                border: Border.all(color: _adminPrimary.withValues(alpha: 0.2), width: 1.5),
               ),
               child: ClipOval(child: avatarWidget),
             ),
@@ -1102,7 +1290,7 @@ void _checkUserData() {
                         style: AppTypography.bodyMedium.copyWith(
                           color: entry.gender == 'L'
                               ? const Color(0xFF3B82F6)
-                              : AppColors.primary,
+                              : _adminPrimary,
                         ),
                       ),
                     ],
@@ -1141,9 +1329,9 @@ void _checkUserData() {
                       ),
                       const SizedBox(width: 8),
                       _StatusBadge(
-                        label: entry.nutritionLabel,
-                        color: _nutritionColor(entry.nutritionalStatus),
-                        bgColor: _nutritionBgColor(entry.nutritionalStatus),
+                        label: entry.bbtbLabel,
+                        color: _bbtbColor(entry.weightForHeightStatus),
+                        bgColor: _bbtbBgColor(entry.weightForHeightStatus),
                       ),
                       const SizedBox(width: 6),
                       _StatusBadge(
@@ -1162,28 +1350,34 @@ void _checkUserData() {
     );
   }
 
-  Color _nutritionColor(String? s) => switch (s) {
-    'good' => AppColors.success,
-    'under' => AppColors.warning,
-    'severe' || 'obese' || 'over' => AppColors.primaryDark,
+  Color _bbtbColor(String? s) => switch (s) {
+    'obese' => AppColors.error, // Obesitas - merah
+    'overweight' => AppColors.error, // Gizi lebih - merah
+    'possibleOverweight' => AppColors.warning, // Berisiko - orange
+    'normal' || 'good' => AppColors.success, // Gizi baik - hijau
+    'wasted' || 'underweight' => AppColors.warning, // Gizi kurang - orange
+    'severelyWasted' || 'severe' => AppColors.error, // Gizi buruk - merah
     _ => AppColors.textHint,
   };
-  Color _nutritionBgColor(String? s) => switch (s) {
-    'good' => const Color(0xFFECFDF5),
-    'under' => const Color(0xFFFFFBEB),
-    'severe' || 'obese' || 'over' => const Color(0xFFFFE4E6),
+  Color _bbtbBgColor(String? s) => switch (s) {
+    'obese' => const Color(0xFFFFE4E6), // Obesitas - merah
+    'overweight' => const Color(0xFFFFE4E6), // Gizi lebih - merah
+    'possibleOverweight' => const Color(0xFFFFF3E0), // Berisiko - orange
+    'normal' || 'good' => const Color(0xFFECFDF5), // Gizi baik - hijau
+    'wasted' || 'underweight' => const Color(0xFFFFF3E0), // Gizi kurang - orange
+    'severelyWasted' || 'severe' => const Color(0xFFFFE4E6), // Gizi buruk - merah
     _ => const Color(0xFFF3F4F6),
   };
   Color _kpspColor(String? c) => switch (c) {
-    'S' => AppColors.success,
-    'M' => AppColors.warning,
-    'P' => AppColors.error,
+    'appropriate' || 'Sesuai' || 'S' => AppColors.success,
+    'doubtful' || 'Meragukan' || 'M' => AppColors.warning,
+    'deviation' || 'Penyimpangan' || 'P' => AppColors.error,
     _ => AppColors.textHint,
   };
   Color _kpspBgColor(String? c) => switch (c) {
-    'S' => const Color(0xFFECFDF5),
-    'M' => const Color(0xFFFFFBEB),
-    'P' => const Color(0xFFFEE2E2),
+    'appropriate' || 'Sesuai' || 'S' => const Color(0xFFECFDF5),
+    'doubtful' || 'Meragukan' || 'M' => const Color(0xFFFFFBEB),
+    'deviation' || 'Penyimpangan' || 'P' => const Color(0xFFFEE2E2),
     _ => const Color(0xFFF3F4F6),
   };
 }
@@ -1474,11 +1668,15 @@ class _PieDonutChartWithDataState extends State<_PieDonutChartWithData> {
   Map<String, int> _counts() {
     final c = <String, int>{'good': 0, 'under': 0, 'severe': 0, 'over': 0, 'other': 0};
     for (final e in widget.entries) {
-      switch (e.nutritionalStatus) {
+      switch (e.weightForHeightStatus) {
+        case 'normal':
         case 'good': c['good'] = (c['good'] ?? 0) + 1;
-        case 'under': c['under'] = (c['under'] ?? 0) + 1;
+        case 'wasted':
+        case 'underweight': c['under'] = (c['under'] ?? 0) + 1;
+        case 'severelyWasted':
         case 'severe': c['severe'] = (c['severe'] ?? 0) + 1;
-        case 'over' || 'obese': c['over'] = (c['over'] ?? 0) + 1;
+        case 'overweight':
+        case 'obese': c['over'] = (c['over'] ?? 0) + 1;
         default: c['other'] = (c['other'] ?? 0) + 1;
       }
     }
@@ -1929,11 +2127,15 @@ class _BarStatusPerKotaState extends ConsumerState<_BarStatusPerKota> {
   Map<String, int> _counts(List<AdminChildEntry> entries) {
     final c = <String, int>{'good': 0, 'under': 0, 'severe': 0, 'over': 0, 'other': 0};
     for (final e in entries) {
-      switch (e.nutritionalStatus) {
+      switch (e.weightForHeightStatus) {
+        case 'normal':
         case 'good': c['good'] = (c['good'] ?? 0) + 1;
-        case 'under': c['under'] = (c['under'] ?? 0) + 1;
+        case 'wasted':
+        case 'underweight': c['under'] = (c['under'] ?? 0) + 1;
+        case 'severelyWasted':
         case 'severe': c['severe'] = (c['severe'] ?? 0) + 1;
-        case 'over' || 'obese': c['over'] = (c['over'] ?? 0) + 1;
+        case 'overweight':
+        case 'obese': c['over'] = (c['over'] ?? 0) + 1;
         default: c['other'] = (c['other'] ?? 0) + 1;
       }
     }
@@ -2024,11 +2226,15 @@ class _HorizontalBarComparisonState extends ConsumerState<_HorizontalBarComparis
     final cityMap = <String, int>{};
     for (final e in allEntries) {
       final city = e.city ?? 'Lainnya';
-      switch (e.nutritionalStatus) {
+      switch (e.weightForHeightStatus) {
+        case 'normal':
         case 'good': if (_selectedStatusIdx == 0) cityMap[city] = (cityMap[city] ?? 0) + 1;
-        case 'under': if (_selectedStatusIdx == 1) cityMap[city] = (cityMap[city] ?? 0) + 1;
+        case 'wasted':
+        case 'underweight': if (_selectedStatusIdx == 1) cityMap[city] = (cityMap[city] ?? 0) + 1;
+        case 'severelyWasted':
         case 'severe': if (_selectedStatusIdx == 2) cityMap[city] = (cityMap[city] ?? 0) + 1;
-        case 'over' || 'obese': if (_selectedStatusIdx == 3) cityMap[city] = (cityMap[city] ?? 0) + 1;
+        case 'overweight':
+        case 'obese': if (_selectedStatusIdx == 3) cityMap[city] = (cityMap[city] ?? 0) + 1;
         default: if (_selectedStatusIdx == 4) cityMap[city] = (cityMap[city] ?? 0) + 1;
       }
     }
@@ -2146,6 +2352,10 @@ class _LegendDot extends StatelessWidget {
 }
 
 class _SkeletonRow extends StatelessWidget {
+  final AnimationController controller;
+
+  const _SkeletonRow({required this.controller});
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -2154,64 +2364,82 @@ class _SkeletonRow extends StatelessWidget {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: AppColors.border, width: 0.5)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 28,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: AppColors.skeleton,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Container(
-                  height: 16,
-                  decoration: BoxDecoration(
-                    color: AppColors.skeleton,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-            ],
+          _ShimmerBox(
+            controller: controller,
+            width: 36,
+            height: 36,
+            shape: BoxShape.circle,
           ),
-          const SizedBox(height: 4),
-          Padding(
-            padding: const EdgeInsets.only(left: 28),
-            child: Container(
-              width: 150,
-              height: 14,
-              decoration: BoxDecoration(
-                color: AppColors.skeleton,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Padding(
-            padding: const EdgeInsets.only(left: 28),
-            child: Row(
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 50,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: AppColors.skeleton,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ShimmerBox(
+                        controller: controller,
+                        width: double.infinity,
+                        height: 16,
+                        borderRadius: 4,
+                      ),
+                    ),
+                    const SizedBox(width: 24),
+                    _ShimmerBox(
+                      controller: controller,
+                      width: 14,
+                      height: 16,
+                      borderRadius: 4,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 70,
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: AppColors.skeleton,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ShimmerBox(
+                        controller: controller,
+                        width: double.infinity,
+                        height: 14,
+                        borderRadius: 4,
+                      ),
+                    ),
+                    const SizedBox(width: 24),
+                    _ShimmerBox(
+                      controller: controller,
+                      width: 80,
+                      height: 14,
+                      borderRadius: 4,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _ShimmerBox(
+                      controller: controller,
+                      width: 40,
+                      height: 14,
+                      borderRadius: 4,
+                    ),
+                    const SizedBox(width: 8),
+                    _ShimmerBox(
+                      controller: controller,
+                      width: 65,
+                      height: 20,
+                      borderRadius: 6,
+                    ),
+                    const SizedBox(width: 6),
+                    _ShimmerBox(
+                      controller: controller,
+                      width: 65,
+                      height: 20,
+                      borderRadius: 6,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -2249,6 +2477,49 @@ class _StatusBadge extends StatelessWidget {
           fontSize: 10,
         ),
       ),
+    );
+  }
+}
+
+class _ShimmerBox extends StatelessWidget {
+  final AnimationController controller;
+  final double width;
+  final double height;
+  final double borderRadius;
+  final BoxShape shape;
+
+  const _ShimmerBox({
+    required this.controller,
+    required this.width,
+    required this.height,
+    this.borderRadius = 4,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, child) {
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            shape: shape,
+            borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+            gradient: LinearGradient(
+              begin: Alignment(-1.0 + (2.0 * controller.value), 0),
+              end: Alignment(1.0 + (2.0 * controller.value), 0),
+              colors: [
+                AppColors.skeleton.withValues(alpha: 0.5),
+                AppColors.skeleton,
+                AppColors.skeleton.withValues(alpha: 0.5),
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -2293,6 +2564,383 @@ class _DropdownField extends StatelessWidget {
           onChanged: onChanged,
         ),
       ),
+    );
+  }
+}
+
+class _RegionFilterBottomSheet extends StatefulWidget {
+  final String initialProvince;
+  final String initialCity;
+  final String initialKecamatan;
+  final String initialKelurahan;
+  final Function(String prov, String city, String kec, String kel) onApply;
+
+  const _RegionFilterBottomSheet({
+    required this.initialProvince,
+    required this.initialCity,
+    required this.initialKecamatan,
+    required this.initialKelurahan,
+    required this.onApply,
+  });
+
+  @override
+  State<_RegionFilterBottomSheet> createState() => _RegionFilterBottomSheetState();
+}
+
+class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _shimmerCtrl;
+  String _selectedProvince = 'Semua Provinsi';
+  String _selectedCity = 'Semua Kota';
+  String _selectedKecamatan = 'Semua Kecamatan';
+  String _selectedKelurahan = 'Semua Kelurahan/Desa';
+
+  List<LocationItem> _provinces = [];
+  List<LocationItem> _cities = [];
+  List<LocationItem> _districts = [];
+  List<LocationItem> _villages = [];
+
+  bool _loadingProvinces = false;
+  bool _loadingCities = false;
+  bool _loadingDistricts = false;
+  bool _loadingVillages = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _shimmerCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat();
+    _selectedProvince = widget.initialProvince;
+    _selectedCity = widget.initialCity;
+    _selectedKecamatan = widget.initialKecamatan;
+    _selectedKelurahan = widget.initialKelurahan;
+    if (_selectedProvince != 'Semua Provinsi') {
+      _loadingCities = true;
+    }
+    if (_selectedCity != 'Semua Kota') {
+      _loadingDistricts = true;
+    }
+    if (_selectedKecamatan != 'Semua Kecamatan') {
+      _loadingVillages = true;
+    }
+    _loadProvinces();
+  }
+
+  @override
+  void dispose() {
+    _shimmerCtrl.dispose();
+    super.dispose();
+  }
+
+  Widget _buildDropdownSkeleton() {
+    return _ShimmerBox(
+      controller: _shimmerCtrl,
+      width: double.infinity,
+      height: 48,
+      borderRadius: 12,
+    );
+  }
+
+  Future<void> _loadProvinces() async {
+    setState(() => _loadingProvinces = true);
+    try {
+      final list = await LocationService.instance.getProvinces();
+      if (mounted) {
+        setState(() {
+          _provinces = list;
+          _loadingProvinces = false;
+        });
+        if (_selectedProvince != 'Semua Provinsi') {
+          final provItem = _provinces.firstWhere(
+            (p) => p.name.toLowerCase() == _selectedProvince.toLowerCase(),
+            orElse: () => LocationItem(id: '', name: ''),
+          );
+          if (provItem.id.isNotEmpty) {
+            _loadCities(provItem.id);
+          }
+        }
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadingProvinces = false);
+    }
+  }
+
+  Future<void> _loadCities(String provinceId) async {
+    setState(() => _loadingCities = true);
+    try {
+      final list = await LocationService.instance.getRegencies(provinceId);
+      if (mounted) {
+        setState(() {
+          _cities = list;
+          _loadingCities = false;
+        });
+        if (_selectedCity != 'Semua Kota') {
+          final cityItem = _cities.firstWhere(
+            (c) => c.name.toLowerCase() == _selectedCity.toLowerCase(),
+            orElse: () => LocationItem(id: '', name: ''),
+          );
+          if (cityItem.id.isNotEmpty) {
+            _loadDistricts(cityItem.id);
+          }
+        }
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadingCities = false);
+    }
+  }
+
+  Future<void> _loadDistricts(String cityId) async {
+    setState(() => _loadingDistricts = true);
+    try {
+      final list = await LocationService.instance.getDistricts(cityId);
+      if (mounted) {
+        setState(() {
+          _districts = list;
+          _loadingDistricts = false;
+        });
+        if (_selectedKecamatan != 'Semua Kecamatan') {
+          final distItem = _districts.firstWhere(
+            (d) => d.name.toLowerCase() == _selectedKecamatan.toLowerCase(),
+            orElse: () => LocationItem(id: '', name: ''),
+          );
+          if (distItem.id.isNotEmpty) {
+            _loadVillages(distItem.id);
+          }
+        }
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadingDistricts = false);
+    }
+  }
+
+  Future<void> _loadVillages(String districtId) async {
+    setState(() => _loadingVillages = true);
+    try {
+      final list = await LocationService.instance.getVillages(districtId);
+      if (mounted) {
+        setState(() {
+          _villages = list;
+          _loadingVillages = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadingVillages = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    final provExists = _provinces.any((p) => p.name.toLowerCase() == _selectedProvince.toLowerCase());
+    final safeProvince = provExists ? _selectedProvince : 'Semua Provinsi';
+
+    final cityExists = _cities.any((c) => c.name.toLowerCase() == _selectedCity.toLowerCase());
+    final safeCity = cityExists ? _selectedCity : 'Semua Kota';
+
+    final kecExists = _districts.any((d) => d.name.toLowerCase() == _selectedKecamatan.toLowerCase());
+    final safeKecamatan = kecExists ? _selectedKecamatan : 'Semua Kecamatan';
+
+    final kelExists = _villages.any((v) => v.name.toLowerCase() == _selectedKelurahan.toLowerCase());
+    final safeKelurahan = kelExists ? _selectedKelurahan : 'Semua Kelurahan/Desa';
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Filter Wilayah',
+                style: AppTypography.headlineLarge.copyWith(
+                  color: _adminPrimary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          
+          // Provinsi Dropdown
+          _buildDropdownLabel('Provinsi'),
+          _loadingProvinces
+              ? _buildDropdownSkeleton()
+              : DropdownButtonFormField<String>(
+                  initialValue: safeProvince,
+                  isExpanded: true,
+                  decoration: _dropdownDecoration(),
+                  items: [
+                    const DropdownMenuItem(value: 'Semua Provinsi', child: Text('Semua Provinsi')),
+                    ..._provinces.map((p) => DropdownMenuItem(value: p.name, child: Text(p.name))),
+                  ],
+                  onChanged: (val) {
+                    if (val == null) return;
+                    setState(() {
+                      _selectedProvince = val;
+                      _selectedCity = 'Semua Kota';
+                      _selectedKecamatan = 'Semua Kecamatan';
+                      _selectedKelurahan = 'Semua Kelurahan/Desa';
+                      _cities = [];
+                      _districts = [];
+                      _villages = [];
+                    });
+                    if (val != 'Semua Provinsi') {
+                      final item = _provinces.firstWhere((p) => p.name == val);
+                      _loadCities(item.id);
+                    }
+                  },
+                ),
+          const SizedBox(height: 12),
+
+          // Kabupaten/Kota Dropdown
+          _buildDropdownLabel('Kabupaten / Kota'),
+          _loadingCities
+              ? _buildDropdownSkeleton()
+              : DropdownButtonFormField<String>(
+                  initialValue: safeCity,
+                  isExpanded: true,
+                  decoration: _dropdownDecoration(enabled: _selectedProvince != 'Semua Provinsi'),
+                  items: [
+                    const DropdownMenuItem(value: 'Semua Kota', child: Text('Semua Kota')),
+                    ..._cities.map((c) => DropdownMenuItem(value: c.name, child: Text(c.name))),
+                  ],
+                  onChanged: _selectedProvince == 'Semua Provinsi'
+                      ? null
+                      : (val) {
+                          if (val == null) return;
+                          setState(() {
+                            _selectedCity = val;
+                            _selectedKecamatan = 'Semua Kecamatan';
+                            _selectedKelurahan = 'Semua Kelurahan/Desa';
+                            _districts = [];
+                            _villages = [];
+                          });
+                          if (val != 'Semua Kota') {
+                            final item = _cities.firstWhere((c) => c.name == val);
+                            _loadDistricts(item.id);
+                          }
+                        },
+                ),
+          const SizedBox(height: 12),
+
+          // Kecamatan Dropdown
+          _buildDropdownLabel('Kecamatan'),
+          _loadingDistricts
+              ? _buildDropdownSkeleton()
+              : DropdownButtonFormField<String>(
+                  initialValue: safeKecamatan,
+                  isExpanded: true,
+                  decoration: _dropdownDecoration(enabled: _selectedCity != 'Semua Kota'),
+                  items: [
+                    const DropdownMenuItem(value: 'Semua Kecamatan', child: Text('Semua Kecamatan')),
+                    ..._districts.map((d) => DropdownMenuItem(value: d.name, child: Text(d.name))),
+                  ],
+                  onChanged: _selectedCity == 'Semua Kota'
+                      ? null
+                      : (val) {
+                          if (val == null) return;
+                          setState(() {
+                            _selectedKecamatan = val;
+                            _selectedKelurahan = 'Semua Kelurahan/Desa';
+                            _villages = [];
+                          });
+                          if (val != 'Semua Kecamatan') {
+                            final item = _districts.firstWhere((d) => d.name == val);
+                            _loadVillages(item.id);
+                          }
+                        },
+                ),
+          const SizedBox(height: 12),
+
+          // Kelurahan/Desa Dropdown
+          _buildDropdownLabel('Kelurahan / Desa'),
+          _loadingVillages
+              ? _buildDropdownSkeleton()
+              : DropdownButtonFormField<String>(
+                  initialValue: safeKelurahan,
+                  isExpanded: true,
+                  decoration: _dropdownDecoration(enabled: _selectedKecamatan != 'Semua Kecamatan'),
+                  items: [
+                    const DropdownMenuItem(value: 'Semua Kelurahan/Desa', child: Text('Semua Kelurahan/Desa')),
+                    ..._villages.map((v) => DropdownMenuItem(value: v.name, child: Text(v.name))),
+                  ],
+                  onChanged: _selectedKecamatan == 'Semua Kecamatan'
+                      ? null
+                      : (val) {
+                          if (val == null) return;
+                          setState(() {
+                            _selectedKelurahan = val;
+                          });
+                        },
+                ),
+          const SizedBox(height: 20),
+
+          // Terapkan Button
+          ElevatedButton(
+            onPressed: () {
+              widget.onApply(
+                _selectedProvince,
+                _selectedCity,
+                _selectedKecamatan,
+                _selectedKelurahan,
+              );
+              Navigator.pop(context);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _adminPrimary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('Terapkan Filter', style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDropdownLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6, left: 4),
+      child: Text(
+        label,
+        style: AppTypography.labelMedium.copyWith(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _dropdownDecoration({bool enabled = true}) {
+    return InputDecoration(
+      filled: true,
+      fillColor: enabled ? AppColors.surfaceAlt : Colors.grey.shade100,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: Colors.grey.shade300),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: Colors.grey.shade200),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     );
   }
 }

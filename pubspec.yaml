@@ -65,6 +65,7 @@ dependencies:
   pdf: ^3.11.1
   excel: ^4.0.6
   url_launcher: ^6.3.2
+  http: ^1.6.0
   
 
 
@@ -86,7 +87,8 @@ flutter:
     - assets/illustrations/
     - assets/data.json
     - assets/growmondata.json
-    - assets/bb_per_pb_data.json
+    - assets/bb_per_pb_laki_laki.json
+    - assets/bb_per_pb_perempuan.json
     - assets/mpasi_gizi_kia2024.json
 
   fonts:

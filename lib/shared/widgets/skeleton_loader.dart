@@ -7,24 +7,31 @@ class SkeletonBox extends StatelessWidget {
   final double width;
   final double height;
   final double radius;
+  final Color? baseColor;
+  final Color? highlightColor;
 
   const SkeletonBox({
     super.key,
     required this.width,
     required this.height,
     this.radius = AppRadius.md,
+    this.baseColor,
+    this.highlightColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final finalBase = baseColor ?? AppColors.surfaceAlt;
+    final finalHighlight = highlightColor ?? Colors.white;
+
     return Shimmer.fromColors(
-      baseColor: AppColors.surfaceAlt,
-      highlightColor: Colors.white,
+      baseColor: finalBase,
+      highlightColor: finalHighlight,
       child: Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: AppColors.surfaceAlt,
+          color: finalBase,
           borderRadius: BorderRadius.circular(radius),
         ),
       ),

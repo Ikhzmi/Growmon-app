@@ -9,6 +9,7 @@ class CacheKeys {
   static const String boxSyncQueue = 'sync_queue';
   static const String boxUserProfile = 'user_profile';
   static const String boxAdminDashboard = 'admin_dashboard';
+  static const String boxLocationCache = 'location_cache';
 
   static const String whoDataKey = 'who_reference_data';
   static const String kpspDataKey = 'kpsp_questions';
@@ -23,6 +24,8 @@ class CacheKeys {
   static String kpspResultKey(String childId) => 'kpsp_result_$childId';
   static String recommendationKey(String childId) => 'recommendation_$childId';
   static String userProfileKey(String uid) => 'profile_$uid';
+  static String districtsKey(String city) => 'districts_${city.toLowerCase().replaceAll(' ', '_')}';
+  static String villagesKey(String districtId) => 'villages_$districtId';
 
   static const String adminEntriesKey = 'admin_entries_v2';
   static const String adminLastOffsetKey = 'admin_last_offset_v2';

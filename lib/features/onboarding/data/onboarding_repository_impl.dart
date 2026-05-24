@@ -13,6 +13,7 @@ import '../../../shared/models/parent_model.dart';
 import '../domain/onboarding_repository.dart';
 import '../../../core/network/connectivity_service.dart';
 import '../../../core/sync/sync_queue.dart';
+import '../../../core/location/location_service.dart';
 
 
 /// Implementasi [OnboardingRepository] menggunakan Firebase + Hive
@@ -54,6 +55,13 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
       );
 
       debugPrint('🗑️ Cache invalidated for user: ${profile.uid}');
+      
+      if (profile.province != null && profile.city != null) {
+        LocationService.instance.preCacheLocationsForCity(
+          provinceName: profile.province!,
+          cityName: profile.city!,
+        );
+      }
     } on FirebaseException catch (e) {
       debugPrint('❌ Failed to save profile: ${e.message}');
       throw NetworkException(
@@ -68,7 +76,20 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
       CacheKeys.boxUserProfile,
       CacheKeys.userProfileKey(uid),
     );
-    if (cached != null) return ParentModel.fromMap(cached, uid);
+    if (cached != null) {
+      final model = ParentModel.fromMap(cached, uid);
+      if (model.province != null && model.city != null) {
+        LocationService.instance.isCityCached(model.city!).then((isCached) {
+          if (!isCached) {
+            LocationService.instance.preCacheLocationsForCity(
+              provinceName: model.province!,
+              cityName: model.city!,
+            );
+          }
+        });
+      }
+      return model;
+    }
 
     try {
       final doc = await _db.collection(AppConstants.colUsers).doc(uid).get();
@@ -80,6 +101,16 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
         model.toMap(),
         ttl: CacheKeys.ttlOneHour,
       );
+      if (model.province != null && model.city != null) {
+        LocationService.instance.isCityCached(model.city!).then((isCached) {
+          if (!isCached) {
+            LocationService.instance.preCacheLocationsForCity(
+              provinceName: model.province!,
+              cityName: model.city!,
+            );
+          }
+        });
+      }
       return model;
     } on FirebaseException catch (e) {
       throw NetworkException('Gagal mengambil profil: ${e.message}');

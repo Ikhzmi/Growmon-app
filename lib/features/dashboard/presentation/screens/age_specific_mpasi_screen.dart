@@ -7,7 +7,8 @@ import '../../../../core/theme/app_typography.dart';
 
 class AgeSpecificMpasiScreen extends StatefulWidget {
   final int ageMonths;
-  const AgeSpecificMpasiScreen({super.key, required this.ageMonths});
+  final DateTime? birthDate;
+  const AgeSpecificMpasiScreen({super.key, required this.ageMonths, this.birthDate});
 
   @override
   State<AgeSpecificMpasiScreen> createState() => _AgeSpecificMpasiScreenState();
@@ -32,13 +33,33 @@ class _AgeSpecificMpasiScreenState extends State<AgeSpecificMpasiScreen> {
     });
   }
 
+  int get _effectiveAgeMonths {
+    if (widget.birthDate != null) {
+      final birth = widget.birthDate!;
+      final ref = DateTime.now();
+      int months = (ref.year - birth.year) * 12 + (ref.month - birth.month);
+      if (ref.day < birth.day) {
+        months--;
+      }
+      if (months == 6) {
+        if (ref.day > birth.day) {
+          return 6;
+        } else {
+          return 5;
+        }
+      }
+      return months;
+    }
+    return widget.ageMonths;
+  }
+
   Map<String, dynamic>? _getPanduanByAge() {
     if (_data == null) return null;
     final list = _data!['panduan_mpasi'] as List? ?? [];
     for (final item in list) {
       final minAge = item['usia_bulan_min'] as int? ?? 0;
       final maxAge = item['usia_bulan_max'] as int? ?? 0;
-      if (widget.ageMonths >= minAge && widget.ageMonths <= maxAge) {
+      if (_effectiveAgeMonths >= minAge && _effectiveAgeMonths <= maxAge) {
         return item as Map<String, dynamic>;
       }
     }
@@ -46,30 +67,30 @@ class _AgeSpecificMpasiScreenState extends State<AgeSpecificMpasiScreen> {
   }
 
   Color _getAgeColor() {
-    if (widget.ageMonths < 6) return const Color(0xFF00796B);
-    if (widget.ageMonths < 9) return const Color(0xFFD81B60);
-    if (widget.ageMonths < 12) return const Color(0xFFEF6C00);
-    if (widget.ageMonths < 24) return const Color(0xFF1565C0);
+    if (_effectiveAgeMonths < 6) return const Color(0xFF00796B);
+    if (_effectiveAgeMonths < 9) return const Color(0xFFD81B60);
+    if (_effectiveAgeMonths < 12) return const Color(0xFFEF6C00);
+    if (_effectiveAgeMonths < 24) return const Color(0xFF1565C0);
     return const Color(0xFF2E7D32);
   }
 
   Color _getAgeBg() {
-    if (widget.ageMonths < 6) return const Color(0xFFE0F2F1);
-    if (widget.ageMonths < 9) return const Color(0xFFFCE4EC);
-    if (widget.ageMonths < 12) return const Color(0xFFFFF3E0);
-    if (widget.ageMonths < 24) return const Color(0xFFE3F2FD);
+    if (_effectiveAgeMonths < 6) return const Color(0xFFE0F2F1);
+    if (_effectiveAgeMonths < 9) return const Color(0xFFFCE4EC);
+    if (_effectiveAgeMonths < 12) return const Color(0xFFFFF3E0);
+    if (_effectiveAgeMonths < 24) return const Color(0xFFE3F2FD);
     return const Color(0xFFF1F8E9);
   }
 
   String _getGroupLabel() {
-    if (widget.ageMonths < 6) return '0–5 Bulan';
-    if (widget.ageMonths < 9) return '6–8 Bulan';
-    if (widget.ageMonths < 12) return '9–11 Bulan';
-    if (widget.ageMonths < 24) return '12–23 Bulan';
+    if (_effectiveAgeMonths < 6) return '0–6 Bulan';
+    if (_effectiveAgeMonths < 9) return '6–8 Bulan';
+    if (_effectiveAgeMonths < 12) return '9–11 Bulan';
+    if (_effectiveAgeMonths < 24) return '12–23 Bulan';
     return '≥ 24 Bulan';
   }
 
-  bool _isAsiOnly() => widget.ageMonths < 6;
+  bool _isAsiOnly() => _effectiveAgeMonths < 6;
 
   @override
   Widget build(BuildContext context) {

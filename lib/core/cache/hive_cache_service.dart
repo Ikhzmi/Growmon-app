@@ -109,6 +109,7 @@ class HiveCacheService {
       Hive.openBox(CacheKeys.boxSyncQueue),
       Hive.openBox(CacheKeys.boxUserProfile),
       Hive.openBox(CacheKeys.boxAdminDashboard),
+      Hive.openBox(CacheKeys.boxLocationCache),
     ]);
   }
 

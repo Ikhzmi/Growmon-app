@@ -7,13 +7,21 @@ import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
+import '../../../../shared/models/growth_data_model.dart';
 import '../../../auth/presentation/providers/auth_provider.dart'
     hide normalRangeProvider;
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../providers/growth_provider.dart';
 
 class GrowthInputScreen extends ConsumerStatefulWidget {
-  const GrowthInputScreen({super.key});
+  final String? recordId;
+  final GrowthDataModel? existingData;
+
+  const GrowthInputScreen({
+    super.key,
+    this.recordId,
+    this.existingData,
+  });
 
   @override
   ConsumerState<GrowthInputScreen> createState() => _GrowthInputScreenState();
@@ -55,9 +63,18 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   static const _textMed = Color(0xFF7A4560);
   static const _textLight = Color(0xFFB990A8);
 
+  bool get isEditMode => widget.recordId != null;
+
   @override
   void initState() {
     super.initState();
+
+    // Pre-fill data jika mode edit
+    if (widget.existingData != null) {
+      _bbCtrl.text = widget.existingData!.weightKg.toString();
+      _tbCtrl.text = widget.existingData!.heightCm.toString();
+      _measuredDate = widget.existingData!.measuredAt;
+    }
 
     _heroCtrl = AnimationController(
       vsync: this,
@@ -136,23 +153,44 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     HapticFeedback.mediumImpact();
     setState(() => _isLoading = true);
 
-    final docId = await ref
-        .read(growthNotifierProvider.notifier)
-        .saveRecord(
-          parentUid: parentUid,
-          child: child,
-          weightKg: weightKg,
-          heightCm: heightCm,
-          headCircCm: null,
-        );
+    bool success = false;
+    String? docId;
+
+    if (isEditMode) {
+      // Mode edit - update existing record
+      success = await ref
+          .read(growthNotifierProvider.notifier)
+          .updateRecord(
+            parentUid: parentUid,
+            childId: child.id,
+            recordId: widget.recordId!,
+            weightKg: weightKg,
+            heightCm: heightCm,
+            headCircCm: null,
+          );
+    } else {
+      // Mode tambah baru
+      docId = await ref
+          .read(growthNotifierProvider.notifier)
+          .saveRecord(
+            parentUid: parentUid,
+            child: child,
+            weightKg: weightKg,
+            heightCm: heightCm,
+            headCircCm: null,
+          );
+      success = docId != null;
+    }
 
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    if (docId != null) {
+    if (success) {
       _showSuccessAnimation(
-        title: 'Data Tersimpan!',
-        message: 'Data pertumbuhan si kecil berhasil disimpan.',
+        title: isEditMode ? 'Data Diperbarui!' : 'Data Tersimpan!',
+        message: isEditMode
+            ? 'Data pertumbuhan si kecil berhasil diperbarui.'
+            : 'Data pertumbuhan si kecil berhasil disimpan.',
         icon: Icons.check_circle_rounded,
         childId: child.id,
       );
@@ -291,9 +329,9 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                   child: const Icon(Icons.arrow_back_rounded, color: _white, size: 20),
                 ),
               ),
-              title: const Text(
-                'Input Pertumbuhan',
-                style: TextStyle(
+              title: Text(
+                isEditMode ? 'Edit Pertumbuhan' : 'Input Pertumbuhan',
+                style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -302,6 +340,18 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                 ),
               ),
               centerTitle: true,
+              actions: [
+                if (isEditMode)
+                  Container(
+                    margin: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _white.withOpacity(0.15),
+                      border: Border.all(color: _white.withOpacity(0.22)),
+                    ),
+                    child: const Icon(Icons.edit_rounded, color: _white, size: 18),
+                  ),
+              ],
               flexibleSpace: FlexibleSpaceBar(
                 background: Container(
                   decoration: const BoxDecoration(
@@ -1022,12 +1072,12 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                         fit: BoxFit.scaleDown,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(Icons.save_rounded, size: 20),
-                            SizedBox(width: 8),
+                          children: [
+                            Icon(isEditMode ? Icons.edit_rounded : Icons.save_rounded, size: 20),
+                            const SizedBox(width: 8),
                             Text(
-                              'Simpan & Kembali',
-                              style: TextStyle(
+                              isEditMode ? 'Perbarui Data' : 'Simpan & Kembali',
+                              style: const TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
@@ -1259,6 +1309,21 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     required IconData icon,
     required String childId,
   }) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(icon, color: Colors.white, size: 20),
+            const SizedBox(width: 12),
+            Text(title),
+          ],
+        ),
+        backgroundColor: AppColors.success,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
     context.go('/child/$childId', extra: {
       'title': title,
       'message': message,

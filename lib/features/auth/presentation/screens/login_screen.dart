@@ -336,7 +336,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
     return Scaffold(
       backgroundColor: _crimson,
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
           _buildBg(),
@@ -345,23 +345,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             bottom: false,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: Row(
-                    children: [
-                      _circleButton(
-                        icon: Icons.arrow_back_rounded,
-                        onTap: () {
-                          if (Navigator.canPop(context)) {
-                            Navigator.pop(context);
-                          } else {
-                            context.go(Routes.welcome);
-                          }
-                        },
-                      ),
-                    ],
+                if (!keyboardVisible)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Row(
+                      children: [
+                        _circleButton(
+                          icon: Icons.arrow_back_rounded,
+                          onTap: () {
+                            if (Navigator.canPop(context)) {
+                              Navigator.pop(context);
+                            } else {
+                              context.go(Routes.welcome);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ),
 
                 AnimatedSize(
                   duration: const Duration(milliseconds: 250),
@@ -733,94 +734,92 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     ),
                   ),
 
-                  if (!keyboardVisible) ...[
-                    const SizedBox(height: 28),
+                  const SizedBox(height: 28),
 
-                    Row(
-                      children: [
-                        Expanded(child: Divider(color: _divider, thickness: 1)),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            'atau lanjutkan dengan',
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 11.5,
-                              color: _textLight,
-                            ),
+                  Row(
+                    children: [
+                      Expanded(child: Divider(color: _divider, thickness: 1)),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          'atau lanjutkan dengan',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 11.5,
+                            color: _textLight,
                           ),
                         ),
-                        Expanded(child: Divider(color: _divider, thickness: 1)),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
+                      ),
+                      Expanded(child: Divider(color: _divider, thickness: 1)),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
 
-                    _socialButtonWithImage(
-                      imagePath: 'assets/images/icon_google.png',
-                      label: 'Masuk dengan Google',
-                      isLoading: _isGoogleLoading,
-                      onTap:
-                          (_isLoading || _isGoogleLoading)
-                              ? null
-                              : () async {
-                                setState(() => _isGoogleLoading = true);
-                                try {
-                                  final success =
-                                      await ref
-                                          .read(authNotifierProvider.notifier)
-                                          .signInWithGoogle();
-                                  if (mounted && success) {
-                                    await _navigateByRole();
-                                  }
-                                } catch (e) {
-                                  if (mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(cleanErrorMessage(e)),
-                                        backgroundColor: AppColors.error,
-                                        behavior: SnackBarBehavior.floating,
-                                      ),
-                                    );
-                                  }
-                                } finally {
+                  _socialButtonWithImage(
+                    imagePath: 'assets/images/icon_google.png',
+                    label: 'Masuk dengan Google',
+                    isLoading: _isGoogleLoading,
+                    onTap:
+                        (_isLoading || _isGoogleLoading)
+                            ? null
+                            : () async {
+                              setState(() => _isGoogleLoading = true);
+                              try {
+                                final success =
+                                    await ref
+                                        .read(authNotifierProvider.notifier)
+                                        .signInWithGoogle();
+                                if (mounted && success) {
+                                  await _navigateByRole();
+                                }
+                              } catch (e) {
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(cleanErrorMessage(e)),
+                                      backgroundColor: AppColors.error,
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                }
+                              } finally {
                                   if (mounted) {
                                     setState(() => _isGoogleLoading = false);
                                   }
                                 }
                               },
-                    ),
+                  ),
 
-                    const SizedBox(height: 24),
+                  const SizedBox(height: 24),
 
-                    Center(
-                      child: RichText(
-                        text: TextSpan(
-                          style: const TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 13,
-                            color: _textLight,
-                          ),
-                          children: [
-                            const TextSpan(text: 'Belum punya akun? '),
-                            WidgetSpan(
-                              child: GestureDetector(
-                                onTap: () => context.go(Routes.register),
-                                child: const Text(
-                                  'Daftar Sekarang',
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: _roseVivid,
-                                  ),
+                  Center(
+                    child: RichText(
+                      text: TextSpan(
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 13,
+                          color: _textLight,
+                        ),
+                        children: [
+                          const TextSpan(text: 'Belum punya akun? '),
+                          WidgetSpan(
+                            child: GestureDetector(
+                              onTap: () => context.go(Routes.register),
+                              child: const Text(
+                                'Daftar Sekarang',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: _roseVivid,
                                 ),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
