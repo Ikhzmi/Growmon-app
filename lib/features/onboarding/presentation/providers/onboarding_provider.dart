@@ -12,7 +12,6 @@ final onboardingRepositoryProvider = Provider<OnboardingRepository>((ref) {
   return OnboardingRepositoryImpl();
 });
 
-/// Dev B: watch ini untuk redirect ortu ke onboarding jika belum lengkap
 final onboardingCompleteProvider = FutureProvider<bool>((ref) async {
   final auth = ref.watch(authStateProvider);
   return auth.when(
@@ -141,7 +140,6 @@ final childNotifierProvider =
       return ChildNotifier(ref.watch(onboardingRepositoryProvider), ref);
     });
 
-/// Dev B: watch childDetailProvider(childId) di halaman detail anak
 final childDetailProvider = FutureProvider.family<ChildModel?, String>((
   ref,
   childId,

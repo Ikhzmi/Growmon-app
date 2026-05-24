@@ -76,7 +76,6 @@ class LocationService {
           .toList();
     }
 
-    // Fallback: Jika cache kosong tapi online, fetch dari API
     final isOnline = ConnectivityService.instance.currentStatus;
     if (isOnline) {
       try {
@@ -94,7 +93,6 @@ class LocationService {
                   })
               .toList();
 
-          // Simpan hasil fetch ke Hive cache
           await _cache.set(
             CacheKeys.boxLocationCache,
             CacheKeys.villagesKey(districtId),
@@ -142,7 +140,6 @@ class LocationService {
       return;
     }
 
-    // Cek apakah districts sudah di-cache
     final cached = await getCachedDistricts(cityName);
     if (cached.isNotEmpty) {
       debugPrint('📦 Districts sudah ter-cache untuk $cityName, skip...');
@@ -152,7 +149,6 @@ class LocationService {
     try {
       debugPrint('📥 Memulai pre-caching wilayah untuk $cityName ($provinceName)...');
 
-      // 1. Ambil Provinsi untuk mencari id-nya
       final provRes = await _fetchWithTimeout('$_baseUrl/provinces.json');
       if (provRes == null || provRes.statusCode != 200) {
         debugPrint('❌ Gagal memuat daftar provinsi');
@@ -175,7 +171,6 @@ class LocationService {
         return;
       }
 
-      // 2. Ambil Kabupaten/Kota berdasarkan provinceId
       final regRes = await _fetchWithTimeout('$_baseUrl/regencies/$provinceId.json');
       if (regRes == null || regRes.statusCode != 200) {
         debugPrint('❌ Gagal memuat daftar kota/kabupaten');
@@ -198,7 +193,6 @@ class LocationService {
         return;
       }
 
-      // 3. Ambil Kecamatan berdasarkan regencyId
       final distRes = await _fetchWithTimeout('$_baseUrl/districts/$regencyId.json');
       if (distRes == null || distRes.statusCode != 200) {
         debugPrint('❌ Gagal memuat daftar kecamatan');
@@ -215,7 +209,6 @@ class LocationService {
         });
       }
 
-      // Simpan Kecamatan ke Hive
       await _cache.set(
         CacheKeys.boxLocationCache,
         CacheKeys.districtsKey(cityName),
@@ -223,7 +216,6 @@ class LocationService {
         ttl: CacheKeys.ttlThirtyDays,
       );
       debugPrint('✅ Berhasil mencache ${districtItems.length} Kecamatan untuk kota $cityName');
-      // Villages akan di-download secara lazy saat user memilih kecamatan (lihat getCachedVillages)
     } catch (e) {
       debugPrint('❌ Gagal melakukan pre-cache lokasi: $e');
     }

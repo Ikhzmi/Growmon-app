@@ -497,7 +497,6 @@ class ZScoreCalculator {
     } else if (lower.lengthCm == upper.lengthCm) {
       ref = lower;
     } else {
-      // Interpolasi linear
       final t = (heightCm - lower.lengthCm) / (upper.lengthCm - lower.lengthCm);
       double interpolate(double a, double b) => a + t * (b - a);
       switch (sdKey) {

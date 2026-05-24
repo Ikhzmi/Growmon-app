@@ -620,7 +620,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             final latest = sorted.isNotEmpty ? sorted.first : null;
             return Column(
               children: [
-                // Status Gizi Card 
                 _CompactStatusCard(
                   icon: Icons.favorite_rounded,
                   gradient: const [Color(0xFFE8F5E9), Color(0xFFC8E6C9)],
@@ -633,7 +632,6 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   onTap: () => context.push(Routes.growthInput),
                 ),
                 const SizedBox(height: 12),
-                // BB and PB/TB cards side by side
                 Row(
                   children: [
                     Expanded(

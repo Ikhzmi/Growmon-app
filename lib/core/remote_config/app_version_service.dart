@@ -8,7 +8,6 @@ enum VersionStatus {
 }
 
 /// Service cek versi client vs Remote Config min_version_android
-/// Sesuai plan_devA.md — Sprint 5: Version Control Client
 class AppVersionService {
   AppVersionService._();
 

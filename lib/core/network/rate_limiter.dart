@@ -2,7 +2,6 @@ import '../constants/app_constants.dart';
 
 /// Rate limiter berbasis timestamp lokal
 /// Mencegah terlalu banyak request ke Firestore (max 10/menit per operasi)
-/// Sesuai plan_devA.md — Sprint 4: Rate Limiter
 class RateLimiter {
   RateLimiter();
 

@@ -1086,33 +1086,21 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   };
 
   Color _wflStatusColor(NutritionalStatus status) => switch (status) {
-    // Gizi baik - hijau
     NutritionalStatus.normal => _RT.sageDark,
-    // Berisiko gizi lebih - orange
     NutritionalStatus.possibleOverweight => _RT.amberMid,
-    // Gizi kurang - orange
     NutritionalStatus.wasted => _RT.amberMid,
-    // Gizi lebih - merah
     NutritionalStatus.overweight => _RT.roseDark,
-    // Obesitas - merah
     NutritionalStatus.obese => _RT.roseDark,
-    // Gizi buruk - merah
     NutritionalStatus.severelyWasted => _RT.roseDark,
     _ => _RT.muted,
   };
 
   Color _wflStatusBg(NutritionalStatus status) => switch (status) {
-    // Gizi baik - hijau
     NutritionalStatus.normal => _RT.sage,
-    // Berisiko gizi lebih - orange
     NutritionalStatus.possibleOverweight => _RT.amber,
-    // Gizi kurang - orange
     NutritionalStatus.wasted => _RT.amber,
-    // Gizi lebih - merah
     NutritionalStatus.overweight => _RT.roseSoft,
-    // Obesitas - merah
     NutritionalStatus.obese => _RT.roseSoft,
-    // Gizi buruk - merah
     NutritionalStatus.severelyWasted => _RT.roseSoft,
     _ => _RT.blush,
   };

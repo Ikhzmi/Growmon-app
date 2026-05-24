@@ -113,7 +113,6 @@ class _SplashScreenState extends State<SplashScreen>
 
       debugPrint('🔵 [Splash] Fetching user role for UID: ${user.uid}');
 
-      // Wait for Firebase to be fully ready
       await Future.delayed(const Duration(milliseconds: 500));
 
       final doc = await FirebaseFirestore.instance

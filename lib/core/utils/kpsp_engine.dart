@@ -130,7 +130,6 @@ class KpspEngine {
 
   /// Ambil pertanyaan KPSP untuk usia tertentu.
   /// Jika usia tidak tepat cocok, ambil kelompok usia terdekat ke bawah.
-  /// Contoh: 13 bulan → kelompok 12 bulan
   List<KpspQuestion> getQuestions(int ageMonths) {
     if (!_initialized) return [];
 

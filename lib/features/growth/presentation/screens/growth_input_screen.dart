@@ -69,7 +69,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   void initState() {
     super.initState();
 
-    // Pre-fill data jika mode edit
     if (widget.existingData != null) {
       _bbCtrl.text = widget.existingData!.weightKg.toString();
       _tbCtrl.text = widget.existingData!.heightCm.toString();
@@ -157,7 +156,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     String? docId;
 
     if (isEditMode) {
-      // Mode edit - update existing record
       success = await ref
           .read(growthNotifierProvider.notifier)
           .updateRecord(
@@ -169,7 +167,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             headCircCm: null,
           );
     } else {
-      // Mode tambah baru
       docId = await ref
           .read(growthNotifierProvider.notifier)
           .saveRecord(

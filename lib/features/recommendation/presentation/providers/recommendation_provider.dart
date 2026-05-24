@@ -14,20 +14,6 @@ final recommendationRepositoryProvider = Provider<RecommendationRepository>((
   return RecommendationRepositoryImpl();
 });
 
-/// ✅ Siap (Sprint 3)
-/// Dev B: watch ini untuk mendapatkan rekomendasi gabungan gizi + KPSP
-///
-/// Cara pakai:
-/// ```dart
-/// final rec = ref.watch(recommendationProvider(childId));
-/// rec.when(
-///   data: (result) => result != null
-///     ? Text(result.summary)
-///     : Text('Belum ada data'),
-///   loading: () => CircularProgressIndicator(),
-///   error: (e, _) => Text('Error: $e'),
-/// );
-/// ```
 final recommendationProvider = FutureProvider.autoDispose.family<
   RecommendationResult?,
   String

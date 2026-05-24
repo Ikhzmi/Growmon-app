@@ -2774,7 +2774,6 @@ class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet>
           ),
           const SizedBox(height: 16),
           
-          // Provinsi Dropdown
           _buildDropdownLabel('Provinsi'),
           _loadingProvinces
               ? _buildDropdownSkeleton()
@@ -2805,7 +2804,6 @@ class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet>
                 ),
           const SizedBox(height: 12),
 
-          // Kabupaten/Kota Dropdown
           _buildDropdownLabel('Kabupaten / Kota'),
           _loadingCities
               ? _buildDropdownSkeleton()
@@ -2836,7 +2834,6 @@ class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet>
                 ),
           const SizedBox(height: 12),
 
-          // Kecamatan Dropdown
           _buildDropdownLabel('Kecamatan'),
           _loadingDistricts
               ? _buildDropdownSkeleton()
@@ -2865,7 +2862,6 @@ class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet>
                 ),
           const SizedBox(height: 12),
 
-          // Kelurahan/Desa Dropdown
           _buildDropdownLabel('Kelurahan / Desa'),
           _loadingVillages
               ? _buildDropdownSkeleton()
@@ -2888,7 +2884,6 @@ class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet>
                 ),
           const SizedBox(height: 20),
 
-          // Terapkan Button
           ElevatedButton(
             onPressed: () {
               widget.onApply(

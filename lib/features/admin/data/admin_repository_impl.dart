@@ -580,7 +580,6 @@ class AdminRepositoryImpl implements AdminRepository {
 
       if (results[0].docs.isNotEmpty) {
         final g = results[0].docs.first.data();
-        // Get weight for height status (formerly stored as nutritionalStatus)
         final wfhValue = g[FirestoreSchema.fZscoreWfl] as num?;
         if (wfhValue != null) {
           wfhForReturn = wfhValue;

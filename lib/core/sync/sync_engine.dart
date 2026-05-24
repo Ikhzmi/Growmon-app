@@ -6,7 +6,6 @@ import '../network/connectivity_service.dart';
 import 'sync_queue.dart';
 
 /// Engine untuk memproses antrian operasi yang tertunda saat offline
-/// Sesuai plan_devA.md — Sprint 3: SyncEngine
 class SyncEngine {
   SyncEngine._(this._firestore, this._queue);
 

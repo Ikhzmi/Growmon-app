@@ -13,9 +13,6 @@ final kpspRepositoryProvider = Provider<KpspRepository>((ref) {
   return KpspRepositoryImpl();
 });
 
-/// ✅ Siap (Sprint 3)
-/// Dev B: watch ini untuk mendapatkan list pertanyaan KPSP
-/// Contoh: ref.watch(kpspQuestionsProvider(12)) → 10 pertanyaan usia 12 bulan
 final kpspQuestionsProvider = Provider.family<List<KpspQuestion>, int>((
   ref,
   ageMonths,
@@ -23,9 +20,6 @@ final kpspQuestionsProvider = Provider.family<List<KpspQuestion>, int>((
   return ref.watch(kpspRepositoryProvider).getQuestions(ageMonths);
 });
 
-/// ✅ Siap (Sprint 3)
-/// Dev B: watch ini untuk hasil KPSP terakhir satu anak
-/// Contoh: ref.watch(kpspResultProvider(childId))
 final kpspResultProvider = FutureProvider.autoDispose
     .family<KpspResultModel?, String>((ref, childId) async {
       final authState = ref.watch(authStateProvider);
@@ -41,8 +35,6 @@ final kpspResultProvider = FutureProvider.autoDispose
       );
     });
 
-/// ✅ Siap (Sprint 3)
-/// Dev B: watch ini untuk riwayat semua evaluasi KPSP satu anak
 final kpspHistoryProvider = FutureProvider.autoDispose
     .family<List<KpspResultModel>, String>((ref, childId) async {
       final authState = ref.watch(authStateProvider);
@@ -58,8 +50,6 @@ final kpspHistoryProvider = FutureProvider.autoDispose
       );
     });
 
-/// Dev B: gunakan notifier ini untuk submit jawaban KPSP
-/// ref.read(kpspNotifierProvider(childId).notifier).submit(answers, ageGroup)
 
 class KpspNotifier
     extends AutoDisposeFamilyAsyncNotifier<KpspResultModel?, String> {

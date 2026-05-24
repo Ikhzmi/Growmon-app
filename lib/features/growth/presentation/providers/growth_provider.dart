@@ -13,8 +13,6 @@ final growthRepositoryProvider = Provider<GrowthRepository>((ref) {
   return GrowthRepositoryImpl();
 });
 
-/// ✅ Siap Sprint 2
-/// Dev B: ref.watch(latestGrowthProvider(childId)) di home dashboard card
 final latestGrowthProvider = StreamProvider.autoDispose
     .family<GrowthDataModel?, String>((ref, childId) {
       final auth = ref.watch(authStateProvider);
@@ -25,8 +23,6 @@ final latestGrowthProvider = StreamProvider.autoDispose
       return repo.watchLatestRecord(uid, childId);
     });
 
-/// ✅ Siap Sprint 2
-/// Dev B: ref.watch(growthHistoryProvider(childId)) untuk data fl_chart
 final growthHistoryProvider = FutureProvider.autoDispose
     .family<List<GrowthDataModel>, String>((ref, childId) async {
       final auth = ref.watch(authStateProvider);
@@ -35,8 +31,6 @@ final growthHistoryProvider = FutureProvider.autoDispose
       return ref.watch(growthRepositoryProvider).getGrowthHistory(uid, childId);
     });
 
-/// ✅ Siap Sprint 2
-/// Dev B: ref.watch(normalRangeProvider((ageMonths: 12, gender: 'L')))
 /// Returns map dengan minWeight, maxWeight, minHeight, maxHeight
 final normalRangeProvider =
     Provider.family<NormalRange?, ({int ageMonths, String gender})>((
@@ -49,8 +43,6 @@ final normalRangeProvider =
       );
     });
 
-/// ✅ Siap Sprint 2
-/// Dev B: gunakan saat menampilkan interpretasi hasil pengukuran
 final zScoreInterpretProvider =
     Provider.family<ZScoreResult?, ({double zScore, String type})>((
       ref,
@@ -177,8 +169,6 @@ final growthNotifierProvider =
       return GrowthNotifier(ref.watch(growthRepositoryProvider), ref);
     });
 
-/// ✅ Siap Sprint 2
-/// Dev B: watch ini di home screen untuk summary status anak aktif
 final dashboardSummaryProvider = FutureProvider.autoDispose
     .family<Map<String, dynamic>?, String>((ref, childId) async {
       final auth = ref.watch(authStateProvider);

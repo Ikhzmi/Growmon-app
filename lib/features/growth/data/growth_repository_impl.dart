@@ -161,7 +161,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
       throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
     }
 
-    // Ambil record existing untuk dapat gender & ageMonths
     int useAgeMonths = ageMonths ?? 0;
     String useGender = gender ?? 'L';
 
@@ -174,7 +173,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
       }
     }
 
-    // Hitung ulang Z-Score
     final zWfa = _zscore.calculateZScore(
       indicator: 'BB_per_U',
       gender: useGender,
@@ -216,7 +214,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
         await _invalidateCache(childId);
         return true;
       } catch (e) {
-        // Fall through to offline mode
       }
     }
 

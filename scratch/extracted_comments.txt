@@ -1,0 +1,676 @@
+=== core\auth\social_auth_service.dart ===
+4: /// Service untuk menangani social authentication (Google)
+71: /// Sign out from Google (called during app logout)
+
+=== core\cache\cache_keys.dart ===
+1: /// Semua key untuk Hive boxes dan cache entries
+
+=== core\cache\hive_cache_service.dart ===
+7: /// Wrapper Hive dengan TTL (Time-To-Live) support
+8: /// Setiap entry disimpan bersama metadata expiry timestamp
+26: /// Simpan data ke cache dengan TTL opsional
+53: /// Ambil data dari cache — null jika tidak ada atau sudah expired
+73: /// Cek apakah entry sudah expired
+88: /// Hapus satu entry
+96: /// Clear seluruh box
+102: /// Inisialisasi semua Hive boxes saat app startup
+116: /// Reset singleton (untuk test isolation)
+
+=== core\constants\app_constants.dart ===
+1: /// Konstanta global aplikasi Growmon
+
+=== core\errors\app_exception.dart ===
+1: /// Custom exception types untuk Growmon App
+2: /// Setiap exception memiliki pesan yang user-friendly dalam Bahasa Indonesia
+12: /// Exception terkait autentikasi Firebase
+80: /// Exception terkait jaringan / Firestore
+105: /// Exception terkait cache Hive lokal
+123: /// Exception umum / data tidak valid
+
+=== core\errors\failure.dart ===
+1: /// Failure — representasi error dalam lapisan domain (FP-style)
+2: /// Digunakan oleh repository untuk return error ke presentation layer
+
+=== core\firebase\firebase_options.dart ===
+24: /// Konfigurasi Web — dari Firebase Console (growmon-app)
+34: /// Konfigurasi Android — dari google-services.json (com.growmon.app)
+
+=== core\firebase\firebase_service.dart ===
+4: /// Singleton accessor untuk Firebase services
+5: /// Gunakan ini di seluruh app untuk konsistensi (mudah di-mock saat testing)
+12: /// Firebase Authentication instance
+15: /// Firestore Database instance
+18: /// Current authenticated user (nullable jika belum login)
+21: /// Stream perubahan state login/logout
+24: /// Timestamp server Firestore (gunakan ini untuk konsistensi waktu)
+
+=== core\location\location_service.dart ===
+8: /// Model sederhana untuk data wilayah
+36: /// Helper untuk menormalisasi string perbandingan wilayah
+45: /// Mengecek apakah data lokasi untuk kota tertentu sudah tercache
+54: /// Mengambil daftar Kecamatan (districts) dari cache
+66: /// Mengambil daftar Kelurahan/Desa (villages) dari cache berdasarkan districtId
+67: /// Jika cache kosong dan online, langsung fetch dari API dan cache
+79: // Fallback: Jika cache kosong tapi online, fetch dari API
+97: // Simpan hasil fetch ke Hive cache
+117: /// Helper untuk membuat request HTTP dengan timeout
+133: /// Mengunduh data Kecamatan saja untuk kota tertentu
+134: /// Villages akan di-download secara lazy saat user memilih kecamatan
+145: // Cek apakah districts sudah di-cache
+155: // 1. Ambil Provinsi untuk mencari id-nya
+178: // 2. Ambil Kabupaten/Kota berdasarkan provinceId
+201: // 3. Ambil Kecamatan berdasarkan regencyId
+218: // Simpan Kecamatan ke Hive
+226: // Villages akan di-download secara lazy saat user memilih kecamatan (lihat getCachedVillages)
+232: /// Mengambil daftar Provinsi dari API
+260: /// Mengambil daftar Kabupaten/Kota berdasarkan provinceId
+288: /// Mengambil daftar Kecamatan berdasarkan regencyId
+316: /// Mengambil daftar Kelurahan berdasarkan districtId
+
+=== core\network\connectivity_service.dart ===
+8: /// Provider untuk memantau status koneksi secara realtime (true = online, false = offline)
+9: /// Default value adalah false (offline) sampai connectivity check selesai
+38: /// Service untuk memantau status koneksi internet secara realtime
+51: /// Default ke false (offline) sampai connectivity check selesai
+54: /// Future yang menyelesaikan setelah initial check selesai
+59: /// Stream status koneksi — `true` = online, `false` = offline
+120: /// Melakukan pengecekan status internet secara langsung (realtime)
+
+=== core\network\rate_limiter.dart ===
+3: /// Rate limiter berbasis timestamp lokal
+4: /// Mencegah terlalu banyak request ke Firestore (max 10/menit per operasi)
+5: /// Sesuai plan_devA.md — Sprint 4: Rate Limiter
+14: /// Cek apakah operasi [key] diizinkan saat ini
+15: /// Returns `true` jika masih dalam batas, `false` jika sudah limit
+28: /// Durasi waktu sampai request berikutnya diizinkan
+43: /// Reset limit untuk operasi tertentu (misal: setelah logout)
+48: /// Reset semua limit
+54: /// Key constants untuk operasi yang perlu di-rate-limit
+
+=== core\notifications\notification_service.dart ===
+12: /// Singleton service untuk FCM + flutter_local_notifications.
+13: /// Dev B tidak perlu berinteraksi langsung — gunakan [notificationPermissionProvider]
+14: /// dan [fcmTokenProvider] dari `notification_provider.dart`.
+38: /// Panggil di `main()` setelah Firebase.initializeApp().
+80: /// Request permission notifikasi. Return true jika diizinkan.
+81: /// Panggil saat onboarding selesai (bukan di splash).
+94: /// Ambil FCM token device saat ini.
+103: /// Simpan FCM token ke Firestore `users/{uid}/fcmToken`
+104: /// dan listen refresh otomatis.
+127: /// Tampilkan notifikasi lokal segera (tidak terjadwal).
+151: /// Jadwalkan pengingat pengukuran bulanan.
+152: /// Interval dari RemoteConfig (`reminderIntervalDays`).
+181: /// Jadwalkan pengingat imunisasi H-1 sebelum jadwal.
+210: /// Jadwalkan pengingat KPSP saat anak mencapai milestone usia.
+211: /// [ageMonths]: 6, 9, 12, 15, 18, 21, atau 24.
+245: /// Cancel semua notifikasi terjadwal (misal saat logout / ganti anak).
+250: /// Cancel notifikasi spesifik by id.
+256: /// Konversi DateTime ke TZDateTime zona WIB (Asia/Jakarta)
+
+=== core\remote_config\app_version_service.dart ===
+4: /// Hasil cek versi aplikasi
+10: /// Service cek versi client vs Remote Config min_version_android
+11: /// Sesuai plan_devA.md — Sprint 5: Version Control Client
+18: /// Ambil versi app saat ini dari PackageInfo
+24: /// Cek apakah versi saat ini memenuhi minimum dari Remote Config
+40: /// Bandingkan dua versi semver (major.minor.patch)
+41: /// Returns true jika [version] lebih rendah dari [minimum]
+
+=== core\remote_config\remote_config_service.dart ===
+4: /// Key constants untuk semua parameter Firebase Remote Config
+5: /// Sesuai konfigurasi Firebase Console Growmon
+22: /// Default values — fallback offline / sebelum fetch RC
+37: /// Service wrapper untuk Firebase Remote Config
+38: /// Fetch dilakukan saat app launch dengan cache 1 jam
+49: /// Inisialisasi RC — panggil di main() setelah Firebase.initializeApp()
+71: /// Versi minimum Android yang diizinkan (contoh: "1.2.0")
+74: /// URL untuk memperbarui aplikasi
+77: /// Judul notifikasi reminder pengukuran
+80: /// Body notifikasi reminder pengukuran
+83: /// Teks banner sambutan di home (kosong = tidak tampil)
+86: /// Pesan maintenance mode
+90: /// Apakah fitur KPSP aktif?
+93: /// Apakah fitur export PDF/Excel di admin aktif?
+96: /// Apakah app sedang dalam mode maintenance?
+100: /// Interval pengingat pengukuran dalam hari
+103: /// Ukuran maksimum foto upload (MB)
+107: /// Apakah banner sambutan perlu ditampilkan?
+112: /// Provider akses RemoteConfigService — gunakan di widget untuk feature flags
+117: /// Apakah maintenance mode aktif? Dev B: listen ini untuk tampilkan maintenance screen
+122: /// Apakah fitur KPSP aktif? Dev B: gunakan untuk hide/show menu KPSP
+
+=== core\router\app_router.dart ===
+36: /// Routes that don't require authentication
+290: /// Fade transition for all screens
+
+=== core\sync\sync_engine.dart ===
+8: /// Engine untuk memproses antrian operasi yang tertunda saat offline
+9: /// Sesuai plan_devA.md — Sprint 3: SyncEngine
+22: /// Tambah operasi ke antrian
+27: /// Proses semua operasi di antrian (dipanggil saat koneksi kembali)
+117: /// Riverpod provider untuk SyncEngine
+122: /// Otomatis process queue saat koneksi kembali online
+
+=== core\sync\sync_queue.dart ===
+5: /// Tipe operasi yang bisa di-queue
+17: /// Model satu operasi yang perlu di-sync ke Firestore
+18: /// Disimpan di Hive saat offline, dieksekusi saat online
+77: /// Storage untuk queue operasi offline (Hive-backed)
+
+=== core\theme\app_typography.dart ===
+5: /// Growmon Typography — Plus Jakarta Sans
+57: /// TextTheme lengkap untuk MaterialApp
+
+=== core\utils\avatar_utils.dart ===
+3: /// Avatar asset utility.
+4: ///
+5: /// Avatar files:
+6: /// - Children (age-based): assets/images/avatar/0-6.png, 6-9.png, 9-12.png,
+7: ///   12-15.png, 15-18.png, 18-21.png
+8: /// - Mom (default bunda): assets/images/avatar/mom.png
+14: /// Returns child avatar asset path based on age in months.
+15: /// Falls back to the oldest bracket if age > 21 months.
+25: /// Returns mom/bunda default avatar asset path.
+28: /// Returns a child avatar as Image widget.
+54: /// Returns mom/bunda avatar as Image widget.
+
+=== core\utils\date_utils.dart ===
+3: /// Utilities untuk kalkulasi usia dan format tanggal
+7: /// Hitung usia anak dalam bulan dari tanggal lahir hingga referensi (default: hari ini)
+16: /// Hitung usia dalam tahun dan sisa bulan
+26: /// Format tanggal → "12 Januari 2024"
+31: /// Format tanggal → "12/01/2024"
+36: /// Format tanggal → "Jan 2024"
+41: /// String usia relatif → "12 bulan" atau "1 tahun 2 bulan"
+52: /// Dapatkan kelompok KPSP terdekat ≤ usia aktual
+53: /// Kelompok valid: 6, 9, 12, 15, 18, 21, 24
+
+=== core\utils\growmon_data_engine.dart ===
+4: /// Satu entri rekomendasi gizi dari growmondata.json
+23: /// Satu entri rekomendasi stimulasi dari growmondata.json
+42: /// Panduan gizi berdasarkan status gizi (BB/U Z-Score)
+62: /// Engine untuk membaca data dari growmondata.json (Buku KIA 2024 + SDIDTK)
+63: ///
+64: /// Data:
+65: /// - rekomendasi_gizi: MPASI tips berdasarkan kelompok usia
+66: /// - rekomendasi_stimulasi: stimulasi tumbuh kembang berdasarkan usia
+67: /// - rekomendasi_gizi_berdasar_status: panduan nutrisi berdasarkan status gizi Z-Score
+86: /// Get all status labels for a specific indicator type
+87: /// Returns list of maps with 'label' and 'zscore' keys
+95: /// Get the full name/description for an indicator type
+103: /// Get status label from Z-Score for BB_per_U (Weight for Age)
+111: /// Get status label from Z-Score for PB_per_U atau TB_per_U (Height for Age)
+119: /// Get status label from Z-Score for BB_per_PB atau BB_per_TB (Weight for Height)
+129: /// Get status label from Z-Score for IMT_per_U (BMI for Age)
+139: /// Load growmondata.json dari assets
+290: /// Dapatkan rekomendasi gizi untuk usia tertentu (bulan)
+301: /// Dapatkan rekomendasi stimulasi untuk usia tertentu (bulan)
+312: /// Dapatkan panduan gizi berdasarkan status gizi (nutritionalStatus code)
+313: /// [statusCode] : 'good' | 'under' | 'severe' | 'over' | 'obese'
+325: /// Dapatkan panduan gizi berdasarkan Z-Score BB/U langsung
+334: /// Dapatkan tips KPSP intervensi berdasarkan interpretasi
+335: /// [key]: 'sesuai' | 'meragukan' | 'penyimpangan'
+343: /// Access to raw WHO data for chart reference lines
+
+=== core\utils\kpsp_engine.dart ===
+8: /// Model satu pertanyaan KPSP
+21: /// Path gambar aset untuk pertanyaan ini (null jika tidak ada gambar)
+35: /// Tindakan yang direkomendasikan berdasarkan hasil KPSP
+48: /// Engine KPSP — load pertanyaan dari data.json, cache ke Hive
+49: /// Pola sama dengan ZScoreCalculator (singleton, lazy-init)
+56: /// Daftar usia kelompok KPSP yang tersedia (urut)
+59: /// Map usia → list pertanyaan (in-memory setelah init)
+64: /// Inisialisasi: load data.json → cache ke Hive → baca ke memory
+121: /// Kembalikan path asset gambar untuk soal KPSP.
+122: /// Hanya usia 6 dan 9 bulan yang saat ini memiliki gambar.
+123: /// Format: assets/images/kpsp/kpsp_{usia}_{no}.png
+124: /// Mengembalikan null jika gambar tidak tersedia untuk usia tsb.
+131: /// Ambil pertanyaan KPSP untuk usia tertentu.
+132: /// Jika usia tidak tepat cocok, ambil kelompok usia terdekat ke bawah.
+133: /// Contoh: 13 bulan → kelompok 12 bulan
+155: /// Dapatkan kelompok usia KPSP yang berlaku untuk usia tertentu
+164: /// Hitung skor dari map jawaban {'q1': true, 'q2': false, ...}
+169: /// Dapatkan tindakan intervensi berdasarkan interpretasi
+182: /// Init langsung dari JSON (untuk unit test, bypass Hive/asset)
+189: /// Reset ke state awal (untuk test isolation)
+
+=== core\utils\platform_storage.dart ===
+3: /// Platform-specific storage service
+10: /// Get platform-specific storage implementation
+
+=== core\utils\platform_storage_stub.dart ===
+3: /// Stub implementation for non-web platforms
+
+=== core\utils\platform_storage_web.dart ===
+4: /// Web implementation using sessionStorage
+
+=== core\utils\recommendation_data.dart ===
+1: /// Data rekomendasi gizi dan stimulasi berdasarkan Buku KIA Kemenkes
+2: /// Semua data adalah STATIC — tidak perlu fetch dari server
+6: /// Hasil generate rekomendasi gabungan gizi + stimulasi
+42: /// Rekomendasi gizi per usia (bulan) dan status gizi
+43: /// Keys nutritional status: 'good' | 'under' | 'severe' | 'over' | 'obese'
+258: /// Ambil tips gizi berdasarkan usia dan status gizi
+259: /// [nutritionalStatus]: 'good' | 'under' | 'severe' | 'over' | 'obese'
+285: /// Rekomendasi stimulasi berdasarkan interpretasi KPSP
+432: /// Ambil tips stimulasi berdasarkan usia dan interpretasi KPSP
+
+=== core\utils\recommendation_engine.dart ===
+5: /// Engine yang menggenerate rekomendasi berdasarkan status gizi + hasil KPSP
+6: /// Sumber data utama: growmondata.json (Buku KIA 2024 + SDIDTK)
+7: /// Fallback: recommendation_data.dart (data statis)
+11: /// Generate rekomendasi gabungan gizi + stimulasi
+12: ///
+13: /// [nutritionalStatus] — 'good' | 'under' | 'severe' | 'over' | 'obese'
+14: ///   (nilai dari GrowthDataModel.nutritionalStatus)
+15: /// [kpspInterpretation] — KpspInterpretation enum dari hasil KPSP terakhir
+16: /// [ageMonths] — usia anak dalam bulan saat ini
+17: /// [zscoreWfa] — Z-Score BB/U opsional, digunakan untuk panduan lebih tepat
+
+=== core\utils\zscore_calculator.dart ===
+9: /// Satu baris data standar antropometri WHO per usia
+45: /// Satu baris data standar BB/PB (Weight for Length) WHO per panjang/tinggi
+81: /// Hasil Z-Score dan interpretasinya
+94: /// Rentang nilai normal per usia & jenis kelamin
+113: /// Status gizi sesuai standar Kemenkes
+131: /// Engine Z-Score WHO untuk Growmon App
+132: /// Memuat data dari assets/data.json → cache ke Hive → kalkulasi Z-Score
+143: /// Inisialisasi: load data.json → cache ke Hive → baca ke memory
+169: /// Load BB/PB (Weight for Length) data dari dua file terpisah
+220: /// Dapatkan referensi WHO untuk indikator, gender, dan usia
+235: /// Hitung Z-Score menggunakan interpolasi linear jika perlu
+236: /// Rumus: zScore = (nilai - median) / SD
+295: /// Hitung Z-Score BB/TB (Weight for Height/Length)
+296: /// Berdasarkan berat dan tinggi/panjang anak
+351: /// Interpretasi BB/U (Berat Badan menurut Umur)
+352: /// Label sesuai data.json Kemenkes
+381: /// Interpretasi PB/U atau TB/U (Tinggi/Panjang Badan menurut Umur)
+382: /// Label sesuai data.json Kemenkes
+411: /// Interpretasi BB/TB (Berat Badan menurut Tinggi/Panjang Badan)
+412: /// Pembagian status berdasarkan Z-Score:
+413: /// < -3    → Gizi buruk (obese)
+414: /// >= -3 and < -2 → Gizi kurang (wasted)
+415: /// >= -2 and <= 1  → Gizi baik (normal)
+416: /// > 1 and <= 2   → Berisiko (possibleOverweight)
+417: /// > 2 and <= 3   → Gizi lebih (overweight)
+418: /// > 3            → Obesitas (obese)
+459: /// Dapatkan rentang nilai normal BB & TB untuk usia & gender tertentu
+475: /// Dapatkan nilai referensi BB/PB (WFL) untuk tinggi tertentu, gender, dan SD key
+476: /// [sdKey]: 'minus3SD' | 'minus2SD' | 'median' | 'plus2SD' | 'plus3SD'
+477: /// [gender]: 'L' atau 'P'
+500: // Interpolasi linear
+523: /// Init langsung dari JSON (untuk unit test, bypass Hive/asset)
+530: /// Reset ke state awal (untuk test isolation)
+
+=== features\admin\data\admin_repository_impl.dart ===
+349: /// Helper: thin border with hex color string
+546: /// Fetch growth and KPSP data for a single child (for lazy loading)
+583: // Get weight for height status (formerly stored as nutritionalStatus)
+
+=== features\admin\domain\admin_models.dart ===
+2: /// Data untuk card statistik admin dashboard
+48: /// Satu baris data pada tabel admin — ringkasan per anak
+130: /// Label tampilan status BB/TB atau BB/PB untuk DataTable
+143: /// Label tampilan hasil KPSP untuk DataTable
+153: /// Copy with method for updating health data
+202: /// State untuk daftar anak di admin (paginasi)
+
+=== features\admin\domain\admin_repository.dart ===
+4: /// Abstract interface AdminRepository
+5: /// Semua operasi read admin melalui interface ini
+7: /// Hitung statistik global:
+8: /// total anak, gizi baik, gizi kurang, gizi buruk, gizi lebih, belum diukur
+11: /// Ambil satu halaman data anak (20 per halaman).
+12: /// [lastDoc] = null → halaman pertama
+13: /// [searchQuery] → filter by nama anak atau nama ibu (case-insensitive prefix)
+14: /// [statusFilter] → filter by nutritional_status ('good','under','severe', null = semua)
+15: /// [cityFilter] → filter by kota/kabupaten
+28: /// Ambil semua kota/kabupaten yang terdaftar dari user profiles
+31: /// Lazy load growth and KPSP data for a single child
+42: /// Generate laporan PDF dari data yang sudah diambil.
+43: /// Return raw bytes — bisa save ke file atau share.
+46: /// Generate laporan Excel dari data yang sudah diambil.
+47: /// Return raw bytes.
+
+=== features\admin\presentation\providers\admin_provider.dart ===
+18: /// Stats computed from loaded children entries (no separate queries = no ANR)
+19: /// Tidak pakai autoDispose supaya state tetap hidup saat navigasi ke child detail
+27: /// Ambil semua kota/kabupaten yang terdaftar dari profil user
+34: /// Tidak pakai autoDispose supaya state tidak di-dispose saat admin navigasi ke
+35: /// AdminChildDetailScreen. Dengan begitu ketika back ke dashboard, data sudah
+36: /// ada di memory dan tidak perlu fetch ulang.
+42: /// Notifier paginasi admin — kelola state daftar anak dengan load-more, search, filter
+43: /// Dilengkapi caching 2 lapis:
+44: ///   1. In-memory  : provider tidak di-dispose saat navigasi ke child detail
+45: ///   2. Persistent : Hive cache dengan TTL 30 menit untuk cold-restart cepat
+58: /// Load halaman berikutnya (lazy load saat scroll ke bawah)
+64: /// Search by nama anak / nama ibu — reset paginasi
+75: /// Filter by status gizi ('good', 'under', 'severe', null = semua)
+87: /// Filter by kota/kabupaten (null = semua kota)
+99: /// Reset ke halaman pertama tanpa filter/search, hapus Hive cache terlebih dahulu
+109: /// Lazy load health data (growth & KPSP) for all entries
+146: /// Load halaman pertama:
+147: /// 1. Coba restore dari Hive cache (TTL 30 menit) → skip Firestore
+148: /// 2. Jika cache miss → fetch Firestore → lazy-load health data → simpan cache
+163: /// Coba restore state dari Hive cache, return true jika berhasil
+195: /// Simpan entries ke Hive dengan TTL 30 menit
+209: /// Hapus Hive cache (dipanggil saat pull-to-refresh)
+
+=== features\admin\presentation\providers\version_provider.dart ===
+5: /// Status versi aplikasi terhadap minimum dari Remote Config
+6: /// ✅ Siap Sprint 5
+7: ///
+8: /// Dev B: watch ini di root widget (MaterialApp wrapper / SplashScreen):
+9: ///
+10: /// ```dart
+11: /// final statusAsync = ref.watch(appVersionStatusProvider);
+12: /// statusAsync.when(
+13: ///   data: (status) {
+14: ///     if (status == VersionStatus.updateRequired) {
+15: ///       // Tampilkan dialog force update (tidak bisa dismiss)
+16: ///       _showForceUpdateDialog(context);
+17: ///     }
+18: ///   },
+19: ///   loading: () => ...,
+20: ///   error: (_, __) => ..., // anggap ok jika gagal → jangan block user
+21: /// );
+22: /// ```
+27: /// Versi app saat ini (dari PackageInfo) — opsional untuk ditampilkan di halaman About
+
+=== features\admin\presentation\screens\admin_child_detail_screen.dart ===
+129: // Calculate weightForHeightStatus from zscore
+1169: // BB/U status helpers
+1188: // TB/U status helpers
+
+=== features\admin\presentation\screens\admin_dashboard_screen.dart ===
+567: /// Glassmorphism bottom navigation bar
+2777: // Provinsi Dropdown
+2808: // Kabupaten/Kota Dropdown
+2839: // Kecamatan Dropdown
+2868: // Kelurahan/Desa Dropdown
+2891: // Terapkan Button
+
+=== features\auth\data\auth_repository_impl.dart ===
+16: /// Implementasi [AuthRepository] menggunakan Firebase Auth + Firestore
+
+=== features\auth\domain\auth_repository.dart ===
+4: /// Interface repository autentikasi
+5: /// Implementasi: [AuthRepositoryImpl]
+7: /// Stream perubahan state login/logout
+10: /// Register dengan email + password
+11: /// Setelah berhasil, simpan nomor HP ke Firestore
+19: /// Login dengan email atau nomor HP
+20: /// Jika [emailOrPhone] berformat HP → query Firestore untuk cari email
+23: /// Reset password via email
+26: /// Ubah password untuk user yang sedang login
+27: /// Memerlukan reauthentication dengan password saat ini
+30: /// Logout + clear cache lokal
+33: /// Ambil profil user saat ini dari Firestore
+36: /// Update profil user
+39: /// Simpan FCM token ke Firestore
+42: /// Sign in dengan Google
+45: /// Kirim email verifikasi ke user saat ini
+48: /// Check apakah email user sudah terverifikasi
+51: /// Apply action code (untuk verifikasi email dari link)
+
+=== features\auth\presentation\providers\auth_provider.dart ===
+18: /// ✅ Siap (Sprint 1)
+19: /// Dev B: watch ini untuk redirect ke login/home
+24: /// ✅ Siap (Sprint 1)
+25: /// Dev B: watch ini untuk data profil ibu yang login
+38: /// ✅ Siap (Sprint 1)
+39: /// Dev B: watch ini untuk daftar anak di dashboard
+64: /// ✅ Siap (Sprint 1)
+65: /// Dev B: watch ini + gunakan notifier untuk ganti anak aktif
+74: /// Register akun baru
+103: /// Login dengan email atau nomor HP
+125: /// Reset password
+138: /// Ubah password untuk user yang sedang login
+160: /// Logout
+171: /// Cek apakah user saat ini login via Google
+178: /// Delete account dengan reauthentication terlebih dahulu
+179: /// [password] diisi jika login via email/password, null jika via Google
+301: /// Sign in dengan Google
+321: /// Kirim email verifikasi
+340: /// Apply verification code dari email link
+359: /// Check apakah email sudah terverifikasi
+368: /// Membersihkan pesan error agar hanya menampilkan pesan dalam Bahasa Indonesia
+369: /// Tanpa prefix seperti "AuthException(user-not-found): " atau "Exception: "
+381: /// ✅ Siap (Sprint 2)
+
+=== features\auth\presentation\providers\notification_provider.dart ===
+6: /// Apakah permission notifikasi sudah diberikan?
+7: ///
+8: /// Dev B: Panggil di akhir onboarding (setelah data anak tersimpan):
+9: /// ```dart
+10: /// final granted = await ref.read(requestNotificationPermissionProvider.future);
+11: /// ```
+16: /// Token FCM device saat ini. Null jika belum ada / gagal.
+17: ///
+18: /// Dev B: Tidak perlu dipakai langsung — dipanggil otomatis oleh [saveFcmTokenProvider].
+23: /// Simpan FCM token ke Firestore untuk user yang sedang login.
+24: /// Dev B: watch/read ini setelah login berhasil.
+25: ///
+26: /// ```dart
+27: /// // Di auth_notifier setelah login berhasil:
+28: /// ref.read(saveFcmTokenProvider);
+29: /// ```
+36: /// Notifier untuk actions scheduling — Dev B pakai ini setelah data anak tersimpan.
+37: ///
+38: /// Contoh penggunaan Dev B:
+39: /// ```dart
+40: /// final notifier = ref.read(notificationSchedulerProvider);
+41: /// await notifier.scheduleAllReminders(child: childModel);
+42: /// ```
+47: /// Helper class yang mengekspose semua scheduling actions.
+48: /// Dibuat class terpisah agar Dev B bisa inject dan test.
+52: /// Jadwalkan semua pengingat untuk satu anak sekaligus:
+53: /// - Pengingat pengukuran bulanan
+54: /// - Pengingat semua milestone KPSP yang belum lewat
+72: /// Cancel dan reschedule pengingat (pakai saat pindah anak aktif).
+81: /// Cancel semua notifikasi terjadwal (pakai saat logout).
+
+=== features\auth\presentation\screens\login_screen.dart ===
+91: /// Fetch role dari Firestore lalu navigate ke dashboard yang sesuai.
+92: /// Timeout 8 detik — jika gagal tampilkan snackbar dengan opsi retry.
+145: /// Tampilkan dialog untuk email yang belum diverifikasi
+268: /// Tampilkan snackbar error navigasi, opsional dengan tombol retry.
+
+=== features\auth\presentation\screens\reset_password_confirm_screen.dart ===
+91: /// Get oobCode from widget param, URL params, or platform storage (for web deep links)
+
+=== features\dashboard\presentation\screens\child_dashboard_screen.dart ===
+623: // Status Gizi Card
+636: // BB and PB/TB cards side by side
+
+=== features\dashboard\presentation\screens\dashboard_screen.dart ===
+2271: // TODO: launchUrl(Uri.parse('https://maps.google.com/?q=puskesmas+perbaungan'));
+
+=== features\dashboard\presentation\screens\nearby_faskes_screen.dart ===
+149: // Background decoration vectors
+524: // Beautiful Location Banner Card
+741: // Map Launch Button
+
+=== features\growth\data\growth_repository_impl.dart ===
+17: /// Implementasi GrowthRepository
+18: /// Key feature: Z-Score kalkulasi otomatis sebelum save ke Firestore
+75: /// Simpan dengan parentUid eksplisit (versi yang lebih akurat)
+149: /// Update record pertumbuhan yang sudah ada
+164: // Ambil record existing untuk dapat gender & ageMonths
+177: // Hitung ulang Z-Score
+219: // Fall through to offline mode
+264: /// Helper untuk menyimpan data secara offline ke Hive cache dan Sync Queue
+
+=== features\growth\domain\growth_repository.dart ===
+3: /// Interface repository untuk growth records
+5: /// Simpan/update record pengukuran baru (sudah termasuk Z-Score yang dihitung)
+8: /// Ambil record terbaru satu anak — untuk dashboard card
+11: /// Ambil semua history pengukuran satu anak — untuk chart fl_chart
+17: /// Stream record terbaru realtime — untuk home screen
+20: /// Hapus satu record
+
+=== features\growth\presentation\providers\growth_provider.dart ===
+16: /// ✅ Siap Sprint 2
+17: /// Dev B: ref.watch(latestGrowthProvider(childId)) di home dashboard card
+28: /// ✅ Siap Sprint 2
+29: /// Dev B: ref.watch(growthHistoryProvider(childId)) untuk data fl_chart
+38: /// ✅ Siap Sprint 2
+39: /// Dev B: ref.watch(normalRangeProvider((ageMonths: 12, gender: 'L')))
+40: /// Returns map dengan minWeight, maxWeight, minHeight, maxHeight
+52: /// ✅ Siap Sprint 2
+53: /// Dev B: gunakan saat menampilkan interpretasi hasil pengukuran
+75: /// Simpan data pengukuran baru dengan Z-Score otomatis
+76: /// [child] diperlukan untuk gender + usia → akurasi Z-Score
+113: /// Hapus record
+135: /// Update record pertumbuhan yang sudah ada
+180: /// ✅ Siap Sprint 2
+181: /// Dev B: watch ini di home screen untuk summary status anak aktif
+
+=== features\growth\presentation\screens\growth_input_screen.dart ===
+72: // Pre-fill data jika mode edit
+160: // Mode edit - update existing record
+172: // Mode tambah baru
+
+=== features\kpsp\data\kpsp_repository_impl.dart ===
+17: /// Implementasi KpspRepository — offline-first dengan Hive cache
+92: /// Helper untuk menyimpan hasil KPSP secara offline ke Hive cache dan Sync Queue
+
+=== features\kpsp\domain\kpsp_repository.dart ===
+4: /// Interface KPSP Repository
+6: /// Ambil pertanyaan KPSP untuk usia tertentu (sync — dari in-memory engine)
+9: /// Simpan hasil evaluasi KPSP ke Firestore + invalidate cache
+15: /// Ambil hasil KPSP terakhir untuk satu anak
+21: /// Ambil semua riwayat KPSP satu anak
+
+=== features\kpsp\presentation\providers\kpsp_provider.dart ===
+16: /// ✅ Siap (Sprint 3)
+17: /// Dev B: watch ini untuk mendapatkan list pertanyaan KPSP
+18: /// Contoh: ref.watch(kpspQuestionsProvider(12)) → 10 pertanyaan usia 12 bulan
+26: /// ✅ Siap (Sprint 3)
+27: /// Dev B: watch ini untuk hasil KPSP terakhir satu anak
+28: /// Contoh: ref.watch(kpspResultProvider(childId))
+44: /// ✅ Siap (Sprint 3)
+45: /// Dev B: watch ini untuk riwayat semua evaluasi KPSP satu anak
+61: /// Dev B: gunakan notifier ini untuk submit jawaban KPSP
+62: /// ref.read(kpspNotifierProvider(childId).notifier).submit(answers, ageGroup)
+79: /// Submit jawaban KPSP dan simpan ke Firestore
+80: /// [answers] map: {'q1': true, 'q2': false, ...}
+81: /// [ageGroup] kelompok usia KPSP yang dipakai (6/9/12/15/18/21/24)
+
+=== features\onboarding\data\onboarding_repository_impl.dart ===
+19: /// Implementasi [OnboardingRepository] menggunakan Firebase + Hive
+253: /// Helper untuk menyimpan data anak baru secara offline ke Hive cache dan Sync Queue
+286: /// Helper untuk menyimpan update data anak secara offline ke Hive cache dan Sync Queue
+
+=== features\onboarding\domain\onboarding_repository.dart ===
+4: /// Interface repository untuk proses onboarding
+5: /// Mencakup: CRUD profil orang tua (3 step) dan CRUD data anak
+8: /// Simpan/update profil orang tua bertahap
+9: /// [step] 1-3: setiap tahap langsung save ke Firestore
+12: /// Ambil profil orang tua dari Firestore/cache
+15: /// Cek apakah onboarding ortu sudah selesai (3 step)
+19: /// Tambah anak baru ke Firestore
+22: /// Update data anak yang sudah ada
+25: /// Hapus data anak secara permanen dari Firestore (hard delete)
+28: /// Ambil list semua anak dari Firestore sebagai Stream realtime
+31: /// Ambil data satu anak
+
+=== features\onboarding\presentation\providers\onboarding_provider.dart ===
+15: /// Dev B: watch ini untuk redirect ortu ke onboarding jika belum lengkap
+38: /// Simpan data step-by-step. Step 1,2,3 → langsung ke Firestore
+57: /// Simpan profil parent (untuk edit profile)
+82: /// Tambah anak baru → return childId
+95: /// Update data anak
+116: /// Hapus anak (soft delete)
+129: /// Get child detail
+144: /// Dev B: watch childDetailProvider(childId) di halaman detail anak
+
+=== features\profile\presentation\screens\edit_profile_screen.dart ===
+339: /// Normalisasi nilai string dari dropdown, pastikan ada di dalam [validList].
+340: /// Jika tidak ditemukan (termasuk alias lama), coba map via [aliasMap], lalu return null.
+
+=== features\profile\presentation\screens\email_verification_screen.dart ===
+105: /// Get oobCode from widget param or sessionStorage (for web deep links)
+
+=== features\profile\presentation\screens\profile_screen.dart ===
+154: /// Eksekusi hapus akun setelah konfirmasi
+
+=== features\recommendation\data\recommendation_repository_impl.dart ===
+8: /// Implementasi RecommendationRepository
+9: /// Tidak menggunakan Firestore — rekomendasi di-generate lokal via RecommendationEngine
+10: /// Cache ke Hive (growth_cache) dengan TTL 1 jam
+
+=== features\recommendation\domain\recommendation_repository.dart ===
+4: /// Interface RecommendationRepository
+6: /// Generate rekomendasi gabungan gizi + stimulasi untuk satu anak
+
+=== features\recommendation\presentation\providers\recommendation_provider.dart ===
+17: /// ✅ Siap (Sprint 3)
+18: /// Dev B: watch ini untuk mendapatkan rekomendasi gabungan gizi + KPSP
+19: ///
+20: /// Cara pakai:
+21: /// ```dart
+22: /// final rec = ref.watch(recommendationProvider(childId));
+23: /// rec.when(
+24: ///   data: (result) => result != null
+25: ///     ? Text(result.summary)
+26: ///     : Text('Belum ada data'),
+27: ///   loading: () => CircularProgressIndicator(),
+28: ///   error: (e, _) => Text('Error: $e'),
+29: /// );
+30: /// ```
+
+=== features\result\presentation\screens\result_screen.dart ===
+1089: // Gizi baik - hijau
+1091: // Berisiko gizi lebih - orange
+1093: // Gizi kurang - orange
+1095: // Gizi lebih - merah
+1097: // Obesitas - merah
+1099: // Gizi buruk - merah
+1105: // Gizi baik - hijau
+1107: // Berisiko gizi lebih - orange
+1109: // Gizi kurang - orange
+1111: // Gizi lebih - merah
+1113: // Obesitas - merah
+1115: // Gizi buruk - merah
+
+=== features\splash\presentation\screens\splash_screen.dart ===
+116: // Wait for Firebase to be fully ready
+
+=== shared\mocks\mock_data.dart ===
+5: /// Mock data placeholder — semua data dikosongkan.
+6: /// Isi dengan data nyata dari provider saat backend siap.
+10: /// Daftar anak — kosong, diisi dari provider
+13: /// Riwayat pertumbuhan — kosong, diisi dari provider
+16: /// Hasil KPSP terakhir — null, diisi dari provider
+
+=== shared\models\child_model.dart ===
+5: /// Model data anak
+37: /// Usia dalam bulan dihitung dari hari ini
+40: /// Label usia yang ramah pengguna
+
+=== shared\models\growth_data_model.dart ===
+4: /// Model satu record pengukuran pertumbuhan beserta hasil Z-Score
+75: /// Map khusus untuk cache Hive — tanpa Firestore types
+
+=== shared\models\kpsp_result_model.dart ===
+4: /// Interpretasi hasil KPSP
+10: /// Label untuk ditampilkan ke user
+22: /// Code untuk disimpan ke database
+35: /// Model hasil evaluasi KPSP
+53: /// Map jawaban per nomor soal: {'q1': true, 'q2': false, ...}
+121: /// Map khusus untuk cache Hive — tanpa Firestore types
+
+=== shared\models\parent_model.dart ===
+4: /// Model profil orang tua
+120: /// Gunakan [toMap] untuk kode baru.
+
+=== shared\widgets\offline_block_dialog.dart ===
+5: /// Menampilkan popup notifikasi kustom yang memblokir akses ke fitur tertentu saat offline.
+6: /// Ketika tombol "Kembali" diklik, user akan dikembalikan ke screen sebelumnya.
+68: // Tutup dialog
+70: // Kembali ke layar sebelumnya
+
+=== shared\widgets\status_chip.dart ===
+72: /// Helper function untuk mapping dari string status gizi
+

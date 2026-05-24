@@ -146,7 +146,6 @@ class NearbyFaskesScreen extends ConsumerWidget {
       ),
       body: Stack(
         children: [
-          // Background decoration vectors
           Positioned(
             top: -100,
             right: -100,
@@ -521,7 +520,6 @@ class NearbyFaskesScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              // Beautiful Location Banner Card
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -738,7 +736,6 @@ class NearbyFaskesScreen extends ConsumerWidget {
                 ),
               ],
               const SizedBox(height: 16),
-              // Map Launch Button
               GestureDetector(
                 onTap: () => _launchMaps(context, faskes.mapsUrl),
                 child: Container(

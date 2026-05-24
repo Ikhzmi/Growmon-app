@@ -126,7 +126,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         final data = doc.data();
         final wfhZscore = data[FirestoreSchema.fZscoreWfl]?.toString();
 
-        // Calculate weightForHeightStatus from zscore
         String? wfhStatus;
         if (wfhZscore != null) {
           final z = double.tryParse(wfhZscore);
@@ -1166,7 +1165,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     };
   }
 
-  // BB/U status helpers
   Color _getWeightStatusColor(String? zscoreStr) {
     if (zscoreStr == null) return AppColors.textHint;
     final z = double.tryParse(zscoreStr);
@@ -1185,7 +1183,6 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     return const Color(0xFFFFE4E6);
   }
 
-  // TB/U status helpers
   Color _getHeightStatusColor(String? zscoreStr) {
     if (zscoreStr == null) return AppColors.textHint;
     final z = double.tryParse(zscoreStr);

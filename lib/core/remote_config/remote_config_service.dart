@@ -68,7 +68,6 @@ class RemoteConfigService {
   }
 
 
-  /// Versi minimum Android yang diizinkan (contoh: "1.2.0")
   String get minVersionAndroid => _rc.getString(RCKeys.minVersionAndroid);
 
   /// URL untuk memperbarui aplikasi
@@ -114,12 +113,10 @@ final remoteConfigProvider = Provider<RemoteConfigService>((ref) {
   return RemoteConfigService.instance;
 });
 
-/// Apakah maintenance mode aktif? Dev B: listen ini untuk tampilkan maintenance screen
 final maintenanceModeProvider = Provider<bool>((ref) {
   return ref.watch(remoteConfigProvider).isMaintenanceMode;
 });
 
-/// Apakah fitur KPSP aktif? Dev B: gunakan untuk hide/show menu KPSP
 final kpspEnabledProvider = Provider<bool>((ref) {
   return ref.watch(remoteConfigProvider).isKpspEnabled;
 });

@@ -65,9 +65,7 @@ void showOfflineBlockDialog(BuildContext context, {required String featureName})
                     elevation: 0,
                   ),
                   onPressed: () {
-                    // Tutup dialog
                     Navigator.of(context).pop();
-                    // Kembali ke layar sebelumnya
                     if (context.mounted) {
                       context.pop();
                     }

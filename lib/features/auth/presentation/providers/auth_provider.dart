@@ -15,14 +15,10 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepositoryImpl();
 });
 
-/// ✅ Siap (Sprint 1)
-/// Dev B: watch ini untuk redirect ke login/home
 final authStateProvider = StreamProvider<User?>((ref) {
   return ref.watch(authRepositoryProvider).authStateChanges;
 });
 
-/// ✅ Siap (Sprint 1)
-/// Dev B: watch ini untuk data profil ibu yang login
 final currentUserProvider = FutureProvider<ParentModel?>((ref) async {
   final authState = ref.watch(authStateProvider);
   return authState.when(
@@ -35,8 +31,6 @@ final currentUserProvider = FutureProvider<ParentModel?>((ref) async {
   );
 });
 
-/// ✅ Siap (Sprint 1)
-/// Dev B: watch ini untuk daftar anak di dashboard
 final childrenProvider = StreamProvider.autoDispose<List<ChildModel>>((ref) {
   final authState = ref.watch(authStateProvider);
   return authState.when(
@@ -61,8 +55,6 @@ final childrenProvider = StreamProvider.autoDispose<List<ChildModel>>((ref) {
   );
 });
 
-/// ✅ Siap (Sprint 1)
-/// Dev B: watch ini + gunakan notifier untuk ganti anak aktif
 final selectedChildProvider = StateProvider<String?>((ref) => null);
 
 
@@ -378,7 +370,6 @@ String cleanErrorMessage(Object error) {
       .replaceAll(RegExp(r'^\w+\([^)]+\): '), '');
 }
 
-/// ✅ Siap (Sprint 2)
 final normalRangeProvider = FutureProvider.family<
   Map<String, dynamic>,
   ({int ageMonths, String gender})
