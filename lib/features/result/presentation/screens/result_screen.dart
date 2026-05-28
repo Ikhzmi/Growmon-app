@@ -868,7 +868,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 children: [
                   Expanded(
                     child: _MetricTile(
-                      icon: Icons.height_rounded,
+                      icon: Icons.straighten_rounded,
                       label: 'Tinggi Badan',
                       value: growth != null ? '${growth.heightCm} cm' : '- cm',
                       color: _RT.roseMid,

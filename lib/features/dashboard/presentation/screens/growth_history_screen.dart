@@ -344,7 +344,7 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
             children: [
               Expanded(
                 child: _MeasurementItem(
-                  icon: Icons.height_outlined,
+                  icon: Icons.straighten_rounded,
                   label: 'Tinggi',
                   value: '${record.heightCm} cm',
                   color: AppColors.primary,

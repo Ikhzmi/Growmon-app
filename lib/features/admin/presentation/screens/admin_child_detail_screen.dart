@@ -209,29 +209,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     return '-';
   }
 
-  String _nutritionLabel(String? s) => switch (s) {
-    'good' => 'Gizi Baik',
-    'under' => 'Gizi Kurang',
-    'severe' => 'Gizi Buruk',
-    'over' => 'Gizi Lebih',
-    _ => 'Belum Diukur',
-  };
 
-  Color _nutritionColor(String? s) => switch (s) {
-    'good' => AppColors.success,
-    'under' => AppColors.warning,
-    'severe' => AppColors.primaryDark,
-    'over' => const Color(0xFFE11D48),
-    _ => AppColors.textHint,
-  };
-
-  Color _nutritionBg(String? s) => switch (s) {
-    'good' => const Color(0xFFECFDF5),
-    'under' => const Color(0xFFFFFBEB),
-    'severe' => const Color(0xFFFEF2F2),
-    'over' => const Color(0xFFFFF1F2),
-    _ => const Color(0xFFF3F4F6),
-  };
 
   String _kpspLabel(String? i) => switch (i) {
     'appropriate' => 'Sesuai',
@@ -287,99 +265,189 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
 
   Widget _buildProfileCardSkeleton() {
     return Container(
-      height: 210,
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        gradient: const LinearGradient(
+          colors: [Color(0xFF8B1A4A), Color(0xFFD4246E)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: _adminPrimary.withValues(alpha: 0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              _ShimmerBox(
-                controller: _shimmerCtrl,
-                width: 72,
-                height: 72,
+          Positioned(
+            top: -40,
+            right: -40,
+            child: Container(
+              width: 130,
+              height: 130,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+          ),
+          Positioned(
+            bottom: -30,
+            left: -30,
+            child: Container(
+              width: 110,
+              height: 110,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
                     _ShimmerBox(
                       controller: _shimmerCtrl,
-                      width: 140,
-                      height: 20,
-                      borderRadius: 6,
+                      width: 72,
+                      height: 72,
+                      shape: BoxShape.circle,
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        _ShimmerBox(
-                          controller: _shimmerCtrl,
-                          width: 80,
-                          height: 24,
-                          borderRadius: 12,
-                        ),
-                        const SizedBox(width: 8),
-                        _ShimmerBox(
-                          controller: _shimmerCtrl,
-                          width: 90,
-                          height: 24,
-                          borderRadius: 12,
-                        ),
-                      ],
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _ShimmerBox(
+                            controller: _shimmerCtrl,
+                            width: 140,
+                            height: 20,
+                            borderRadius: 6,
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              _ShimmerBox(
+                                controller: _shimmerCtrl,
+                                width: 80,
+                                height: 24,
+                                borderRadius: 12,
+                              ),
+                              const SizedBox(width: 8),
+                              _ShimmerBox(
+                                controller: _shimmerCtrl,
+                                width: 90,
+                                height: 24,
+                                borderRadius: 12,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFAF0F3),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: _ShimmerBox(
-                      controller: _shimmerCtrl,
-                      width: 50,
-                      height: 16,
-                      borderRadius: 4,
-                    ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          children: [
+                            _ShimmerBox(
+                              controller: _shimmerCtrl,
+                              width: 18,
+                              height: 18,
+                              borderRadius: 4,
+                            ),
+                            const SizedBox(height: 4),
+                            _ShimmerBox(
+                              controller: _shimmerCtrl,
+                              width: 50,
+                              height: 14,
+                              borderRadius: 4,
+                            ),
+                            const SizedBox(height: 4),
+                            _ShimmerBox(
+                              controller: _shimmerCtrl,
+                              width: 40,
+                              height: 10,
+                              borderRadius: 4,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(width: 1, height: 40, color: Colors.white24),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            _ShimmerBox(
+                              controller: _shimmerCtrl,
+                              width: 18,
+                              height: 18,
+                              borderRadius: 4,
+                            ),
+                            const SizedBox(height: 4),
+                            _ShimmerBox(
+                              controller: _shimmerCtrl,
+                              width: 50,
+                              height: 14,
+                              borderRadius: 4,
+                            ),
+                            const SizedBox(height: 4),
+                            _ShimmerBox(
+                              controller: _shimmerCtrl,
+                              width: 40,
+                              height: 10,
+                              borderRadius: 4,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Container(width: 1, height: 24, color: AppColors.border),
-                Expanded(
-                  child: Center(
-                    child: _ShimmerBox(
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _ShimmerBox(
                       controller: _shimmerCtrl,
-                      width: 50,
-                      height: 16,
-                      borderRadius: 4,
+                      width: 80,
+                      height: 26,
+                      borderRadius: 20,
                     ),
-                  ),
-                ),
-                Container(width: 1, height: 24, color: AppColors.border),
-                Expanded(
-                  child: Center(
-                    child: _ShimmerBox(
+                    _ShimmerBox(
                       controller: _shimmerCtrl,
-                      width: 50,
-                      height: 16,
-                      borderRadius: 4,
+                      width: 80,
+                      height: 26,
+                      borderRadius: 20,
                     ),
-                  ),
+                    _ShimmerBox(
+                      controller: _shimmerCtrl,
+                      width: 80,
+                      height: 26,
+                      borderRadius: 20,
+                    ),
+                    _ShimmerBox(
+                      controller: _shimmerCtrl,
+                      width: 100,
+                      height: 26,
+                      borderRadius: 20,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -394,16 +462,26 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF0FDF4),
-              borderRadius: BorderRadius.only(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF16A34A), Color(0xFF22C55E)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(24),
                 topRight: Radius.circular(24),
               ),
@@ -411,13 +489,17 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
             child: Row(
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.vaccines_rounded, color: Color(0xFF16A34A), size: 24),
+                  child: _ShimmerBox(
+                    controller: _shimmerCtrl,
+                    width: 24,
+                    height: 24,
+                    borderRadius: 4,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 _ShimmerBox(
@@ -429,13 +511,13 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.border),
+          const Divider(),
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            itemCount: 3,
-            separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.border),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            itemCount: 9,
+            separatorBuilder: (_, __) => const Divider(height: 1),
             itemBuilder: (context, index) {
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -505,48 +587,173 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
           const SizedBox(height: 16),
           Row(
             children: [
-              _ShimmerBox(
-                controller: _shimmerCtrl,
-                width: 75,
-                height: 24,
-                borderRadius: 12,
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8F9FC),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Column(
+                    children: [
+                      _ShimmerBox(
+                        controller: _shimmerCtrl,
+                        width: 18,
+                        height: 18,
+                        borderRadius: 4,
+                      ),
+                      const SizedBox(height: 4),
+                      _ShimmerBox(
+                        controller: _shimmerCtrl,
+                        width: 40,
+                        height: 10,
+                        borderRadius: 4,
+                      ),
+                      const SizedBox(height: 4),
+                      _ShimmerBox(
+                        controller: _shimmerCtrl,
+                        width: 50,
+                        height: 12,
+                        borderRadius: 4,
+                      ),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(width: 10),
-              _ShimmerBox(
-                controller: _shimmerCtrl,
-                width: 80,
-                height: 24,
-                borderRadius: 12,
-              ),
-              const SizedBox(width: 10),
-              _ShimmerBox(
-                controller: _shimmerCtrl,
-                width: 75,
-                height: 24,
-                borderRadius: 12,
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8F9FC),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Column(
+                    children: [
+                      _ShimmerBox(
+                        controller: _shimmerCtrl,
+                        width: 18,
+                        height: 18,
+                        borderRadius: 4,
+                      ),
+                      const SizedBox(height: 4),
+                      _ShimmerBox(
+                        controller: _shimmerCtrl,
+                        width: 40,
+                        height: 10,
+                        borderRadius: 4,
+                      ),
+                      const SizedBox(height: 4),
+                      _ShimmerBox(
+                        controller: _shimmerCtrl,
+                        width: 50,
+                        height: 12,
+                        borderRadius: 4,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
           const Divider(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _ShimmerBox(
-                controller: _shimmerCtrl,
-                width: 90,
-                height: 16,
-                borderRadius: 4,
-              ),
-              _ShimmerBox(
-                controller: _shimmerCtrl,
-                width: 80,
-                height: 20,
-                borderRadius: 6,
-              ),
-            ],
+          _buildStatusRowSkeleton(),
+          const SizedBox(height: 8),
+          _buildStatusRowSkeleton(),
+          const SizedBox(height: 8),
+          _buildStatusRowSkeleton(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusRowSkeleton() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3F4F6),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 28,
+            height: 28,
+            borderRadius: 8,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 40,
+                  height: 10,
+                  borderRadius: 4,
+                ),
+                const SizedBox(height: 2),
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 100,
+                  height: 13,
+                  borderRadius: 4,
+                ),
+              ],
+            ),
+          ),
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 40,
+            height: 22,
+            borderRadius: 8,
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildStatusSectionSkeleton() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _ShimmerBox(
+          controller: _shimmerCtrl,
+          width: 180,
+          height: 16,
+          borderRadius: 4,
+        ),
+        const SizedBox(height: 12),
+        _ShimmerBox(
+          controller: _shimmerCtrl,
+          width: double.infinity,
+          height: 64,
+          borderRadius: 16,
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _ShimmerBox(
+                controller: _shimmerCtrl,
+                width: double.infinity,
+                height: 100,
+                borderRadius: 16,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _ShimmerBox(
+                controller: _shimmerCtrl,
+                width: double.infinity,
+                height: 100,
+                borderRadius: 16,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -558,13 +765,13 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         children: [
           _buildProfileCardSkeleton(),
           const SizedBox(height: 20),
+          _buildStatusSectionSkeleton(),
+          const SizedBox(height: 20),
           _buildImmunizationCardSkeleton(),
           const SizedBox(height: 24),
-          _ShimmerBox(
-            controller: _shimmerCtrl,
-            width: 150,
-            height: 20,
-            borderRadius: 8,
+          Text(
+            'Riwayat Pertumbuhan',
+            style: AppTypography.headlineSmall,
           ),
           const SizedBox(height: 12),
           ...List.generate(3, (i) => _buildRecordSkeletonRow()),
@@ -700,9 +907,9 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                       Container(width: 1, height: 40, color: Colors.white24),
                       Expanded(
                         child: _buildStatItem(
-                          'Tinggi',
+                          (_ageMonths ?? 0) < 24 ? 'Panjang' : 'Tinggi',
                           latestRecord?['height'] != null ? '${latestRecord!['height']} cm' : '-',
-                          Icons.height_rounded,
+                          Icons.straighten_rounded,
                         ),
                       ),
                     ],
@@ -747,10 +954,10 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.height_rounded, color: Colors.white, size: 14),
+                            const Icon(Icons.straighten_rounded, color: Colors.white, size: 14),
                             const SizedBox(width: 6),
                             Text(
-                              'TB/U',
+                              (_ageMonths ?? 0) < 24 ? 'PB/U' : 'TB/U',
                               style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
                             ),
                             const SizedBox(width: 4),
@@ -774,7 +981,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                             const Icon(Icons.straighten_rounded, color: Colors.white, size: 14),
                             const SizedBox(width: 6),
                             Text(
-                              'BB/TB',
+                              (_ageMonths ?? 0) < 24 ? 'BB/PB' : 'BB/TB',
                               style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
                             ),
                             const SizedBox(width: 4),
@@ -1023,6 +1230,10 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildProfileCard(),
+          if (_growthRecords.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            _buildStatusSection(_growthRecords.first),
+          ],
           const SizedBox(height: 20),
           _buildImmunizationCard(),
           const SizedBox(height: 24),
@@ -1033,6 +1244,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
           else
             ...List.generate(_growthRecords.length, (i) {
               final r = _growthRecords[i];
+              final age = r['ageMonths'] as int? ?? _ageMonths ?? 0;
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
@@ -1050,9 +1262,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                       children: [
                         _buildMetricChip(Icons.monitor_weight_outlined, 'Berat', r['weight'] != null ? '${r['weight']} kg' : '-'),
                         const SizedBox(width: 10),
-                        _buildMetricChip(Icons.height_rounded, 'Tinggi', r['height'] != null ? '${r['height']} cm' : '-'),
-                        const SizedBox(width: 10),
-                        _buildMetricChip(Icons.circle_outlined, 'LK', r['headCircumference'] != null ? '${r['headCircumference']} cm' : '-'),
+                        _buildMetricChip(Icons.straighten_rounded, age < 24 ? 'Panjang' : 'Tinggi', r['height'] != null ? '${r['height']} cm' : '-'),
                       ],
                     ),
                     const Divider(height: 20),
@@ -1067,7 +1277,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                     const SizedBox(height: 8),
                     _buildStatusRow(
                       icon: Icons.straighten_rounded,
-                      label: (r['ageMonths'] as int? ?? _ageMonths ?? 0) < 24 ? 'PB/U' : 'TB/U',
+                      label: age < 24 ? 'PB/U' : 'TB/U',
                       value: _getHeightStatus(r['heightForAge'] as String?),
                       zscore: r['heightForAge'] as String?,
                       bgColor: _getHeightStatusBg(r['heightForAge'] as String?),
@@ -1076,7 +1286,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                     const SizedBox(height: 8),
                     _buildStatusRow(
                       icon: Icons.straighten_rounded,
-                      label: (r['ageMonths'] as int? ?? _ageMonths ?? 0) < 24 ? 'BB/PB' : 'BB/TB',
+                      label: age < 24 ? 'BB/PB' : 'BB/TB',
                       value: _getWeightHeightStatus(r['weightForHeightStatus'] as String?),
                       zscore: r['weightForHeight'] as String?,
                       bgColor: _getWeightHeightBg(r['weightForHeight'] as String?),
@@ -1281,43 +1491,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     );
   }
 
-  Color _getStatusColor(String? status) {
-    return switch (status) {
-      'normal' || 'good' => AppColors.success,
-      'wasted' || 'underweight' || 'stunted' || 'overweight' => AppColors.warning,
-      'obese' || 'severe' || 'severelyWasted' || 'severelyStunted' => AppColors.error,
-      _ => AppColors.textHint,
-    };
-  }
 
-  Color _getStatusBg(String? status) {
-    return switch (status) {
-      'normal' || 'good' => const Color(0xFFECFDF5),
-      'wasted' || 'underweight' || 'stunted' || 'overweight' => const Color(0xFFFFF3E0),
-      'obese' || 'severe' || 'severelyWasted' || 'severelyStunted' => const Color(0xFFFFE4E6),
-      _ => const Color(0xFFF3F4F6),
-    };
-  }
-
-  Widget _buildZScoreRow(String label, String? zscoreVal, String? statusVal) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 50,
-            child: Text('$label:', style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary)),
-          ),
-          Text(_formatZScore(zscoreVal), style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
-          if (statusVal != null) ...[
-             const SizedBox(width: 8),
-              Text('($statusVal)', style: AppTypography.bodySmall.copyWith(color: _adminPrimary, fontWeight: FontWeight.w600)),
-          ]
-        ],
-      ),
-    );
-  }
 
   Widget _buildKpspTab() {
     return SingleChildScrollView(
@@ -1659,6 +1833,341 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         ),
       ),
     );
+  }
+
+  Widget _buildStatusSection(Map<String, dynamic> latest) {
+    final age = latest['ageMonths'] as int? ?? _ageMonths ?? 0;
+    
+    final bbZ = latest['weightForAge'] as String?;
+    final tbZ = latest['heightForAge'] as String?;
+    final bbtbStatus = latest['weightForHeightStatus'] as String?;
+    final bbtbZ = latest['weightForHeight'] as String?;
+    
+    final wLabel = latest['weight'] != null ? '${latest['weight']} kg' : '- kg';
+    final hLabel = latest['height'] != null ? '${latest['height']} cm' : '- cm';
+    
+    final bbStatusLabel = _getWeightStatusShort(bbZ);
+    final tbStatusLabel = _getHeightStatusShort(tbZ);
+    final bbtbStatusLabel = _getWeightHeightStatusShort(bbtbStatus);
+    
+    final bbCat = _getWeightCategory(bbZ);
+    final tbCat = _getHeightCategory(tbZ);
+    final bbtbCat = _getWeightHeightCategory(bbtbStatus);
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Status Pertumbuhan Terbaru',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        _buildAdminStatusCardWide(
+          title: age < 24 ? 'STATUS GIZI (BB/PB)' : 'STATUS GIZI (BB/TB)',
+          statusLabel: bbtbStatusLabel,
+          zscore: bbtbZ,
+          category: bbtbCat,
+          icon: Icons.favorite_rounded,
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildAdminStatusCard(
+                title: 'BERAT BADAN (BB/U)',
+                value: wLabel,
+                statusLabel: bbStatusLabel,
+                zscore: bbZ,
+                category: bbCat,
+                icon: Icons.monitor_weight_rounded,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildAdminStatusCard(
+                title: age < 24 ? 'PANJANG BADAN (PB/U)' : 'TINGGI BADAN (TB/U)',
+                value: hLabel,
+                statusLabel: tbStatusLabel,
+                zscore: tbZ,
+                category: tbCat,
+                icon: Icons.straighten_rounded,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAdminStatusCardWide({
+    required String title,
+    required String statusLabel,
+    required String? zscore,
+    required String category,
+    required IconData icon,
+  }) {
+    final gradient = _getCategoryGradient(category);
+    final color = _getCategoryColor(category);
+    
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: gradient,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.15)),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 24),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: color.withValues(alpha: 0.7),
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  statusLabel,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: color,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (zscore != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.8),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: color.withValues(alpha: 0.2)),
+              ),
+              child: Text(
+                'Z = ${_formatZScore(zscore)}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAdminStatusCard({
+    required String title,
+    required String value,
+    required String statusLabel,
+    required String? zscore,
+    required String category,
+    required IconData icon,
+  }) {
+    final gradient = _getCategoryGradient(category);
+    final color = _getCategoryColor(category);
+    
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: gradient,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.15)),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              if (zscore != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.8),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'Z=${_formatZScore(zscore)}',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+              color: color.withValues(alpha: 0.7),
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              statusLabel,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Color> _getCategoryGradient(String cat) {
+    return switch (cat) {
+      'good' => const [Color(0xFFE8F5E9), Color(0xFFC8E6C9)],
+      'warning' => const [Color(0xFFFFF3E0), Color(0xFFFFE0B2)],
+      'severe' => const [Color(0xFFFFEBEE), Color(0xFFFFCDD2)],
+      _ => const [Color(0xFFF5F5F5), Color(0xFFE0E0E0)],
+    };
+  }
+
+  Color _getCategoryColor(String cat) {
+    return switch (cat) {
+      'good' => const Color(0xFF2E7D32),
+      'warning' => const Color(0xFFEF6C00),
+      'severe' => const Color(0xFFC62828),
+      _ => AppColors.textHint,
+    };
+  }
+
+  String _getWeightCategory(String? zscoreStr) {
+    if (zscoreStr == null) return 'unknown';
+    final z = double.tryParse(zscoreStr);
+    if (z == null) return 'unknown';
+    if (z < -3.0) return 'severe';
+    if (z >= -3.0 && z < -2.0) return 'warning';
+    if (z >= -2.0 && z <= 1.0) return 'good';
+    return 'warning';
+  }
+
+  String _getHeightCategory(String? zscoreStr) {
+    if (zscoreStr == null) return 'unknown';
+    final z = double.tryParse(zscoreStr);
+    if (z == null) return 'unknown';
+    if (z < -3.0) return 'severe';
+    if (z >= -3.0 && z < -2.0) return 'warning';
+    if (z >= -2.0 && z <= 3.0) return 'good';
+    return 'good';
+  }
+
+  String _getWeightHeightCategory(String? status) {
+    return switch (status) {
+      'good' || 'normal' => 'good',
+      'underweight' || 'stunted' || 'wasted' || 'possibleOverweight' => 'warning',
+      'obese' || 'overweight' || 'severe' || 'severelyWasted' || 'severelyUnderweight' || 'over' => 'severe',
+      _ => 'unknown',
+    };
+  }
+
+  String _getWeightStatusShort(String? zscoreStr) {
+    if (zscoreStr == null) return '-';
+    final z = double.tryParse(zscoreStr);
+    if (z == null) return '-';
+    if (z < -3.0) return 'Sangat Kurang';
+    if (z >= -3.0 && z < -2.0) return 'Kurang';
+    if (z >= -2.0 && z <= 1.0) return 'Normal';
+    return 'Risiko Lebih';
+  }
+
+  String _getHeightStatusShort(String? zscoreStr) {
+    if (zscoreStr == null) return '-';
+    final z = double.tryParse(zscoreStr);
+    if (z == null) return '-';
+    if (z < -3.0) return 'Sangat Pendek';
+    if (z >= -3.0 && z < -2.0) return 'Pendek';
+    if (z >= -2.0 && z <= 3.0) return 'Normal';
+    return 'Tinggi';
+  }
+
+  String _getWeightHeightStatusShort(String? status) {
+    return switch (status) {
+      'obese' => 'Obesitas',
+      'overweight' => 'Gizi Lebih',
+      'possibleOverweight' => 'Berisiko Gizi Lebih',
+      'normal' || 'good' => 'Gizi Baik',
+      'wasted' || 'underweight' => 'Gizi Kurang',
+      'severelyWasted' || 'severe' => 'Gizi Buruk',
+      _ => '-',
+    };
   }
 }
 

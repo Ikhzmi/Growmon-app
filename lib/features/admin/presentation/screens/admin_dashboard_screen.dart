@@ -25,7 +25,9 @@ const _statusOptions = [
   'Gizi Baik',
   'Gizi Kurang',
   'Gizi Buruk',
+  'Berisiko Gizi Lebih',
   'Gizi Lebih',
+  'Obesitas',
   'Belum Diukur',
 ];
 
@@ -509,7 +511,9 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
                 _buildSummaryRow('Gizi Baik', '${stats.gizibaik}', const Color(0xFF22C55E)),
                 _buildSummaryRow('Gizi Kurang', '${stats.gizikurang}', const Color(0xFFF59E0B)),
                 _buildSummaryRow('Gizi Buruk', '${stats.giziburuk}', AppColors.primaryDark),
+                _buildSummaryRow('Berisiko Gizi Lebih', '${stats.berisikogizilebih}', const Color(0xFFEA580C)),
                 _buildSummaryRow('Gizi Lebih', '${stats.gizilebih}', const Color(0xFFE11D48)),
+                _buildSummaryRow('Obesitas', '${stats.obesitas}', const Color(0xFF880E4F)),
                 _buildSummaryRow('Belum Diukur', '${stats.belumDiukur}', const Color(0xFF9CA3AF)),
               ],
             ),
@@ -657,7 +661,9 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
       _StatCardData(icon: Icons.check_circle_rounded, label: 'Gizi Baik', value: stats.gizibaik, total: total, gradStart: const Color(0xFF16A34A), gradEnd: const Color(0xFF4ADE80)),
       _StatCardData(icon: Icons.warning_amber_rounded, label: 'Gizi Kurang', value: stats.gizikurang, total: total, gradStart: const Color(0xFFD97706), gradEnd: const Color(0xFFFBBF24)),
       _StatCardData(icon: Icons.heart_broken_rounded, label: 'Gizi Buruk', value: stats.giziburuk, total: total, gradStart: const Color(0xFFDC2626), gradEnd: const Color(0xFFF87171)),
+      _StatCardData(icon: Icons.trending_up_rounded, label: 'Berisiko Gizi Lebih', value: stats.berisikogizilebih, total: total, gradStart: const Color(0xFFEA580C), gradEnd: const Color(0xFFF97316)),
       _StatCardData(icon: Icons.trending_up_rounded, label: 'Gizi Lebih', value: stats.gizilebih, total: total, gradStart: const Color(0xFFE11D48), gradEnd: const Color(0xFFFB7185)),
+      _StatCardData(icon: Icons.monitor_weight_rounded, label: 'Obesitas', value: stats.obesitas, total: total, gradStart: const Color(0xFF880E4F), gradEnd: const Color(0xFFC2185B)),
       _StatCardData(icon: Icons.help_outline_rounded, label: 'Belum Diukur', value: stats.belumDiukur, total: total, gradStart: const Color(0xFF475569), gradEnd: const Color(0xFF94A3B8)),
     ];
 
@@ -693,23 +699,124 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
   }
 
   Widget _buildStatCardsSkeleton() {
-    Widget skeletonCard() => _ShimmerBox(
-      controller: _shimmerCtrl,
-      width: double.infinity,
-      height: 90,
-      borderRadius: 16,
-    );
-    return Column(
-      children: List.generate(3, (i) => Padding(
-        padding: EdgeInsets.only(bottom: i < 2 ? 10 : 0),
-        child: Row(
-          children: [
-            Expanded(child: skeletonCard()),
-            const SizedBox(width: 10),
-            Expanded(child: skeletonCard()),
+    Widget skeletonCard(int index) {
+      final gradients = [
+        [const Color(0xFF6366F1), const Color(0xFF818CF8)],
+        [const Color(0xFF16A34A), const Color(0xFF4ADE80)],
+        [const Color(0xFFD97706), const Color(0xFFFBBF24)],
+        [const Color(0xFFDC2626), const Color(0xFFF87171)],
+        [const Color(0xFFEA580C), const Color(0xFFF97316)],
+        [const Color(0xFFE11D48), const Color(0xFFFB7185)],
+        [const Color(0xFF880E4F), const Color(0xFFC2185B)],
+        [const Color(0xFF475569), const Color(0xFF94A3B8)],
+      ];
+      final g = gradients[index % gradients.length];
+
+      return Container(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: g,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: g[0].withValues(alpha: 0.30),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
+            ),
           ],
         ),
-      )),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              top: -20,
+              right: -16,
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.13),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.child_care_rounded, color: Colors.white, size: 14),
+                    ),
+                    const Spacer(),
+                    _ShimmerBox(
+                      controller: _shimmerCtrl,
+                      width: 35,
+                      height: 16,
+                      borderRadius: 4,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 60,
+                  height: 26,
+                  borderRadius: 4,
+                ),
+                const SizedBox(height: 2),
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 80,
+                  height: 10,
+                  borderRadius: 4,
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      children: List.generate(4, (i) {
+        final i1 = i * 2;
+        final i2 = i1 + 1;
+        return Padding(
+          padding: EdgeInsets.only(bottom: i < 3 ? 10 : 0),
+          child: Row(
+            children: [
+              Expanded(child: skeletonCard(i1)),
+              const SizedBox(width: 10),
+              Expanded(child: skeletonCard(i2)),
+            ],
+          ),
+        );
+      }),
     );
   }
 
@@ -1654,31 +1761,56 @@ class _PieDonutChartWithData extends StatefulWidget {
 }
 
 class _PieDonutChartWithDataState extends State<_PieDonutChartWithData> {
-  static const _keys   = ['good', 'under', 'severe', 'over', 'other'];
-  static const _labels = ['Gizi Baik', 'Gizi Kurang', 'Gizi Buruk', 'Gizi Lebih', 'Belum Diukur'];
+  static const _keys   = ['good', 'under', 'severe', 'possibleOverweight', 'overweight', 'obese', 'other'];
+  static const _labels = ['Gizi Baik', 'Gizi Kurang', 'Gizi Buruk', 'Berisiko Gizi Lebih', 'Gizi Lebih', 'Obesitas', 'Belum Diukur'];
   static const _colors = [
     Color(0xFF639922),
     Color(0xFFBA7517),
     Color(0xFFE24B4A),
+    Color(0xFFEA580C),
     Color(0xFFD85A30),
+    Color(0xFF880E4F),
     Color(0xFF888780),
   ];
 
   int _touchedIndex = -1;
 
   Map<String, int> _counts() {
-    final c = <String, int>{'good': 0, 'under': 0, 'severe': 0, 'over': 0, 'other': 0};
+    final c = <String, int>{
+      'good': 0,
+      'under': 0,
+      'severe': 0,
+      'possibleOverweight': 0,
+      'overweight': 0,
+      'obese': 0,
+      'other': 0
+    };
     for (final e in widget.entries) {
       switch (e.weightForHeightStatus) {
         case 'normal':
-        case 'good': c['good'] = (c['good'] ?? 0) + 1;
+        case 'good':
+          c['good'] = (c['good'] ?? 0) + 1;
+          break;
         case 'wasted':
-        case 'underweight': c['under'] = (c['under'] ?? 0) + 1;
+        case 'underweight':
+          c['under'] = (c['under'] ?? 0) + 1;
+          break;
         case 'severelyWasted':
-        case 'severe': c['severe'] = (c['severe'] ?? 0) + 1;
+        case 'severe':
+          c['severe'] = (c['severe'] ?? 0) + 1;
+          break;
+        case 'possibleOverweight':
+          c['possibleOverweight'] = (c['possibleOverweight'] ?? 0) + 1;
+          break;
         case 'overweight':
-        case 'obese': c['over'] = (c['over'] ?? 0) + 1;
-        default: c['other'] = (c['other'] ?? 0) + 1;
+          c['overweight'] = (c['overweight'] ?? 0) + 1;
+          break;
+        case 'obese':
+          c['obese'] = (c['obese'] ?? 0) + 1;
+          break;
+        default:
+          c['other'] = (c['other'] ?? 0) + 1;
+          break;
       }
     }
     return c;
@@ -1847,13 +1979,15 @@ class _BarStatusPerKotaState extends ConsumerState<_BarStatusPerKota> {
   String _selectedCity = 'Semua Kota';
   String _chartType = 'Grouped';
 
-  static const _keys   = ['good', 'under', 'severe', 'over', 'other'];
-  static const _labels = ['Gizi Baik', 'Gizi Kurang', 'Gizi Buruk', 'Gizi Lebih', 'Belum Diukur'];
+  static const _keys   = ['good', 'under', 'severe', 'possibleOverweight', 'overweight', 'obese', 'other'];
+  static const _labels = ['Gizi Baik', 'Gizi Kurang', 'Gizi Buruk', 'Berisiko Gizi Lebih', 'Gizi Lebih', 'Obesitas', 'Belum Diukur'];
   static const _colors = [
     Color(0xFF639922),
     Color(0xFFBA7517),
     Color(0xFFE24B4A),
+    Color(0xFFEA580C),
     Color(0xFFD85A30),
+    Color(0xFF880E4F),
     Color(0xFF888780),
   ];
 
@@ -2126,18 +2260,41 @@ class _BarStatusPerKotaState extends ConsumerState<_BarStatusPerKota> {
   }
 
   Map<String, int> _counts(List<AdminChildEntry> entries) {
-    final c = <String, int>{'good': 0, 'under': 0, 'severe': 0, 'over': 0, 'other': 0};
+    final c = <String, int>{
+      'good': 0,
+      'under': 0,
+      'severe': 0,
+      'possibleOverweight': 0,
+      'overweight': 0,
+      'obese': 0,
+      'other': 0
+    };
     for (final e in entries) {
       switch (e.weightForHeightStatus) {
         case 'normal':
-        case 'good': c['good'] = (c['good'] ?? 0) + 1;
+        case 'good':
+          c['good'] = (c['good'] ?? 0) + 1;
+          break;
         case 'wasted':
-        case 'underweight': c['under'] = (c['under'] ?? 0) + 1;
+        case 'underweight':
+          c['under'] = (c['under'] ?? 0) + 1;
+          break;
         case 'severelyWasted':
-        case 'severe': c['severe'] = (c['severe'] ?? 0) + 1;
+        case 'severe':
+          c['severe'] = (c['severe'] ?? 0) + 1;
+          break;
+        case 'possibleOverweight':
+          c['possibleOverweight'] = (c['possibleOverweight'] ?? 0) + 1;
+          break;
         case 'overweight':
-        case 'obese': c['over'] = (c['over'] ?? 0) + 1;
-        default: c['other'] = (c['other'] ?? 0) + 1;
+          c['overweight'] = (c['overweight'] ?? 0) + 1;
+          break;
+        case 'obese':
+          c['obese'] = (c['obese'] ?? 0) + 1;
+          break;
+        default:
+          c['other'] = (c['other'] ?? 0) + 1;
+          break;
       }
     }
     return c;
@@ -2156,13 +2313,14 @@ class _HorizontalBarComparison extends ConsumerStatefulWidget {
 class _HorizontalBarComparisonState extends ConsumerState<_HorizontalBarComparison> {
   int _selectedStatusIdx = 0;
 
-  static const _keys   = ['good', 'under', 'severe', 'over', 'other'];
-  static const _labels = ['Gizi Baik', 'Gizi Kurang', 'Gizi Buruk', 'Gizi Lebih', 'Belum Diukur'];
+  static const _labels = ['Gizi Baik', 'Gizi Kurang', 'Gizi Buruk', 'Berisiko Gizi Lebih', 'Gizi Lebih', 'Obesitas', 'Belum Diukur'];
   static const _colors = [
     Color(0xFF639922),
     Color(0xFFBA7517),
     Color(0xFFE24B4A),
+    Color(0xFFEA580C),
     Color(0xFFD85A30),
+    Color(0xFF880E4F),
     Color(0xFF888780),
   ];
 
@@ -2229,14 +2387,29 @@ class _HorizontalBarComparisonState extends ConsumerState<_HorizontalBarComparis
       final city = e.city ?? 'Lainnya';
       switch (e.weightForHeightStatus) {
         case 'normal':
-        case 'good': if (_selectedStatusIdx == 0) cityMap[city] = (cityMap[city] ?? 0) + 1;
+        case 'good':
+          if (_selectedStatusIdx == 0) cityMap[city] = (cityMap[city] ?? 0) + 1;
+          break;
         case 'wasted':
-        case 'underweight': if (_selectedStatusIdx == 1) cityMap[city] = (cityMap[city] ?? 0) + 1;
+        case 'underweight':
+          if (_selectedStatusIdx == 1) cityMap[city] = (cityMap[city] ?? 0) + 1;
+          break;
         case 'severelyWasted':
-        case 'severe': if (_selectedStatusIdx == 2) cityMap[city] = (cityMap[city] ?? 0) + 1;
+        case 'severe':
+          if (_selectedStatusIdx == 2) cityMap[city] = (cityMap[city] ?? 0) + 1;
+          break;
+        case 'possibleOverweight':
+          if (_selectedStatusIdx == 3) cityMap[city] = (cityMap[city] ?? 0) + 1;
+          break;
         case 'overweight':
-        case 'obese': if (_selectedStatusIdx == 3) cityMap[city] = (cityMap[city] ?? 0) + 1;
-        default: if (_selectedStatusIdx == 4) cityMap[city] = (cityMap[city] ?? 0) + 1;
+          if (_selectedStatusIdx == 4) cityMap[city] = (cityMap[city] ?? 0) + 1;
+          break;
+        case 'obese':
+          if (_selectedStatusIdx == 5) cityMap[city] = (cityMap[city] ?? 0) + 1;
+          break;
+        default:
+          if (_selectedStatusIdx == 6) cityMap[city] = (cityMap[city] ?? 0) + 1;
+          break;
       }
     }
 

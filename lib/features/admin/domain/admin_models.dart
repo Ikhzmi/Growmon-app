@@ -6,7 +6,9 @@ class AdminStats {
     required this.gizibaik,
     required this.gizikurang,
     required this.giziburuk,
+    required this.berisikogizilebih,
     required this.gizilebih,
+    required this.obesitas,
     required this.belumDiukur,
   });
 
@@ -14,7 +16,9 @@ class AdminStats {
   final int gizibaik;
   final int gizikurang;
   final int giziburuk;
+  final int berisikogizilebih;
   final int gizilebih;
+  final int obesitas;
   final int belumDiukur;
 
   AdminStats copyWith({
@@ -22,7 +26,9 @@ class AdminStats {
     int? gizibaik,
     int? gizikurang,
     int? giziburuk,
+    int? berisikogizilebih,
     int? gizilebih,
+    int? obesitas,
     int? belumDiukur,
   }) {
     return AdminStats(
@@ -30,7 +36,9 @@ class AdminStats {
       gizibaik: gizibaik ?? this.gizibaik,
       gizikurang: gizikurang ?? this.gizikurang,
       giziburuk: giziburuk ?? this.giziburuk,
+      berisikogizilebih: berisikogizilebih ?? this.berisikogizilebih,
       gizilebih: gizilebih ?? this.gizilebih,
+      obesitas: obesitas ?? this.obesitas,
       belumDiukur: belumDiukur ?? this.belumDiukur,
     );
   }
@@ -40,7 +48,9 @@ class AdminStats {
     gizibaik: 0,
     gizikurang: 0,
     giziburuk: 0,
+    berisikogizilebih: 0,
     gizilebih: 0,
+    obesitas: 0,
     belumDiukur: 0,
   );
 }
@@ -131,7 +141,7 @@ class AdminChildEntry {
   String get bbtbLabel {
     return switch (weightForHeightStatus) {
       'normal' || 'good' => 'Gizi Baik',
-      'possibleOverweight' => 'Berisiko BB Lebih',
+      'possibleOverweight' => 'Berisiko Gizi Lebih',
       'wasted' || 'underweight' => 'Gizi Kurang',
       'overweight' => 'Gizi Lebih',
       'obese' => 'Obesitas',

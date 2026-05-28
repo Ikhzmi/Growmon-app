@@ -1557,7 +1557,7 @@ class _StatusCard extends StatelessWidget {
       'severelyUnderweight' => 'Berat Badan Sangat Kurang',
       'underweight' => 'Berat Badan Kurang',
       'overweight' => 'Gizi Lebih',
-      'possibleOverweight' => 'Berisiko BB Lebih',
+      'possibleOverweight' => 'Berisiko Gizi Lebih',
       _ => '-',
     };
   }
@@ -1748,7 +1748,7 @@ class _CompactStatusCard extends StatelessWidget {
     'severelyUnderweight' => 'Berat Badan Sangat Kurang',
     'underweight' => 'Berat Badan Kurang',
     'overweight' => 'Gizi Lebih',
-    'possibleOverweight' => 'Berisiko BB Lebih',
+    'possibleOverweight' => 'Berisiko Gizi Lebih',
     _ => '-',
   };
 

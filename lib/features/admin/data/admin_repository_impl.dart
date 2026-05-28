@@ -22,18 +22,32 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<AdminStats> getStats() async => AdminStats.empty;
 
   AdminStats computeStatsFromEntries(List<AdminChildEntry> entries) {
-    int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
+    int gb = 0, gk = 0, gbr = 0, bgl = 0, gl = 0, ob = 0, bd = 0;
     for (final e in entries) {
       switch (e.weightForHeightStatus) {
         case 'normal':
-        case 'good': gb++; break;
+        case 'good':
+          gb++;
+          break;
         case 'wasted':
-        case 'underweight': gk++; break;
+        case 'underweight':
+          gk++;
+          break;
         case 'severelyWasted':
-        case 'severe': gbr++; break;
+        case 'severe':
+          gbr++;
+          break;
+        case 'possibleOverweight':
+          bgl++;
+          break;
         case 'overweight':
-        case 'obese': gl++; break;
-        default: bd++;
+          gl++;
+          break;
+        case 'obese':
+          ob++;
+          break;
+        default:
+          bd++;
       }
     }
     return AdminStats(
@@ -41,7 +55,9 @@ class AdminRepositoryImpl implements AdminRepository {
       gizibaik: gb,
       gizikurang: gk,
       giziburuk: gbr,
+      berisikogizilebih: bgl,
       gizilebih: gl,
+      obesitas: ob,
       belumDiukur: bd,
     );
   }
@@ -198,7 +214,7 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<Uint8List> exportPdf(List<AdminChildEntry> data) async {
     final doc = pw.Document();
     final now = DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.now());
-    int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
+    int gb = 0, gk = 0, gbr = 0, bgl = 0, gl = 0, ob = 0, bd = 0;
     for (final e in data) {
       switch (e.weightForHeightStatus) {
         case 'normal':
@@ -207,8 +223,9 @@ class AdminRepositoryImpl implements AdminRepository {
         case 'underweight': gk++; break;
         case 'severelyWasted':
         case 'severe': gbr++; break;
-        case 'overweight':
-        case 'obese': gl++; break;
+        case 'possibleOverweight': bgl++; break;
+        case 'overweight': gl++; break;
+        case 'obese': ob++; break;
         default: bd++;
       }
     }
@@ -323,7 +340,9 @@ class AdminRepositoryImpl implements AdminRepository {
                     _ps('Gizi Baik', '$gb'),
                     _ps('Gizi Kurang', '$gk'),
                     _ps('Gizi Buruk', '$gbr'),
+                    _ps('Berisiko Gizi Lebih', '$bgl'),
                     _ps('Gizi Lebih', '$gl'),
+                    _ps('Obesitas', '$ob'),
                     _ps('Belum Diukur', '$bd'),
                   ],
                 ),
@@ -391,7 +410,7 @@ class AdminRepositoryImpl implements AdminRepository {
       );
     }
 
-    int gb = 0, gk = 0, gbr = 0, gl = 0, bd = 0;
+    int gb = 0, gk = 0, gbr = 0, bgl = 0, gl = 0, ob = 0, bd = 0;
     final borderGray = _border('FFE5E7EB');
 
     for (var i = 0; i < data.length; i++) {
@@ -404,8 +423,9 @@ class AdminRepositoryImpl implements AdminRepository {
         case 'underweight': gk++; break;
         case 'severelyWasted':
         case 'severe': gbr++; break;
-        case 'overweight':
-        case 'obese': gl++; break;
+        case 'possibleOverweight': bgl++; break;
+        case 'overweight': gl++; break;
+        case 'obese': ob++; break;
         default: bd++;
       }
 
@@ -455,7 +475,9 @@ class AdminRepositoryImpl implements AdminRepository {
       ('Gizi Baik',    gb),
       ('Gizi Kurang',  gk),
       ('Gizi Buruk',   gbr),
+      ('Berisiko Gizi Lebih', bgl),
       ('Gizi Lebih',   gl),
+      ('Obesitas',     ob),
       ('Belum Diukur', bd),
     ];
 

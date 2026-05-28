@@ -241,11 +241,11 @@ class ZScoreCalculator {
     required double value,
   }) {
     if (!_initialized) return null;
-
-    WhoReferenceRow? ref = _getReference(indicator, gender, ageMonths);
+    final normalizedGender = (gender.trim().toLowerCase().startsWith('l') || gender.trim().toLowerCase() == 'male') ? 'L' : 'P';
+    WhoReferenceRow? ref = _getReference(indicator, normalizedGender, ageMonths);
 
     if (ref == null) {
-      final rows = _data[_makeKey(indicator, gender)];
+      final rows = _data[_makeKey(indicator, normalizedGender)];
       if (rows == null) return null;
 
       WhoReferenceRow? lower;
@@ -300,8 +300,8 @@ class ZScoreCalculator {
     required double heightCm,
   }) {
     if (!_initialized) return null;
-
-    final rows = _wflData['BB_per_PB_$gender'];
+    final normalizedGender = (gender.trim().toLowerCase().startsWith('l') || gender.trim().toLowerCase() == 'male') ? 'L' : 'P';
+    final rows = _wflData['BB_per_PB_$normalizedGender'];
     if (rows == null || rows.isEmpty) return null;
 
     WflReferenceRow? lower;
@@ -439,7 +439,7 @@ class ZScoreCalculator {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.possibleOverweight,
-        statusLabel: 'Berisiko BB Lebih',
+        statusLabel: 'Berisiko Gizi Lebih',
       );
     } else if (zScore > 2 && zScore <= 3) {
       return ZScoreResult(
