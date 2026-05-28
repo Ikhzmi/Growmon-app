@@ -176,6 +176,9 @@ class _SplashScreenState extends State<SplashScreen>
         initializeDateFormatting('id_ID', null),
       ]);
       tz.initializeTimeZones();
+
+      // Request notification permission after initialization
+      await NotificationService.instance.requestPermission();
     } catch (e) {
       debugPrint('Error initializing engines: $e');
     }

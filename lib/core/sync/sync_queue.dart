@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../cache/cache_keys.dart';
 
@@ -47,7 +48,7 @@ class SyncOperation {
   Map<String, dynamic> toMap() => {
     'id': id,
     'type': type.name,
-    'payload': payload,
+    'payload': _serializePayloadValue(payload),
     'path': path,
     'retryCount': retryCount,
     'createdAt': createdAt?.toIso8601String(),
@@ -60,7 +61,9 @@ class SyncOperation {
         (e) => e.name == map['type'],
         orElse: () => SyncOperationType.createGrowthRecord,
       ),
-      payload: Map<String, dynamic>.from(map['payload'] as Map),
+      payload: Map<String, dynamic>.from(
+        _deserializePayloadValue(map['payload']) as Map,
+      ),
       path: map['path'] as String,
       retryCount: (map['retryCount'] as int?) ?? 0,
       createdAt: map['createdAt'] != null
@@ -113,4 +116,44 @@ class SyncQueue {
   Future<void> clear() async {
     await _box?.clear();
   }
+}
+
+dynamic _serializePayloadValue(dynamic value) {
+  if (value is Timestamp) {
+    return {
+      '__type__': 'Timestamp',
+      'seconds': value.seconds,
+      'nanoseconds': value.nanoseconds,
+    };
+  } else if (value is DateTime) {
+    return {
+      '__type__': 'DateTime',
+      'iso': value.toIso8601String(),
+    };
+  } else if (value is Map) {
+    return value.map((k, v) => MapEntry(k.toString(), _serializePayloadValue(v)));
+  } else if (value is List) {
+    return value.map(_serializePayloadValue).toList();
+  }
+  return value;
+}
+
+dynamic _deserializePayloadValue(dynamic value) {
+  if (value is Map) {
+    if (value.containsKey('__type__')) {
+      final type = value['__type__'] as String;
+      if (type == 'Timestamp') {
+        final seconds = value['seconds'] as int;
+        final nanoseconds = value['nanoseconds'] as int;
+        return Timestamp(seconds, nanoseconds);
+      } else if (type == 'DateTime') {
+        final iso = value['iso'] as String;
+        return DateTime.parse(iso);
+      }
+    }
+    return value.map((k, v) => MapEntry(k.toString(), _deserializePayloadValue(v)));
+  } else if (value is List) {
+    return value.map(_deserializePayloadValue).toList();
+  }
+  return value;
 }

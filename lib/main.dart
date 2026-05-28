@@ -56,7 +56,7 @@ class GrowmonApp extends ConsumerWidget {
     ref.watch(syncOnConnectProvider);
 
     return MaterialApp.router(
-      title: 'Growmon — Pemantauan Tumbuh Kembang Anak',
+      title: 'Growmon',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       routerConfig: appRouter,

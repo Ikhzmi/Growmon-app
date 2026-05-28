@@ -45,6 +45,11 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
   int? _ageMonths;
   String? _city;
 
+  bool get _isMale {
+    final g = _childGender?.trim().toLowerCase() ?? 'l';
+    return g == 'l' || g == 'laki-laki' || g == 'laki - laki' || g == 'male';
+  }
+
   List<Map<String, dynamic>> _growthRecords = [];
   List<Map<String, dynamic>> _kpspRecords = [];
   List<String> _childImmunizations = [];
@@ -156,6 +161,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
           'weightForHeight': wfhZscore,
           'weightForHeightStatus': wfhStatus,
           'heightForAge': data[FirestoreSchema.fZscoreLhfa]?.toString(),
+          'ageMonths': data[FirestoreSchema.fAgeMonths],
         };
       }).toList();
 
@@ -639,7 +645,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                           width: 72,
                           height: 72,
                           placeholder: Icon(
-                            _childGender == 'L' ? Icons.child_care_rounded : Icons.child_friendly_rounded,
+                            _isMale ? Icons.child_care_rounded : Icons.child_friendly_rounded,
                             color: Colors.white,
                             size: 36,
                           ),
@@ -665,8 +671,8 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                               _buildInfoPill(Icons.cake_rounded, '${_ageMonths ?? 0} bulan'),
                               const SizedBox(width: 8),
                               _buildInfoPill(
-                                _childGender == 'L' ? Icons.male_rounded : Icons.female_rounded,
-                                _childGender == 'L' ? 'Laki-laki' : 'Perempuan',
+                                _isMale ? Icons.male_rounded : Icons.female_rounded,
+                                _isMale ? 'Laki-laki' : 'Perempuan',
                               ),
                             ],
                           ),
@@ -1061,7 +1067,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                     const SizedBox(height: 8),
                     _buildStatusRow(
                       icon: Icons.straighten_rounded,
-                      label: (_ageMonths ?? 0) < 24 ? 'PB/U' : 'TB/U',
+                      label: (r['ageMonths'] as int? ?? _ageMonths ?? 0) < 24 ? 'PB/U' : 'TB/U',
                       value: _getHeightStatus(r['heightForAge'] as String?),
                       zscore: r['heightForAge'] as String?,
                       bgColor: _getHeightStatusBg(r['heightForAge'] as String?),
@@ -1070,7 +1076,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                     const SizedBox(height: 8),
                     _buildStatusRow(
                       icon: Icons.straighten_rounded,
-                      label: (_ageMonths ?? 0) < 24 ? 'BB/PB' : 'BB/TB',
+                      label: (r['ageMonths'] as int? ?? _ageMonths ?? 0) < 24 ? 'BB/PB' : 'BB/TB',
                       value: _getWeightHeightStatus(r['weightForHeightStatus'] as String?),
                       zscore: r['weightForHeight'] as String?,
                       bgColor: _getWeightHeightBg(r['weightForHeight'] as String?),
@@ -1113,9 +1119,9 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return '-';
     final z = double.tryParse(zscoreStr);
     if (z == null) return '-';
-    if (z < -3.0) return 'Berat badan sangat kurang';
-    if (z < -2.0) return 'Berat badan kurang';
-    if (z <= 1.0) return 'Berat badan normal';
+    if (z < -3.0) return 'Berat badan sangat kurang (severely underweight)';
+    if (z >= -3.0 && z < -2.0) return 'Berat badan kurang (underweight)';
+    if (z >= -2.0 && z <= 1.0) return 'Berat badan normal';
     return 'Risiko berat badan lebih';
   }
 
@@ -1124,8 +1130,8 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     final z = double.tryParse(zscoreStr);
     if (z == null) return '-';
     if (z < -3.0) return 'Sangat pendek (severely stunted)';
-    if (z < -2.0) return 'Pendek (stunted)';
-    if (z <= 3.0) return 'Normal';
+    if (z >= -3.0 && z < -2.0) return 'Pendek (stunted)';
+    if (z >= -2.0 && z <= 3.0) return 'Normal';
     return 'Tinggi';
   }
 
@@ -1133,11 +1139,11 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return AppColors.textHint;
     final z = double.tryParse(zscoreStr);
     if (z == null) return AppColors.textHint;
-    if (z < -3) return AppColors.error; // Gizi buruk
-    if (z >= -3 && z < -2) return AppColors.warning; // Gizi kurang
-    if (z >= -2 && z <= 1) return AppColors.success; // Gizi baik
-    if (z > 1 && z <= 2) return AppColors.warning; // Berisiko
-    if (z > 2 && z <= 3) return AppColors.error; // Gizi lebih
+    if (z < -3.0) return AppColors.error; // Gizi buruk
+    if (z >= -3.0 && z < -2.0) return AppColors.warning; // Gizi kurang
+    if (z >= -2.0 && z <= 1.0) return AppColors.success; // Gizi baik
+    if (z > 1.0 && z <= 2.0) return AppColors.warning; // Berisiko gizi lebih
+    if (z > 2.0 && z <= 3.0) return AppColors.error; // Gizi lebih
     return AppColors.error; // Obesitas
   }
 
@@ -1145,22 +1151,22 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return const Color(0xFFF3F4F6);
     final z = double.tryParse(zscoreStr);
     if (z == null) return const Color(0xFFF3F4F6);
-    if (z < -3) return const Color(0xFFFFE4E6); // Gizi buruk - merah
-    if (z >= -3 && z < -2) return const Color(0xFFFFF3E0); // Gizi kurang - orange
-    if (z >= -2 && z <= 1) return const Color(0xFFECFDF5); // Gizi baik - hijau
-    if (z > 1 && z <= 2) return const Color(0xFFFFF3E0); // Berisiko - orange
-    if (z > 2 && z <= 3) return const Color(0xFFFFE4E6); // Gizi lebih - merah
-    return const Color(0xFFFFE4E6); // Obesitas - merah
+    if (z < -3.0) return const Color(0xFFFFE4E6);
+    if (z >= -3.0 && z < -2.0) return const Color(0xFFFFF3E0);
+    if (z >= -2.0 && z <= 1.0) return const Color(0xFFECFDF5);
+    if (z > 1.0 && z <= 2.0) return const Color(0xFFFFF3E0);
+    if (z > 2.0 && z <= 3.0) return const Color(0xFFFFE4E6);
+    return const Color(0xFFFFE4E6);
   }
 
   String _getWeightHeightStatus(String? status) {
     return switch (status) {
-      'obese' => 'Obesitas',
-      'overweight' => 'Gizi Lebih',
-      'possibleOverweight' => 'Berisiko BB Lebih',
-      'normal' || 'good' => 'Gizi Baik',
-      'wasted' || 'underweight' => 'Gizi Kurang',
-      'severelyWasted' || 'severe' => 'Gizi Buruk',
+      'obese' => 'Obesitas (obese)',
+      'overweight' => 'Gizi Lebih (overweight)',
+      'possibleOverweight' => 'Berisiko Gizi Lebih',
+      'normal' || 'good' => 'Gizi Baik (normal)',
+      'wasted' || 'underweight' => 'Gizi Kurang (wasted)',
+      'severelyWasted' || 'severe' => 'Gizi Buruk (severely wasted)',
       _ => status ?? '-',
     };
   }
@@ -1169,36 +1175,40 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return AppColors.textHint;
     final z = double.tryParse(zscoreStr);
     if (z == null) return AppColors.textHint;
-    if (z < -2.0) return AppColors.warning;
-    if (z <= 1.0) return AppColors.success;
-    return AppColors.error;
+    if (z < -3.0) return AppColors.error;
+    if (z >= -3.0 && z < -2.0) return AppColors.warning;
+    if (z >= -2.0 && z <= 1.0) return AppColors.success;
+    return AppColors.warning; // Risiko berat badan lebih
   }
 
   Color _getWeightStatusBg(String? zscoreStr) {
     if (zscoreStr == null) return const Color(0xFFF3F4F6);
     final z = double.tryParse(zscoreStr);
     if (z == null) return const Color(0xFFF3F4F6);
-    if (z < -2.0) return const Color(0xFFFFF3E0);
-    if (z <= 1.0) return const Color(0xFFECFDF5);
-    return const Color(0xFFFFE4E6);
+    if (z < -3.0) return const Color(0xFFFFE4E6);
+    if (z >= -3.0 && z < -2.0) return const Color(0xFFFFF3E0);
+    if (z >= -2.0 && z <= 1.0) return const Color(0xFFECFDF5);
+    return const Color(0xFFFFF3E0); // Risiko berat badan lebih
   }
 
   Color _getHeightStatusColor(String? zscoreStr) {
     if (zscoreStr == null) return AppColors.textHint;
     final z = double.tryParse(zscoreStr);
     if (z == null) return AppColors.textHint;
-    if (z < -2.0) return AppColors.warning;
-    if (z <= 3.0) return AppColors.success;
-    return AppColors.error;
+    if (z < -3.0) return AppColors.error;
+    if (z >= -3.0 && z < -2.0) return AppColors.warning;
+    if (z >= -2.0 && z <= 3.0) return AppColors.success;
+    return const Color(0xFF3B82F6); // Tinggi (Blue)
   }
 
   Color _getHeightStatusBg(String? zscoreStr) {
     if (zscoreStr == null) return const Color(0xFFF3F4F6);
     final z = double.tryParse(zscoreStr);
     if (z == null) return const Color(0xFFF3F4F6);
-    if (z < -2.0) return const Color(0xFFFFF3E0);
-    if (z <= 3.0) return const Color(0xFFECFDF5);
-    return const Color(0xFFFFE4E6);
+    if (z < -3.0) return const Color(0xFFFFE4E6);
+    if (z >= -3.0 && z < -2.0) return const Color(0xFFFFF3E0);
+    if (z >= -2.0 && z <= 3.0) return const Color(0xFFECFDF5);
+    return const Color(0xFFEFF6FF); // Tinggi (Blue soft)
   }
 
   Widget _buildStatusRow({

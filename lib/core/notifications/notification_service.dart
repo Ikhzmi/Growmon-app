@@ -9,9 +9,6 @@ import '../remote_config/remote_config_service.dart';
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
-/// Singleton service untuk FCM + flutter_local_notifications.
-/// Dev B tidak perlu berinteraksi langsung — gunakan [notificationPermissionProvider]
-/// dan [fcmTokenProvider] dari `notification_provider.dart`.
 class NotificationService {
   NotificationService._();
 
@@ -35,7 +32,6 @@ class NotificationService {
       );
 
 
-  /// Panggil di `main()` setelah Firebase.initializeApp().
   Future<void> initialize() async {
     if (_initialized) return;
 
@@ -77,8 +73,6 @@ class NotificationService {
   }
 
 
-  /// Request permission notifikasi. Return true jika diizinkan.
-  /// Panggil saat onboarding selesai (bukan di splash).
   Future<bool> requestPermission() async {
     final settings = await _fcm.requestPermission(
       alert: true,

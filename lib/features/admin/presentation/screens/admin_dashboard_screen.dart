@@ -1236,12 +1236,13 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
   }
 
   Widget _buildRow(AdminChildEntry entry, int no, bool isAlt) {
+    final isMale = entry.gender.trim().toLowerCase().startsWith('l') || entry.gender.trim().toLowerCase() == 'male';
     final avatarWidget = AvatarUtils.childAvatar(
       ageMonths: entry.ageMonths,
       width: 36,
       height: 36,
       placeholder: Text(
-        entry.gender == 'L' ? '♂' : '♀',
+        isMale ? '♂' : '♀',
         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
       ),
     );
@@ -1286,9 +1287,9 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
                         ),
                       ),
                       Text(
-                        entry.gender == 'L' ? '♂' : '♀',
+                        isMale ? '♂' : '♀',
                         style: AppTypography.bodyMedium.copyWith(
-                          color: entry.gender == 'L'
+                          color: isMale
                               ? const Color(0xFF3B82F6)
                               : _adminPrimary,
                         ),

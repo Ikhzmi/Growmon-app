@@ -103,6 +103,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       barrierColor: Colors.black.withValues(alpha: 0.4),
       builder: (ctx) => _ChildAddedSuccessPopup(
         childName: '\u2728 Profil Lengkap!',
+        title: 'Profil Lengkap!',
         subtitle: 'Data profil orang tua berhasil disimpan. Pantau tumbuh kembang si kecil sekarang!',
         icon: Icons.person_pin_rounded,
         onDismiss: () {
@@ -2618,12 +2619,14 @@ class _ChildAddedSuccessPopup extends StatefulWidget {
   final VoidCallback onDismiss;
   final String? subtitle;
   final IconData? icon;
+  final String? title;
 
   const _ChildAddedSuccessPopup({
     required this.childName,
     required this.onDismiss,
     this.subtitle,
     this.icon,
+    this.title,
   });
 
   @override
@@ -2813,7 +2816,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                     ),
                     const SizedBox(height: 28),
                     Text(
-                      'Anak Ditambahkan!',
+                      widget.title ?? 'Anak Ditambahkan!',
                       style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 22,

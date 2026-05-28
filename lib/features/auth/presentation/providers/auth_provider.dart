@@ -9,6 +9,8 @@ import '../../../../shared/models/child_model.dart';
 import '../../../../shared/models/parent_model.dart';
 import '../../data/auth_repository_impl.dart';
 import '../../domain/auth_repository.dart';
+import '../../../../core/cache/cache_keys.dart';
+import '../../../../core/cache/hive_cache_service.dart';
 
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -240,6 +242,15 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
       await db.collection(AppConstants.colUsers).doc(uid).delete();
 
       await user.delete();
+
+      // Bersihkan local cache data orang tua & anak
+      final cache = HiveCacheService.instance;
+      await cache.clearBox(CacheKeys.boxChildrenCache);
+      await cache.clearBox(CacheKeys.boxGrowthCache);
+      await cache.clearBox(CacheKeys.boxUserProfile);
+      await cache.clearBox(CacheKeys.boxKpspData);
+      await cache.clearBox(CacheKeys.boxAdminDashboard);
+      await cache.clearBox(CacheKeys.boxSyncQueue);
 
       state = const AsyncValue.data(null);
     } on FirebaseAuthException catch (e) {

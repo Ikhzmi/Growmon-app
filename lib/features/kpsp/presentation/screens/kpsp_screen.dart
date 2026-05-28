@@ -12,7 +12,6 @@ import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../providers/kpsp_provider.dart';
-import 'kpsp_result_screen.dart';
 
 class KpspScreen extends ConsumerStatefulWidget {
   const KpspScreen({super.key});
@@ -148,21 +147,125 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
     }
   }
 
-  void _showSuccessAnimation({
-    required String title,
-    required String message,
-    required IconData icon,
-    String? childId,
-  }) {
-    if (childId != null && childId.isNotEmpty) {
-      context.go('/child/$childId', extra: {
-        'title': title,
-        'message': message,
-        'icon': icon,
-      });
-    } else {
-      context.go(Routes.dashboard);
-    }
+
+  void _showHelpDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.white,
+          titlePadding: const EdgeInsets.only(top: 24, left: 24, right: 24),
+          contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: const BoxDecoration(
+                  color: AppColors.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.help_outline_rounded,
+                  color: AppColors.primary,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Tentang KPSP',
+                  style: AppTypography.headlineSmall.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Kuesioner Pra Skrining Perkembangan (KPSP) adalah instrumen skrining yang digunakan untuk mengetahui ada/tidaknya penyimpangan perkembangan anak.',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.textPrimary,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Petunjuk Pengisian:',
+                style: AppTypography.labelLarge.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              _buildHelpTipItem(
+                icon: Icons.check_circle_outline,
+                text: 'Pilihlah opsi "Ya, sudah bisa" jika anak sudah dapat melakukan tugas perkembangan tersebut.',
+              ),
+              const SizedBox(height: 8),
+              _buildHelpTipItem(
+                icon: Icons.cancel_outlined,
+                text: 'Pilihlah opsi "Tidak, belum bisa" jika anak belum dapat melakukan atau Anda belum pernah melihatnya.',
+              ),
+              const SizedBox(height: 8),
+              _buildHelpTipItem(
+                icon: Icons.info_outline_rounded,
+                text: 'Hasil evaluasi akan menunjukkan apakah perkembangan anak Anda Normal, Meragukan, atau mengalami Penyimpangan.',
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(100),
+                ),
+              ),
+              child: Text(
+                'Mengerti',
+                style: AppTypography.labelLarge.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildHelpTipItem({required IconData icon, required String text}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          icon,
+          size: 18,
+          color: AppColors.primary,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+              height: 1.4,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -266,7 +369,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
           ),
           actions: [
             IconButton(
-              onPressed: () {},
+              onPressed: () => _showHelpDialog(context),
               icon: const Icon(
                 Icons.help_outline_rounded,
                 color: AppColors.primary,
@@ -319,20 +422,6 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
     );
   }
 
-  Widget _buildLoading() {
-    return const Padding(
-      padding: EdgeInsets.all(20),
-      child: Column(
-        children: [
-          SkeletonCard(height: 200),
-          SizedBox(height: 20),
-          SkeletonCard(height: 80),
-          SizedBox(height: 12),
-          SkeletonCard(height: 80),
-        ],
-      ),
-    );
-  }
 
   Widget _buildContent(
     int ageMonths,

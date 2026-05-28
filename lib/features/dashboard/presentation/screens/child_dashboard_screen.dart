@@ -80,14 +80,20 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
 
   void _checkForSuccessArgs(Object? extra) {
     if (extra != null && extra is Map<String, dynamic> && !_popupShown) {
-      _popupShown = true;
-      setState(() {
-        _showSuccess = true;
-        _successTitle = extra['title'] ?? 'Berhasil!';
-        _successMessage = extra['message'] ?? '';
-        _successIcon = extra['icon'] ?? Icons.check_circle_rounded;
-      });
-      _showSuccessPopup();
+      // Hanya tampilkan popup jika ada key yang spesifik (title, message, icon)
+      final hasSuccessKeys = extra.containsKey('title') ||
+                            extra.containsKey('message') ||
+                            extra.containsKey('icon');
+      if (hasSuccessKeys) {
+        _popupShown = true;
+        setState(() {
+          _showSuccess = true;
+          _successTitle = extra['title'] ?? 'Berhasil!';
+          _successMessage = extra['message'] ?? '';
+          _successIcon = extra['icon'] ?? Icons.check_circle_rounded;
+        });
+        _showSuccessPopup();
+      }
     }
   }
 

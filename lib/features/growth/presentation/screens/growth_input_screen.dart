@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../shared/models/growth_data_model.dart';
 import '../../../auth/presentation/providers/auth_provider.dart'
@@ -39,10 +38,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   late final AnimationController _sheetCtrl;
   late final AnimationController _staggerCtrl;
 
-  late final Animation<double> _heroFade;
-  late final Animation<double> _heroScale;
-  late final Animation<Offset> _sheetSlide;
-  late final Animation<double> _sheetFade;
   late final Animation<double> _card1Fade;
   late final Animation<double> _card2Fade;
   late final Animation<double> _card3Fade;
@@ -51,8 +46,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   static const _midPink = Color(0xFFA8355A);
   static const _rosePrimary = Color(0xFFE8527A);
   static const _roseSoft = Color(0xFFFFF0F4);
-  static const _roseLight = Color(0xFFFFD6E3);
-  static const _mauve = Color(0xFFC2185B);
   static const _mauveLight = Color(0xFFFF80AB);
   static const _amber = Color(0xFFE07B39);
   static const _amberSoft = Color(0xFFFFF3EC);
@@ -88,17 +81,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
       duration: const Duration(milliseconds: 900),
     );
 
-    _heroFade = CurvedAnimation(parent: _heroCtrl, curve: Curves.easeOut);
-    _heroScale = Tween<double>(
-      begin: 0.93,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _heroCtrl, curve: Curves.easeOutCubic));
 
-    _sheetSlide = Tween<Offset>(
-      begin: const Offset(0, 0.18),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _sheetCtrl, curve: Curves.easeOutQuart));
-    _sheetFade = CurvedAnimation(parent: _sheetCtrl, curve: Curves.easeOut);
 
     _card1Fade = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(
@@ -140,7 +123,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
       return;
     }
     if (_bbCtrl.text.isEmpty || _tbCtrl.text.isEmpty) {
-      _showSnack('Lengkapi data berat dan tinggi badan', isError: true);
+      _showSnack('Lengkapi data berat dan ${child.ageMonths < 24 ? 'panjang' : 'tinggi'} badan', isError: true);
       return;
     }
     final weightKg = double.tryParse(_bbCtrl.text);
@@ -165,6 +148,8 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             weightKg: weightKg,
             heightCm: heightCm,
             headCircCm: null,
+            measuredAt: _measuredDate,
+            childBirthDate: child.birthDate,
           );
     } else {
       docId = await ref
@@ -175,6 +160,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             weightKg: weightKg,
             heightCm: heightCm,
             headCircCm: null,
+            measuredAt: _measuredDate ?? DateTime.now(),
           );
       success = docId != null;
     }
@@ -620,12 +606,12 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
               opacity: _card2Fade,
               child: _CleanInputCard(
                 controller: _tbCtrl,
-                label: 'Tinggi Badan',
+                label: child.ageMonths < 24 ? 'Panjang Badan' : 'Tinggi Badan',
                 unit: 'cm',
                 icon: Icons.straighten_rounded,
                 accentColor: _amber,
                 iconBgColor: _amberSoft,
-                description: 'Ukur saat posisi berbaring',
+                description: child.ageMonths < 24 ? 'Ukur saat posisi berbaring' : 'Ukur saat posisi berdiri',
               ),
             ),
             const SizedBox(height: 20),
@@ -638,7 +624,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
 
             FadeTransition(
               opacity: _card3Fade,
-              child: _buildGuideAccordion(),
+              child: _buildGuideAccordion(child),
             ),
             const SizedBox(height: 24),
 
@@ -781,7 +767,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                     ),
                   ),
                   Text(
-                    '${child.gender == 'L' ? 'Laki-laki' : 'Perempuan'} • ${child.ageMonths} bulan',
+                    '${child.isMale ? 'Laki-laki' : 'Perempuan'} • ${child.ageMonths} bulan',
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,
@@ -803,7 +789,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             ),
             const SizedBox(height: 8),
             _refRow(
-              'Tinggi Badan',
+              child.ageMonths < 24 ? 'Panjang Badan' : 'Tinggi Badan',
               '${normalRange.minHeight.toStringAsFixed(1)} – ${normalRange.maxHeight.toStringAsFixed(1)} cm',
               Icons.straighten_rounded,
               _amber,
@@ -864,7 +850,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
     );
   }
 
-  Widget _buildGuideAccordion() {
+  Widget _buildGuideAccordion(dynamic child) {
     return Container(
       decoration: BoxDecoration(
         color: _white,
@@ -954,9 +940,11 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                               const SizedBox(height: 10),
                               _guideStep(
                                 '📏',
-                                'Mengukur Tinggi Badan',
+                                child.ageMonths < 24 ? 'Mengukur Panjang Badan' : 'Mengukur Tinggi Badan',
                                 _amber,
-                                'Baringkan anak (usia < 2 tahun). Pastikan kepala menempel papan dan lutut lurus.',
+                                child.ageMonths < 24
+                                    ? 'Baringkan anak (usia < 2 tahun). Pastikan kepala menempel papan dan lutut lurus.'
+                                    : 'Berdirikan anak tegak tanpa alas kaki. Pastikan tumit, bokong, dan punggung menempel pada pengukur.',
                               ),
                             ],
                           ),

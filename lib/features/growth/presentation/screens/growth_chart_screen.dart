@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -23,8 +24,12 @@ class GrowthChartScreen extends ConsumerStatefulWidget {
 class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
   int _filterIdx = 0;
   final _filters = ['3 Bln', '6 Bln', 'Semua'];
-  int? _selectedSpotIndex;
-  int? _bbtbSelectedSpotIndex;
+  // Track selected spot per chart type agar tidak saling mempengaruhi
+  final Map<String, int?> _selectedSpots = {
+    'wfa': null, // BB/Umur
+    'lhfa': null, // PB/Umur
+    'wfl': null, // BB/PB
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -284,7 +289,11 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     dynamic child,
     List<dynamic> records,
   ) {
-    final latestRecord = records.isNotEmpty ? records.last : null;
+    // Sort ASC berdasarkan measuredAt untuk chart (terlama → terbaru)
+    final sortedRecords = List.from(records)
+      ..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
+
+    final latestRecord = sortedRecords.isNotEmpty ? sortedRecords.last : null;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -296,17 +305,18 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
 
           _buildChartCard(
             title: 'Grafik BB/Umur',
-            records: records,
+            records: sortedRecords,
             isWeight: true,
+            chartKey: 'wfa',
             yLabels: ['12kg', '10kg', '8kg', '6kg', '4kg'],
             xLabels: ['0m', '3m', '6m', '9m', '12m'],
             dataColor: AppColors.secondary,
             gender: child.gender,
-            footerNote: records.length >= 2
-                ? _getGrowthNote(records, true)
+            footerNote: sortedRecords.length >= 2
+                ? _getGrowthNote(sortedRecords, true)
                 : 'Tambahkan lebih banyak data untuk melihat tren pertumbuhan.',
-            footerHighlight: records.length >= 2
-                ? _getGrowthHighlight(records, true)
+            footerHighlight: sortedRecords.length >= 2
+                ? _getGrowthHighlight(sortedRecords, true)
                 : null,
           ),
           if (latestRecord != null)
@@ -319,19 +329,20 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
 
           _buildChartCard(
             title: child.ageMonths < 24 ? 'Grafik PB/Umur' : 'Grafik TB/Umur',
-            records: records,
+            records: sortedRecords,
             isWeight: false,
+            chartKey: 'lhfa',
             yLabels: ['90cm', '80cm', '70cm', '60cm', '50cm'],
             xLabels: ['0m', '3m', '6m', '9m', '12m'],
             dataColor: AppColors.primary,
             gender: child.gender,
             footerNote:
-                records.length >= 2
-                    ? _getGrowthNote(records, false)
+                sortedRecords.length >= 2
+                    ? _getGrowthNote(sortedRecords, false)
                     : 'Tambahkan lebih banyak data untuk melihat tren pertumbuhan.',
             footerHighlight:
-                records.length >= 2
-                    ? _getGrowthHighlight(records, false)
+                sortedRecords.length >= 2
+                    ? _getGrowthHighlight(sortedRecords, false)
                     : null,
           ),
           if (latestRecord != null)
@@ -343,14 +354,14 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           const SizedBox(height: AppSpacing.xl),
 
           _buildBBTBChartCard(
-            records: records,
+            records: sortedRecords,
             gender: child.gender,
             ageMonths: child.ageMonths,
-            footerNote: records.length >= 2
-                ? _getGrowthNote(records, true)
+            footerNote: sortedRecords.length >= 2
+                ? _getGrowthNote(sortedRecords, true)
                 : 'Tambahkan lebih banyak data untuk melihat tren pertumbuhan.',
-            footerHighlight: records.length >= 2
-                ? _getGrowthHighlight(records, true)
+            footerHighlight: sortedRecords.length >= 2
+                ? _getGrowthHighlight(sortedRecords, true)
                 : null,
           ),
           if (latestRecord != null)
@@ -1096,6 +1107,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     required String title,
     required List<dynamic> records,
     required bool isWeight,
+    required String chartKey,
     required List<String> yLabels,
     required List<String> xLabels,
     required Color dataColor,
@@ -1113,7 +1125,8 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
               isWeight
                   ? (e.value.weightKg as double)
                   : (e.value.heightCm as double);
-          return FlSpot(e.key.toDouble(), val);
+          // Gunakan ageMonths dari record, bukan index
+          return FlSpot(e.value.ageMonths.toDouble(), val);
         }).toList();
 
     final ages = records.map((r) => r.ageMonths as int).toList();
@@ -1239,11 +1252,12 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                           showTitles: true,
                           interval: 1,
                           getTitlesWidget: (v, _) {
-                            final idx = v.toInt();
-                            if (idx < 0 || idx >= records.length) {
+                            // v adalah ageMonths dari spots
+                            final age = v.toInt();
+                            // Cek apakah ada record dengan ageMonths ini
+                            if (!records.any((r) => r.ageMonths == age)) {
                               return const SizedBox.shrink();
                             }
-                            final age = records[idx].ageMonths as int;
                             return Text(
                               '${age}b',
                               style: AppTypography.labelSmall.copyWith(
@@ -1263,14 +1277,19 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                     ),
                 lineTouchData: LineTouchData(
                       touchCallback: (event, response) {
-                        if (response != null && response.lineBarSpots != null && response.lineBarSpots!.isNotEmpty) {
-                          final spotIndex = response.lineBarSpots!.first.spotIndex;
-                          if (event is FlTapDownEvent || event is FlPanDownEvent) {
-                            setState(() => _selectedSpotIndex = spotIndex);
-                          }
-                        }
                         if (event is FlTapUpEvent || event is FlPanEndEvent || event is FlLongPressEnd) {
-                          setState(() => _selectedSpotIndex = null);
+                          setState(() => _selectedSpots[chartKey] = null);
+                        }
+                        // Deteksi titik yang diklik berdasarkan posisi X (ageMonths)
+                        if (response != null && response.lineBarSpots != null && response.lineBarSpots!.isNotEmpty) {
+                          final touchedSpot = response.lineBarSpots!.first;
+                          if (event is FlTapDownEvent || event is FlPanDownEvent) {
+                            final targetAge = touchedSpot.x.toInt();
+                            final matchingIndex = records.indexWhere((r) => r.ageMonths == targetAge);
+                            if (matchingIndex != -1) {
+                              setState(() => _selectedSpots[chartKey] = matchingIndex);
+                            }
+                          }
                         }
                       },
                       touchTooltipData: LineTouchTooltipData(
@@ -1282,14 +1301,19 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                             (spots) =>
                                 spots.map((s) {
                                   if (s.barIndex != 0) return null;
+                                  // Cari record yang sesuai dengan ageMonths
+                                  final targetAge = s.x.toInt();
+                                  final recordIdx = records.indexWhere((r) => r.ageMonths == targetAge);
+                                  if (recordIdx == -1) return null;
+                                  final record = records[recordIdx];
                                   final unit = isWeight ? 'kg' : 'cm';
-                                  final age = records[s.spotIndex].ageMonths;
+                                  final age = record.ageMonths;
                                   final value = s.y.toStringAsFixed(1).replaceAll('.', ',');
+                                  final date = record.measuredAt as DateTime;
+                                  final dateStr = DateFormat('dd MMM', 'id_ID').format(date);
                                   return LineTooltipItem(
-                                    '${age}b\n$value $unit',
-                                    AppTypography.labelMedium.copyWith(
-                                      color: Colors.white,
-                                    ),
+                                    '${age}b\n$value $unit\n($dateStr)',
+                                    AppTypography.labelMediumSafe(Colors.white),
                                   );
                                 }).toList(),
                       ),
@@ -1326,15 +1350,16 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                     ],
                   ),
                 ),
-                if (_selectedSpotIndex != null && _selectedSpotIndex! < spots.length)
+                // Label di luar sumbu Y saat titik diklik
+                if (_selectedSpots[chartKey] != null && _selectedSpots[chartKey]! < spots.length)
                   Positioned(
-                    left: 0,
-                    top: _calculateYPosition(spots[_selectedSpotIndex!].y, minY, maxY, 220),
+                    left: -2,
+                    top: _calculateYPosition(spots[_selectedSpots[chartKey]!].y, minY, maxY, 220) - 12,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: dataColor,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(6),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.2),
@@ -1344,11 +1369,11 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                         ],
                       ),
                       child: Text(
-                        '${spots[_selectedSpotIndex!].y.toStringAsFixed(1).replaceAll('.', ',')} ${isWeight ? 'kg' : 'cm'}',
-                        style: AppTypography.labelSmall.copyWith(
+                        '${spots[_selectedSpots[chartKey]!].y.toStringAsFixed(1).replaceAll('.', ',')} ${isWeight ? 'kg' : 'cm'}',
+                        style: const TextStyle(
                           color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -1363,27 +1388,27 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
             children: [
               _legendItem(
                 AppColors.zScoreMinus3,
-                '-3SD (Sangat Kurang)',
+                isWeight ? '-3SD (Sangat Kurang)' : '-3SD (Sangat Pendek)',
                 dashed: true,
               ),
               _legendItem(
                 AppColors.zScoreMinus2,
-                '-2SD (Kurang)',
+                isWeight ? '-2SD (Kurang)' : '-2SD (Pendek)',
                 dashed: true,
               ),
               _legendItem(
                 AppColors.zScoreMedian,
-                'Median (Normal)',
+                isWeight ? 'Median (Normal)' : 'Median (Normal)',
                 dashed: false,
               ),
               _legendItem(
                 AppColors.zScorePlus2,
-                '+2SD (Tinggi)',
+                isWeight ? '+2SD (Berat Lebih)' : '+2SD (Tinggi)',
                 dashed: true,
               ),
               _legendItem(
                 const Color(0xFFF48FB1),
-                '+3SD (Sangat Tinggi)',
+                isWeight ? '+3SD (Berat Sangat Lebih)' : '+3SD (Sangat Tinggi)',
                 dashed: true,
               ),
               _legendItem(dataColor, 'Data Anak', dashed: false, thick: true),
@@ -1458,7 +1483,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     const dataColor = Color(0xFF5C6BC0);
 
     final spots = records.asMap().entries.map<FlSpot>((e) {
-      return FlSpot(e.key.toDouble(), e.value.weightKg as double);
+      return FlSpot(e.value.ageMonths.toDouble(), e.value.weightKg as double);
     }).toList();
 
     final refLines = _generateBBTBReferenceLines(records: records, gender: gender);
@@ -1556,9 +1581,10 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                           showTitles: true,
                           interval: 1,
                           getTitlesWidget: (v, _) {
-                            final idx = v.toInt();
-                            if (idx < 0 || idx >= records.length) return const SizedBox.shrink();
-                            final h = records[idx].heightCm as double;
+                            final age = v.toInt();
+                            final recordIdx = records.indexWhere((r) => r.ageMonths == age);
+                            if (recordIdx == -1) return const SizedBox.shrink();
+                            final h = records[recordIdx].heightCm as double;
                             return Text(
                               '${h.toStringAsFixed(0)}cm',
                               style: AppTypography.labelSmall.copyWith(
@@ -1574,14 +1600,19 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                     ),
                     lineTouchData: LineTouchData(
                       touchCallback: (event, response) {
+                        // Deteksi titik yang diklik berdasarkan posisi X (ageMonths)
                         if (response != null && response.lineBarSpots != null && response.lineBarSpots!.isNotEmpty) {
-                          final spotIndex = response.lineBarSpots!.first.spotIndex;
+                          final touchedSpot = response.lineBarSpots!.first;
                           if (event is FlTapDownEvent || event is FlPanDownEvent) {
-                            setState(() => _bbtbSelectedSpotIndex = spotIndex);
+                            final targetAge = touchedSpot.x.toInt();
+                            final matchingIndex = records.indexWhere((r) => r.ageMonths == targetAge);
+                            if (matchingIndex != -1) {
+                              setState(() => _selectedSpots['wfl'] = matchingIndex);
+                            }
                           }
                         }
                         if (event is FlTapUpEvent || event is FlPanEndEvent || event is FlLongPressEnd) {
-                          setState(() => _bbtbSelectedSpotIndex = null);
+                          setState(() => _selectedSpots['wfl'] = null);
                         }
                       },
                       touchTooltipData: LineTouchTooltipData(
@@ -1591,11 +1622,18 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                         fitInsideVertically: true,
                         getTooltipItems: (touchedSpots) => touchedSpots.map((s) {
                           if (s.barIndex != 0) return null;
-                          final h = records[s.spotIndex].heightCm as double;
+                          // Cari record berdasarkan ageMonths
+                          final targetAge = s.x.toInt();
+                          final recordIdx = records.indexWhere((r) => r.ageMonths == targetAge);
+                          if (recordIdx == -1) return null;
+                          final record = records[recordIdx];
+                          final h = record.heightCm as double;
                           final val = s.y.toStringAsFixed(1).replaceAll('.', ',');
+                          final date = record.measuredAt as DateTime;
+                          final dateStr = DateFormat('dd MMM', 'id_ID').format(date);
                           return LineTooltipItem(
-                            '${h.toStringAsFixed(1)}cm\n$val kg',
-                            AppTypography.labelMedium.copyWith(color: Colors.white),
+                            '${h.toStringAsFixed(1)}cm\n$val kg\n($dateStr)',
+                            AppTypography.labelMediumSafe(Colors.white),
                           );
                         }).toList(),
                       ),
@@ -1631,15 +1669,16 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                     ],
                   ),
                 ),
-                if (_bbtbSelectedSpotIndex != null && _bbtbSelectedSpotIndex! < spots.length)
+                // Label di luar sumbu Y saat titik diklik (BB/PB)
+                if (_selectedSpots['wfl'] != null && _selectedSpots['wfl']! < spots.length)
                   Positioned(
-                    left: 0,
-                    top: _calculateYPosition(spots[_bbtbSelectedSpotIndex!].y, minY, maxY, 220),
+                    left: -2,
+                    top: _calculateYPosition(spots[_selectedSpots['wfl']!].y, minY, maxY, 220) - 12,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: dataColor,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(6),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.2),
@@ -1649,11 +1688,11 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
                         ],
                       ),
                       child: Text(
-                        '${spots[_bbtbSelectedSpotIndex!].y.toStringAsFixed(1).replaceAll('.', ',')} kg',
-                        style: AppTypography.labelSmall.copyWith(
+                        '${spots[_selectedSpots['wfl']!].y.toStringAsFixed(1).replaceAll('.', ',')} kg',
+                        style: const TextStyle(
                           color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -1738,18 +1777,17 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
       'plus2SD': AppColors.zScorePlus2,
       'plus3SD': const Color(0xFFF48FB1),
     };
-    final genderCode =
-        (gender == 'P' || gender.toLowerCase() == 'female' || gender.toLowerCase() == 'p')
-            ? 'P'
-            : 'L';
+    final isFemale = gender.trim().toLowerCase().startsWith('p') || gender.trim().toLowerCase() == 'female';
+    final genderCode = isFemale ? 'P' : 'L';
 
     final List<LineChartBarData> lines = [];
     for (final sdKey in sdKeys) {
       final spots = <FlSpot>[];
       for (int i = 0; i < records.length; i++) {
         final h = records[i].heightCm as double;
+        final age = records[i].ageMonths as int;
         final val = zscore.getWflReferenceValue(h, genderCode, sdKey);
-        if (val != null) spots.add(FlSpot(i.toDouble(), val));
+        if (val != null) spots.add(FlSpot(age.toDouble(), val));
       }
       if (spots.isNotEmpty) {
         lines.add(LineChartBarData(
@@ -1824,7 +1862,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
         final age = records[i].ageMonths as int;
         final value = _getWHOValue(age, sdKey, isWeight, gender);
         if (value != null) {
-          spots.add(FlSpot(i.toDouble(), value));
+          spots.add(FlSpot(age.toDouble(), value));
         }
       }
 
@@ -1855,10 +1893,8 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     if (!engine.isInitialized) return null;
 
     try {
-      final genderKey =
-          (gender == 'P' || gender.toLowerCase() == 'female' || gender.toLowerCase() == 'p')
-              ? 'perempuan'
-              : 'laki_laki';
+      final isFemale = gender.trim().toLowerCase().startsWith('p') || gender.trim().toLowerCase() == 'female';
+      final genderKey = isFemale ? 'perempuan' : 'laki_laki';
       final typeKey = isWeight ? 'BB_per_U' : 'PB_per_U';
 
       final data =

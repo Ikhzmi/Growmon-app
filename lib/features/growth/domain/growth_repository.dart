@@ -3,7 +3,8 @@ import '../../../shared/models/growth_data_model.dart';
 /// Interface repository untuk growth records
 abstract class GrowthRepository {
   /// Simpan/update record pengukuran baru (sudah termasuk Z-Score yang dihitung)
-  Future<String> saveGrowthRecord(GrowthDataModel record);
+  /// [gender] diperlukan untuk menghitung Z-Score yang akurat (laki-laki atau perempuan)
+  Future<String> saveGrowthRecord(GrowthDataModel record, {required String gender});
 
   /// Ambil record terbaru satu anak — untuk dashboard card
   Future<GrowthDataModel?> getLatestRecord(String parentUid, String childId);

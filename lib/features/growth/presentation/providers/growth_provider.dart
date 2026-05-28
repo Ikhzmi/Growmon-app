@@ -72,6 +72,7 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
     required double weightKg,
     required double heightCm,
     double? headCircCm,
+    required DateTime measuredAt,
   }) async {
     state = const AsyncValue.loading();
     try {
@@ -82,6 +83,7 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
         weightKg: weightKg,
         heightCm: heightCm,
         headCircCm: headCircCm,
+        measuredAt: measuredAt,
       );
       state = const AsyncValue.data(null);
 
@@ -132,6 +134,8 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
     required double weightKg,
     required double heightCm,
     double? headCircCm,
+    DateTime? measuredAt,
+    DateTime? childBirthDate,
   }) async {
     state = const AsyncValue.loading();
     try {
@@ -143,6 +147,8 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
         weightKg: weightKg,
         heightCm: heightCm,
         headCircCm: headCircCm,
+        measuredAt: measuredAt,
+        childBirthDate: childBirthDate,
       );
       state = const AsyncValue.data(null);
 

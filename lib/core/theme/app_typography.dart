@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
+/// Fallback font family jika Google Fonts gagal dimuat
+const _fallbackFont = 'Roboto';
+
 /// Growmon Typography — Plus Jakarta Sans
 class AppTypography {
   AppTypography._();
@@ -53,6 +56,33 @@ class AppTypography {
   static TextStyle get labelSmall => GoogleFonts.plusJakartaSans(
         fontSize: 11, fontWeight: FontWeight.w600, height: 1.3,
         letterSpacing: 0.3, color: AppColors.textHint);
+
+  /// Safe version untuk digunakan dengan fl_chart tooltip & axis titles
+  /// google_fonts kadang error dengan custom widgets
+  static TextStyle labelMediumSafe([Color? color]) => TextStyle(
+        fontFamily: _fallbackFont,
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        height: 1.3,
+        color: color ?? AppColors.textSecondary,
+      );
+
+  static TextStyle labelSmallSafe([Color? color, double? fontSize, FontWeight? fontWeight]) => TextStyle(
+        fontFamily: _fallbackFont,
+        fontSize: fontSize ?? 11,
+        fontWeight: fontWeight ?? FontWeight.w600,
+        height: 1.3,
+        letterSpacing: 0.3,
+        color: color ?? AppColors.textHint,
+      );
+
+  static TextStyle labelLargeSafe([Color? color]) => TextStyle(
+        fontFamily: _fallbackFont,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        height: 1.3,
+        color: color ?? AppColors.textPrimary,
+      );
 
   /// TextTheme lengkap untuk MaterialApp
   static TextTheme get textTheme =>

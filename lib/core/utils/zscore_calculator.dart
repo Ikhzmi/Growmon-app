@@ -465,10 +465,10 @@ class ZScoreCalculator {
     return NormalRange(
       ageMonths: ageMonths,
       gender: gender,
-      minWeight: bbRef.minus2SD,
+      minWeight: bbRef.minus1SD,
       maxWeight: bbRef.plus1SD,
-      minHeight: pbRef.minus2SD,
-      maxHeight: pbRef.plus2SD,
+      minHeight: pbRef.minus1SD,
+      maxHeight: pbRef.plus1SD,
     );
   }
 

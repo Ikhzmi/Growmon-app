@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../cache/cache_keys.dart';
 import '../cache/hive_cache_service.dart';
@@ -26,15 +27,20 @@ class SyncEngine {
   /// Proses semua operasi di antrian (dipanggil saat koneksi kembali)
   Future<void> processQueue() async {
     final ops = _queue.getAll();
+    debugPrint('SyncEngine: Found ${ops.length} operations to sync');
     if (ops.isEmpty) return;
 
     for (final op in ops) {
       try {
+        debugPrint('SyncEngine: Processing ${op.type} - ${op.id}');
         await _execute(op);
         await _queue.remove(op.id);
+        debugPrint('SyncEngine: Successfully synced ${op.id}');
       } catch (e) {
+        debugPrint('SyncEngine: Error syncing ${op.id}: $e');
         final updated = op.copyWith(retryCount: op.retryCount + 1);
         if (updated.retryCount >= _maxRetry) {
+          debugPrint('SyncEngine: Max retries reached for ${op.id}, removing from queue');
           await _queue.remove(op.id);
         } else {
           await _queue.update(updated);

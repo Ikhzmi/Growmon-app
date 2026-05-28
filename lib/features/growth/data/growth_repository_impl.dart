@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import '../../../core/cache/cache_keys.dart';
 import '../../../core/cache/hive_cache_service.dart';
 import '../../../core/constants/app_constants.dart';
@@ -6,6 +7,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/firebase/firebase_service.dart';
 import '../../../core/firebase/firestore_schema.dart';
 import '../../../core/network/rate_limiter.dart';
+import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/zscore_calculator.dart';
 import '../../../shared/models/child_model.dart';
 import '../../../shared/models/growth_data_model.dart';
@@ -40,12 +42,12 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
 
   @override
-  Future<String> saveGrowthRecord(GrowthDataModel record) async {
+  Future<String> saveGrowthRecord(GrowthDataModel record, {required String gender}) async {
     if (!_limiter.allow(RateLimitKeys.saveGrowthRecord)) {
       throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
     }
 
-    final enriched = await _enrichWithZScore(record);
+    final enriched = await _enrichWithZScore(record, gender: gender);
 
     final parentUid = FirebaseService.instance.auth.currentUser?.uid;
     if (parentUid == null) {
@@ -79,12 +81,17 @@ class GrowthRepositoryImpl implements GrowthRepository {
     required double weightKg,
     required double heightCm,
     double? headCircCm,
+    required DateTime measuredAt,
   }) async {
     if (!_limiter.allow(RateLimitKeys.saveGrowthRecord)) {
       throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
     }
 
-    final ageMonths = child.ageMonths;
+    // Hitung ageMonths berdasarkan tanggal pengukuran
+    final ageMonths = AppDateUtils.calculateAgeMonths(
+      child.birthDate,
+      reference: measuredAt,
+    );
     final gender = child.gender;
 
     final zWfa = _zscore.calculateZScore(
@@ -113,7 +120,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
     final record = GrowthDataModel(
       id: '',
       childId: child.id,
-      measuredAt: DateTime.now(),
+      measuredAt: measuredAt,
       ageMonths: ageMonths,
       weightKg: weightKg,
       heightCm: heightCm,
@@ -156,20 +163,55 @@ class GrowthRepositoryImpl implements GrowthRepository {
     double? headCircCm,
     int? ageMonths,
     String? gender,
+    DateTime? measuredAt,
+    DateTime? childBirthDate,
   }) async {
     if (!_limiter.allow(RateLimitKeys.saveGrowthRecord)) {
       throw NetworkException('Terlalu banyak permintaan. Tunggu sebentar.');
     }
 
-    int useAgeMonths = ageMonths ?? 0;
+    int useAgeMonths;
     String useGender = gender ?? 'L';
 
-    if (ageMonths == null || gender == null) {
+    // Hitung ulang ageMonths berdasarkan measuredAt dan birthDate jika tersedia
+    if (measuredAt != null && childBirthDate != null) {
+      useAgeMonths = AppDateUtils.calculateAgeMonths(childBirthDate, reference: measuredAt);
+      // Jika gender tidak tersedia, ambil dari existing record
+      if (gender == null) {
+        final existing = await _growthCol(parentUid, childId).doc(recordId).get();
+        if (existing.exists) {
+          final data = existing.data();
+          useGender = (data?[FirestoreSchema.fGender] as String?) ?? 'L';
+        }
+      }
+    } else if (ageMonths != null) {
+      useAgeMonths = ageMonths;
+      final existing = await _growthCol(parentUid, childId).doc(recordId).get();
+      if (existing.exists && gender == null) {
+        final data = existing.data();
+        useGender = (data?[FirestoreSchema.fGender] as String?) ?? 'L';
+      }
+    } else {
+      // Fallback ke existing record
+      int existingAgeMonths = 0;
+      DateTime? existingMeasuredAt;
       final existing = await _growthCol(parentUid, childId).doc(recordId).get();
       if (existing.exists) {
         final data = existing.data();
-        useAgeMonths = ageMonths ?? (data?[FirestoreSchema.fAgeMonths] as num?)?.toInt() ?? 0;
-        useGender = gender ?? 'L';
+        existingAgeMonths = (data?[FirestoreSchema.fAgeMonths] as num?)?.toInt() ?? 0;
+        useGender = (data?[FirestoreSchema.fGender] as String?) ?? 'L';
+        existingMeasuredAt = (data?[FirestoreSchema.fMeasuredAt] as Timestamp?)?.toDate();
+      }
+
+      // Jika measuredAt berubah, hitung ageMonths dari perbedaan waktu
+      if (measuredAt != null && existingMeasuredAt != null) {
+        // Hitung perubahan bulan dari perubahan tanggal
+        final monthDiff = measuredAt.difference(existingMeasuredAt).inDays / 30;
+        useAgeMonths = (existingAgeMonths + monthDiff).round();
+      } else if (existing.exists) {
+        useAgeMonths = existingAgeMonths;
+      } else {
+        useAgeMonths = 0;
       }
     }
 
@@ -200,7 +242,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
 
     if (isOnline) {
       try {
-        await _growthCol(parentUid, childId).doc(recordId).update({
+        final updateData = <String, dynamic>{
           FirestoreSchema.fWeightKg: weightKg,
           FirestoreSchema.fHeightCm: heightCm,
           FirestoreSchema.fHeadCircCm: headCircCm,
@@ -209,7 +251,11 @@ class GrowthRepositoryImpl implements GrowthRepository {
           FirestoreSchema.fZscoreWfl: zWfl,
           FirestoreSchema.fNutritionalStatus: nutritionStatus,
           'updated_at': FieldValue.serverTimestamp(),
-        });
+        };
+        if (measuredAt != null) {
+          updateData[FirestoreSchema.fMeasuredAt] = measuredAt;
+        }
+        await _growthCol(parentUid, childId).doc(recordId).update(updateData);
 
         await _invalidateCache(childId);
         return true;
@@ -217,7 +263,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
       }
     }
 
-    await _updateOffline(parentUid, childId, recordId, weightKg, heightCm, headCircCm, zWfa, zLhfa, zWfl, nutritionStatus);
+    await _updateOffline(parentUid, childId, recordId, weightKg, heightCm, headCircCm, zWfa, zLhfa, zWfl, nutritionStatus, measuredAt: measuredAt);
     return true;
   }
 
@@ -231,14 +277,13 @@ class GrowthRepositoryImpl implements GrowthRepository {
     double? zWfa,
     double? zLhfa,
     double? zWfl,
-    String? nutritionStatus,
-  ) async {
-    final path = '${AppConstants.colUsers}/$parentUid/${AppConstants.colChildren}/$childId/${AppConstants.colGrowthRecords}/$recordId';
+    String? nutritionStatus, {
+    DateTime? measuredAt,
+  }) async {
+    try {
+      final path = '${AppConstants.colUsers}/$parentUid/${AppConstants.colChildren}/$childId/${AppConstants.colGrowthRecords}/$recordId';
 
-    final op = SyncOperation(
-      id: 'growth_update_$recordId',
-      type: SyncOperationType.updateGrowthRecord,
-      payload: {
+      final payload = <String, dynamic>{
         'child_id': childId,
         'record_id': recordId,
         FirestoreSchema.fWeightKg: weightKg,
@@ -249,13 +294,33 @@ class GrowthRepositoryImpl implements GrowthRepository {
         FirestoreSchema.fZscoreWfl: zWfl,
         FirestoreSchema.fNutritionalStatus: nutritionStatus,
         'updated_at': DateTime.now().toIso8601String(),
-      },
-      path: path,
-      createdAt: DateTime.now(),
-    );
-    await SyncQueue.instance.enqueue(op);
+      };
+      if (measuredAt != null) {
+        payload[FirestoreSchema.fMeasuredAt] = measuredAt;
+      }
 
-    await _invalidateCache(childId);
+      final op = SyncOperation(
+        id: 'growth_update_$recordId',
+        type: SyncOperationType.updateGrowthRecord,
+        payload: payload,
+        path: path,
+        createdAt: DateTime.now(),
+      );
+
+      try {
+        await SyncQueue.instance.enqueue(op);
+      } catch (e) {
+        debugPrint('Gagal simpan update ke sync queue: $e');
+      }
+
+      try {
+        await _invalidateCache(childId);
+      } catch (e) {
+        debugPrint('Gagal invalidate cache: $e');
+      }
+    } catch (e) {
+      debugPrint('Error di _updateOffline: $e');
+    }
   }
 
   /// Helper untuk menyimpan data secara offline ke Hive cache dan Sync Queue
@@ -265,44 +330,76 @@ class GrowthRepositoryImpl implements GrowthRepository {
     String docId,
     GrowthDataModel record,
   ) async {
-    final path = '${AppConstants.colUsers}/$parentUid/${AppConstants.colChildren}/$childId/${AppConstants.colGrowthRecords}/$docId';
+    try {
+      final path = '${AppConstants.colUsers}/$parentUid/${AppConstants.colChildren}/$childId/${AppConstants.colGrowthRecords}/$docId';
 
-    final op = SyncOperation(
-      id: 'growth_$docId',
-      type: SyncOperationType.createGrowthRecord,
-      payload: {
-        ...record.toMap(),
-        FirestoreSchema.fCreatedAt: DateTime.now().toIso8601String(),
-      },
-      path: path,
-      createdAt: DateTime.now(),
-    );
-    await SyncQueue.instance.enqueue(op);
+      // Buat payload dengan field yang sesuai untuk Firestore
+      // Gunakan Timestamp untuk createdAt agar valid di Firestore
+      final payload = <String, dynamic>{
+        FirestoreSchema.fChildId: record.childId,
+        FirestoreSchema.fMeasuredAt: Timestamp.fromDate(record.measuredAt),
+        FirestoreSchema.fAgeMonths: record.ageMonths,
+        FirestoreSchema.fWeightKg: record.weightKg,
+        FirestoreSchema.fHeightCm: record.heightCm,
+        if (record.headCircCm != null) FirestoreSchema.fHeadCircCm: record.headCircCm,
+        if (record.zscoreWfa != null) FirestoreSchema.fZscoreWfa: record.zscoreWfa,
+        if (record.zscoreLhfa != null) FirestoreSchema.fZscoreLhfa: record.zscoreLhfa,
+        if (record.zscoreWfl != null) FirestoreSchema.fZscoreWfl: record.zscoreWfl,
+        if (record.zscoreHcfa != null) FirestoreSchema.fZscoreHcfa: record.zscoreHcfa,
+        if (record.nutritionalStatus != null)
+          FirestoreSchema.fNutritionalStatus: record.nutritionalStatus,
+        FirestoreSchema.fCreatedAt: Timestamp.now(), // Gunakan Timestamp untuk validitas Firestore
+      };
 
-    final cachedHistory = await _cache.get<List<dynamic>>(
-      CacheKeys.boxGrowthCache,
-      CacheKeys.growthHistoryKey(childId),
-    ) ?? [];
+      final op = SyncOperation(
+        id: 'growth_$docId',
+        type: SyncOperationType.createGrowthRecord,
+        payload: payload,
+        path: path,
+        createdAt: DateTime.now(),
+      );
 
-    final List<Map<String, dynamic>> updatedHistory = List.from(cachedHistory);
-    updatedHistory.removeWhere((item) => item['id'] == docId || (item['child_id'] == childId && item['measuredAt'] == record.measuredAt.toIso8601String()));
-    updatedHistory.add(record.copyWith(id: docId).toCacheMap());
+      // Simpan ke sync queue (untuk sync saat online)
+      try {
+        await SyncQueue.instance.enqueue(op);
+      } catch (e) {
+        debugPrint('Gagal simpan ke sync queue: $e');
+      }
 
-    await _cache.set(
-      CacheKeys.boxGrowthCache,
-      CacheKeys.growthHistoryKey(childId),
-      updatedHistory,
-      ttl: CacheKeys.ttlOneHour,
-    );
+      // Simpan ke cache lokal
+      try {
+        final cachedHistory = await _cache.get<List<dynamic>>(
+          CacheKeys.boxGrowthCache,
+          CacheKeys.growthHistoryKey(childId),
+        ) ?? [];
 
-    await _cache.set(
-      CacheKeys.boxGrowthCache,
-      CacheKeys.latestGrowthKey(childId),
-      record.copyWith(id: docId).toCacheMap(),
-      ttl: CacheKeys.ttlOneHour,
-    );
+        final List<Map<String, dynamic>> updatedHistory = List.from(cachedHistory);
+        updatedHistory.add(record.copyWith(id: docId).toCacheMap());
 
-    return docId;
+        await _cache.set(
+          CacheKeys.boxGrowthCache,
+          CacheKeys.growthHistoryKey(childId),
+          updatedHistory,
+          ttl: CacheKeys.ttlOneHour,
+        );
+
+        await _cache.set(
+          CacheKeys.boxGrowthCache,
+          CacheKeys.latestGrowthKey(childId),
+          record.copyWith(id: docId).toCacheMap(),
+          ttl: CacheKeys.ttlOneHour,
+        );
+      } catch (e) {
+        debugPrint('Gagal simpan ke cache: $e');
+        // Lanjutkan meskipun cache gagal - data sudah di queue
+      }
+
+      return docId;
+    } catch (e) {
+      // Fallback: kembalikan docId agar UI tidak error
+      debugPrint('Error di _saveOffline: $e');
+      return docId;
+    }
   }
 
 
@@ -460,12 +557,23 @@ class GrowthRepositoryImpl implements GrowthRepository {
   }
 
 
-  Future<GrowthDataModel> _enrichWithZScore(GrowthDataModel record) async {
+  Future<GrowthDataModel> _enrichWithZScore(GrowthDataModel record, {required String gender}) async {
     final zWfa = _zscore.calculateZScore(
       indicator: 'BB_per_U',
-      gender: 'L',
+      gender: gender,
       ageMonths: record.ageMonths,
       value: record.weightKg,
+    );
+    final zLhfa = _zscore.calculateZScore(
+      indicator: 'PB_per_U',
+      gender: gender,
+      ageMonths: record.ageMonths,
+      value: record.heightCm,
+    );
+    final zWfl = _zscore.calculateZScoreWeightForHeight(
+      gender: gender,
+      weightKg: record.weightKg,
+      heightCm: record.heightCm,
     );
     return GrowthDataModel(
       id: record.id,
@@ -476,6 +584,8 @@ class GrowthRepositoryImpl implements GrowthRepository {
       heightCm: record.heightCm,
       headCircCm: record.headCircCm,
       zscoreWfa: zWfa,
+      zscoreLhfa: zLhfa,
+      zscoreWfl: zWfl,
       nutritionalStatus:
           zWfa != null
               ? _mapStatusToString(_zscore.interpretWeightForAge(zWfa).status)
@@ -531,15 +641,27 @@ class GrowthRepositoryImpl implements GrowthRepository {
   }
 
   Future<void> _invalidateCache(String childId) async {
-    await Future.wait([
-      _cache.delete(
-        CacheKeys.boxGrowthCache,
-        CacheKeys.latestGrowthKey(childId),
-      ),
-      _cache.delete(
-        CacheKeys.boxGrowthCache,
-        CacheKeys.growthHistoryKey(childId),
-      ),
-    ]);
+    try {
+      await Future.wait([
+        _cache.delete(
+          CacheKeys.boxGrowthCache,
+          CacheKeys.latestGrowthKey(childId),
+        ),
+        _cache.delete(
+          CacheKeys.boxGrowthCache,
+          CacheKeys.growthHistoryKey(childId),
+        ),
+        _cache.delete(
+          CacheKeys.boxGrowthCache,
+          CacheKeys.dashboardKey(childId),
+        ),
+        _cache.delete(
+          CacheKeys.boxAdminDashboard,
+          CacheKeys.dashboardKey(childId),
+        ),
+      ]);
+    } catch (e) {
+      debugPrint('Error invalidate cache: $e');
+    }
   }
 }

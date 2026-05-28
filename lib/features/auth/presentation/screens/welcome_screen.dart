@@ -95,6 +95,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
     return Scaffold(
       backgroundColor: const Color(0xFFFFF0F5),
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           const _DecorativeBackground(),

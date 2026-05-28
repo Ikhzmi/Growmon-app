@@ -9,6 +9,7 @@ class AppDateUtils {
     final ref = reference ?? DateTime.now();
     int months =
         (ref.year - birthDate.year) * 12 + (ref.month - birthDate.month);
+    // Jika hari saat ini >= hari lahir, tidak kurang bulan
     if (ref.day < birthDate.day) months--;
     return months < 0 ? 0 : months;
   }

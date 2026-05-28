@@ -281,7 +281,7 @@ class AdminRepositoryImpl implements AdminRepository {
                         c.childName,
                         c.parentName,
                         c.city ?? '-',
-                        c.gender == 'L' ? 'L' : 'P',
+                        (c.gender.trim().toLowerCase().startsWith('l') || c.gender.trim().toLowerCase() == 'male') ? 'L' : 'P',
                         '${c.ageMonths}',
                         c.bbtbLabel,
                         c.kpspLabel,
@@ -418,7 +418,7 @@ class AdminRepositoryImpl implements AdminRepository {
       final List<xl.CellValue?> values = [
         xl.IntCellValue(i + 1),
         xl.TextCellValue(c.childName),
-        xl.TextCellValue(c.gender == 'L' ? 'Laki-laki' : 'Perempuan'),
+        xl.TextCellValue((c.gender.trim().toLowerCase().startsWith('l') || c.gender.trim().toLowerCase() == 'male') ? 'Laki-laki' : 'Perempuan'),
         xl.TextCellValue('${c.ageMonths}'),
         xl.TextCellValue(c.parentName),
         xl.TextCellValue(c.city ?? '-'),

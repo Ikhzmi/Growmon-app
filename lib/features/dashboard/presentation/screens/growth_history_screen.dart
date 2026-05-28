@@ -5,14 +5,13 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../shared/widgets/status_chip.dart';
 import '../../../../shared/models/growth_data_model.dart';
 import '../../../../core/utils/zscore_calculator.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
-import '../../../growth/presentation/screens/growth_input_screen.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 class GrowthHistoryScreen extends ConsumerStatefulWidget {
   final String childId;
@@ -24,72 +23,6 @@ class GrowthHistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
-  DateTime? _fromDate;
-  DateTime? _toDate;
-
-  @override
-  void initState() {
-    super.initState();
-    _toDate = DateTime.now();
-    _fromDate = _toDate!.subtract(const Duration(days: 30));
-    _loadRecords();
-  }
-
-  Future<void> _loadRecords() async {
-  }
-
-  void _editRecord(GrowthDataModel record) {
-    context.push(
-      Routes.growthInput,
-      extra: {
-        'recordId': record.id,
-        'existingData': record,
-      },
-    );
-  }
-
-  List<GrowthDataModel> _filterRecords(List<GrowthDataModel> records) {
-    final filtered = records.where((r) {
-      if (_fromDate != null && r.measuredAt.isBefore(_fromDate!)) return false;
-      if (_toDate != null && r.measuredAt.isAfter(_toDate!.add(const Duration(days: 1)))) return false;
-      return true;
-    }).toList();
-
-    filtered.sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
-    return filtered;
-  }
-
-  Future<void> _selectDateRange() async {
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      initialDateRange: _fromDate != null && _toDate != null
-          ? DateTimeRange(start: _fromDate!, end: _toDate!)
-          : null,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.primary,
-              onPrimary: Colors.white,
-              onSurface: AppColors.textPrimary,
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null) {
-      setState(() {
-        _fromDate = picked.start;
-        _toDate = picked.end;
-      });
-      _loadRecords();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final recordsAsync = ref.watch(growthHistoryProvider(widget.childId));
@@ -112,81 +45,98 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
         ),
         centerTitle: true,
       ),
-      body: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            color: AppColors.surface,
-            child: GestureDetector(
-              onTap: _selectDateRange,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.calendar_today_rounded, color: AppColors.primary, size: 20),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        _fromDate != null && _toDate != null
-                            ? '${DateFormat('dd MMM yyyy').format(_fromDate!)} - ${DateFormat('dd MMM yyyy').format(_toDate!)}'
-                            : 'Pilih Rentang Tanggal',
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const Icon(Icons.arrow_drop_down, color: AppColors.textHint),
-                  ],
-                ),
-              ),
-            ),
+      body: recordsAsync.when(
+        data: (records) {
+          // Sort descending by measuredAt (terbaru ke terlama)
+          final sortedRecords = List<GrowthDataModel>.from(records)
+            ..sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
+
+          if (sortedRecords.isEmpty) {
+            return _buildEmptyState();
+          }
+
+          return ListView.separated(
+            padding: const EdgeInsets.all(20),
+            itemCount: sortedRecords.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              final record = sortedRecords[index];
+              return _buildRecordCard(record, gender, child?.birthDate);
+            },
+          );
+        },
+        loading: () => Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              SkeletonCard(height: 100),
+              const SizedBox(height: 12),
+              SkeletonCard(height: 100),
+              const SizedBox(height: 12),
+              SkeletonCard(height: 100),
+            ],
           ),
+        ),
+        error: (error, _) => Center(
+          child: Text('Error: $error'),
+        ),
+      ),
+    );
+  }
 
-          Expanded(
-            child: recordsAsync.when(
-              data: (records) {
-                final filtered = _filterRecords(records);
+  void _editRecord(GrowthDataModel record) {
+    context.push(
+      Routes.growthInput,
+      extra: {
+        'recordId': record.id,
+        'existingData': record,
+      },
+    );
+  }
 
-                if (filtered.isEmpty) {
-                  return _buildEmptyState();
-                }
-
-                return ListView.separated(
-                  padding: const EdgeInsets.all(20),
-                  itemCount: filtered.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final record = filtered[index];
-                    return _buildRecordCard(record, gender);
-                  },
-                );
-              },
-              loading: () => Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    SkeletonCard(height: 100),
-                    const SizedBox(height: 12),
-                    SkeletonCard(height: 100),
-                    const SizedBox(height: 12),
-                    SkeletonCard(height: 100),
-                  ],
-                ),
-              ),
-              error: (error, _) => Center(
-                child: Text('Error: $error'),
-              ),
-            ),
+  Future<void> _deleteRecord(GrowthDataModel record) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hapus Data'),
+        content: Text(
+          'Apakah Anda yakin ingin menghapus data pengukuran pada ${DateFormat('dd MMMM yyyy').format(record.measuredAt)}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: const Text('Hapus'),
           ),
         ],
       ),
     );
+
+    if (confirm == true) {
+      final auth = ref.read(authStateProvider);
+      final uid = auth.asData?.value?.uid;
+
+      if (uid != null) {
+        await ref.read(growthNotifierProvider.notifier).deleteRecord(
+          parentUid: uid,
+          childId: widget.childId,
+          recordId: record.id,
+        );
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Data berhasil dihapus'),
+              backgroundColor: AppColors.success,
+            ),
+          );
+        }
+      }
+    }
   }
 
   Widget _buildEmptyState() {
@@ -218,26 +168,35 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
     );
   }
 
-  Widget _buildRecordCard(GrowthDataModel record, String? gender) {
+  Widget _buildRecordCard(GrowthDataModel record, String? gender, DateTime? birthDate) {
+    // Hitung umur anak saat tanggal pengukuran (bukan umur saat ini)
+    int ageAtMeasurement;
+    if (birthDate != null) {
+      ageAtMeasurement = _calculateAgeInMonths(birthDate, record.measuredAt);
+    } else {
+      ageAtMeasurement = record.ageMonths;
+    }
+
     double? zscoreWfa = record.zscoreWfa;
     double? zscoreLhfa = record.zscoreLhfa;
     double? zscoreWfl = record.zscoreWfl;
 
     if (gender != null) {
+      // Hitung ulang z-score berdasarkan umur saat pengukuran
       zscoreWfa ??= ZScoreCalculator.instance.calculateZScore(
         indicator: 'BB_per_U',
         gender: gender,
-        ageMonths: record.ageMonths,
+        ageMonths: ageAtMeasurement,
         value: record.weightKg,
       );
-      
+
       zscoreLhfa ??= ZScoreCalculator.instance.calculateZScore(
         indicator: 'PB_per_U',
         gender: gender,
-        ageMonths: record.ageMonths,
+        ageMonths: ageAtMeasurement,
         value: record.heightCm,
       );
-      
+
       zscoreWfl ??= ZScoreCalculator.instance.calculateZScoreWeightForHeight(
         gender: gender,
         weightKg: record.weightKg,
@@ -247,7 +206,7 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
 
     String statusBBLabel = 'BB: -';
     ChipStatus statusBBChip = ChipStatus.neutral;
-    
+
     String statusTBLabel = 'TB: -';
     ChipStatus statusTBChip = ChipStatus.neutral;
 
@@ -328,6 +287,22 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                         Icons.edit_rounded,
                         size: 18,
                         color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () => _deleteRecord(record),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFEBEE),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.delete_rounded,
+                        size: 18,
+                        color: AppColors.error,
                       ),
                     ),
                   ),
@@ -455,6 +430,23 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
       NutritionalStatus.wasted => 'Kurang',
       NutritionalStatus.possibleOverweight => 'Risiko Lebih',
     };
+  }
+
+  /// Hitung umur dalam bulan berdasarkan tanggal lahir dan tanggal pengukuran
+  int _calculateAgeInMonths(DateTime birthDate, DateTime measurementDate) {
+    int years = measurementDate.year - birthDate.year;
+    int months = measurementDate.month - birthDate.month;
+
+    if (measurementDate.day < birthDate.day) {
+      months--;
+    }
+
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+
+    return years * 12 + months;
   }
 }
 

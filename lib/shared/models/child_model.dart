@@ -40,7 +40,10 @@ class ChildModel {
   /// Label usia yang ramah pengguna
   String get ageLabel => AppDateUtils.ageLabel(birthDate);
 
-  bool get isMale => gender == 'L';
+  bool get isMale {
+    final g = gender.trim().toLowerCase();
+    return g == 'l' || g == 'laki-laki' || g == 'laki - laki' || g == 'male';
+  }
 
   factory ChildModel.fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
