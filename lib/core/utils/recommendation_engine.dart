@@ -14,12 +14,12 @@ class RecommendationEngine {
   ///   (nilai dari GrowthDataModel.nutritionalStatus)
   /// [kpspInterpretation] — KpspInterpretation enum dari hasil KPSP terakhir
   /// [ageMonths] — usia anak dalam bulan saat ini
-  /// [zscoreWfa] — Z-Score BB/U opsional, digunakan untuk panduan lebih tepat
+  /// [zscoreWfl] — Z-Score BB/PB atau BB/TB, digunakan untuk panduan lebih tepat
   static RecommendationResult generate({
     required String nutritionalStatus,
     required KpspInterpretation kpspInterpretation,
     required int ageMonths,
-    double? zscoreWfa,
+    double? zscoreWfl,
   }) {
     final normalizedStatus = _normalizeStatus(nutritionalStatus);
     final engine = GrowmonDataEngine.instance;
@@ -27,8 +27,8 @@ class RecommendationEngine {
     List<String> nutritionTips;
     if (engine.isInitialized) {
       GrowmonStatusGiziGuide? statusGuide;
-      if (zscoreWfa != null) {
-        statusGuide = engine.getStatusGuideFromZScore(zscoreWfa);
+      if (zscoreWfl != null) {
+        statusGuide = engine.getStatusGuideFromZScore(zscoreWfl);
       } else {
         statusGuide = engine.getStatusGuide(normalizedStatus);
       }
@@ -121,7 +121,7 @@ class RecommendationEngine {
       'severely_underweight' ||
       'severely_wasted' ||
       'buruk' => 'severe',
-      'over' || 'overweight' || 'lebih' => 'over',
+      'over' || 'overweight' || 'lebih' || 'risk' || 'possible_overweight' || 'possibleoverweight' || 'berisiko gizi lebih' => 'over',
       'obese' || 'obesitas' => 'obese',
       _ => 'good',
     };

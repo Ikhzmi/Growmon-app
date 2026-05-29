@@ -113,8 +113,8 @@ class GrowthRepositoryImpl implements GrowthRepository {
     );
 
     final nutritionStatus =
-        zWfa != null
-            ? _mapStatusToString(_zscore.interpretWeightForAge(zWfa).status)
+        zWfl != null
+            ? _mapStatusToString(_zscore.interpretWeightForHeight(zWfl).status)
             : null;
 
     final record = GrowthDataModel(
@@ -234,8 +234,8 @@ class GrowthRepositoryImpl implements GrowthRepository {
     );
 
     final nutritionStatus =
-        zWfa != null
-            ? _mapStatusToString(_zscore.interpretWeightForAge(zWfa).status)
+        zWfl != null
+            ? _mapStatusToString(_zscore.interpretWeightForHeight(zWfl).status)
             : null;
 
     final isOnline = ConnectivityService.instance.currentStatus;
@@ -587,8 +587,8 @@ class GrowthRepositoryImpl implements GrowthRepository {
       zscoreLhfa: zLhfa,
       zscoreWfl: zWfl,
       nutritionalStatus:
-          zWfa != null
-              ? _mapStatusToString(_zscore.interpretWeightForAge(zWfa).status)
+          zWfl != null
+              ? _mapStatusToString(_zscore.interpretWeightForHeight(zWfl).status)
               : null,
     );
   }

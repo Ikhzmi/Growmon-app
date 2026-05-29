@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/growmon_data_engine.dart';
 import '../../../../shared/models/kpsp_result_model.dart';
 
 class KpspResultScreen extends ConsumerWidget {
@@ -25,7 +26,7 @@ class KpspResultScreen extends ConsumerWidget {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
-          onPressed: () => context.go('/child/$childId'),
+          onPressed: () => context.canPop() ? context.pop() : context.go('/child/$childId'),
         ),
         title: Text(
           'Hasil KPSP',
@@ -367,6 +368,15 @@ class KpspResultScreen extends ConsumerWidget {
   }
 
   List<String> _getIntervensiItems(KpspInterpretation interp) {
+    final key = switch (interp) {
+      KpspInterpretation.appropriate => 'sesuai',
+      KpspInterpretation.doubtful => 'meragukan',
+      KpspInterpretation.deviation => 'penyimpangan',
+    };
+
+    final items = GrowmonDataEngine.instance.getKpspIntervensi(key);
+    if (items.isNotEmpty) return items;
+
     return switch (interp) {
       KpspInterpretation.appropriate => [
         'Terima kasih telah mengasuh anak dengan baik.',

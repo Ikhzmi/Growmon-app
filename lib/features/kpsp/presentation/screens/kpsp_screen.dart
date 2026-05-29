@@ -335,7 +335,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
           if (context.canPop()) {
             context.pop();
           } else {
-            context.go(Routes.dashboard);
+            context.go(Routes.childDashboard(selectedChild));
           }
         }
       },
@@ -352,7 +352,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
               if (context.canPop()) {
                 context.pop();
               } else {
-                context.go(Routes.dashboard);
+                context.go(Routes.childDashboard(selectedChild));
               }
             },
             icon: const Icon(

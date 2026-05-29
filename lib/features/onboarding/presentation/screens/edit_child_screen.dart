@@ -372,7 +372,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
       if (mounted) {
         _showSnack('Data anak berhasil diperbarui');
-        context.go(Routes.dashboard);
+        context.go(Routes.childDashboard(widget.childId));
       }
     } catch (e) {
       if (mounted) _showSnack('Gagal memperbarui data anak: $e', isError: true);
@@ -479,7 +479,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       leading: Padding(
         padding: const EdgeInsets.all(8),
         child: GestureDetector(
-          onTap: () => context.go(Routes.dashboard),
+          onTap: () => context.canPop() ? context.pop() : context.go(Routes.childDashboard(widget.childId)),
           child: Container(
             decoration: BoxDecoration(
               color: _C.primaryLight,

@@ -37,7 +37,7 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
-          onPressed: () => context.pop(),
+          onPressed: () => context.canPop() ? context.pop() : context.go(Routes.childDashboard(widget.childId)),
         ),
         title: Text(
           'Riwayat Pertumbuhan',

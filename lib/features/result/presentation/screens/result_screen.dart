@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/zscore_calculator.dart';
+import '../../../../core/utils/growmon_data_engine.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -179,7 +180,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
             if (context.canPop()) {
               context.pop();
             } else {
-              context.go(Routes.dashboard);
+              context.go(Routes.childDashboard(selectedChild));
             }
           },
           child: Container(
@@ -265,7 +266,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 if (context.canPop()) {
                   context.pop();
                 } else {
-                  context.go(Routes.dashboard);
+                  final childId = ref.read(selectedChildProvider);
+                  if (childId != null) {
+                    context.go(Routes.childDashboard(childId));
+                  } else {
+                    context.go(Routes.dashboard);
+                  }
                 }
               },
             ),
@@ -482,7 +488,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 56),
+                  const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -1122,6 +1128,18 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     }
 
     final code = kpsp.interpretation.code as String;
+    final key = switch (code) {
+      'appropriate' => 'sesuai',
+      'doubtful' => 'meragukan',
+      'deviation' => 'penyimpangan',
+      _ => '',
+    };
+
+    if (key.isNotEmpty) {
+      final items = GrowmonDataEngine.instance.getKpspIntervensi(key);
+      if (items.isNotEmpty) return items;
+    }
+
     return switch (code) {
       'appropriate' => [
         'Terima kasih telah mengasuh anak dengan baik.',

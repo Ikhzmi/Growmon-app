@@ -39,6 +39,6 @@ final recommendationProvider = FutureProvider.autoDispose.family<
         nutritionalStatus: nutritionalStatus,
         kpspInterpretation: kpspInterpretation,
         ageMonths: ageMonths,
-        zscoreWfa: latestGrowth.zscoreWfa,
+        zscoreWfl: latestGrowth.zscoreWfl,
       );
 });

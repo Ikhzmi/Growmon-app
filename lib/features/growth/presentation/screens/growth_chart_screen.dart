@@ -82,7 +82,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
         automaticallyImplyLeading: false,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
-          onPressed: () => context.pop(),
+          onPressed: () => context.canPop() ? context.pop() : context.go(Routes.childDashboard(selectedChild)),
         ),
         title: Text(
           'Grafik Pertumbuhan',
@@ -201,7 +201,14 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
               width: double.infinity,
               height: 52,
               child: ElevatedButton(
-                onPressed: () => context.go(Routes.dashboard),
+                onPressed: () {
+                  final childId = ref.read(selectedChildProvider);
+                  if (childId != null) {
+                    context.go(Routes.childDashboard(childId));
+                  } else {
+                    context.go(Routes.dashboard);
+                  }
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryDark,
                   foregroundColor: Colors.white,

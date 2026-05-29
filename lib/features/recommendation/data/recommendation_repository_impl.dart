@@ -19,7 +19,7 @@ class RecommendationRepositoryImpl implements RecommendationRepository {
     required String nutritionalStatus,
     required KpspInterpretation kpspInterpretation,
     required int ageMonths,
-    double? zscoreWfa,
+    double? zscoreWfl,
   }) async {
     final cacheKey =
         '${CacheKeys.recommendationKey(childId)}'
@@ -37,7 +37,7 @@ class RecommendationRepositoryImpl implements RecommendationRepository {
       nutritionalStatus: nutritionalStatus,
       kpspInterpretation: kpspInterpretation,
       ageMonths: ageMonths,
-      zscoreWfa: zscoreWfa,
+      zscoreWfl: zscoreWfl,
     );
 
     await _cache.set(

@@ -41,8 +41,7 @@ class GrowmonStimulasiEntry {
 
 /// Panduan gizi berdasarkan status gizi (BB/U Z-Score)
 class GrowmonStatusGiziGuide {
-  final String
-  statusKey;
+  final String statusKey;
   final String label;
   final String zScoreRef;
   final List<String> panduanMakan;
@@ -86,7 +85,8 @@ class GrowmonDataEngine {
   /// Get all status labels for a specific indicator type
   /// Returns list of maps with 'label' and 'zscore' keys
   List<Map<String, String>> getKategoriStatusGizi(String indicatorType) {
-    if (_kategoriStatusGizi != null && _kategoriStatusGizi!.containsKey(indicatorType)) {
+    if (_kategoriStatusGizi != null &&
+        _kategoriStatusGizi!.containsKey(indicatorType)) {
       return _kategoriStatusGizi![indicatorType]!;
     }
     return [];
@@ -148,8 +148,7 @@ class GrowmonDataEngine {
       final whoRaw = await rootBundle.loadString('assets/data.json');
       _rawData = jsonDecode(whoRaw) as Map<String, dynamic>;
       _parseKategoriStatusGizi();
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   void _parseKategoriStatusGizi() {
@@ -161,15 +160,16 @@ class GrowmonDataEngine {
       if (value is Map<String, dynamic>) {
         final kategori = value['kategori'] as List?;
         if (kategori != null) {
-          _kategoriStatusGizi![key] = kategori.map((item) {
-            if (item is Map<String, dynamic>) {
-              return {
-                'label': item['label'] as String? ?? '',
-                'zscore': item['zscore'] as String? ?? '',
-              };
-            }
-            return <String, String>{};
-          }).toList();
+          _kategoriStatusGizi![key] =
+              kategori.map((item) {
+                if (item is Map<String, dynamic>) {
+                  return {
+                    'label': item['label'] as String? ?? '',
+                    'zscore': item['zscore'] as String? ?? '',
+                  };
+                }
+                return <String, String>{};
+              }).toList();
         }
       }
     });
@@ -286,7 +286,6 @@ class GrowmonDataEngine {
     });
   }
 
-
   /// Dapatkan rekomendasi gizi untuk usia tertentu (bulan)
   GrowmonNutritionEntry? getNutritionForAge(int ageMonths) {
     if (!_initialized) return null;
@@ -310,25 +309,40 @@ class GrowmonDataEngine {
   }
 
   /// Dapatkan panduan gizi berdasarkan status gizi (nutritionalStatus code)
-  /// [statusCode] : 'good' | 'under' | 'severe' | 'over' | 'obese'
+  /// [statusCode] : 'good' | 'under' | 'severe' | 'over' | 'obese' | 'risk'
   GrowmonStatusGiziGuide? getStatusGuide(String statusCode) {
     if (!_initialized) return null;
     return switch (statusCode) {
       'good' => _statusGuides['gizi_baik'],
       'under' => _statusGuides['gizi_kurang'],
       'severe' => _statusGuides['gizi_buruk'],
-      'over' || 'obese' => _statusGuides['risiko_gizi_lebih'],
+      'over' || 'obese' || 'risk' => _statusGuides['risiko_gizi_lebih'],
       _ => _statusGuides['gizi_baik'],
     };
   }
 
-  /// Dapatkan panduan gizi berdasarkan Z-Score BB/U langsung
+  /// Dapatkan panduan gizi berdasarkan Z-Score BB/PB atau BB/TB (6 Kategori Kemenkes)
   GrowmonStatusGiziGuide? getStatusGuideFromZScore(double zScore) {
     if (!_initialized) return null;
-    if (zScore < -3) return _statusGuides['gizi_buruk'];
-    if (zScore < -2) return _statusGuides['gizi_kurang'];
-    if (zScore <= 1) return _statusGuides['gizi_baik'];
-    return _statusGuides['risiko_gizi_lebih'];
+    if (zScore < -3) {
+      // 1. Gizi buruk (severely wasted)
+      return _statusGuides['gizi_buruk'];
+    } else if (zScore >= -3 && zScore < -2) {
+      // 2. Gizi kurang (wasted)
+      return _statusGuides['gizi_kurang'];
+    } else if (zScore >= -2 && zScore <= 1) {
+      // 3. Gizi baik (normal)
+      return _statusGuides['gizi_baik'];
+    } else if (zScore > 1 && zScore <= 2) {
+      // 4. Berisiko gizi lebih (possible risk of overweight)
+      return _statusGuides['risiko_gizi_lebih'];
+    } else if (zScore > 2 && zScore <= 3) {
+      // 5. Gizi lebih (overweight)
+      return _statusGuides['risiko_gizi_lebih'];
+    } else {
+      // 6. Obesitas (obese)
+      return _statusGuides['risiko_gizi_lebih'];
+    }
   }
 
   /// Dapatkan tips KPSP intervensi berdasarkan interpretasi
