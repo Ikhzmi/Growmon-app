@@ -224,7 +224,7 @@ class _AgeSpecificMpasiScreenState extends State<AgeSpecificMpasiScreen> with Ti
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary),
           onPressed: () => context.pop(),
         ),
         title: Text(
@@ -1101,21 +1101,121 @@ class _AgeSpecificMpasiScreenState extends State<AgeSpecificMpasiScreen> with Ti
 
   Widget _buildLoadingSkeleton() {
     final theme = _getAgeTheme();
+    final isAsi = _isAsiOnly();
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header Card
           _ShimmerBox(
             controller: _shimmerCtrl,
             width: double.infinity,
             height: 96,
             borderRadius: 24,
           ),
-          const SizedBox(height: 20),
-          _buildAsiCardSkeleton(theme.primary),
           const SizedBox(height: 16),
-          _buildPrinsipSkeleton(theme.primary),
+
+          if (isAsi) ...[
+            // ASI Card
+            _buildAsiCardSkeleton(theme.primary),
+          ] else ...[
+            // YouTube Card Cta
+            _ShimmerBox(
+              controller: _shimmerCtrl,
+              width: double.infinity,
+              height: 80,
+              borderRadius: 16,
+            ),
+            const SizedBox(height: 20),
+
+            // Resep Terverifikasi Header
+            Row(
+              children: [
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 28,
+                  height: 28,
+                  borderRadius: 8,
+                ),
+                const SizedBox(width: 10),
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 150,
+                  height: 18,
+                  borderRadius: 4,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // Recipe Cards Skeletons (2 cards)
+            _buildResepCardSkeleton(theme.primary),
+            const SizedBox(height: 14),
+            _buildResepCardSkeleton(theme.primary),
+            const SizedBox(height: 20),
+
+            // Prinsip MPASI Header & List
+            _buildPrinsipSkeleton(theme.primary),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResepCardSkeleton(Color color) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.12), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.05),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          )
+        ],
+      ),
+      child: Row(
+        children: [
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 48,
+            height: 48,
+            borderRadius: 14,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 80,
+                  height: 18,
+                  borderRadius: 100,
+                ),
+                const SizedBox(height: 8),
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 180,
+                  height: 16,
+                  borderRadius: 4,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 24,
+            height: 24,
+            borderRadius: 6,
+          ),
         ],
       ),
     );
@@ -1362,59 +1462,60 @@ class _ResepCardState extends State<_ResepCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            widget.theme.primary.withValues(alpha: 0.15),
-                            widget.theme.secondary.withValues(alpha: 0.05),
+          InkWell(
+            onTap: () => setState(() => _expanded = !_expanded),
+            borderRadius: BorderRadius.circular(20),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              widget.theme.primary.withValues(alpha: 0.15),
+                              widget.theme.secondary.withValues(alpha: 0.05),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(Icons.soup_kitchen_rounded, color: widget.theme.primary, size: 26),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    widget.theme.primary.withValues(alpha: 0.15),
+                                    widget.theme.secondary.withValues(alpha: 0.1),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(100),
+                              ),
+                              child: Text(
+                                usia,
+                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: widget.theme.primary),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              nama,
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF1A0A12)),
+                            ),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Icon(Icons.soup_kitchen_rounded, color: widget.theme.primary, size: 26),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  widget.theme.primary.withValues(alpha: 0.15),
-                                  widget.theme.secondary.withValues(alpha: 0.1),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(100),
-                            ),
-                            child: Text(
-                              usia,
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: widget.theme.primary),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            nama,
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF1A0A12)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () => setState(() => _expanded = !_expanded),
-                      child: Container(
+                      Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
                           color: widget.theme.primary.withValues(alpha: 0.08),
@@ -1422,26 +1523,26 @@ class _ResepCardState extends State<_ResepCard> {
                         ),
                         child: Icon(_expanded ? Icons.expand_less : Icons.expand_more, color: widget.theme.primary, size: 24),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _buildChip(Icons.restaurant_rounded, '$jumlahPorsi porsi'),
-                    _buildChip(Icons.bar_chart_rounded, 'Mudah'),
-                    if (halaman != null)
-                      _buildChip(Icons.menu_book_rounded, 'Hal. $halaman'),
-                    if (nilaiGizi != null) ...[
-                      _buildChip(Icons.bolt_rounded, '${nilaiGizi['energi_kkal']} kkal'),
-                      _buildChip(Icons.egg_alt_rounded, '${nilaiGizi['protein_g']}g P'),
-                      _buildChip(Icons.opacity_rounded, '${nilaiGizi['lemak_g']}g L'),
                     ],
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _buildChip(Icons.restaurant_rounded, '$jumlahPorsi porsi'),
+                      _buildChip(Icons.bar_chart_rounded, 'Mudah'),
+                      if (halaman != null)
+                        _buildChip(Icons.menu_book_rounded, 'Hal. $halaman'),
+                      if (nilaiGizi != null) ...[
+                        _buildChip(Icons.bolt_rounded, '${nilaiGizi['energi_kkal']} kkal'),
+                        _buildChip(Icons.egg_alt_rounded, '${nilaiGizi['protein_g']}g P'),
+                        _buildChip(Icons.opacity_rounded, '${nilaiGizi['lemak_g']}g L'),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
           if (_expanded)

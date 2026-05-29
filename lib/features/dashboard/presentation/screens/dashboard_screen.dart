@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/constants/location_constants.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -15,6 +16,7 @@ import '../../../../shared/models/child_model.dart';
 import '../../../auth/presentation/providers/notification_provider.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../core/network/connectivity_service.dart';
+import '../widgets/tips_hari_ini_card.dart';
 
 class _Palette {
   static const rose900 = Color(0xFF880E4F);
@@ -34,7 +36,6 @@ class _Palette {
 
   static const emerald = Color(0xFF00897B);
   static const emeraldBg = Color(0xFFE0F2F1);
-
 }
 
 class _R {
@@ -88,13 +89,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     showDialog(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.4),
-      builder: (ctx) => _ChildAddedSuccessPopup(
-        childName: childName,
-        onDismiss: () {
-          Navigator.pop(ctx);
-          setState(() => _popupShown = false);
-        },
-      ),
+      builder:
+          (ctx) => _ChildAddedSuccessPopup(
+            childName: childName,
+            onDismiss: () {
+              Navigator.pop(ctx);
+              setState(() => _popupShown = false);
+            },
+          ),
     );
   }
 
@@ -102,16 +104,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     showDialog(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.4),
-      builder: (ctx) => _ChildAddedSuccessPopup(
-        childName: '\u2728 Profil Lengkap!',
-        title: 'Profil Lengkap!',
-        subtitle: 'Data profil orang tua berhasil disimpan. Pantau tumbuh kembang si kecil sekarang!',
-        icon: Icons.person_pin_rounded,
-        onDismiss: () {
-          Navigator.pop(ctx);
-          setState(() => _popupShown = false);
-        },
-      ),
+      builder:
+          (ctx) => _ChildAddedSuccessPopup(
+            childName: '\u2728 Profil Lengkap!',
+            title: 'Profil Lengkap!',
+            subtitle:
+                'Data profil orang tua berhasil disimpan. Pantau tumbuh kembang si kecil sekarang!',
+            icon: Icons.person_pin_rounded,
+            onDismiss: () {
+              Navigator.pop(ctx);
+              setState(() => _popupShown = false);
+            },
+          ),
     );
   }
 
@@ -146,14 +150,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           // Build immunization data map from child's immunization list
           final immunizations = <Map<String, dynamic>>[];
           for (final immName in child.immunizations) {
-            immunizations.add({'name': immName, 'date': child.birthDate.add(const Duration(days: 90)).toIso8601String()});
+            immunizations.add({
+              'name': immName,
+              'date':
+                  child.birthDate
+                      .add(const Duration(days: 90))
+                      .toIso8601String(),
+            });
           }
-          ref.read(notificationSchedulerProvider).rescheduleForChild(
-            childId: child.id,
-            childName: child.name,
-            birthDate: child.birthDate,
-            immunizations: immunizations,
-          );
+          ref
+              .read(notificationSchedulerProvider)
+              .rescheduleForChild(
+                childId: child.id,
+                childName: child.name,
+                birthDate: child.birthDate,
+                immunizations: immunizations,
+              );
         }
       }
     });
@@ -203,14 +215,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           },
           child: childrenAsync.when(
             loading: () => const _BodySkeleton(),
-            error: (e, _) => SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Container(
-                height: MediaQuery.of(context).size.height - 150,
-                alignment: Alignment.center,
-                child: Text('Error: $e'),
-              ),
-            ),
+            error:
+                (e, _) => SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Container(
+                    height: MediaQuery.of(context).size.height - 150,
+                    alignment: Alignment.center,
+                    child: Text('Error: $e'),
+                  ),
+                ),
             data: (children) => _buildDashboardBody(children, selectedChildId),
           ),
         ),
@@ -221,7 +234,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  Widget _buildDashboardBody(List<ChildModel> children, String? selectedChildId) {
+  Widget _buildDashboardBody(
+    List<ChildModel> children,
+    String? selectedChildId,
+  ) {
     final currentUserAsync = ref.watch(currentUserProvider);
     final hasChild = children.isNotEmpty;
 
@@ -242,13 +258,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         slivers: [
           SliverToBoxAdapter(
             child: currentUserAsync.when(
-              data: (user) => _HeroSection(
-                name: user?.fullName ?? 'Bunda',
-              ),
+              data: (user) => _HeroSection(name: user?.fullName ?? 'Bunda'),
               loading: () => const _HeroSkeleton(),
-              error: (e, s) => _HeroSection(
-                name: 'Bunda',
-              ),
+              error: (e, s) => _HeroSection(name: 'Bunda'),
             ),
           ),
 
@@ -274,7 +286,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             padding: const EdgeInsets.fromLTRB(_R.md, 0, _R.md, 120),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-
                 _ChildrenListSection(
                   children: children,
                   onChildTap: (childId) {
@@ -295,7 +306,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                 const SizedBox(height: _R.lg),
 
-                const _TipsHariIniCard(),
+                const TipsHariIniCard(),
               ]),
             ),
           ),
@@ -360,22 +371,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       color: Colors.white,
                       size: 24,
                     ),
-                    onPressed: () => context.push(Routes.notifications).then((_) {
-                      // Refresh badge setelah kembali dari halaman notifikasi
-                      ref.invalidate(unreadCountProvider);
-                    }),
+                    onPressed:
+                        () => context.push(Routes.notifications).then((_) {
+                          // Refresh badge setelah kembali dari halaman notifikasi
+                          ref.invalidate(unreadCountProvider);
+                        }),
                   ),
                   if (unreadCount > 0)
                     Positioned(
                       top: 12,
                       right: 12,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
                         decoration: const BoxDecoration(
                           color: Color(0xFFE91E8C),
                           shape: BoxShape.circle,
                         ),
-                        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
                         child: Text(
                           unreadCount > 9 ? '9+' : unreadCount.toString(),
                           style: const TextStyle(
@@ -398,57 +416,60 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   Future<void> _showProfileRequiredDialog() async {
     final currentUser = ref.read(currentUserProvider).value;
-    final isProfileIncomplete = currentUser == null || !currentUser.isProfileComplete;
+    final isProfileIncomplete =
+        currentUser == null || !currentUser.isProfileComplete;
 
     if (!isProfileIncomplete) return;
 
     await showDialog<void>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        title: const Row(
-          children: [
-            Icon(
-              Icons.person_outline_rounded,
-              color: Color(0xFF880E4F),
-              size: 28,
+      builder:
+          (ctx) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
             ),
-            SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Lengkapi Profil',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+            title: const Row(
+              children: [
+                Icon(
+                  Icons.person_outline_rounded,
+                  color: Color(0xFF880E4F),
+                  size: 28,
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Lengkapi Profil',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                  ),
+                ),
+              ],
+            ),
+            content: const Text(
+              'Sebelum menambah data anak, silakan lengkapi profil orang tua terlebih dahulu.',
+              style: TextStyle(fontSize: 15),
+            ),
+            actions: [
+              
+              FilledButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  context.go(Routes.completeProfile);
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF880E4F),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text('Lengkapi Profil Sekarang'),
               ),
-            ),
-          ],
-        ),
-        content: const Text(
-          'Sebelum menambah data anak, silakan lengkapi profil orang tua terlebih dahulu.',
-          style: TextStyle(fontSize: 15),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Nanti Saja'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.go(Routes.completeProfile);
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF880E4F),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Nanti Saja'),
               ),
-            ),
-            child: const Text('Lengkapi Profil Sekarang'),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -536,9 +557,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 class _HeroSection extends ConsumerWidget {
   final String name;
 
-  const _HeroSection({
-    required this.name,
-  });
+  const _HeroSection({required this.name});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -557,17 +576,26 @@ class _HeroSection extends ConsumerWidget {
           Positioned(
             top: MediaQuery.of(context).padding.top + 8,
             right: -30,
-            child: _Blob(size: 180, color: Colors.white.withValues(alpha: 0.05)),
+            child: _Blob(
+              size: 180,
+              color: Colors.white.withValues(alpha: 0.05),
+            ),
           ),
           Positioned(
             top: MediaQuery.of(context).padding.top + 40,
             right: 40,
-            child: _Blob(size: 90, color: _Palette.rose600.withValues(alpha: 0.35)),
+            child: _Blob(
+              size: 90,
+              color: _Palette.rose600.withValues(alpha: 0.35),
+            ),
           ),
           Positioned(
             bottom: 10,
             left: -20,
-            child: _Blob(size: 130, color: Colors.white.withValues(alpha: 0.04)),
+            child: _Blob(
+              size: 130,
+              color: Colors.white.withValues(alpha: 0.04),
+            ),
           ),
           SafeArea(
             bottom: false,
@@ -599,14 +627,21 @@ class _HeroSection extends ConsumerWidget {
                                     height: 6,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: isOnline ? const Color(0xFF69F0AE) : const Color(0xFFB0B0B0),
+                                      color:
+                                          isOnline
+                                              ? const Color(0xFF69F0AE)
+                                              : const Color(0xFFB0B0B0),
                                     ),
                                   ),
                                   const SizedBox(width: 5),
                                   Text(
-                                    isOnline ? 'AKTIF SEKARANG' : 'MODE OFFLINE',
+                                    isOnline
+                                        ? 'AKTIF SEKARANG'
+                                        : 'MODE OFFLINE',
                                     style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.9),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
                                       fontSize: 9,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 1.0,
@@ -617,7 +652,7 @@ class _HeroSection extends ConsumerWidget {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                               'Halo, $name!',
+                              'Halo, $name!',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 26,
@@ -663,9 +698,6 @@ class _Blob extends StatelessWidget {
   );
 }
 
-
-
-
 class _ChildrenListSection extends StatelessWidget {
   final List<ChildModel> children;
   final ValueChanged<String> onChildTap;
@@ -688,51 +720,54 @@ class _ChildrenListSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _SectionHeader(
-            label: 'ANAKKU',
-            accentColor: _Palette.rose600,
-          ),
+          const _SectionHeader(label: 'ANAKKU', accentColor: _Palette.rose600),
           const SizedBox(height: 14),
-          ...children.map((child) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _ChildVerticalCard(
-              child: child,
-              onTap: () => onChildTap(child.id),
-              onEdit: () => onEdit(child.id),
-              onDelete: () => onDelete(child),
-            ),
-          )),
-          const SizedBox(height: 8),
-        GestureDetector(
-          onTap: onAddChild,
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: _Palette.rose100.withValues(alpha: 0.5),
-                style: BorderStyle.solid,
+          ...children.map(
+            (child) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _ChildVerticalCard(
+                child: child,
+                onTap: () => onChildTap(child.id),
+                onEdit: () => onEdit(child.id),
+                onDelete: () => onDelete(child),
               ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.add_circle_outline, color: _Palette.rose600, size: 22),
-                const SizedBox(width: 8),
-                Text(
-                  'Tambah Anak',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: _Palette.rose600,
-                  ),
+          ),
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: onAddChild,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: _Palette.rose100.withValues(alpha: 0.5),
+                  style: BorderStyle.solid,
                 ),
-              ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.add_circle_outline,
+                    color: _Palette.rose600,
+                    size: 22,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Tambah Anak',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: _Palette.rose600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
       ),
     );
   }
@@ -777,20 +812,20 @@ class _ChildVerticalCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: _Palette.rose50,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: _Palette.rose100,
-                    width: 1.5,
-                  ),
+                  border: Border.all(color: _Palette.rose100, width: 1.5),
                 ),
                 child: ClipOval(
-                  child: child.photoUrl != null && child.photoUrl!.isNotEmpty
-                      ? Image.network(
-                          child.photoUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              AvatarUtils.childAvatar(ageMonths: child.ageMonths),
-                        )
-                      : AvatarUtils.childAvatar(ageMonths: child.ageMonths),
+                  child:
+                      child.photoUrl != null && child.photoUrl!.isNotEmpty
+                          ? Image.network(
+                            child.photoUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder:
+                                (_, __, ___) => AvatarUtils.childAvatar(
+                                  ageMonths: child.ageMonths,
+                                ),
+                          )
+                          : AvatarUtils.childAvatar(ageMonths: child.ageMonths),
                 ),
               ),
               const SizedBox(width: 16),
@@ -811,10 +846,7 @@ class _ChildVerticalCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'Usia ${child.ageMonths} bulan',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: _Palette.ink300,
-                      ),
+                      style: TextStyle(fontSize: 14, color: _Palette.ink300),
                     ),
                   ],
                 ),
@@ -833,206 +865,6 @@ class _ChildVerticalCard extends StatelessWidget {
 }
 
 
-
-class _TipsHariIniCard extends StatefulWidget {
-  const _TipsHariIniCard();
-  @override
-  State<_TipsHariIniCard> createState() => _TipsHariIniCardState();
-}
-
-class _TipsHariIniCardState extends State<_TipsHariIniCard> {
-  int _idx = 0;
-
-  static const _tips = [
-    _Tip(
-      tag: 'Gizi',
-      tagColor: Color(0xFF00897B),
-      tagBg: Color(0xFFE0F2F1),
-      title: 'Protein Hewani untuk Cegah Stunting',
-      body:
-          'Berikan telur, daging, atau ikan setiap hari mulai usia 6 bulan untuk mendukung pertumbuhan optimal.',
-      icon: Icons.egg_alt_rounded,
-    ),
-    _Tip(
-      tag: 'Imunisasi',
-      tagColor: Color(0xFF7B1FA2),
-      tagBg: Color(0xFFF3E5F5),
-      title: 'Jadwal Imunisasi Tepat Waktu',
-      body:
-          'Imunisasi melindungi anak dari penyakit berbahaya. Pantau jadwal di buku KIA dan jangan sampai terlewat.',
-      icon: Icons.vaccines_rounded,
-    ),
-    _Tip(
-      tag: 'Perkembangan',
-      tagColor: Color(0xFFE91E8C),
-      tagBg: Color(0xFFFCE4EC),
-      title: 'Ajak Bicara Sejak Dini',
-      body:
-          'Bayi yang sering diajak bicara dan dibacakan buku cenderung memiliki perkembangan bahasa yang lebih baik.',
-      icon: Icons.record_voice_over_rounded,
-    ),
-    _Tip(
-      tag: 'Hygiene',
-      tagColor: Color(0xFF1565C0),
-      tagBg: Color(0xFFE3F2FD),
-      title: 'Cuci Tangan Sebelum Menyuapi',
-      body:
-          'Selalu cuci tangan dengan sabun sebelum menyiapkan dan memberikan makanan kepada bayi.',
-      icon: Icons.clean_hands_rounded,
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final tip = _tips[_idx];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _SectionHeader(
-          label: 'TIPS HARI INI',
-          accentColor: Color(0xFF1A0A12),
-        ),
-        const SizedBox(height: 14),
-        GestureDetector(
-          onTap: () => setState(() => _idx = (_idx + 1) % _tips.length),
-          child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFF1A0A12),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF880E4F).withValues(alpha: 0.25),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.all(18),
-            child: Stack(
-              children: [
-                Positioned(
-                  right: -10,
-                  top: -10,
-                  child: Icon(
-                    tip.icon,
-                    size: 90,
-                    color: Colors.white.withValues(alpha: 0.05),
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: tip.tagBg,
-                            borderRadius: BorderRadius.circular(100),
-                          ),
-                          child: Text(
-                            tip.tag.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.8,
-                              color: tip.tagColor,
-                            ),
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          'Tips ${_idx + 1}/${_tips.length}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: Colors.white.withValues(alpha: 0.4),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.touch_app_rounded,
-                          size: 12,
-                          color: Colors.white.withValues(alpha: 0.3),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      tip.title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        height: 1.25,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      tip.body,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: Colors.white.withValues(alpha: 0.65),
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        ...List.generate(
-                          _tips.length,
-                          (i) => AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            width: i == _idx ? 20 : 5,
-                            height: 5,
-                            margin: const EdgeInsets.only(right: 4),
-                            decoration: BoxDecoration(
-                              color:
-                                  i == _idx
-                                      ? const Color(0xFFE91E8C)
-                                      : Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          'Ketuk untuk tip berikutnya',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: Colors.white.withValues(alpha: 0.4),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Tip {
-  final String tag, title, body;
-  final Color tagColor, tagBg;
-  final IconData icon;
-  const _Tip({
-    required this.tag,
-    required this.tagColor,
-    required this.tagBg,
-    required this.title,
-    required this.body,
-    required this.icon,
-  });
-}
 
 class _AgeBasedGuideSection extends ConsumerWidget {
   final String childId;
@@ -1306,10 +1138,7 @@ class _AgeFilteredMpasiSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionHeader(
-          label: 'PANDUAN RESEP MPASI',
-          accentColor: color,
-        ),
+        _SectionHeader(label: 'PANDUAN RESEP MPASI', accentColor: color),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -1386,7 +1215,6 @@ class _AgeFilteredMpasiSection extends StatelessWidget {
     );
   }
 }
-
 
 class _NutritionMenuSection extends StatefulWidget {
   final int ageMonths;
@@ -1903,8 +1731,6 @@ class _Meal {
   const _Meal(this.time, this.name, this.icon);
 }
 
-
-
 class _MpasiCard {
   final String stage, title, duration, difficulty, nutrition;
   final List<String> steps;
@@ -2156,12 +1982,15 @@ class _PuskesmasSectionState extends State<_PuskesmasSection> {
   bool _showPosyandu = false;
 
   List<HealthcareFacility> get _facilityList =>
-      _showPosyandu ? LocationConstants.posyanduList : LocationConstants.puskesmasList;
+      _showPosyandu
+          ? LocationConstants.posyanduList
+          : LocationConstants.puskesmasList;
 
   @override
   Widget build(BuildContext context) {
     final list = _facilityList;
-    final activeColor = _showPosyandu ? AppColors.posyanduColor : AppColors.puskesmaColor;
+    final activeColor =
+        _showPosyandu ? AppColors.posyanduColor : AppColors.puskesmaColor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2205,7 +2034,9 @@ class _PuskesmasSectionState extends State<_PuskesmasSection> {
           decoration: BoxDecoration(
             color: const Color(0xFFFFF8E1),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFFFCC02).withValues(alpha: 0.4)),
+            border: Border.all(
+              color: const Color(0xFFFFCC02).withValues(alpha: 0.4),
+            ),
           ),
           child: Row(
             children: [
@@ -2445,10 +2276,7 @@ class _ProfileIncompleteBanner extends StatelessWidget {
       margin: const EdgeInsets.all(_R.md),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            const Color(0xFF667EEA),
-            const Color(0xFF764BA2),
-          ],
+          colors: [const Color(0xFF667EEA), const Color(0xFF764BA2)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -2540,9 +2368,7 @@ class _ProfileIncompleteBanner extends StatelessWidget {
                   onTap: onComplete,
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
@@ -2600,7 +2426,8 @@ class _ChildAddedSuccessPopup extends StatefulWidget {
   });
 
   @override
-  State<_ChildAddedSuccessPopup> createState() => _ChildAddedSuccessPopupState();
+  State<_ChildAddedSuccessPopup> createState() =>
+      _ChildAddedSuccessPopupState();
 }
 
 class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
@@ -2669,10 +2496,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
         builder: (context, child) {
           return Transform.rotate(
             angle: _rotateAnim.value,
-            child: ScaleTransition(
-              scale: _scaleAnim,
-              child: child,
-            ),
+            child: ScaleTransition(scale: _scaleAnim, child: child),
           );
         },
         child: Dialog(
@@ -2684,10 +2508,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(
-                color: _Palette.rose100,
-                width: 1.5,
-              ),
+              border: Border.all(color: _Palette.rose100, width: 1.5),
               boxShadow: [
                 BoxShadow(
                   color: _Palette.rose600.withOpacity(0.18),
@@ -2749,10 +2570,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: const LinearGradient(
-                            colors: [
-                              Color(0xFFFF8DA1),
-                              Color(0xFFAD2B57),
-                            ],
+                            colors: [Color(0xFFFF8DA1), Color(0xFFAD2B57)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -2830,7 +2648,8 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                               ),
                             ),
                             const TextSpan(
-                              text: ' berhasil ditambahkan.\nMulai pantau tumbuh kembangnya!',
+                              text:
+                                  ' berhasil ditambahkan.\nMulai pantau tumbuh kembangnya!',
                             ),
                           ],
                         ),
@@ -2860,7 +2679,9 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                                 borderRadius: BorderRadius.circular(10),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFFAD2B57).withOpacity(0.3),
+                                    color: const Color(
+                                      0xFFAD2B57,
+                                    ).withOpacity(0.3),
                                     blurRadius: 6,
                                     offset: const Offset(0, 2),
                                   ),
@@ -2879,7 +2700,10 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 8,
+                        ),
                       ),
                       child: const Text(
                         'OK',
@@ -2906,6 +2730,7 @@ class _HeroSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       decoration: const BoxDecoration(
         color: _Palette.rose900,
         borderRadius: BorderRadius.only(
@@ -2913,60 +2738,104 @@ class _HeroSkeleton extends StatelessWidget {
           bottomRight: Radius.circular(32),
         ),
       ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(_R.lg, 60, _R.lg, 60),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(_R.pill),
-                ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 8,
+            right: -30,
+            child: _Blob(
+              size: 180,
+              color: Colors.white.withValues(alpha: 0.05),
+            ),
+          ),
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 40,
+            right: 40,
+            child: _Blob(
+              size: 90,
+              color: _Palette.rose600.withValues(alpha: 0.35),
+            ),
+          ),
+          Positioned(
+            bottom: 10,
+            left: -20,
+            child: _Blob(
+              size: 130,
+              color: Colors.white.withValues(alpha: 0.04),
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(_R.lg, 50, _R.lg, 60),
+              child: Shimmer.fromColors(
+                baseColor: Colors.white.withValues(alpha: 0.15),
+                highlightColor: Colors.white.withValues(alpha: 0.35),
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0xFF69F0AE),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(_R.pill),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                Container(
+                                  width: 60,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Container(
+                            width: 180,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Container(
+                            width: 220,
+                            height: 14,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 5),
-                    SkeletonBox(
-                      width: 60,
-                      height: 10,
-                      radius: 4,
-                      baseColor: Colors.white.withValues(alpha: 0.15),
-                      highlightColor: Colors.white.withValues(alpha: 0.35),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              SkeletonBox(
-                width: 180,
-                height: 28,
-                radius: 6,
-                baseColor: Colors.white.withValues(alpha: 0.15),
-                highlightColor: Colors.white.withValues(alpha: 0.35),
-              ),
-              const SizedBox(height: 10),
-              SkeletonBox(
-                width: 220,
-                height: 16,
-                radius: 6,
-                baseColor: Colors.white.withValues(alpha: 0.1),
-                highlightColor: Colors.white.withValues(alpha: 0.3),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -2987,160 +2856,195 @@ class _BodySkeleton extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 3,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: _Palette.rose600,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const SkeletonText(width: 60, height: 12),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                
-                // Child Card Skeleton 1
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: _Palette.rose600.withValues(alpha: 0.08),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
+                Shimmer.fromColors(
+                  baseColor: const Color(0xFFE8D0DC),
+                  highlightColor: Colors.white,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SkeletonAvatar(size: 56),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SkeletonBox(
-                              width: 140,
-                              height: 18,
-                              radius: 6,
+                      Row(
+                        children: [
+                          Container(
+                            width: 3,
+                            height: 16,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(4),
                             ),
-                            const SizedBox(height: 8),
-                            const SkeletonBox(
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 60,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Child Card Skeleton 1
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 56,
+                              height: 56,
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 140,
+                                    height: 18,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    width: 80,
+                                    height: 14,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Child Card Skeleton 2
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 56,
+                              height: 56,
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 120,
+                                    height: 18,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    width: 60,
+                                    height: 14,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Add Child Card Skeleton
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.add_circle_outline,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
                               width: 80,
                               height: 14,
-                              radius: 6,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: _Palette.rose100.withValues(alpha: 0.5),
-                        size: 28,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                
-                // Child Card Skeleton 2
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: _Palette.rose600.withValues(alpha: 0.08),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      const SkeletonAvatar(size: 56),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SkeletonBox(
-                              width: 120,
-                              height: 18,
-                              radius: 6,
+                      const SizedBox(height: 32),
+
+                      // Tips Section Header
+                      Row(
+                        children: [
+                          Container(
+                            width: 3,
+                            height: 16,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(4),
                             ),
-                            const SizedBox(height: 8),
-                            const SkeletonBox(
-                              width: 60,
-                              height: 14,
-                              radius: 6,
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            width: 70,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(4),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: _Palette.rose100.withValues(alpha: 0.5),
-                        size: 28,
-                      ),
+                      const SizedBox(height: 14),
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                
-                // Add Child Card Skeleton
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: _Palette.rose100.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.add_circle_outline,
-                        color: _Palette.rose600.withValues(alpha: 0.3),
-                        size: 22,
-                      ),
-                      const SizedBox(width: 8),
-                      const SkeletonBox(
-                        width: 80,
-                        height: 14,
-                        radius: 6,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 32),
-                
-                // Tips Section Header
-                Row(
-                  children: [
-                    Container(
-                      width: 3,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: _Palette.ink900,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const SkeletonText(width: 70, height: 12),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                
+
                 // Tips Card Skeleton (matching actual dark card layout)
                 Container(
                   height: 160,
@@ -3156,53 +3060,62 @@ class _BodySkeleton extends StatelessWidget {
                     ],
                   ),
                   padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          SkeletonBox(
-                            width: 50,
-                            height: 14,
-                            radius: 100,
-                            baseColor: Colors.white.withValues(alpha: 0.15),
-                            highlightColor: Colors.white.withValues(alpha: 0.35),
+                  child: Shimmer.fromColors(
+                    baseColor: Colors.white.withValues(alpha: 0.12),
+                    highlightColor: Colors.white.withValues(alpha: 0.28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 50,
+                              height: 14,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(100),
+                              ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              width: 40,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Container(
+                          width: 180,
+                          height: 18,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(6),
                           ),
-                          const Spacer(),
-                          SkeletonBox(
-                            width: 40,
-                            height: 10,
-                            radius: 4,
-                            baseColor: Colors.white.withValues(alpha: 0.1),
-                            highlightColor: Colors.white.withValues(alpha: 0.3),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          width: 240,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(6),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      SkeletonBox(
-                        width: 180,
-                        height: 18,
-                        radius: 6,
-                        baseColor: Colors.white.withValues(alpha: 0.15),
-                        highlightColor: Colors.white.withValues(alpha: 0.35),
-                      ),
-                      const SizedBox(height: 8),
-                      SkeletonBox(
-                        width: 240,
-                        height: 12,
-                        radius: 6,
-                        baseColor: Colors.white.withValues(alpha: 0.1),
-                        highlightColor: Colors.white.withValues(alpha: 0.3),
-                      ),
-                      const SizedBox(height: 6),
-                      SkeletonBox(
-                        width: 200,
-                        height: 12,
-                        radius: 6,
-                        baseColor: Colors.white.withValues(alpha: 0.1),
-                        highlightColor: Colors.white.withValues(alpha: 0.3),
-                      ),
-                    ],
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          width: 200,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -3213,4 +3126,3 @@ class _BodySkeleton extends StatelessWidget {
     );
   }
 }
-

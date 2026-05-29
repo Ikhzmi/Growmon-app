@@ -36,7 +36,7 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary),
           onPressed: () => context.canPop() ? context.pop() : context.go(Routes.childDashboard(widget.childId)),
         ),
         title: Text(

@@ -254,8 +254,7 @@ class NotificationService {
     final scheduledDate = DateTime.now().add(Duration(days: intervalDays));
     final resolvedBody = body.replaceAll('{childName}', childName);
 
-    // Simpan sebagai log sekarang (timestamp = sekarang), bukan scheduled date
-    // karena NotificationScreen menampilkan berdasarkan timestamp simpan
+    // Simpan sebagai log sekarang (timestamp = sekarang)
     await saveNotification(
       title: title,
       body: resolvedBody,
@@ -555,7 +554,7 @@ class NotificationService {
         'isRead': false,
       });
 
-      // Simpan maksimal 50 notifikasi saja
+      // Simpan maksimal 50 notifikasi 
       if (list.length > 50) list.removeRange(50, list.length);
 
       await _writeToBox(list);

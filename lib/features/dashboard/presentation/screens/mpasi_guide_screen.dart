@@ -937,12 +937,26 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> with TickerProvider
           // Info banner
           _buildInfoBannerSkeleton(),
           const SizedBox(height: 16),
-          // ASI card (for 0-6 month)
-          _buildAsiCardSkeleton(),
-          const SizedBox(height: 16),
-          // Prinsip section
-          _buildPrinsipSkeleton(),
-          const SizedBox(height: 16),
+          if (_selectedGroup == 0) ...[
+            // ASI card (for 0-6 month)
+            _buildAsiCardSkeleton(),
+            const SizedBox(height: 16),
+            // Prinsip section
+            _buildPrinsipSkeleton(),
+            const SizedBox(height: 16),
+          ] else ...[
+            // YouTube Card Skeleton
+            _buildYouTubeCardSkeleton(),
+            const SizedBox(height: 16),
+            // Recipe List Skeletons
+            _buildRecipeCardSkeleton(),
+            const SizedBox(height: 12),
+            _buildRecipeCardSkeleton(),
+            const SizedBox(height: 16),
+            // Content Card Skeleton
+            _buildContentCardSkeleton(),
+            const SizedBox(height: 16),
+          ],
           // Source footer
           _buildSourceFooterSkeleton(),
         ],
@@ -1301,14 +1315,12 @@ class _ShimmerBox extends StatelessWidget {
   final double width;
   final double height;
   final double borderRadius;
-  final BoxShape shape;
 
   const _ShimmerBox({
     required this.controller,
     required this.width,
     required this.height,
     this.borderRadius = 4,
-    this.shape = BoxShape.rectangle,
   });
 
   @override
@@ -1320,8 +1332,7 @@ class _ShimmerBox extends StatelessWidget {
           width: width,
           height: height,
           decoration: BoxDecoration(
-            shape: shape,
-            borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+            borderRadius: BorderRadius.circular(borderRadius),
             gradient: LinearGradient(
               begin: Alignment(-1.0 + (2.0 * controller.value), 0),
               end: Alignment(1.0 + (2.0 * controller.value), 0),
@@ -1385,28 +1396,27 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
     final nilaiGizi = widget.resep['nilai_gizi_per_porsi'] as Map<String, dynamic>?;
     final halaman = widget.resep['halaman'];
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeInOut,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: widget.color.withValues(alpha: 0.2)),
-        boxShadow: [
-          BoxShadow(
-            color: widget.color.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
-            borderRadius: BorderRadius.circular(16),
-            child: Padding(
+    return GestureDetector(
+      onTap: () => setState(() => _expanded = !_expanded),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeInOut,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: widget.color.withValues(alpha: 0.2)),
+          boxShadow: [
+            BoxShadow(
+              color: widget.color.withValues(alpha: 0.08),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1506,8 +1516,7 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
                 ],
               ),
             ),
-          ),
-          if (_expanded) ...[
+            if (_expanded) ...[
             const Divider(height: 1, color: Color(0xFFF0E0E8)),
             Padding(
               padding: const EdgeInsets.all(14),
@@ -1652,8 +1661,9 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
                 ],
               ),
             ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

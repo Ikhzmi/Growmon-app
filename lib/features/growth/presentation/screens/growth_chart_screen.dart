@@ -49,7 +49,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
           surfaceTintColor: Colors.white,
           automaticallyImplyLeading: false,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary),
             onPressed: () => context.pop(),
           ),
           title: Text(
@@ -81,7 +81,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
         surfaceTintColor: Colors.white,
         automaticallyImplyLeading: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary),
           onPressed: () => context.canPop() ? context.pop() : context.go(Routes.childDashboard(selectedChild)),
         ),
         title: Text(

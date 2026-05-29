@@ -1,11 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../core/firebase/firestore_schema.dart';
+import '../../core/utils/string_utils.dart';
 
 /// Model profil orang tua
 class ParentModel {
-  const ParentModel({
+  ParentModel({
     required this.uid,
-    required this.fullName,
+    required String fullName,
     required this.phone,
     this.age,
     this.ethnicity,
@@ -23,7 +24,7 @@ class ParentModel {
     this.authProvider,
     this.createdAt,
     this.updatedAt,
-  });
+  }) : fullName = StringUtils.toTitleCase(fullName);
 
   final String uid;
   final String fullName;

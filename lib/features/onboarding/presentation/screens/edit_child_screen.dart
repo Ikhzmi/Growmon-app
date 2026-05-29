@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/data/indonesia_locations.dart';
@@ -405,36 +406,100 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       backgroundColor: _C.bg,
       appBar: _buildAppBar(),
       body: _isCheckingConnection
-          ? const Padding(
-              padding: EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  SkeletonCard(height: 60),
-                  SizedBox(height: 16),
-                  SkeletonCard(height: 60),
-                  SizedBox(height: 16),
-                  SkeletonCard(height: 60),
-                  SizedBox(height: 16),
-                  SkeletonCard(height: 120),
-                ],
+          ? Padding(
+              padding: const EdgeInsets.all(20),
+              child: Shimmer.fromColors(
+                baseColor: const Color(0xFFE8D0DC),
+                highlightColor: Colors.white,
+                child: Column(
+                  children: [
+                    Container(
+                      height: 60,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      height: 60,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      height: 60,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      height: 120,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             )
           : FutureBuilder<ChildModel?>(
         future: _childFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Padding(
-              padding: EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  SkeletonCard(height: 60),
-                  SizedBox(height: 16),
-                  SkeletonCard(height: 60),
-                  SizedBox(height: 16),
-                  SkeletonCard(height: 60),
-                  SizedBox(height: 16),
-                  SkeletonCard(height: 120),
-                ],
+            return Padding(
+              padding: const EdgeInsets.all(20),
+              child: Shimmer.fromColors(
+                baseColor: const Color(0xFFE8D0DC),
+                highlightColor: Colors.white,
+                child: Column(
+                  children: [
+                    Container(
+                      height: 60,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      height: 60,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      height: 60,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      height: 120,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           }
@@ -486,9 +551,9 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
               borderRadius: BorderRadius.circular(50),
             ),
             child: const Icon(
-              Icons.arrow_back_rounded,
+              Icons.arrow_back_ios_new_rounded,
               color: AppColors.primary,
-              size: 20,
+              size: 16,
             ),
           ),
         ),
@@ -598,12 +663,30 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           if (_isLoadingLocations)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Column(
-                children: [
-                  const SkeletonBox(width: double.infinity, height: 48, radius: 12),
-                  const SizedBox(height: 10),
-                  const SkeletonBox(width: double.infinity, height: 48, radius: 12),
-                ],
+              child: Shimmer.fromColors(
+                baseColor: const Color(0xFFE8D0DC),
+                highlightColor: Colors.white,
+                child: Column(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           if (_selectedCity != null && !_isLoadingLocations) ...[

@@ -267,7 +267,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF8B1A4A), Color(0xFFD4246E)],
+          colors: [Color(0xFF880E4F), Color(0xFFE91E8C)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -786,7 +786,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF8B1A4A), Color(0xFFD4246E)],
+          colors: [Color(0xFF880E4F), Color(0xFFE91E8C)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

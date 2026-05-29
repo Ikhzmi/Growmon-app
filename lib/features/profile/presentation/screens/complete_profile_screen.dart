@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -217,28 +218,28 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   }
 
   static const _sukuOptions = [
-    'Jawa',
-    'Sunda',
-    'Batak',
-    'Melayu',
-    'Minang / Minangkabau',
-    'Betawi',
-    'Bugis',
-    'Madura',
-    'Makassar',
+    'Aceh',
+    'Ambon / Maluku',
+    'Arab',
     'Bali',
     'Banjar',
-    'Aceh',
+    'Batak',
+    'Betawi',
+    'Bugis',
     'Dayak',
-    'Sasak',
-    'Toraja',
-    'Minahasa / Manado',
-    'Ambon / Maluku',
-    'Papua / Melanesia',
     'Flores / NTT',
-    'Tionghoa',
-    'Arab',
     'India',
+    'Jawa',
+    'Madura',
+    'Makassar',
+    'Melayu',
+    'Minahasa / Manado',
+    'Minang / Minangkabau',
+    'Papua / Melanesia',
+    'Sasak',
+    'Sunda',
+    'Tionghoa',
+    'Toraja',
     'Lainnya',
   ];
   static const _ethnicityAliasMap = <String, String>{
@@ -525,7 +526,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                                 ],
                               ),
                               child: const Icon(
-                                Icons.arrow_back_ios_rounded,
+                                Icons.arrow_back_ios_new_rounded,
                                 size: 18,
                                 color: AppColors.primary,
                               ),
@@ -547,31 +548,6 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                                   ),
                                 ),
                               ],
-                            ),
-                          ),
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              gradient: AppColors.primaryGradient,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.30,
-                                  ),
-                                  blurRadius: 10,
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              _currentStep == 0
-                                  ? Icons.person_outline_rounded
-                                  : _currentStep == 1
-                                  ? Icons.school_outlined
-                                  : Icons.location_on_outlined,
-                              color: Colors.white,
-                              size: 22,
                             ),
                           ),
                         ],
@@ -603,8 +579,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   Widget _buildFormCard(Widget child) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(24),
+      margin: const EdgeInsets.only(left: 20, right: 20, top: 12, bottom: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
@@ -622,7 +598,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
 
   Widget _buildStep1() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 4, bottom: 30),
+      padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         children: [
           _buildFormCard(
@@ -687,7 +663,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
 
   Widget _buildStep2() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 4, bottom: 30),
+      padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         children: [
           _buildFormCard(
@@ -763,7 +739,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
             : <String>[];
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 4, bottom: 30),
+      padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         children: [
           _buildFormCard(
@@ -871,20 +847,30 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                 else if (_isLoadingLocations)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Column(
-                      children: [
-                        const SkeletonBox(
-                          width: double.infinity,
-                          height: 48,
-                          radius: 12,
-                        ),
-                        const SizedBox(height: 10),
-                        const SkeletonBox(
-                          width: double.infinity,
-                          height: 48,
-                          radius: 12,
-                        ),
-                      ],
+                    child: Shimmer.fromColors(
+                      baseColor: const Color(0xFFE8D0DC),
+                      highlightColor: Colors.white,
+                      child: Column(
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Container(
+                            width: double.infinity,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 else ...[
@@ -1006,53 +992,101 @@ class _CompleteProfileSkeleton extends StatelessWidget {
             child: CustomPaint(painter: _DecorPainter()),
           ),
           SafeArea(
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: const [
-                          SkeletonBox(width: 40, height: 40, radius: 12),
-                          SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SkeletonBox(width: 140, height: 20, radius: 8),
-                                SizedBox(height: 4),
-                                SkeletonBox(width: 100, height: 14, radius: 6),
-                              ],
-                            ),
-                          ),
-                          SkeletonBox(width: 44, height: 44, radius: 22),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: const [
-                          Expanded(child: SkeletonBox(width: double.infinity, height: 6, radius: 3)),
-                          SizedBox(width: 8),
-                          Expanded(child: SkeletonBox(width: double.infinity, height: 6, radius: 3)),
-                          SizedBox(width: 8),
-                          Expanded(child: SkeletonBox(width: double.infinity, height: 6, radius: 3)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(top: 4, bottom: 30),
+            child: Shimmer.fromColors(
+              baseColor: const Color(0xFFE8D0DC),
+              highlightColor: Colors.white,
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                     child: Column(
                       children: [
-                        _buildSkeletonCard(),
+                        Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 140,
+                                    height: 20,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Container(
+                                    width: 100,
+                                    height: 14,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Container(
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Container(
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Container(
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: 24),
+                      child: Column(
+                        children: [
+                          _buildSkeletonCard(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -1063,35 +1097,77 @@ class _CompleteProfileSkeleton extends StatelessWidget {
   Widget _buildSkeletonCard() {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(24),
+      margin: const EdgeInsets.only(left: 20, right: 20, top: 12, bottom: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SkeletonBox(width: 120, height: 18, radius: 8),
-          SizedBox(height: 8),
-          SkeletonBox(width: 180, height: 14, radius: 6),
-          SizedBox(height: 24),
-          SkeletonCard(height: 56),
-          SizedBox(height: 16),
-          SkeletonCard(height: 56),
-          SizedBox(height: 16),
-          SkeletonCard(height: 56),
-          SizedBox(height: 16),
-          SkeletonCard(height: 56),
-          SizedBox(height: 32),
-          SkeletonCard(height: 52),
+          Container(
+            width: 120,
+            height: 18,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            width: 180,
+            height: 14,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(6),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Container(
+            height: 56,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            height: 56,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            height: 56,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            height: 56,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          const SizedBox(height: 32),
+          Container(
+            height: 52,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
         ],
       ),
     );

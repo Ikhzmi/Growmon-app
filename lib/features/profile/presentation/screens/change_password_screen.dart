@@ -84,7 +84,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary),
             onPressed: _isLoading ? null : () => context.pop(),
           ),
           title: Text(

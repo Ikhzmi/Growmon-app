@@ -21,7 +21,7 @@ class SkeletonBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final finalBase = baseColor ?? AppColors.surfaceAlt;
+    final finalBase = baseColor ?? AppColors.skeleton;
     final finalHighlight = highlightColor ?? Colors.white;
 
     return Shimmer.fromColors(

@@ -294,7 +294,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     child: Row(
                       children: [
                         _circleButton(
-                          icon: Icons.arrow_back_rounded,
+                          icon: Icons.arrow_back_ios_new_rounded,
                           onTap: () {
                             if (Navigator.canPop(context)) {
                               Navigator.pop(context);

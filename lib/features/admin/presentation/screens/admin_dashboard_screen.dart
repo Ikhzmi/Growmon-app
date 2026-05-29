@@ -2,6 +2,7 @@
 import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:share_plus/share_plus.dart';
@@ -296,6 +297,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
     return Scaffold(
       backgroundColor: const Color(0xFFF8F0F4),
       appBar: AppBar(
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         toolbarHeight: 70,
         backgroundColor: _adminPrimary,
         elevation: 0,
@@ -2315,13 +2317,13 @@ class _HorizontalBarComparisonState extends ConsumerState<_HorizontalBarComparis
 
   static const _labels = ['Gizi Baik', 'Gizi Kurang', 'Gizi Buruk', 'Berisiko Gizi Lebih', 'Gizi Lebih', 'Obesitas', 'Belum Diukur'];
   static const _colors = [
-    Color(0xFF639922),
-    Color(0xFFBA7517),
-    Color(0xFFE24B4A),
-    Color(0xFFEA580C),
-    Color(0xFFD85A30),
-    Color(0xFF880E4F),
-    Color(0xFF888780),
+    Color(0xFF16A34A), // Gizi Baik
+    Color(0xFFD97706), // Gizi Kurang
+    Color(0xFFDC2626), // Gizi Buruk
+    Color(0xFFEA580C), // Berisiko Gizi Lebih
+    Color(0xFFE11D48), // Gizi Lebih
+    Color(0xFF880E4F), // Obesitas (roseDark)
+    Color(0xFF475569), // Belum Diukur
   ];
 
   @override

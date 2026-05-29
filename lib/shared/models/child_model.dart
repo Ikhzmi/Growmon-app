@@ -1,13 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../core/firebase/firestore_schema.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../core/utils/string_utils.dart';
 
 /// Model data anak
 class ChildModel {
-  const ChildModel({
+  ChildModel({
     required this.id,
     required this.parentUid,
-    required this.name,
+    required String name,
     required this.birthDate,
     required this.gender,
     this.birthPlace,
@@ -18,7 +19,7 @@ class ChildModel {
     this.createdAt,
     this.kecamatan,
     this.kelurahan,
-  });
+  }) : name = StringUtils.toTitleCase(name);
 
   final String id;
   final String parentUid;
@@ -96,6 +97,8 @@ class ChildModel {
     String? deliveryTypeOther,
     List<String>? immunizations,
     String? photoUrl,
+    String? kecamatan,
+    String? kelurahan,
   }) {
     return ChildModel(
       id: id ?? this.id,

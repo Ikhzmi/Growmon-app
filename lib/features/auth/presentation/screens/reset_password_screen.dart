@@ -136,7 +136,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
                   child: Row(
                     children: [
                       _circleButton(
-                        icon: Icons.arrow_back_rounded,
+                        icon: Icons.arrow_back_ios_new_rounded,
                         onTap: () => context.pop(),
                       ),
                     ],
@@ -435,7 +435,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
             ),
             child: ElevatedButton.icon(
               onPressed: () => context.pop(),
-              icon: const Icon(Icons.arrow_back_rounded, color: _white, size: 18),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: _white, size: 14),
               label: const Text(
                 'Kembali ke Login',
                 style: TextStyle(

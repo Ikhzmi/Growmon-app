@@ -3,18 +3,18 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const Color primary          = Color(0xFFAD2B57);
+  static const Color primary          = Color(0xFF880E4F);
   static const Color primaryLight     = Color(0xFFFF6B95);
-  static const Color primaryDark      = Color(0xFF8B1A3F);
+  static const Color primaryDark      = Color(0xFF880E4F);
   static const Color primaryContainer = Color(0xFFFFE4EC);
 
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [Color(0xFFFFB1C2), Color(0xFFFF6B95), Color(0xFFAD2B57)],
+    colors: [Color(0xFFFFB1C2), Color(0xFFE91E8C), Color(0xFF880E4F)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
   static const LinearGradient primaryGradientH = LinearGradient(
-    colors: [Color(0xFFFF6B95), Color(0xFFAD2B57)],
+    colors: [Color(0xFFE91E8C), Color(0xFF880E4F)],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
   );
@@ -23,7 +23,7 @@ class AppColors {
   static const Color secondaryLight     = Color(0xFF4DB6AC);
   static const Color secondaryContainer = Color(0xFFE0F2EF);
 
-  static const Color accent          = Color(0xFFAD2B57);
+  static const Color accent          = Color(0xFF880E4F);
   static const Color accentContainer = Color(0xFFFFE4EC);
 
   static const Color success = Color(0xFF4CAF50);

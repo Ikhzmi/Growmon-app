@@ -26,7 +26,7 @@ class KpspResultScreen extends ConsumerWidget {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary),
           onPressed: () => context.canPop() ? context.pop() : context.go(Routes.childDashboard(childId)),
         ),
         title: Text(
@@ -329,7 +329,7 @@ class KpspResultScreen extends ConsumerWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: const [
-            Icon(Icons.arrow_back_rounded, size: 20),
+            Icon(Icons.arrow_back_ios_new_rounded, size: 16),
             SizedBox(width: 8),
             Text(
               'Kembali ke Dashboard',

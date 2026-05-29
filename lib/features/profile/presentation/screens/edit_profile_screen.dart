@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -213,28 +214,28 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
 
   final _ethnicities = [
-    'Jawa',
-    'Sunda',
-    'Batak',
-    'Melayu',
-    'Minang / Minangkabau',
-    'Betawi',
-    'Bugis',
-    'Madura',
-    'Makassar',
+    'Aceh',
+    'Ambon / Maluku',
+    'Arab',
     'Bali',
     'Banjar',
-    'Aceh',
+    'Batak',
+    'Betawi',
+    'Bugis',
     'Dayak',
-    'Sasak',
-    'Toraja',
-    'Minahasa / Manado',
-    'Ambon / Maluku',
-    'Papua / Melanesia',
     'Flores / NTT',
-    'Tionghoa',
-    'Arab',
     'India',
+    'Jawa',
+    'Madura',
+    'Makassar',
+    'Melayu',
+    'Minahasa / Manado',
+    'Minang / Minangkabau',
+    'Papua / Melanesia',
+    'Sasak',
+    'Sunda',
+    'Tionghoa',
+    'Toraja',
     'Lainnya',
   ];
   final _educations = [
@@ -490,7 +491,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         surfaceTintColor: Colors.white,
         leading: IconButton(
           onPressed: () => context.go(Routes.profile),
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary),
         ),
         title: Text(
           'Edit Profil',
@@ -681,12 +682,30 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   else if (_isLoadingLocations)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Column(
-                        children: [
-                          const SkeletonBox(width: double.infinity, height: 48, radius: 12),
-                          const SizedBox(height: 10),
-                          const SkeletonBox(width: double.infinity, height: 48, radius: 12),
-                        ],
+                      child: Shimmer.fromColors(
+                        baseColor: const Color(0xFFE8D0DC),
+                        highlightColor: Colors.white,
+                        child: Column(
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Container(
+                              width: double.infinity,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     )
                   else ...[

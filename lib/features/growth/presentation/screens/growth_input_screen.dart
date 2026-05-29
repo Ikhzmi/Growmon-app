@@ -306,10 +306,10 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                   margin: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: _white.withOpacity(0.15),
-                    border: Border.all(color: _white.withOpacity(0.22)),
+                    color: _white.withValues(alpha: 0.15),
+                    border: Border.all(color: _white.withValues(alpha: 0.22)),
                   ),
-                  child: const Icon(Icons.arrow_back_rounded, color: _white, size: 20),
+                  child: const Icon(Icons.arrow_back_ios_new_rounded, color: _white, size: 16),
                 ),
               ),
               title: Text(
@@ -438,10 +438,10 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
           margin: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: _white.withOpacity(0.15),
-            border: Border.all(color: _white.withOpacity(0.22)),
+            color: _white.withValues(alpha: 0.15),
+            border: Border.all(color: _white.withValues(alpha: 0.22)),
           ),
-          child: const Icon(Icons.arrow_back_rounded, color: _white, size: 20),
+          child: const Icon(Icons.arrow_back_ios_new_rounded, color: _white, size: 16),
         ),
       ),
       title: const Text(

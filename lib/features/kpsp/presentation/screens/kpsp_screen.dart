@@ -275,7 +275,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
           surfaceTintColor: Colors.white,
           automaticallyImplyLeading: false,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary),
             onPressed: () {
               if (context.canPop()) {
                 context.pop();
@@ -341,7 +341,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
               }
             },
             icon: const Icon(
-              Icons.arrow_back_rounded,
+              Icons.arrow_back_ios_new_rounded,
               color: AppColors.primary,
             ),
           ),
@@ -686,8 +686,8 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.arrow_back_rounded,
-                          size: 18,
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 14,
                           color:
                               _current > 0
                                   ? AppColors.textSecondary

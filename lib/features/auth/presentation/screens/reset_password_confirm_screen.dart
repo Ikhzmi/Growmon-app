@@ -207,7 +207,7 @@ class _ResetPasswordConfirmScreenState
                   child: Row(
                     children: [
                       _circleButton(
-                        icon: Icons.arrow_back_rounded,
+                        icon: Icons.arrow_back_ios_new_rounded,
                         onTap: () => context.pop(),
                       ),
                     ],
