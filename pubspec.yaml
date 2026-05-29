@@ -101,6 +101,7 @@ flutter:
     - assets/bb_per_pb_laki_laki.json
     - assets/bb_per_pb_perempuan.json
     - assets/mpasi_gizi_kia2024.json
+    - assets/resep_mpasi.json
 
   fonts:
     - family: PlusJakartaSans

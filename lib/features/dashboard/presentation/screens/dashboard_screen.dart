@@ -10,8 +10,9 @@ import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
-import '../../../../shared/models/child_model.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../../../../shared/models/child_model.dart';
+import '../../../auth/presentation/providers/notification_provider.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../core/network/connectivity_service.dart';
 
@@ -137,6 +138,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final currentUserAsync = ref.watch(currentUserProvider);
     final childrenAsync = ref.watch(childrenProvider);
     final selectedChildId = ref.watch(selectedChildProvider);
+
+    ref.listen<String?>(selectedChildProvider, (previous, next) async {
+      if (next != null) {
+        final child = await ref.read(childDetailProvider(next).future);
+        if (child != null) {
+          // Build immunization data map from child's immunization list
+          final immunizations = <Map<String, dynamic>>[];
+          for (final immName in child.immunizations) {
+            immunizations.add({'name': immName, 'date': child.birthDate.add(const Duration(days: 90)).toIso8601String()});
+          }
+          ref.read(notificationSchedulerProvider).rescheduleForChild(
+            childId: child.id,
+            childName: child.name,
+            birthDate: child.birthDate,
+            immunizations: immunizations,
+          );
+        }
+      }
+    });
 
     currentUserAsync.when(
       data: (user) {
@@ -324,6 +344,55 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           ],
         ),
       ),
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: _R.lg),
+          child: Consumer(
+            builder: (context, ref, _) {
+              final unreadAsync = ref.watch(unreadCountProvider);
+              final unreadCount = unreadAsync.valueOrNull ?? 0;
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.notifications_none_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                    onPressed: () => context.push(Routes.notifications).then((_) {
+                      // Refresh badge setelah kembali dari halaman notifikasi
+                      ref.invalidate(unreadCountProvider);
+                    }),
+                  ),
+                  if (unreadCount > 0)
+                    Positioned(
+                      top: 12,
+                      right: 12,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFE91E8C),
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                        child: Text(
+                          unreadCount > 9 ? '9+' : unreadCount.toString(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 
@@ -3008,53 +3077,142 @@ class _BodySkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(_R.md, 0, _R.md, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Container(
-                width: 3,
-                height: 16,
-                decoration: BoxDecoration(
-                  color: _Palette.rose600,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              const SizedBox(width: 8),
-              const SkeletonText(width: 60, height: 12),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: _Palette.rose600.withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
+          const _HeroSkeleton(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(_R.md, 24, _R.md, 120),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SkeletonAvatar(size: 56),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SkeletonBox(
-                        width: 120,
-                        height: 18,
-                        radius: 6,
+                Row(
+                  children: [
+                    Container(
+                      width: 3,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: _Palette.rose600,
+                        borderRadius: BorderRadius.circular(4),
                       ),
-                      const SizedBox(height: 8),
+                    ),
+                    const SizedBox(width: 8),
+                    const SkeletonText(width: 60, height: 12),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                
+                // Child Card Skeleton 1
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _Palette.rose600.withValues(alpha: 0.08),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const SkeletonAvatar(size: 56),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SkeletonBox(
+                              width: 140,
+                              height: 18,
+                              radius: 6,
+                            ),
+                            const SizedBox(height: 8),
+                            const SkeletonBox(
+                              width: 80,
+                              height: 14,
+                              radius: 6,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: _Palette.rose100.withValues(alpha: 0.5),
+                        size: 28,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                
+                // Child Card Skeleton 2
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _Palette.rose600.withValues(alpha: 0.08),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const SkeletonAvatar(size: 56),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SkeletonBox(
+                              width: 120,
+                              height: 18,
+                              radius: 6,
+                            ),
+                            const SizedBox(height: 8),
+                            const SkeletonBox(
+                              width: 60,
+                              height: 14,
+                              radius: 6,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: _Palette.rose100.withValues(alpha: 0.5),
+                        size: 28,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                
+                // Add Child Card Skeleton
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: _Palette.rose100.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.add_circle_outline,
+                        color: _Palette.rose600.withValues(alpha: 0.3),
+                        size: 22,
+                      ),
+                      const SizedBox(width: 8),
                       const SkeletonBox(
                         width: 80,
                         height: 14,
@@ -3063,59 +3221,95 @@ class _BodySkeleton extends StatelessWidget {
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: _Palette.rose100.withValues(alpha: 0.5),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+                const SizedBox(height: 32),
+                
+                // Tips Section Header
+                Row(
+                  children: [
+                    Container(
+                      width: 3,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: _Palette.ink900,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const SkeletonText(width: 70, height: 12),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                
+                // Tips Card Skeleton (matching actual dark card layout)
                 Container(
-                  width: 22,
-                  height: 22,
+                  height: 160,
                   decoration: BoxDecoration(
-                    color: _Palette.rose600.withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
+                    color: const Color(0xFF1A0A12),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF880E4F).withValues(alpha: 0.25),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          SkeletonBox(
+                            width: 50,
+                            height: 14,
+                            radius: 100,
+                            baseColor: Colors.white.withValues(alpha: 0.15),
+                            highlightColor: Colors.white.withValues(alpha: 0.35),
+                          ),
+                          const Spacer(),
+                          SkeletonBox(
+                            width: 40,
+                            height: 10,
+                            radius: 4,
+                            baseColor: Colors.white.withValues(alpha: 0.1),
+                            highlightColor: Colors.white.withValues(alpha: 0.3),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      SkeletonBox(
+                        width: 180,
+                        height: 18,
+                        radius: 6,
+                        baseColor: Colors.white.withValues(alpha: 0.15),
+                        highlightColor: Colors.white.withValues(alpha: 0.35),
+                      ),
+                      const SizedBox(height: 8),
+                      SkeletonBox(
+                        width: 240,
+                        height: 12,
+                        radius: 6,
+                        baseColor: Colors.white.withValues(alpha: 0.1),
+                        highlightColor: Colors.white.withValues(alpha: 0.3),
+                      ),
+                      const SizedBox(height: 6),
+                      SkeletonBox(
+                        width: 200,
+                        height: 12,
+                        radius: 6,
+                        baseColor: Colors.white.withValues(alpha: 0.1),
+                        highlightColor: Colors.white.withValues(alpha: 0.3),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                const SkeletonBox(
-                  width: 80,
-                  height: 14,
-                  radius: 6,
-                ),
               ],
             ),
           ),
-          const SizedBox(height: 32),
-          Row(
-            children: [
-              Container(
-                width: 3,
-                height: 16,
-                decoration: BoxDecoration(
-                  color: _Palette.ink900,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              const SizedBox(width: 8),
-              const SkeletonText(width: 70, height: 12),
-            ],
-          ),
-          const SizedBox(height: 14),
-          const SkeletonCard(height: 160),
-          const SizedBox(height: 120),
         ],
       ),
     );
   }
 }
+

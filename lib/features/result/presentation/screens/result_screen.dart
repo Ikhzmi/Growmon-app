@@ -19,12 +19,12 @@ import '../../../recommendation/presentation/providers/recommendation_provider.d
 class _RT {
   static const cream = Color(0xFFFDF6F0);
   static const blush = Color(0xFFF9EDE8);
-  static const roseSoft = AppColors.primaryContainer;
-  static const rose = AppColors.primary;
-  static const roseLight = AppColors.primaryLight;
-  static const roseMid = AppColors.primary;
-  static const roseDark = AppColors.primary;
-  static const roseDeep = AppColors.primaryDark;
+  static const roseSoft = Color(0xFFFCE4EC); // Dashboard rose100
+  static const rose = Color(0xFFE91E8C);     // Dashboard rose600
+  static const roseLight = Color(0xFFFCE4EC); // Dashboard rose100
+  static const roseMid = Color(0xFFE91E8C);   // Dashboard rose600
+  static const roseDark = Color(0xFF880E4F);  // Dashboard rose900
+  static const roseDeep = Color(0xFF880E4F);  // Dashboard rose900
   static const sage = Color(0xFFD4E4D0);
   static const sageMid = Color(0xFF7EAD78);
   static const sageDark = Color(0xFF3D7A37);
@@ -440,7 +440,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primaryDark, AppColors.primary, AppColors.primaryLight],
+          colors: [_RT.roseDeep, _RT.roseDark, _RT.rose],
         ),
       ),
       child: Stack(

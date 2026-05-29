@@ -27,6 +27,7 @@ class Routes {
   static const ageSpecificMpasi = '/age-specific-mpasi';
   static const nearbyFaskes = '/nearby-faskes';
   static const kpspResult = '/kpsp-result';
+  static const notifications = '/notifications';
 
   static String editChildWithId(String childId) => '/edit-child/$childId';
   static String childDashboard(String childId) => '/child/$childId';

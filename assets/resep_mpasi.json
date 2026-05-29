@@ -1,0 +1,1449 @@
+{
+  "metadata": {
+    "judul": "Buku Resep Makanan Lokal Bayi, Balita dan Ibu Hamil",
+    "sumber_utama": "Buku Resep Makanan Lokal — Kementerian Kesehatan RI",
+    "isbn": "978-623-301-396-3",
+    "penerbit": "Direktorat Jenderal Kesehatan Masyarakat, Kemenkes RI",
+    "tahun_terbit": 2023,
+    "halaman_referensi": {
+      "persiapan_menyiapkan_makanan": "hal. 6",
+      "prinsip_mpasi": "hal. 6",
+      "tabel_pemberian_makan": "hal. 7",
+      "resep_mpasi_6_8_bulan": "hal. 9–15",
+      "resep_mpasi_9_11_bulan": "hal. 17–23",
+      "resep_mpasi_12_23_bulan": "hal. 25–31",
+      "resep_usia_2_5_tahun": "hal. 33–40",
+      "resep_ibu_hamil": "hal. 41–51"
+    },
+    "tim_penyusun": [
+      "Dr. Ir. Ikeu Ekayanti, M.Kes",
+      "Dr. Hera Nurlita, S.Si.T, M.Kes",
+      "Dwikani Oklita Anggiruling, S.Gz, M.Si",
+      "Della Rosa, SKM, MKM",
+      "Dewi Astuti, S.Gz, MKM",
+      "Eko Prihastono, SKM, MA",
+      "Esti Katherini, S.ST, MKM",
+      "Mahmud Fauzi, SKM, M.Kes",
+      "Ir. Mursalim, MPH",
+      "Nyimas Septiani, S.Gz",
+      "Siti Masruroh, S.Gz, MKM",
+      "Tiska Yumeida, SKM, MA, MSE",
+      "Zahrotus Sholuhiyah, S.Gz",
+      "Aila Nadiya, S.Si"
+    ],
+    "editor": [
+      "Dr. Hera Nurlita, S.SiT, M.Kes",
+      "Bhinuri Damawanti, SKM"
+    ],
+    "catatan": "SELURUH data dalam file ini bersumber langsung dari Buku Resep Makanan Lokal 2023 Kemenkes RI. Tidak ada data yang ditambahkan dari sumber lain.",
+    "versi": "1.0",
+    "tanggal_dibuat": "2026-05-29"
+  },
+
+  "persiapan_menyiapkan_makanan": {
+    "sumber": "Buku Resep Makanan Lokal 2023, hal. 6",
+    "langkah": [
+      "Cuci tangan dengan sabun dan air mengalir",
+      "Buah dan sayuran mentah dicuci dan disimpan di tempat sejuk",
+      "Memisahkan makanan yang mentah dan matang",
+      "Simpan makanan matang dalam wadah tertutup"
+    ]
+  },
+
+  "prinsip_pemberian_mpasi": {
+    "sumber": "Buku Resep Makanan Lokal 2023, hal. 6",
+    "prinsip": [
+      {
+        "nama": "Tepat Waktu",
+        "deskripsi": "MP ASI diberikan pada usia 6 bulan"
+      },
+      {
+        "nama": "Adekuat",
+        "deskripsi": "Pemberian MP ASI harus mempertimbangkan usia, jumlah, frekuensi, konsistensi/tekstur, dan variasi makanan"
+      },
+      {
+        "nama": "Aman",
+        "deskripsi": "MP ASI disiapkan dan disimpan dengan cara yang higienis, diberikan menggunakan tangan dan peralatan yang bersih"
+      },
+      {
+        "nama": "Diberikan dengan cara yang benar",
+        "deskripsi": "Seperti terjadwal, menyiapkan lingkungan yang kondusif, memberikan dalam porsi kecil, menstimulasi bayi untuk dapat makan sendiri, dan membersihkan mulut hanya setelah makan selesai"
+      }
+    ]
+  },
+
+  "tabel_pemberian_makan": {
+    "sumber": "Buku Resep Makanan Lokal 2023, hal. 7",
+    "tabel": [
+      {
+        "usia": "6–8 Bulan",
+        "usia_bulan_min": 6,
+        "usia_bulan_max": 8,
+        "konsistensi_tekstur": "Mulai dengan bubur kental, makanan lumat",
+        "frekuensi_utama": "2–3 kali/hari",
+        "frekuensi_selingan": "1–2 kali/hari",
+        "jumlah_per_makan": "Mulai dengan 2–3 sdm, tingkatkan bertahap hingga ½ mangkok (125 ml)"
+      },
+      {
+        "usia": "9–11 Bulan",
+        "usia_bulan_min": 9,
+        "usia_bulan_max": 11,
+        "konsistensi_tekstur": "Makanan yang dicincang halus dan makanan yang dapat dipegang bayi",
+        "frekuensi_utama": "3–4 kali/hari",
+        "frekuensi_selingan": "1–2 kali/hari",
+        "jumlah_per_makan": "½–¾ mangkok ukuran 250 ml (125–200 ml)"
+      },
+      {
+        "usia": "12–23 Bulan",
+        "usia_bulan_min": 12,
+        "usia_bulan_max": 23,
+        "konsistensi_tekstur": "Makanan keluarga",
+        "frekuensi_utama": "3–4 kali/hari",
+        "frekuensi_selingan": "1–2 kali/hari",
+        "jumlah_per_makan": "¾–1 mangkok ukuran 250 ml"
+      }
+    ]
+  },
+
+  "panduan_gizi_per_kelompok_usia": [
+    {
+      "id": "mpasi_6_8",
+      "kelompok_usia": "6–8 Bulan",
+      "usia_bulan_min": 6,
+      "usia_bulan_max": 8,
+      "sumber": "Buku Resep Makanan Lokal 2023, hal. 9–15",
+      "label": "MP-ASI Tahap 1 — Tekstur Disaring",
+      "kontribusi_asi_persen": 70,
+      "kontribusi_mpasi_persen": 30,
+      "kebutuhan_energi_mpasi_kkal_per_hari": 200,
+      "tekstur": "DISARING — makanan dibuat dengan disaring. Tekstur lumat dan kental.",
+      "porsi": "1–2 kali makan",
+      "frekuensi": {
+        "makan_utama": "2–3 kali/hari",
+        "selingan": "1–2 kali/hari"
+      },
+      "prinsip_mpasi": [
+        "Tepat waktu, dimulai saat usia 6 bulan",
+        "Memperhatikan kebersihan",
+        "Diberikan terjadwal dan menyenangkan",
+        "Cukup kandungan gizi",
+        "Lanjutkan pemberian ASI"
+      ],
+      "contoh_porsi_harian": {
+        "nasi_putih": { "berat_g": 30, "ukuran_rumah": "3 sdm" },
+        "telur_ayam": { "berat_g": 50, "ukuran_rumah": "1 butir sedang" },
+        "garam": { "berat_g": 0.1, "ukuran_rumah": "1/8 sdt" },
+        "santan": { "volume_ml": 30 },
+        "air": { "volume_ml": 200 },
+        "wortel": { "berat_g": 10 }
+      },
+      "satuan_penukar_protein_hewani": [
+        { "bahan": "Ikan",      "berat_g": 40, "ukuran_rumah": "4 sdm" },
+        { "bahan": "Daging Sapi", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+        { "bahan": "Telur",     "berat_g": 50, "ukuran_rumah": "1 butir sedang" },
+        { "bahan": "Hati Ayam", "berat_g": 35, "ukuran_rumah": "3,5 sdm" },
+        { "bahan": "Ayam",      "berat_g": 40, "ukuran_rumah": "4 sdm" }
+      ],
+      "komponen_makanan": ["Makanan Pokok", "Lauk Hewani (diutamakan)", "Lemak (minyak/santan)", "Sayur dan Buah (ditambahkan)"]
+    },
+    {
+      "id": "mpasi_9_11",
+      "kelompok_usia": "9–11 Bulan",
+      "usia_bulan_min": 9,
+      "usia_bulan_max": 11,
+      "sumber": "Buku Resep Makanan Lokal 2023, hal. 17–23",
+      "label": "MP-ASI Tahap 2 — Tekstur Dicincang",
+      "kontribusi_asi_persen": 50,
+      "kontribusi_mpasi_persen": 50,
+      "kebutuhan_energi_mpasi_kkal_per_hari": 300,
+      "tekstur": "DICINCANG — makanan dicincang, dicacah, dipotong kecil, atau diiris-iris",
+      "porsi": "1–2 kali makan",
+      "frekuensi": {
+        "makan_utama": "3–4 kali/hari",
+        "selingan": "1–2 kali/hari"
+      },
+      "prinsip_mpasi": [
+        "Tepat waktu, dimulai saat usia 6 bulan",
+        "Memperhatikan kebersihan",
+        "Diberikan terjadwal dan menyenangkan",
+        "Cukup kandungan gizi",
+        "Lanjutkan pemberian ASI"
+      ],
+      "contoh_porsi_harian": {
+        "nasi_putih": { "berat_g": 45, "ukuran_rumah": "4 sdm" },
+        "ikan_kembung": { "berat_g": 50 },
+        "garam": { "berat_g": 0.1, "ukuran_rumah": "1/8 sdt" },
+        "minyak": { "berat_g": 5 },
+        "santan": { "volume_ml": 30 },
+        "buncis": { "berat_g": 20 }
+      },
+      "satuan_penukar_protein_hewani": [
+        { "bahan": "Ikan",      "berat_g": 50, "ukuran_rumah": "4 sdm" },
+        { "bahan": "Daging Sapi", "berat_g": 40, "ukuran_rumah": "4 sdm" },
+        { "bahan": "Telur",     "berat_g": 60, "ukuran_rumah": "1 butir besar" },
+        { "bahan": "Hati Ayam", "berat_g": 45, "ukuran_rumah": "4,5 sdm" },
+        { "bahan": "Ayam",      "berat_g": 50, "ukuran_rumah": "5 sdm" }
+      ],
+      "komponen_makanan": ["Makanan Pokok", "Lauk Hewani (diutamakan)", "Lemak (minyak/santan)", "Sayur dan Buah (ditambahkan)"]
+    },
+    {
+      "id": "mpasi_12_23",
+      "kelompok_usia": "12–23 Bulan",
+      "usia_bulan_min": 12,
+      "usia_bulan_max": 23,
+      "sumber": "Buku Resep Makanan Lokal 2023, hal. 25–31",
+      "label": "MP-ASI Tahap 3 — Makanan Keluarga",
+      "kontribusi_asi_persen": 30,
+      "kontribusi_mpasi_persen": 70,
+      "kebutuhan_energi_mpasi_kkal_per_hari": 550,
+      "tekstur": "Makanan keluarga — diiris-iris jika diperlukan",
+      "porsi": "1–2 kali makan",
+      "frekuensi": {
+        "makan_utama": "3–4 kali/hari",
+        "selingan": "1–2 kali/hari"
+      },
+      "prinsip_mpasi": [
+        "Tepat waktu, dimulai saat usia 6 bulan",
+        "Memperhatikan kebersihan",
+        "Diberikan terjadwal dan menyenangkan",
+        "Cukup kandungan gizi",
+        "Lanjutkan pemberian ASI"
+      ],
+      "contoh_porsi_harian": {
+        "nasi_putih": { "berat_g": 55, "ukuran_rumah": "5 sdm" },
+        "hati_ayam": { "berat_g": 55 },
+        "garam": { "berat_g": 0.1, "ukuran_rumah": "1/8 sdt" },
+        "minyak": { "berat_g": 7.5 },
+        "bayam_wortel": { "berat_g": 20 }
+      },
+      "satuan_penukar_protein_hewani": [
+        { "bahan": "Ikan",      "berat_g": 60, "ukuran_rumah": "6 sdm" },
+        { "bahan": "Daging Sapi", "berat_g": 50, "ukuran_rumah": "5 sdm" },
+        { "bahan": "Telur",     "berat_g": 60, "ukuran_rumah": "1 butir besar" },
+        { "bahan": "Hati Ayam", "berat_g": 55, "ukuran_rumah": "5,5 sdm" },
+        { "bahan": "Ayam",      "berat_g": 60, "ukuran_rumah": "6 sdm" }
+      ],
+      "komponen_makanan": ["Makanan Pokok", "Lauk Hewani (diutamakan)", "Lemak (minyak/santan)", "Sayur dan Buah (ditambahkan)"]
+    },
+    {
+      "id": "gizi_2_5_tahun",
+      "kelompok_usia": "2–5 Tahun",
+      "usia_tahun_min": 2,
+      "usia_tahun_max": 5,
+      "sumber": "Buku Resep Makanan Lokal 2023, hal. 33–40",
+      "label": "Kebutuhan Gizi Anak Usia 2–5 Tahun",
+      "prinsip_makanan_anak": [
+        "Cukup Kandungan Gizi",
+        "Memperhatikan Kebersihan",
+        "Cukup Cairan (5–7 gelas belimbing/hari)"
+      ],
+      "frekuensi": {
+        "makan_utama": "3–4 kali/hari",
+        "selingan": "1–2 kali/hari"
+      },
+      "contoh_satu_porsi_makan": {
+        "nasi_putih": { "berat_g": 125, "ukuran_rumah": "7 sdm" },
+        "paha_ayam": { "berat_g": 50 },
+        "tahu": { "berat_g": 30, "ukuran_rumah": "1 potong sedang" },
+        "labu_siam_wortel": { "berat_g": 50, "ukuran_rumah": "½ mangkok kecil" },
+        "pepaya": { "berat_g": 75, "ukuran_rumah": "2 potong kecil" },
+        "santan": { "berat_g": 50, "ukuran_rumah": "5 sdm" },
+        "minyak": { "berat_g": 5 },
+        "garam": { "berat_g": 0.8, "ukuran_rumah": "1/8 sdt" }
+      },
+      "komponen_makanan": ["Makanan Pokok", "Lauk Hewani (diutamakan)", "Lauk Nabati", "Lemak (minyak/santan)", "Sayur dan Buah"]
+    },
+    {
+      "id": "gizi_ibu_hamil",
+      "kelompok_usia": "Ibu Hamil",
+      "sumber": "Buku Resep Makanan Lokal 2023, hal. 41–51",
+      "label": "Kebutuhan Gizi Ibu Hamil",
+      "catatan_umum": "Jenis makanan perlu bervariasi, termasuk kaya protein hewani, untuk tumbuh kembang janin. Porsi makan lebih banyak, dikonsumsi sedikit tapi sering.",
+      "suplemen_wajib": [
+        {
+          "nama": "Tablet Tambah Darah (TTD)",
+          "dosis": "1 tablet per hari selama kehamilan"
+        }
+      ],
+      "kebutuhan_air": "8–12 gelas per hari untuk mencegah dehidrasi dan melancarkan pencernaan",
+      "porsi_per_hari": [
+        {
+          "kelompok": "Nasi atau Makanan Pokok",
+          "frekuensi_trimester_1": "5 porsi/hari",
+          "frekuensi_trimester_2_3": "6 porsi/hari",
+          "ukuran_per_porsi": "3/4 gelas nasi atau 100 g"
+        },
+        {
+          "kelompok": "Protein Hewani (Ikan, Telur, Ayam, dll.)",
+          "frekuensi_semua_trimester": "4 porsi/hari",
+          "ukuran_per_porsi": [
+            "1 potong sedang ikan atau 50 g",
+            "1 butir telur ayam atau 55 g"
+          ]
+        },
+        {
+          "kelompok": "Protein Nabati (Tempe, Tahu, dll.)",
+          "frekuensi_semua_trimester": "4 porsi/hari",
+          "ukuran_per_porsi": [
+            "1 potong sedang tempe atau 50 g",
+            "2 potong sedang tahu atau 100 g"
+          ]
+        },
+        {
+          "kelompok": "Sayur",
+          "frekuensi_semua_trimester": "4 porsi/hari",
+          "ukuran_per_porsi": "1 mangkuk sayur matang tanpa kuah atau 100 g"
+        },
+        {
+          "kelompok": "Buah",
+          "frekuensi_semua_trimester": "4 porsi/hari",
+          "ukuran_per_porsi": [
+            "1 buah jeruk atau 100 g",
+            "1 potong sedang pisang atau 100 g"
+          ]
+        }
+      ]
+    }
+  ],
+
+  "resep": {
+    "mpasi_6_8_bulan": {
+      "sumber": "Buku Resep Makanan Lokal 2023, hal. 11–15",
+      "label": "Resep MP-ASI Usia 6–8 Bulan",
+      "daftar_resep": [
+        {
+          "id": "resep_01",
+          "nama": "Bubur Singkong Isi Ikan dan Ayam dengan Saus Jeruk",
+          "usia": "6–8 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 11,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 91,
+            "protein_g": 3.1,
+            "lemak_g": 3.5,
+            "catatan": "Kontribusi energi sebesar 45% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Singkong putih, rebus dan haluskan", "berat_g": 75 },
+            { "nama": "Daging ikan kembung cincang halus", "berat_g": 15, "ukuran_rumah": "2 sdm datar" },
+            { "nama": "Daging ayam cincang rebus", "berat_g": 15 },
+            { "nama": "Air kaldu ayam", "volume_ml": 250 },
+            { "nama": "Minyak kelapa", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Bayam segar, potong halus", "berat_g": 20, "ukuran_rumah": "2 sdm" }
+          ],
+          "bumbu": [
+            { "nama": "Daun salam", "ukuran_rumah": "1 lembar" },
+            { "nama": "Sereh", "ukuran_rumah": "1 batang" }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "ukuran_rumah": "1 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "1 siung" }
+          ],
+          "buah_pendamping": {
+            "nama": "Jeruk manis (diambil sarinya)",
+            "berat_g": 100,
+            "ukuran_rumah": "3 buah kecil"
+          },
+          "cara_membuat": [
+            "Tumis bumbu halus, lalu masukkan daun salam dan sereh.",
+            "Tambahkan air kaldu, masukkan singkong putih, daging ikan, daging ayam cincang rebus, aduk-aduk hingga setengah matang.",
+            "Masukkan daun bayam, aduk hingga matang. Jika airnya mengental dapat ditambahkan air matang.",
+            "Angkat, lalu saring halus atau diblender. Sebelum disajikan tambahkan saus jeruk."
+          ]
+        },
+        {
+          "id": "resep_02",
+          "nama": "Bubur Soto Ayam Santan",
+          "usia": "6–8 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 12,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 96,
+            "protein_g": 4.6,
+            "lemak_g": 4.1,
+            "catatan": "Kontribusi energi sebesar 48% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi putih", "berat_g": 60, "ukuran_rumah": "6 sdm" },
+            { "nama": "Daging ayam cincang", "berat_g": 45, "ukuran_rumah": "4,5 sdm" },
+            { "nama": "Tahu", "berat_g": 30, "ukuran_rumah": "1 buah kecil" },
+            { "nama": "Labu siam", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Wortel", "berat_g": 15, "ukuran_rumah": "1,5 sdm" },
+            { "nama": "Daun salam", "ukuran_rumah": "1 lembar" },
+            { "nama": "Sereh", "ukuran_rumah": "1 batang" },
+            { "nama": "Daun jeruk", "ukuran_rumah": "1 lembar" },
+            { "nama": "Minyak goreng", "berat_g": 5, "ukuran_rumah": "1 sdm" },
+            { "nama": "Santan", "volume_ml": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Air kaldu ayam", "volume_ml": 300 }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "ukuran_rumah": "1 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "1 siung" },
+            { "nama": "Kunyit", "ukuran_rumah": "1 cm" },
+            { "nama": "Jahe", "ukuran_rumah": "1 cm" }
+          ],
+          "buah_pendamping": {
+            "nama": "Jeruk (diambil sarinya)",
+            "berat_g": 100,
+            "ukuran_rumah": "3 buah kecil"
+          },
+          "cara_membuat": [
+            "Tumis bumbu halus sampai harum, masukan ayam cincang sampai berubah warna.",
+            "Masukan air kaldu ayam, santan, salam, sereh dan daun jeruk masak sampai mendidih.",
+            "Masukan nasi, tahu dan labu siam dan wortel yang sudah diiris kecil-kecil masak sampai semua bahan matang dan empuk.",
+            "Haluskan sampai tekstur yang diinginkan. Sajikan selagi hangat."
+          ]
+        },
+        {
+          "id": "resep_03",
+          "nama": "Bubur Sup Telur Daging Kacang Merah",
+          "usia": "6–8 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 13,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 98,
+            "protein_g": 45.1,
+            "lemak_g": 3.6,
+            "catatan": "Kontribusi energi sebesar 48,7% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi", "berat_g": 50, "ukuran_rumah": "6 sdm" },
+            { "nama": "Daging ayam cincang", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Telur ayam", "berat_g": 25, "ukuran_rumah": "½ butir" },
+            { "nama": "Buncis", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Wortel", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Kacang merah", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Bawang daun", "berat_g": 10, "ukuran_rumah": "1 batang" },
+            { "nama": "Seledri", "ukuran_rumah": "1 batang" },
+            { "nama": "Kaldu ayam", "volume_ml": 300 },
+            { "nama": "Minyak untuk menumis", "berat_g": 2.5, "ukuran_rumah": "½ sdt" }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "ukuran_rumah": "2 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "2 siung" }
+          ],
+          "buah_pendamping": {
+            "nama": "Jeruk (diambil sarinya)",
+            "berat_g": 100,
+            "ukuran_rumah": "2 buah"
+          },
+          "cara_membuat": [
+            "Didihkan air kaldu ayam, masukkan kacang merah dan masak sampai empuk.",
+            "Tumis bumbu halus sampai harum, masukkan daging ayam cincang, masak sampai berubah warna.",
+            "Masukan tumisan daging ayam kedalam air kaldu masak sampai daging empuk.",
+            "Masukkan nasi, buncis, dan wortel.",
+            "Tambahkan kocokan telur, aduk merata dan masak sampai matang.",
+            "Haluskan bubur sampai tekstur yang diinginkan, lalu sajikan."
+          ]
+        },
+        {
+          "id": "resep_04",
+          "nama": "Bubur Kanju Rumbi Ayam dan Udang",
+          "usia": "6–8 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 14,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 87,
+            "protein_g": 5.1,
+            "lemak_g": 2.9,
+            "catatan": "Kontribusi energi sebesar 45% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi putih", "berat_g": 60, "ukuran_rumah": "6 sdm" },
+            { "nama": "Daging ayam bagian dada", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Udang segar", "berat_g": 20 },
+            { "nama": "Wortel", "berat_g": 15 },
+            { "nama": "Jagung pipil", "berat_g": 15 },
+            { "nama": "Santan", "volume_ml": 15 },
+            { "nama": "Kaldu ayam", "volume_ml": 350 },
+            { "nama": "Daun pandan", "ukuran_rumah": "2 lembar" }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "ukuran_rumah": "1 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "1 siung" },
+            { "nama": "Kapulaga", "ukuran_rumah": "½ buah" },
+            { "nama": "Ketumbar", "berat_g": 1 },
+            { "nama": "Kayumanis", "ukuran_rumah": "1 cm" },
+            { "nama": "Cengkeh", "ukuran_rumah": "1 buah" },
+            { "nama": "Merica", "ukuran_rumah": "¼ sdt" },
+            { "nama": "Jintan campur adas", "ukuran_rumah": "¼ sdt" },
+            { "nama": "Pekak", "ukuran_rumah": "¼ buah" },
+            { "nama": "Buah pala", "ukuran_rumah": "seujung jari" }
+          ],
+          "buah_pendamping": {
+            "nama": "Pepaya",
+            "berat_g": 50,
+            "ukuran_rumah": "6 potong kecil"
+          },
+          "cara_membuat": [
+            "Cuci terlebih dahulu daging ayam hingga bersih, kemudian rebus sampai setengah matang. Setelah matang potong dadu daging ayam.",
+            "Cuci dan bersihkan udang, buang bagian kepala udang. Rebus dalam air bekas rebusan ayam tadi, hingga udang berubah warna. Kemudian buang kulitnya, dan potong udang menjadi 2 atau 3 bagian. Sisihkan.",
+            "Tumis bumbu halus, masukkan daun pandan. Aduk-aduk, kemudian tambahkan air kaldu, kemudian masak nasi, hingga nasi lembek dan menyerupai bubur.",
+            "Tambahkan potongan ayam, udang, wortel dan jagung, masak sambil sesekali diaduk. Jika dirasa kurang air, tambahkan kembali airnya, aduk hingga rata.",
+            "Kemudian matikan api, saring sesuai tekstur yang dinginkan. Sajikan."
+          ]
+        },
+        {
+          "id": "resep_05",
+          "nama": "Puding Kentang Ayam dan Telur",
+          "usia": "6–8 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 15,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 95,
+            "protein_g": 4.0,
+            "lemak_g": 3.6,
+            "catatan": "Kontribusi energi sebesar 47,5% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Kentang, dikukus dan dihaluskan", "berat_g": 100 },
+            { "nama": "Daging ayam cincang", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Telur puyuh", "berat_g": 10, "ukuran_rumah": "1 butir" },
+            { "nama": "Tahu kecil, dipotong dadu kecil", "berat_g": 15, "ukuran_rumah": "1 buah" },
+            { "nama": "Wortel parut", "berat_g": 15, "ukuran_rumah": "1,5 sdm" },
+            { "nama": "Labu kuning", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Santan", "volume_ml": 15 },
+            { "nama": "Sereh", "ukuran_rumah": "1 batang" },
+            { "nama": "Daun salam", "ukuran_rumah": "1 lembar" },
+            { "nama": "Minyak", "ukuran_rumah": "1 sdm" },
+            { "nama": "Air kaldu ayam", "volume_ml": 50 }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "ukuran_rumah": "2 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "2 siung" }
+          ],
+          "buah_pendamping": {
+            "nama": "Jeruk (diambil sarinya)",
+            "berat_g": 100,
+            "ukuran_rumah": "2 buah"
+          },
+          "cara_membuat": [
+            "Tumis bumbu halus sampai harum tambahkan daun salam dan sereh.",
+            "Masukkan ayam cincang masak sampai berubah warna, lalu masukan kentang, labu kuning, tahu dan wortel aduk sampai merata.",
+            "Tambahkan santan dan air kaldu aduk merata dan matikan.",
+            "Kocok telur lepas, campurkan pada tumisan tadi. Siapkan wadah tahan panas dan olesi minyak, masukkan adonan dan kukus kurang lebih 20 menit. Sajikan, selagi hangat."
+          ]
+        }
+      ]
+    },
+
+    "mpasi_9_11_bulan": {
+      "sumber": "Buku Resep Makanan Lokal 2023, hal. 19–23",
+      "label": "Resep MP-ASI Usia 9–11 Bulan",
+      "daftar_resep": [
+        {
+          "id": "resep_06",
+          "nama": "Nasi Tim Ikan Tuna Telur Puyuh",
+          "usia": "9–11 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 19,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 120,
+            "protein_g": 4.6,
+            "lemak_g": 4.3,
+            "catatan": "Kontribusi energi sebesar 40% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi putih", "berat_g": 115, "ukuran_rumah": "12 sdm" },
+            { "nama": "Ikan tuna segar, haluskan", "berat_g": 30, "ukuran_rumah": "1 potong kecil" },
+            { "nama": "Telur puyuh", "berat_g": 30, "ukuran_rumah": "3 butir" },
+            { "nama": "Wortel", "berat_g": 15, "ukuran_rumah": "1 potong besar" },
+            { "nama": "Tomat", "berat_g": 10, "ukuran_rumah": "1 buah sedang" },
+            { "nama": "Minyak kelapa", "berat_g": 7.5, "ukuran_rumah": "1,5 sdt" },
+            { "nama": "Kaldu ayam", "volume_ml": 75, "ukuran_rumah": "1/3 gelas belimbing" },
+            { "nama": "Pepaya, haluskan (saos)", "berat_g": 50, "ukuran_rumah": "½ potong" }
+          ],
+          "buah_pendamping": {
+            "nama": "Semangka",
+            "berat_g": 180,
+            "ukuran_rumah": "1 potong besar"
+          },
+          "cara_membuat": [
+            "Masukkan nasi, ikan tuna, telur puyuh, minyak kelapa ke dalam mangkok tim.",
+            "Tambahkan air kaldu.",
+            "Masukkan wortel dan tomat, tim hingga matang.",
+            "Angkat, sajikan dengan saos pepaya."
+          ]
+        },
+        {
+          "id": "resep_07",
+          "nama": "Nasi Tim Ayam Lele Cincang",
+          "usia": "9–11 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 20,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 125,
+            "protein_g": 4.5,
+            "lemak_g": 4.9,
+            "catatan": "Kontribusi energi sebesar 41% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi putih", "berat_g": 100, "ukuran_rumah": "10 sdm" },
+            { "nama": "Daging ayam cincang", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Daging ikan lele", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Wortel", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Minyak goreng", "volume_ml": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Santan kental", "volume_ml": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Bawang bombay, iris halus", "ukuran_rumah": "1,5 sdm" },
+            { "nama": "Kaldu ayam", "volume_ml": 200 }
+          ],
+          "buah_pendamping": {
+            "nama": "Semangka",
+            "berat_g": 180,
+            "ukuran_rumah": "1 potong besar"
+          },
+          "cara_membuat": [
+            "Masukkan nasi, daging ayam cincang, ikan lele, bawang bombay, minyak dan santan ke dalam mangkok tim.",
+            "Tambahkan air kaldu.",
+            "Masukkan wortel, masak hingga lunak dan matang.",
+            "Angkat dan sajikan."
+          ]
+        },
+        {
+          "id": "resep_08",
+          "nama": "Mie Kukus Telur Puyuh",
+          "usia": "9–11 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 21,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 135,
+            "protein_g": 5.1,
+            "lemak_g": 7.6,
+            "catatan": "Kontribusi energi sebesar 45% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Mie instan batita atau mie keriting", "berat_g": 85, "ukuran_rumah": "3 bungkus" },
+            { "nama": "Telur puyuh", "berat_g": 60, "ukuran_rumah": "6 butir" },
+            { "nama": "Wortel parut", "berat_g": 50, "ukuran_rumah": "5 sdm" },
+            { "nama": "Keju parut", "berat_g": 50, "ukuran_rumah": "5 sdm" },
+            { "nama": "Bawang daun, iris", "berat_g": 10, "ukuran_rumah": "1 batang" },
+            { "nama": "Minyak untuk menggoreng", "secukupnya": true },
+            { "nama": "Bumbu mie instan batita", "secukupnya": true },
+            { "nama": "Air", "volume_ml": 300 }
+          ],
+          "buah_pendamping": {
+            "nama": "Pepaya",
+            "berat_g": 150,
+            "ukuran_rumah": "6 potong kecil"
+          },
+          "cara_membuat": [
+            "Didihkan air sebanyak 300 ml masukkan mie instan balita atau mie keriting sampai lunak dan matang.",
+            "Masak mie instan balita atau mie keriting hingga matang.",
+            "Tambahkan wortel parut, bawang daun, keju parut, dan bumbu mie instan batita secukupnya, kembali aduk sampai merata.",
+            "Masukkan 1 sdm adonan mie ke dalam wadah tahan panas yang sudah diolesi minyak dan masukan telur puyuh yang sudah direbus. Lakukan sampai adonan habis.",
+            "Kukus selama 15 menit. Setelah matang boleh langsung dikonsumsi atau digoreng sampai kuning keemasan. Hidangkan."
+          ]
+        },
+        {
+          "id": "resep_09",
+          "nama": "Nasi Tim Ikan Telur Sayuran",
+          "usia": "9–11 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 22,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 117,
+            "protein_g": 4.8,
+            "lemak_g": 4.5,
+            "catatan": "Kontribusi energi sebesar 39% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi putih", "berat_g": 100, "ukuran_rumah": "10 sdm" },
+            { "nama": "Telur puyuh, kocok", "berat_g": 30, "ukuran_rumah": "3 butir" },
+            { "nama": "Ikan kembung fillet", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Sawi hijau, iris", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Tomat, cincang", "berat_g": 20, "ukuran_rumah": "2 sdm" },
+            { "nama": "Kaldu ayam", "volume_ml": 300 },
+            { "nama": "Minyak kelapa", "volume_ml": 7.5, "ukuran_rumah": "1,5 sdt" }
+          ],
+          "buah_pendamping": {
+            "nama": "Semangka",
+            "berat_g": 180
+          },
+          "cara_membuat": [
+            "Masak kaldu, nasi, minyak kelapa, dan ikan kembung hingga lunak dan menjadi bubur.",
+            "Masukkan sawi hijau dan tomat.",
+            "Masukkan telur puyuh yang sudah dikocok, aduk perlahan hingga rata dan matang.",
+            "Angkat dan sajikan."
+          ]
+        },
+        {
+          "id": "resep_10",
+          "nama": "Tim Bubur Manado Daging dan Udang",
+          "usia": "9–11 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 23,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 119,
+            "protein_g": 6.4,
+            "lemak_g": 4.4,
+            "catatan": "Kontribusi energi sebesar 39,7% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi putih", "berat_g": 50, "ukuran_rumah": "5 sdm" },
+            { "nama": "Labu kuning, potong dadu", "berat_g": 40, "ukuran_rumah": "4 sdm" },
+            { "nama": "Daging sapi cincang", "berat_g": 40, "ukuran_rumah": "4 sdm" },
+            { "nama": "Udang kupas", "berat_g": 30, "ukuran_rumah": "3 ekor" },
+            { "nama": "Jagung pipil", "berat_g": 20, "ukuran_rumah": "2 sdm" },
+            { "nama": "Bayam", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Minyak goreng", "volume_ml": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Garam", "secukupnya": true },
+            { "nama": "Daun bawang, diiris", "berat_g": 10, "ukuran_rumah": "1 batang" },
+            { "nama": "Kaldu daging", "volume_ml": 100, "ukuran_rumah": "1/3 gelas belimbing" }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "ukuran_rumah": "1 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "1 siung" }
+          ],
+          "buah_pendamping": {
+            "nama": "Buah naga",
+            "berat_g": 180,
+            "ukuran_rumah": "1 potong"
+          },
+          "cara_membuat": [
+            "Tumis bumbu halus sampai harum.",
+            "Masukkan daging sapi dan udang, tumis hingga berubah warna, lalu tambahkan air kaldu, masak sampai mendidih.",
+            "Masukkan nasi, labu kuning, jagung dan bayam.",
+            "Masukkan daun bawang yang sudah diiris, masak hingga menyusut. Jangan lupa tambahkan garam secukupnya dan koreksi rasa. Sajikan."
+          ]
+        }
+      ]
+    },
+
+    "mpasi_12_23_bulan": {
+      "sumber": "Buku Resep Makanan Lokal 2023, hal. 27–31",
+      "label": "Resep MP-ASI Usia 12–23 Bulan",
+      "daftar_resep": [
+        {
+          "id": "resep_11",
+          "nama": "Nasi Sup Telur Puyuh Bola Tahu Ayam",
+          "usia": "12–23 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 27,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 260,
+            "protein_g": 10.4,
+            "lemak_g": 10.7,
+            "catatan": "Kontribusi energi sebesar 47,2% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi putih", "berat_g": 150, "ukuran_rumah": "15 sdm" },
+            { "nama": "Tahu putih", "berat_g": 45, "ukuran_rumah": "1 potong kecil" },
+            { "nama": "Daging ayam cincang", "berat_g": 60, "ukuran_rumah": "±5 sdm" },
+            { "nama": "Telur puyuh rebus", "berat_g": 60, "ukuran_rumah": "6 butir" },
+            { "nama": "Wortel", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Jagung pipil kuning", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Brokoli", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Air", "secukupnya": true },
+            { "nama": "Seledri, diiris", "berat_g": 10, "ukuran_rumah": "1 batang" },
+            { "nama": "Daun bawang, diiris", "berat_g": 10, "ukuran_rumah": "1 batang" },
+            { "nama": "Tepung tapioka", "berat_g": 15, "ukuran_rumah": "±1,5 sdm" },
+            { "nama": "Garam, gula, merica", "secukupnya": true },
+            { "nama": "Bawang goreng", "berat_g": 10, "ukuran_rumah": "1 sdm" }
+          ],
+          "buah_pendamping": {
+            "nama": "Melon",
+            "berat_g": 135,
+            "ukuran_rumah": "3 potong"
+          },
+          "cara_membuat": [
+            "Rebus air sampai mendidih. Sambil menunggu air campurkan tahu, daging ayam cincang, bumbu halus, garam, gula, dan merica, selanjutnya haluskan serta tambahkan tapioka kemudian uleni hingga tercampur rata dan bisa di bentuk.",
+            "Ambil adonan sebanyak satu sendok teh kemudian bentuk bulat dan langsung di masukkan pada air mendidih.",
+            "Lakukan sampai adonan habis. Setelah semua bola-bola tahu ayam mengapung masukan wortel dan jagung terlebih dulu tunggu sejenak kemudian brokoli dan telur puyuh rebus.",
+            "Masukan garam, gula dan merica serta irisan bawang daun dan seledri. Setelah sayuran matang koreksi rasa. Sajikan dengan nasi dan taburan bawang goreng."
+          ]
+        },
+        {
+          "id": "resep_12",
+          "nama": "Nasi Soto Ayam Kuah Kuning",
+          "usia": "12–23 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 28,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 263,
+            "protein_g": 9.5,
+            "lemak_g": 10.9,
+            "catatan": "Kontribusi energi sebesar 47,8% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi", "berat_g": 150, "ukuran_rumah": "15 sdm" },
+            { "nama": "Ayam dengan tulang", "berat_g": 100, "ukuran_rumah": "2 potong" },
+            { "nama": "Soun", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Telur puyuh", "berat_g": 60, "ukuran_rumah": "6 butir" },
+            { "nama": "Toge", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Minyak goreng", "berat_g": 10, "ukuran_rumah": "1 sdm" }
+          ],
+          "bumbu": [
+            { "nama": "Daun salam", "ukuran_rumah": "1 lembar" },
+            { "nama": "Serai, digeprek", "ukuran_rumah": "1 batang" },
+            { "nama": "Daun jeruk", "ukuran_rumah": "1 lembar" },
+            { "nama": "Lengkuas, digeprek", "ukuran_rumah": "½ cm" },
+            { "nama": "Air untuk merebus", "volume_ml": 1500 },
+            { "nama": "Garam dan gula", "secukupnya": true },
+            { "nama": "Merica", "secukupnya": true }
+          ],
+          "bumbu_halus": [
+            { "nama": "Kemiri", "ukuran_rumah": "1 butir" },
+            { "nama": "Bawang merah", "ukuran_rumah": "1 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "1 siung" },
+            { "nama": "Jahe", "ukuran_rumah": "½ cm" },
+            { "nama": "Kunyit", "ukuran_rumah": "½ cm" },
+            { "nama": "Jinten", "ukuran_rumah": "1,4 sdt" },
+            { "nama": "Ketumbar", "ukuran_rumah": "½ sdt" }
+          ],
+          "pelengkap": [
+            { "nama": "Irisan daun bawang", "ukuran_rumah": "½ sdt" },
+            { "nama": "Irisan seledri", "ukuran_rumah": "½ sdt" },
+            { "nama": "Irisan bawang goreng", "ukuran_rumah": "1/3 sdt" }
+          ],
+          "cara_membuat": [
+            "Rebus ayam hingga setengah matang, tambahkan serai geprek, daun salam, daun jeruk, dan lengkuas yang digeprek.",
+            "Tumis bumbu yang dihaluskan hingga harum dan matang, lalu masukkan ke dalam rebusan ayam.",
+            "Tambahkan garam, gula dan merica. Masak hingga ayam matang dan empuk. Koreksi rasa.",
+            "Daging ayam bisa diangkat dan di suir-suir.",
+            "Siapkan mangkuk berikan soun yang sudah direndam, toge, suiran daging ayam, serta telur puyuh rebus.",
+            "Tambahkan kuah soto ayam, serta taburkan daun bawang, seledri, dan bawang goreng.",
+            "Sajikan dengan nasi hangat dan lengkapi dengan buah."
+          ]
+        },
+        {
+          "id": "resep_13",
+          "nama": "Sup Telur Puyuh Ikan Air Tawar Labu Kuning",
+          "usia": "12–23 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 29,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 261,
+            "protein_g": 13.6,
+            "lemak_g": 9.1,
+            "catatan": "Kontribusi energi sebesar 47,5% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi putih", "berat_g": 150, "ukuran_rumah": "15 sdm" },
+            { "nama": "Kentang, potong dadu", "berat_g": 70, "ukuran_rumah": "7 sdm" },
+            { "nama": "Labu kuning, potong dadu", "berat_g": 50, "ukuran_rumah": "5 sdm" },
+            { "nama": "Ikan nila kukus, disuwir", "berat_g": 120, "ukuran_rumah": "12 sdm" },
+            { "nama": "Telur puyuh rebus", "berat_g": 60, "ukuran_rumah": "6 butir" },
+            { "nama": "Kacang merah", "berat_g": 15, "ukuran_rumah": "3 sdt" },
+            { "nama": "Tomat, potong dadu", "berat_g": 45, "ukuran_rumah": "4,5 sdm" },
+            { "nama": "Bawang daun", "berat_g": 10, "ukuran_rumah": "1 batang" },
+            { "nama": "Bawang merah goreng", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Bawang putih goreng", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Kaldu ayam", "volume_ml": 150 },
+            { "nama": "Garam, gula, merica", "secukupnya": true }
+          ],
+          "buah_pendamping": {
+            "nama": "Pepaya",
+            "berat_g": 150,
+            "ukuran_rumah": "6 potong"
+          },
+          "cara_membuat": [
+            "Rebus kaldu ayam hingga mendidih, masukkan kentang, kacang merah, dan labu kuning hingga setengah matang.",
+            "Masukkan suwiran ikan nila kukus, bawang merah goreng dan bawang putih goreng masak hingga matang.",
+            "Tambahkan tomat, bawang daun, bawang goreng, dan telur puyuh, aduk perlahan.",
+            "Tambahkan garam, gula dan merica secukupnya dan aduk rata. Angkat dan sajikan dengan buah."
+          ]
+        },
+        {
+          "id": "resep_14",
+          "nama": "Nasi Ikan Kuah Kuning",
+          "usia": "12–23 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 30,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 267,
+            "protein_g": 28.5,
+            "lemak_g": 10.7,
+            "catatan": "Kontribusi energi sebesar 48,5% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi", "berat_g": 150, "ukuran_rumah": "15 sdm" },
+            { "nama": "Ikan kembung", "berat_g": 360, "ukuran_rumah": "3 ekor" },
+            { "nama": "Labu siam", "berat_g": 75, "ukuran_rumah": "7,5 sdm" },
+            { "nama": "Tempe", "berat_g": 75, "ukuran_rumah": "7,5 sdm" },
+            { "nama": "Tomat besar", "berat_g": 60, "ukuran_rumah": "1 buah besar" },
+            { "nama": "Minyak goreng", "volume_ml": 15, "ukuran_rumah": "1,5 sdm" }
+          ],
+          "bumbu": [
+            { "nama": "Daun salam", "ukuran_rumah": "2 lembar" },
+            { "nama": "Sereh, digeprek", "ukuran_rumah": "1 batang" },
+            { "nama": "Laos, digeprek", "ukuran_rumah": "2 cm" },
+            { "nama": "Garam", "secukupnya": true },
+            { "nama": "Gula", "secukupnya": true },
+            { "nama": "Santan", "volume_ml": 35, "ukuran_rumah": "3,5 sdm" },
+            { "nama": "Air", "volume_ml": 750 },
+            { "nama": "Jeruk nipis", "ukuran_rumah": "2 buah" }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "ukuran_rumah": "5 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "3 siung" },
+            { "nama": "Kemiri", "ukuran_rumah": "3 buah" },
+            { "nama": "Jahe", "ukuran_rumah": "2 cm" },
+            { "nama": "Kunyit", "ukuran_rumah": "2 cm" }
+          ],
+          "buah_pendamping": {
+            "nama": "Semangka",
+            "berat_g": 270
+          },
+          "cara_membuat": [
+            "Bersihkan ikan, lumuri dengan garam dan jeruk nipis atau cuka biarkan 10 menit kemudian bilas dengan air sampai bersih.",
+            "Lumuri kembali ikan kembung dengan garam dan jeruk nipis biarkan 5 menit.",
+            "Panaskan minyak, goreng ikan kembung sampai matang sisihkan.",
+            "Tumis bumbu halus tambahkan sereh, salam dan laos tunggu sampai air mendidih.",
+            "Masukkan potongan labu siam dan tempe masak sampai matang.",
+            "Tambahkan santan dan masukkan ikan goreng.",
+            "Tambahkan garam dan gula secukupnya, masukkan tomat dan koreksi rasa. Sajikan dengan nasi hangat."
+          ]
+        },
+        {
+          "id": "resep_15",
+          "nama": "Nugget Tempe Ayam Sayuran",
+          "usia": "12–23 bulan",
+          "jumlah_porsi": 3,
+          "halaman": 31,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 191,
+            "protein_g": 10.5,
+            "lemak_g": 9.0,
+            "catatan": "Kontribusi energi sebesar 34,7% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Tempe, dipotong kotak kecil, kukus", "berat_g": 200 },
+            { "nama": "Daging ayam cincang, haluskan", "berat_g": 100 },
+            { "nama": "Telur ayam, kocok", "berat_g": 100, "ukuran_rumah": "2 butir" },
+            { "nama": "Wortel", "berat_g": 50, "ukuran_rumah": "5 sdm" },
+            { "nama": "Keju parut", "berat_g": 50, "ukuran_rumah": "5 sdm" },
+            { "nama": "Bawang daun, iris halus", "berat_g": 10, "ukuran_rumah": "1 batang" },
+            { "nama": "Bawang goreng halus", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Bawang putih halus", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Tepung terigu", "berat_g": 20, "ukuran_rumah": "2 sdm" },
+            { "nama": "Tepung tapioka", "berat_g": 20, "ukuran_rumah": "2 sdm" }
+          ],
+          "bahan_pelapis": [
+            { "nama": "Tepung terigu", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Air", "volume_ml": 100 },
+            { "nama": "Tepung panir", "berat_g": 100, "ukuran_rumah": "10 sdm" },
+            { "nama": "Minyak untuk menggoreng", "secukupnya": true }
+          ],
+          "buah_pendamping": {
+            "nama": "Semangka",
+            "berat_g": 270
+          },
+          "cara_membuat": [
+            "Campurkan tempe, daging ayam cincang, wortel, keju, bawang daun, tepung terigu, tapioka, telur, bawang goreng, dan bawang putih halus. Aduk sampai tercampur rata.",
+            "Ambil loyang olesi minyak dulu kemudian masukkan adonan nugget dan ratakan. Kukus selama 30 menit atau sampai matang. Setelah dingin potong adonan sesuai ukuran yang diinginkan.",
+            "Cairkan terigu dengan air sampai menjadi larutan yang cukup kekentalannya. Celupkan nugget ke tepung terigu basah, gulirkan pada tepung panir.",
+            "Sebaiknya disimpan dulu di kulkas selama 30 menit. Atau bisa langsung di goreng di minyak yang panas. Sajikan selagi hangat."
+          ]
+        }
+      ]
+    },
+
+    "usia_2_5_tahun": {
+      "sumber": "Buku Resep Makanan Lokal 2023, hal. 35–40",
+      "label": "Resep Usia 2–5 Tahun",
+      "daftar_resep": [
+        {
+          "id": "resep_16",
+          "nama": "Nasi Bakar Ayam Santan",
+          "usia": "2–5 tahun",
+          "jumlah_porsi": 3,
+          "halaman": 35,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 421,
+            "protein_g": 18.2,
+            "lemak_g": 18.2,
+            "catatan": "Kontribusi energi sebesar 40,1% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan_nasi_gurih": [
+            { "nama": "Beras putih", "berat_g": 150, "ukuran_rumah": "15 sdm" },
+            { "nama": "Bawang putih goreng", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Bawang merah goreng", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Margarin", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Daun jeruk", "ukuran_rumah": "1 lembar" },
+            { "nama": "Daun salam", "ukuran_rumah": "1 lembar" },
+            { "nama": "Sereh", "ukuran_rumah": "1 batang" },
+            { "nama": "Daun pandan", "ukuran_rumah": "1 lembar" },
+            { "nama": "Garam", "secukupnya": true }
+          ],
+          "bahan_isian_ayam_santan": [
+            { "nama": "Filet dada ayam, potong kotak", "berat_g": 120, "ukuran_rumah": "12 sdm" },
+            { "nama": "Tahu, potong kotak", "berat_g": 60, "ukuran_rumah": "3 potong" },
+            { "nama": "Udang", "berat_g": 60, "ukuran_rumah": "6 ekor" },
+            { "nama": "Daun bayam", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Wortel", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Santan kental", "volume_ml": 50, "ukuran_rumah": "5 sdm" },
+            { "nama": "Daun salam", "ukuran_rumah": "1 lembar" },
+            { "nama": "Sereh", "ukuran_rumah": "1 batang" },
+            { "nama": "Daun jeruk", "ukuran_rumah": "2 lembar" },
+            { "nama": "Jahe", "ukuran_rumah": "1 cm" }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "ukuran_rumah": "6 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "4 siung" },
+            { "nama": "Ketumbar", "ukuran_rumah": "1 sdt" },
+            { "nama": "Kemiri", "ukuran_rumah": "4 buah" },
+            { "nama": "Jinten", "ukuran_rumah": "0,5 sdt" },
+            { "nama": "Garam, merica, gula, kaldu jamur", "secukupnya": true },
+            { "nama": "Minyak goreng", "berat_g": 20, "ukuran_rumah": "2 sdm" }
+          ],
+          "buah_pendamping": { "nama": "Pepaya", "berat_g": 300 },
+          "cara_membuat": {
+            "nasi_gurih": [
+              "Cuci bersih beras putih.",
+              "Masukkan beras, bawang putih goreng, bawang merah goreng, daun salam, sereh, daun jeruk, pandan, margarin dan garam secukupnya.",
+              "Tambahkan air secukupnya, aduk merata, masak hingga matang."
+            ],
+            "isian_ayam_santan": [
+              "Panaskan minyak goreng, tumis bumbu hingga harum, masukkan salam, daun jeruk, sereh dan jahe.",
+              "Masukkan ayam, udang masak hingga ayam setengah matang.",
+              "Tambahkan santan dan air secukupnya masak hingga mendidih.",
+              "Masukkan tahu, wortel dan bayam sampai santan menyusut. Sisihkan untuk isi nasi bakar."
+            ],
+            "nasi_bakar": [
+              "Siapkan daun pisang, tata nasi gurih, masukkan ayam masak santan.",
+              "Bungkus dengan rapi kemudian kukus selama 10 menit.",
+              "Untuk mendapatkan cita rasa bakar, sebelum dikonsumsi bisa dipanggang selama 10 menit. Angkat sajikan selagi hangat.",
+              "Untuk menyempurnakan kebutuhan gizi jangan lupa sajikan dengan buah dan air putih."
+            ]
+          }
+        },
+        {
+          "id": "resep_17",
+          "nama": "Nasi Sup Tabas Udang Sayur",
+          "usia": "2–5 tahun",
+          "jumlah_porsi": 3,
+          "halaman": 37,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 537,
+            "protein_g": 23.4,
+            "lemak_g": 18.9,
+            "catatan": "Kontribusi energi sebesar 39,7% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan_tabas": [
+            { "nama": "Nasi putih", "berat_g": 300, "ukuran_rumah": "3 centong" },
+            { "nama": "Ikan tenggiri cincang", "berat_g": 150, "ukuran_rumah": "15 sdm" },
+            { "nama": "Putih telur", "ukuran_rumah": "1 butir" },
+            { "nama": "Tepung tapioka", "berat_g": 20, "ukuran_rumah": "2 sdm" },
+            { "nama": "Tahu", "berat_g": 90, "ukuran_rumah": "9 sdm" },
+            { "nama": "Bawang daun, iris halus", "berat_g": 10, "ukuran_rumah": "1 batang" },
+            { "nama": "Bawang merah goreng", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Bawang putih goreng", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Saos tiram", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Minyak wijen", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Garam, merica, gula", "secukupnya": true }
+          ],
+          "bahan_kuah": [
+            { "nama": "Udang rebus (sisihkan kaldunya)", "berat_g": 90, "ukuran_rumah": "9 sdm" },
+            { "nama": "Air kaldu udang", "volume_ml": 500 },
+            { "nama": "Pokcoy", "berat_g": 60, "ukuran_rumah": "6 sdm" },
+            { "nama": "Soun, direndam", "berat_g": 60, "ukuran_rumah": "6 sdm" },
+            { "nama": "Wortel, potong bulat", "berat_g": 60, "ukuran_rumah": "6 sdm" },
+            { "nama": "Kecap ikan", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Saos tiram", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Garam dan gula", "secukupnya": true },
+            { "nama": "Daun bawang, iris halus", "berat_g": 10, "ukuran_rumah": "1 batang" },
+            { "nama": "Seledri, iris halus", "ukuran_rumah": "1 batang" },
+            { "nama": "Bawang goreng", "ukuran_rumah": "1 sdm" },
+            { "nama": "Jahe", "ukuran_rumah": "1 cm" }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "ukuran_rumah": "2 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "1 siung" },
+            { "nama": "Minyak untuk menumis", "berat_g": 10, "ukuran_rumah": "1 sdm" }
+          ],
+          "buah_pendamping": { "nama": "Semangka", "berat_g": 540 },
+          "cara_membuat": [
+            "Campurkan ikan tenggiri cincang, tapioka, bawang daun, bawang merah goreng halus, bawang putih goreng, saos tiram, garam, merica, gula dan putih telur sampai merata dan bisa sampai adonan bisa di bentuk.",
+            "Ambil tahu yang sudah dilubangi bagian tengahnya, kemudian isi dengan 1 sendok makan adonan ikan. Lakukan sampai selesai.",
+            "Kukus baso tahu selama 15 sampai 20 menit.",
+            "Tumis bumbu halus sampai harum tambahkan air kaldu ayam atau udang, masak sampai mendidih.",
+            "Masukkan udang dan wortel, tambahkan kecap ikan, saos tiram, garam, merica dan gula secukupnya. Koreksi rasa sebelum api dimatikan.",
+            "Masukkan 2 tahu baso pakcoy dan soun masukan kedalam alat saji mangkok siram dengan air kuah udang dan wortel, tambahkan dengan bawang goreng, seledri dan bawang daun.",
+            "Sajikan dengan nasi hangat dan lengkapi dengan buah."
+          ]
+        },
+        {
+          "id": "resep_18",
+          "nama": "Nasi Masak Ayam Kecap Sayur",
+          "usia": "2–5 tahun",
+          "jumlah_porsi": 3,
+          "halaman": 39,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 424,
+            "protein_g": 22.9,
+            "lemak_g": 18.1,
+            "catatan": "Kontribusi energi sebesar 30,2% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi putih", "berat_g": 300, "ukuran_rumah": "3 centong" },
+            { "nama": "Dada ayam filet, iris tipis", "berat_g": 120, "ukuran_rumah": "12 sdm" },
+            { "nama": "Telur puyuh rebus", "berat_g": 60, "ukuran_rumah": "6 butir" },
+            { "nama": "Tahu putih, dipotong dadu", "berat_g": 150, "ukuran_rumah": "2 buah besar" },
+            { "nama": "Pakcoy, potong 3 cm", "berat_g": 100, "ukuran_rumah": "10 sdm" },
+            { "nama": "Kecap manis", "berat_g": 40, "ukuran_rumah": "4 sdm" },
+            { "nama": "Air", "volume_ml": 50, "ukuran_rumah": "5 sdm" },
+            { "nama": "Minyak", "berat_g": 20, "ukuran_rumah": "2 sdm" },
+            { "nama": "Bawang putih, cincang halus", "ukuran_rumah": "1 siung" },
+            { "nama": "Bawang bombay, iris", "ukuran_rumah": "¼ buah" },
+            { "nama": "Daun bawang, potong-potong", "ukuran_rumah": "1 batang" },
+            { "nama": "Garam, gula, merica", "secukupnya": true }
+          ],
+          "buah_pendamping": { "nama": "Jeruk", "berat_g": 300, "ukuran_rumah": "3 buah" },
+          "cara_membuat": [
+            "Masukkan minyak ke dalam wajan. Tumis bawang putih hingga harum.",
+            "Masukkan bawang bombay, aduk rata. Masukkan ayam, masak hingga berubah warna.",
+            "Tambahkan tahu, telur puyuh rebus dan pakcoy, kecap manis, gula, garam, merica dan air. Aduk rata hingga matang.",
+            "Masukkan daun bawang, aduk rata.",
+            "Angkat dan sajikan."
+          ]
+        },
+        {
+          "id": "resep_19",
+          "nama": "Bola-bola Nasi Rabuk Ikan",
+          "usia": "2–5 tahun",
+          "jumlah_porsi": 3,
+          "halaman": 40,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 468,
+            "protein_g": 14.4,
+            "lemak_g": 17.4,
+            "catatan": "Kontribusi energi sebesar 33,4% dari kebutuhan makanan tambahan sehari"
+          },
+          "bahan": [
+            { "nama": "Beras, masak hingga menjadi nasi", "berat_g": 150 },
+            { "nama": "Minyak sayur", "berat_g": 40, "ukuran_rumah": "4 sdm" },
+            { "nama": "Buncis, diiris", "berat_g": 18, "ukuran_rumah": "2 sdm" },
+            { "nama": "Wortel, cincang", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Jagung pipil, cincang kasar", "berat_g": 45, "ukuran_rumah": "4,5 sdm" },
+            { "nama": "Tepung terigu", "berat_g": 50, "ukuran_rumah": "5 sdm" },
+            { "nama": "Telur ayam", "berat_g": 30, "ukuran_rumah": "½ butir" },
+            { "nama": "Rabuk ikan", "berat_g": 50, "ukuran_rumah": "5 sdm" },
+            { "nama": "Bawang bombay, iris", "berat_g": 10, "ukuran_rumah": "2 sdm" },
+            { "nama": "Bawang putih goreng", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Bawang merah goreng", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Daun bawang, lada, garam, kaldu jamur", "secukupnya": true }
+          ],
+          "bahan_pelapis": [
+            { "nama": "Telur ayam", "berat_g": 50, "ukuran_rumah": "1 butir" },
+            { "nama": "Tepung roti/panir", "secukupnya": true }
+          ],
+          "buah_pendamping": { "nama": "Buah Naga", "berat_g": 300 },
+          "cara_membuat": [
+            "Tumis bawang dengan minyak hingga layu, kemudian masukkan sayuran (wortel, buncis dan jagung). Masak hingga setengah matang, lalu angkat.",
+            "Tambahkan nasi, terigu, telur, bawang putih goreng, bawang merah goreng, daun bawang, lada, garam, dan kaldu bubuk secukupnya, aduk hingga rata dan kalis.",
+            "Ambil sedikit nasi, pipihkan di tangan. Isi dengan rabuk ikan lalu bentuk bulat.",
+            "Lumuri dengan terigu, celupkan ke telur kocok dan gulingkan ke tepung roti/panir.",
+            "Diamkan minimal 1 jam atau simpan dalam lemari es. Panaskan minyak lalu goreng hingga berwarna kecoklatan."
+          ]
+        }
+      ]
+    },
+
+    "ibu_hamil": {
+      "sumber": "Buku Resep Makanan Lokal 2023, hal. 43–51",
+      "label": "Resep Menu Ibu Hamil",
+      "daftar_resep": [
+        {
+          "id": "resep_20",
+          "nama": "Nasi Kuning Harum Rampa Ikan Tuna Balado",
+          "usia": "Ibu Hamil",
+          "jumlah_porsi": 3,
+          "halaman": 43,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 691,
+            "protein_g": 34.9,
+            "lemak_g": 26.9,
+            "catatan": "Kontribusi energi sebesar 29% dari kebutuhan gizi sehari"
+          },
+          "bahan_nasi_kuning": [
+            { "nama": "Beras", "berat_g": 170 },
+            { "nama": "Beras ketan", "berat_g": 30 },
+            { "nama": "Santan cair", "volume_ml": 450 },
+            { "nama": "Daun salam", "ukuran_rumah": "3 lembar" },
+            { "nama": "Daun pandan, disimpulkan", "ukuran_rumah": "3 lembar" },
+            { "nama": "Sereh, digeprek", "ukuran_rumah": "1 batang" },
+            { "nama": "Laos, digeprek", "ukuran_rumah": "2 cm" },
+            { "nama": "Kayu manis", "ukuran_rumah": "1 cm" },
+            { "nama": "Biji pala, digeprek", "ukuran_rumah": "1 butir" },
+            { "nama": "Bunga cengkeh", "ukuran_rumah": "2 buah" },
+            { "nama": "Bunga pekak/bunga lawang", "ukuran_rumah": "5 kuntum" },
+            { "nama": "Kapulaga", "ukuran_rumah": "1 buah" },
+            { "nama": "Garam", "ukuran_rumah": "1 sdm" },
+            { "nama": "Merica", "ukuran_rumah": "1 sdt" }
+          ],
+          "bahan_balado_ikan_tuna": [
+            { "nama": "Ikan tuna/tongkol", "berat_g": 360 },
+            { "nama": "Minyak goreng", "secukupnya": true }
+          ],
+          "bahan_tumisan_jantung": [
+            { "nama": "Jantung pisang rebus", "berat_g": 200, "ukuran_rumah": "1 buah" },
+            { "nama": "Daun melinjo", "berat_g": 60 },
+            { "nama": "Ikan teri medan goreng", "berat_g": 50 },
+            { "nama": "Cabe hijau", "berat_g": 50 },
+            { "nama": "Cabe merah", "berat_g": 50 },
+            { "nama": "Bawang merah", "ukuran_rumah": "5 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "3 siung" },
+            { "nama": "Laos", "ukuran_rumah": "3 cm" },
+            { "nama": "Sereh", "berat_g": 10, "ukuran_rumah": "1 batang" },
+            { "nama": "Daun salam", "ukuran_rumah": "3 lembar" },
+            { "nama": "Garam, gula, kaldu jamur", "secukupnya": true },
+            { "nama": "Santan", "volume_ml": 50, "ukuran_rumah": "5 sdm" },
+            { "nama": "Minyak", "berat_g": 20, "ukuran_rumah": "2 sdm" }
+          ],
+          "bumbu_halus_balado": [
+            { "nama": "Cabe merah besar", "berat_g": 30, "ukuran_rumah": "3 buah" },
+            { "nama": "Bawang merah", "ukuran_rumah": "3 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "1 siung" }
+          ],
+          "buah_pendamping": { "nama": "Semangka", "berat_g": 540, "ukuran_rumah": "3 porsi" },
+          "cara_membuat_nasi_harum": [
+            "Cuci beras dan ketan sampai bersih kemudian rendam dalam air selama 15–20 menit, kemudian tiriskan.",
+            "Tumis bumbu yang sudah dihaluskan dengan sedikit minyak.",
+            "Tambahkan santan, beras ketan, tumisan bumbu halus, garam, dan semua bumbu rempah di masak dengan api sedang sampai menjadi aron nasi, jangan lupa di aduk-aduk, koreksi rasa.",
+            "Kukus aron nasi uduk, kurang lebih selama 30 menit."
+          ]
+        },
+        {
+          "id": "resep_21",
+          "nama": "Liwet Ikan Goreng dan Kari Daun Singkong dan Ebi",
+          "usia": "Ibu Hamil",
+          "jumlah_porsi": 3,
+          "halaman": 45,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 635,
+            "protein_g": 42.9,
+            "lemak_g": 26.0,
+            "catatan": "Kontribusi energi sebesar 26,6% dari kebutuhan gizi sehari"
+          },
+          "bahan_nasi_liwet": [
+            { "nama": "Beras", "berat_g": 150 },
+            { "nama": "Bawang merah, diiris", "ukuran_rumah": "5 siung" },
+            { "nama": "Bawang putih, diiris", "ukuran_rumah": "3 siung" },
+            { "nama": "Daun salam", "ukuran_rumah": "3 lembar" },
+            { "nama": "Sereh, digeprek", "ukuran_rumah": "3 batang" },
+            { "nama": "Daun jeruk, buang tulangnya", "ukuran_rumah": "3 lembar" },
+            { "nama": "Cabai rawit hijau", "ukuran_rumah": "6 buah" },
+            { "nama": "Laos, geprek", "ukuran_rumah": "3 cm" },
+            { "nama": "Garam", "secukupnya": true },
+            { "nama": "Kaldu ayam", "volume_ml": 300 },
+            { "nama": "Minyak goreng", "berat_g": 20, "ukuran_rumah": "2 sdm" }
+          ],
+          "bahan_ikan_goreng": [
+            { "nama": "Ikan nila", "berat_g": 300, "ukuran_rumah": "1 ekor besar, dibagi 3" },
+            { "nama": "Bawang putih", "ukuran_rumah": "2 siung" },
+            { "nama": "Jeruk nipis", "ukuran_rumah": "1 buah" },
+            { "nama": "Garam dan minyak", "secukupnya": true }
+          ],
+          "bahan_daun_singkong": [
+            { "nama": "Daun singkong", "berat_g": 150 },
+            { "nama": "Lengkuas, memarkan", "ukuran_rumah": "3 cm" },
+            { "nama": "Serai, memarkan", "ukuran_rumah": "1 batang" },
+            { "nama": "Daun salam", "ukuran_rumah": "2 lembar" },
+            { "nama": "Teri medan goreng", "ukuran_rumah": "3 sdm" },
+            { "nama": "Garam", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Gula pasir", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Santan", "volume_ml": 50 },
+            { "nama": "Minyak", "volume_ml": 15, "ukuran_rumah": "1,5 sdm" }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "ukuran_rumah": "8 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "4 siung" },
+            { "nama": "Cabai merah keriting", "ukuran_rumah": "4 buah" },
+            { "nama": "Cabe rawit", "ukuran_rumah": "3 buah" },
+            { "nama": "Kemiri, sangrai", "ukuran_rumah": "3 butir" },
+            { "nama": "Kunyit, bakar", "ukuran_rumah": "5 cm" }
+          ],
+          "buah_pendamping": { "nama": "Belimbing", "berat_g": 325 },
+          "cara_membuat": {
+            "nasi_liwet": [
+              "Cuci beras sampai bersih sisihkan.",
+              "Tumis bawang merah dan bawang putih iris sampai harum.",
+              "Masukkan beras kedalam panci isi air 1 sampai 2 ruas jari, masukkan tumisan bawang, salam, sereh, daun jeruk dan laos.",
+              "Masak dengan api sedang, sampai menjadi aron kecilkan api dan masak sampai matang."
+            ],
+            "ikan_nila_goreng": [
+              "Cuci bersih ikan.",
+              "Setelah bersih, lumuri ikan dengan perasan jeruk nipis, bawang putih dan garam.",
+              "Panaskan minyak, masukkan ikan dan goreng hingga matang."
+            ],
+            "daun_singkong": [
+              "Didihkan air lalu beri 1 sdt garam. Rebus daun singkong sampai matang. Angkat dan tiriskan. Peras airnya lalu iris kasar. Sisihkan.",
+              "Panaskan minyak. Siram teri dengan air panas, lalu tumis sebentar dengan minyak panas. Tiriskan.",
+              "Dengan sisa minyak, tumis bumbu halus, cabe rawit utuh, lengkuas, serai, dan daun salam hingga harum dan matang.",
+              "Masukkan santan, garam, dan gula pasir. Masak hingga mendidih.",
+              "Masukkan daun singkong. Biarkan mendidih lagi sambil sesekali diaduk. Sesaat sebelum matang, masukan teri medan, aduk sebentar. Matikan kompor.",
+              "Sajikan."
+            ]
+          }
+        },
+        {
+          "id": "resep_22",
+          "nama": "Siomay Ayam Udang Komplit",
+          "usia": "Ibu Hamil",
+          "jumlah_porsi": 3,
+          "halaman": 47,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 521,
+            "protein_g": 29.1,
+            "lemak_g": 21.8,
+            "catatan": "Kontribusi energi sebesar 21,9% dari kebutuhan gizi sehari"
+          },
+          "bahan": [
+            { "nama": "Ayam paha cincang", "berat_g": 150 },
+            { "nama": "Udang cincang kasar", "berat_g": 90 },
+            { "nama": "Air es", "volume_ml": 80 },
+            { "nama": "Tepung tapioka", "berat_g": 30, "ukuran_rumah": "3 sdm" },
+            { "nama": "Tepung terigu", "berat_g": 15, "ukuran_rumah": "1,5 sdm" },
+            { "nama": "Maezena", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Baking powder", "ukuran_rumah": "0,25 sdt" },
+            { "nama": "Kulit pangsit", "berat_g": 2.5, "ukuran_rumah": "5 lembar" },
+            { "nama": "Tahu putih, dikukus", "berat_g": 25, "ukuran_rumah": "5 potong" },
+            { "nama": "Pare, dikukus", "ukuran_rumah": "1 buah" },
+            { "nama": "Kentang, dikukus", "berat_g": 100, "ukuran_rumah": "2,5 buah" },
+            { "nama": "Telur rebus", "berat_g": 250, "ukuran_rumah": "5 butir" }
+          ],
+          "bumbu_siomay": [
+            { "nama": "Garam", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Gula pasir", "ukuran_rumah": "0,5 sdt" },
+            { "nama": "Minyak wijen", "berat_g": 20, "ukuran_rumah": "2 sdm" },
+            { "nama": "Bawang putih goreng", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Bawang merah goreng", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Kaldu jamur", "ukuran_rumah": "1,5 sdt" },
+            { "nama": "Merica", "ukuran_rumah": "0,25 sdt" }
+          ],
+          "bahan_bumbu_kacang": [
+            { "nama": "Kacang tanah goreng", "berat_g": 60, "ukuran_rumah": "6 sdm" },
+            { "nama": "Cabe keriting rebus", "ukuran_rumah": "3 buah" },
+            { "nama": "Bawang merah goreng halus", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Bawang putih goreng", "berat_g": 5, "ukuran_rumah": "1 sdt" },
+            { "nama": "Daun jeruk", "ukuran_rumah": "1 lembar" },
+            { "nama": "Air asam jawa", "ukuran_rumah": "1 sdm" },
+            { "nama": "Kecap manis", "ukuran_rumah": "1 sdm" },
+            { "nama": "Air", "volume_ml": 200 },
+            { "nama": "Minyak goreng", "volume_ml": 30, "ukuran_rumah": "3 sdm" }
+          ],
+          "buah_pendamping": { "nama": "Melon", "berat_g": 300, "ukuran_rumah": "3 potong" },
+          "cara_membuat": {
+            "siomay": [
+              "Campur ayam fillet cincang, udang cincang dan semua bumbu. Uleni.",
+              "Tuang air es secara perlahan sambil terus diuleni. Kemudian masukkan tepung terigu, tepung tapioka dan tepung maezena aduk-aduk sampai tercampur rata.",
+              "Ambil 1 lembar kulit pangsit, kemudian isi dengan 1 sendok makan adonan yang telah dibuat tadi, lakukan hingga adonan habis. Kukus siomay hingga matang."
+            ],
+            "bumbu_kacang": [
+              "Haluskan kacang yang sudah digoreng sebelumnya, tambahkan bawang dan cabe keriting.",
+              "Masak kacang yang sudah dihaluskan, kemudian tambahkan air, daun jeruk, asam jawa dan minyak goreng.",
+              "Susun siomay, tahu, pare, telur rebus dan kentang, beri bumbu kacang, kecap manis dan bawang goreng diatasnya."
+            ]
+          }
+        },
+        {
+          "id": "resep_23",
+          "nama": "Lapis Tamie Isi Ayam",
+          "usia": "Ibu Hamil",
+          "jumlah_porsi": 3,
+          "halaman": 49,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 527,
+            "protein_g": 25.3,
+            "lemak_g": 22.9,
+            "catatan": "Kontribusi energi sebesar 22,1% dari kebutuhan gizi sehari"
+          },
+          "bahan": [
+            { "nama": "Tahu putih kecil, haluskan", "berat_g": 500, "ukuran_rumah": "20 buah" },
+            { "nama": "Daging ayam cincang", "berat_g": 100 },
+            { "nama": "Telur ayam", "berat_g": 100, "ukuran_rumah": "2 butir" },
+            { "nama": "Tepung tapioka", "ukuran_rumah": "2 sdm" },
+            { "nama": "Tepung terigu", "ukuran_rumah": "2 sdm" },
+            { "nama": "Mie kering rebus haluskan", "berat_g": 85, "ukuran_rumah": "1 bungkus" },
+            { "nama": "Keju parut", "berat_g": 50 },
+            { "nama": "Wortel parut", "berat_g": 50 },
+            { "nama": "Daun bawang, iris halus", "ukuran_rumah": "1 batang" },
+            { "nama": "Daun seledri, haluskan", "ukuran_rumah": "1 batang" },
+            { "nama": "Bawang putih goreng halus", "ukuran_rumah": "1 sdm" },
+            { "nama": "Bawang goreng halus", "ukuran_rumah": "1 sdm" },
+            { "nama": "Garam, merica, kaldu jamur", "secukupnya": true },
+            { "nama": "Saus tiram", "ukuran_rumah": "1 sdm" },
+            { "nama": "Minyak wijen", "ukuran_rumah": "1 sdm" }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "ukuran_rumah": "2 siung" },
+            { "nama": "Bawang putih", "ukuran_rumah": "2 siung" }
+          ],
+          "bahan_pelapis": [
+            { "nama": "Tepung terigu", "ukuran_rumah": "4 sdm" },
+            { "nama": "Air", "volume_ml": 150 },
+            { "nama": "Garam", "secukupnya": true },
+            { "nama": "Tepung panir", "berat_g": 150 },
+            { "nama": "Minyak goreng", "volume_ml": 200 }
+          ],
+          "buah_pendamping": { "nama": "Pepaya", "berat_g": 300 },
+          "cara_membuat": [
+            "Tumis bumbu halus sampai harum, masukkan ayam cincang masak sampai berubah warna.",
+            "Tambahkan saos tiram, minyak wijen, garam dan merica secukupnya koreksi rasa, sisihkan.",
+            "Campurkan tahu, mie kering rebus, wortel, keju, tepung terigu, tepung tapioka, garam, merica dan kaldu jamur, bawang merah dan bawang putih goreng halus, bawang daun dan seledri iris. Uleni sampai tercampur merata.",
+            "Siapkan loyang olesi dengan minyak. Ratakan sebagian adonan, tambahkan isian tumisan daging ayam diatasnya dan ratakan kembali, kemudian tutup dengan adonan tahunya dan ratakan.",
+            "Kukus selama 25 menit atau sampai matang. Dinginkan terlebih dulu baru di potong-potong.",
+            "Campurkan tepung terigu, garam dan air sampai tercampur merata. Gulirkan potongan lapis tamie ke dalam larutan tepung, kemudian gulirkan ke tepung panir.",
+            "Sebaiknya di masukan dulu ke kulkas atau freezer sebelum di goreng.",
+            "Goreng di minyak panas yang cukup sampai kuning keemasan. Sajikan selagi hangat."
+          ]
+        },
+        {
+          "id": "resep_24",
+          "nama": "Nasi Rawon",
+          "usia": "Ibu Hamil",
+          "jumlah_porsi": 3,
+          "halaman": 51,
+          "nilai_gizi_per_porsi": {
+            "energi_kkal": 698,
+            "protein_g": 36,
+            "lemak_g": 27.9,
+            "catatan": "Kontribusi energi sebesar 29,3% dari kebutuhan gizi sehari"
+          },
+          "bahan": [
+            { "nama": "Nasi", "berat_g": 450, "ukuran_rumah": "3 centong" },
+            { "nama": "Daging sapi", "berat_g": 150, "ukuran_rumah": "15 sdm" },
+            { "nama": "Tempe", "berat_g": 150, "ukuran_rumah": "15 sdm" },
+            { "nama": "Tauge", "berat_g": 90, "ukuran_rumah": "9 sdm" },
+            { "nama": "Telur asin", "berat_g": 50, "ukuran_rumah": "3 butir" },
+            { "nama": "Minyak goreng", "volume_ml": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Kerupuk udang", "ukuran_rumah": "3 buah" },
+            { "nama": "Kaldu daging", "volume_ml": 2000 },
+            { "nama": "Serai", "ukuran_rumah": "3 batang" },
+            { "nama": "Daun jeruk", "ukuran_rumah": "3 lembar" },
+            { "nama": "Daun salam", "ukuran_rumah": "5 lembar" },
+            { "nama": "Laos", "ukuran_rumah": "2 cm" }
+          ],
+          "bumbu_halus": [
+            { "nama": "Bawang merah", "berat_g": 15, "ukuran_rumah": "5 siung" },
+            { "nama": "Bawang putih", "berat_g": 9, "ukuran_rumah": "3 siung" },
+            { "nama": "Air asam jawa", "volume_ml": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Jahe", "ukuran_rumah": "2 cm" },
+            { "nama": "Kunyit", "ukuran_rumah": "2 cm" },
+            { "nama": "Kluwek", "ukuran_rumah": "5 buah" },
+            { "nama": "Ketumbar", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Garam", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Gula pasir", "berat_g": 10, "ukuran_rumah": "1 sdm" },
+            { "nama": "Kaldu jamur", "berat_g": 10, "ukuran_rumah": "1 sdm" }
+          ],
+          "buah_pendamping": { "nama": "Jeruk", "berat_g": 300, "ukuran_rumah": "3 buah" },
+          "cara_membuat": [
+            "Masak daging bersama daun jeruk, serai, laos dan daun salam sampai empuk dan matang.",
+            "Angkat daging, lalu potong kecil-kecil. Saring rebusan, didihkan lagi bersama irisan daging.",
+            "Panaskan minyak, tumis bumbu halus sampai harum dan matang. Angkat, lalu masukkan ke dalam rebusan daging.",
+            "Masak dengan api kecil sampai mendidih kembali.",
+            "Sajikan rawon, tauge pendek, tempe goreng, telur asin dan kerupuk udang. Jangan lupa nasinya."
+          ]
+        }
+      ]
+    }
+  },
+
+  "keterangan_satuan": {
+    "gr": "gram",
+    "ml": "mililiter",
+    "sdt": "sendok teh",
+    "sdm": "sendok makan",
+    "ptg": "potong"
+  }
+}

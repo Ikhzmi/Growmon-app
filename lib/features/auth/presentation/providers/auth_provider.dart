@@ -11,6 +11,7 @@ import '../../data/auth_repository_impl.dart';
 import '../../domain/auth_repository.dart';
 import '../../../../core/cache/cache_keys.dart';
 import '../../../../core/cache/hive_cache_service.dart';
+import '../../../../core/notifications/notification_service.dart';
 
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -155,6 +156,8 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
   Future<void> logout() async {
     state = const AsyncValue.loading();
     try {
+      // Cancel semua notifikasi terjadwal sebelum logout
+      await NotificationService.instance.cancelAll();
       await _repo.logout();
       state = const AsyncValue.data(null);
     } on AppException catch (e) {
@@ -245,12 +248,14 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
 
       // Bersihkan local cache data orang tua & anak
       final cache = HiveCacheService.instance;
+      await NotificationService.instance.cancelAll();
       await cache.clearBox(CacheKeys.boxChildrenCache);
       await cache.clearBox(CacheKeys.boxGrowthCache);
       await cache.clearBox(CacheKeys.boxUserProfile);
       await cache.clearBox(CacheKeys.boxKpspData);
       await cache.clearBox(CacheKeys.boxAdminDashboard);
       await cache.clearBox(CacheKeys.boxSyncQueue);
+      await cache.clearBox(CacheKeys.boxNotifications);
 
       state = const AsyncValue.data(null);
     } on FirebaseAuthException catch (e) {

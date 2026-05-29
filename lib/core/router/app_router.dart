@@ -32,6 +32,7 @@ import '../../features/dashboard/presentation/screens/age_specific_mpasi_screen.
 import '../../features/dashboard/presentation/screens/nearby_faskes_screen.dart';
 import '../../features/dashboard/presentation/screens/child_dashboard_screen.dart';
 import '../../features/dashboard/presentation/screens/growth_history_screen.dart';
+import '../../features/dashboard/presentation/screens/notification_screen.dart';
 
 /// Routes that don't require authentication
 const _publicRoutes = {
@@ -283,6 +284,11 @@ final appRouter = GoRouter(
         final childId = state.pathParameters['childId'] ?? '';
         return _fadeTransition(state, GrowthHistoryScreen(childId: childId));
       },
+    ),
+    GoRoute(
+      path: Routes.notifications,
+      pageBuilder:
+          (ctx, state) => _fadeTransition(state, const NotificationScreen()),
     ),
   ],
 );

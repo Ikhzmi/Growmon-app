@@ -14,10 +14,11 @@ class BalancedNutritionMenuScreen extends StatefulWidget {
   State<BalancedNutritionMenuScreen> createState() => _BalancedNutritionMenuScreenState();
 }
 
-class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScreen> {
+class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScreen> with TickerProviderStateMixin {
   int _selectedAgeGroup = 0;
   bool _isLoading = true;
   List<Map<String, dynamic>> _rekomendasiGizi = [];
+  late AnimationController _shimmerCtrl;
 
   static const _ageTeal = Color(0xFF00796B);
   static const _ageTealBg = Color(0xFFE0F2F1);
@@ -59,7 +60,17 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
   @override
   void initState() {
     super.initState();
+    _shimmerCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
     _loadNutritionData();
+  }
+
+  @override
+  void dispose() {
+    _shimmerCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadNutritionData() async {
@@ -198,7 +209,7 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? _buildLoadingSkeleton()
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -866,6 +877,305 @@ class _BalancedNutritionMenuScreenState extends State<BalancedNutritionMenuScree
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildLoadingSkeleton() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 44,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: 4,
+              itemBuilder: (ctx, i) => Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 80,
+                  height: 44,
+                  borderRadius: 100,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          _buildInfoBannerSkeleton(),
+          const SizedBox(height: 16),
+          _buildPanduanGiziSkeleton(),
+          const SizedBox(height: 20),
+          _buildKomponenCardSkeleton(),
+          const SizedBox(height: 10),
+          _buildKomponenCardSkeleton(),
+          const SizedBox(height: 10),
+          _buildKomponenCardSkeleton(),
+          const SizedBox(height: 10),
+          _buildKomponenCardSkeleton(),
+          const SizedBox(height: 10),
+          _buildKomponenCardSkeleton(),
+          const SizedBox(height: 20),
+          _buildSourceFooterSkeleton(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoBannerSkeleton() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade200,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Row(
+        children: [
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 44,
+            height: 44,
+            borderRadius: 100,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 100,
+                  height: 14,
+                  borderRadius: 4,
+                ),
+                const SizedBox(height: 6),
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: double.infinity,
+                  height: 12,
+                  borderRadius: 4,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPanduanGiziSkeleton() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade300),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _ShimmerBox(
+                controller: _shimmerCtrl,
+                width: 20,
+                height: 20,
+                borderRadius: 4,
+              ),
+              const SizedBox(width: 8),
+              _ShimmerBox(
+                controller: _shimmerCtrl,
+                width: 120,
+                height: 15,
+                borderRadius: 4,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ...List.generate(5, (i) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              children: [
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 32,
+                  height: 32,
+                  borderRadius: 8,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _ShimmerBox(
+                        controller: _shimmerCtrl,
+                        width: 60,
+                        height: 11,
+                        borderRadius: 4,
+                      ),
+                      const SizedBox(height: 4),
+                      _ShimmerBox(
+                        controller: _shimmerCtrl,
+                        width: 100,
+                        height: 13,
+                        borderRadius: 4,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          )),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKomponenCardSkeleton() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border(
+          left: BorderSide(color: Colors.grey.shade400, width: 4),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+            child: Row(
+              children: [
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          _ShimmerBox(
+                            controller: _shimmerCtrl,
+                            width: 80,
+                            height: 14,
+                            borderRadius: 4,
+                          ),
+                          const SizedBox(width: 8),
+                          _ShimmerBox(
+                            controller: _shimmerCtrl,
+                            width: 60,
+                            height: 18,
+                            borderRadius: 10,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      _ShimmerBox(
+                        controller: _shimmerCtrl,
+                        width: 100,
+                        height: 11,
+                        borderRadius: 4,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: List.generate(4, (i) => _ShimmerBox(
+                controller: _shimmerCtrl,
+                width: 70,
+                height: 24,
+                borderRadius: 20,
+              )),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSourceFooterSkeleton() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: _ShimmerBox(
+          controller: _shimmerCtrl,
+          width: 180,
+          height: 11,
+          borderRadius: 4,
+        ),
+      ),
+    );
+  }
+}
+
+class _ShimmerBox extends StatelessWidget {
+  final AnimationController controller;
+  final double width;
+  final double height;
+  final double borderRadius;
+  final BoxShape shape;
+
+  const _ShimmerBox({
+    required this.controller,
+    required this.width,
+    required this.height,
+    this.borderRadius = 4,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, child) {
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            shape: shape,
+            borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+            gradient: LinearGradient(
+              begin: Alignment(-1.0 + (2.0 * controller.value), 0.0),
+              end: Alignment(1.0 + (2.0 * controller.value), 0.0),
+              colors: [
+                Colors.grey.shade200.withValues(alpha: 0.5),
+                Colors.grey.shade200,
+                Colors.grey.shade200.withValues(alpha: 0.5),
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ),
+          ),
+        );
+      },
     );
   }
 }

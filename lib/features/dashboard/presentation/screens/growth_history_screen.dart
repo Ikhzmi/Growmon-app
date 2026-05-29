@@ -47,9 +47,13 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
       ),
       body: recordsAsync.when(
         data: (records) {
-          // Sort descending by measuredAt (terbaru ke terlama)
+          // Sort descending by measuredAt (terbaru ke terlama), then by id descending (terbaru diinput ke terlama)
           final sortedRecords = List<GrowthDataModel>.from(records)
-            ..sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
+            ..sort((a, b) {
+              final dateComp = b.measuredAt.compareTo(a.measuredAt);
+              if (dateComp != 0) return dateComp;
+              return b.id.compareTo(a.id);
+            });
 
           if (sortedRecords.isEmpty) {
             return _buildEmptyState();
@@ -224,7 +228,8 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
 
     if (zscoreLhfa != null) {
       final resTB = ZScoreCalculator.instance.interpretHeightForAge(zscoreLhfa);
-      statusTBLabel = 'TB: ${_mapNutritionalStatusToLabel(resTB.status)}';
+      final prefix = ageAtMeasurement >= 24 ? 'TB' : 'PB';
+      statusTBLabel = '$prefix: ${_mapNutritionalStatusToLabel(resTB.status)}';
       statusTBChip = _mapNutritionalStatusToChip(resTB.status);
     }
 
@@ -269,12 +274,8 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                 ),
               ),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  StatusChip(
-                    label: statusGiziLabel,
-                    status: statusGiziChip,
-                  ),
-                  const SizedBox(width: 8),
                   GestureDetector(
                     onTap: () => _editRecord(record),
                     child: Container(
@@ -296,17 +297,29 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFEBEE),
+                        color: AppColors.primaryContainer,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.delete_rounded,
                         size: 18,
-                        color: AppColors.error,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
                 ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Flexible(
+                child: StatusChip(
+                  label: statusGiziLabel,
+                  status: statusGiziChip,
+                ),
               ),
             ],
           ),
@@ -345,7 +358,7 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
               Expanded(
                 child: _MeasurementItem(
                   icon: Icons.straighten_rounded,
-                  label: 'Tinggi',
+                  label: ageAtMeasurement >= 24 ? 'Tinggi' : 'Panjang',
                   value: '${record.heightCm} cm',
                   color: AppColors.primary,
                 ),
@@ -358,7 +371,7 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
               Expanded(
                 child: _MeasurementItem(
                   icon: Icons.trending_up_rounded,
-                  label: 'Z-Score TB',
+                  label: ageAtMeasurement >= 24 ? 'Z-Score TB' : 'Z-Score PB',
                   value: record.zscoreLhfa?.toStringAsFixed(1) ?? '-',
                   color: AppColors.primary,
                 ),

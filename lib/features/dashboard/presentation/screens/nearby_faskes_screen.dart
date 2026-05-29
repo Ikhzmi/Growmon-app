@@ -59,7 +59,7 @@ const List<FaskesItem> _allFaskes = [
     kelurahan: 'Paluh Sibaji',
     nama: 'Pustu Paluh Sibaji',
     jenis: 'Puskesmas Pembantu',
-    alamat: 'Desa Paluh Sibaji Kecamatan Pantai Labu',
+    alamat: 'Jl. Pancang Jermal, Paluh Sibaji, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara',
     mapsUrl: 'https://maps.app.goo.gl/FKdnugsrTJm3AULd7',
   ),
   FaskesItem(

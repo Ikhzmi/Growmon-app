@@ -177,6 +177,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await _cache.clearBox(CacheKeys.boxKpspData);
       await _cache.clearBox(CacheKeys.boxAdminDashboard);
       await _cache.clearBox(CacheKeys.boxSyncQueue);
+      await _cache.clearBox(CacheKeys.boxNotifications);
     } catch (e) {
       throw AuthException('Logout gagal. Silakan coba lagi.');
     }

@@ -10,6 +10,9 @@ class CacheKeys {
   static const String boxUserProfile = 'user_profile';
   static const String boxAdminDashboard = 'admin_dashboard';
   static const String boxLocationCache = 'location_cache';
+  static const String boxNotifications = 'notifications';
+
+  static const String notificationsListKey = 'notifications_list';
 
   static const String whoDataKey = 'who_reference_data';
   static const String kpspDataKey = 'kpsp_questions';

@@ -11,15 +11,16 @@ import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../auth/presentation/providers/notification_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 
 class _D {
   static const bg = Color(0xFFF8F5F7);
   static const surface = Color(0xFFFFFFFF);
-  static const rose = AppColors.primary;
-  static const roseLight = AppColors.primaryLight;
-  static const roseDark = AppColors.primary;
-  static const roseDeep = AppColors.primaryDark;
+  static const rose = Color(0xFFE91E8C);     // Dashboard rose600
+  static const roseLight = Color(0xFFFCE4EC); // Dashboard rose100
+  static const roseDark = Color(0xFF880E4F);  // Dashboard rose900
+  static const roseDeep = Color(0xFF880E4F);  // Dashboard rose900
   static const sage = Color(0xFFD4E4D0);
   static const sageDark = Color(0xFF3D7A37);
   static const amber = Color(0xFFF7E4BE);
@@ -165,6 +166,18 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
           _child = childAsync;
           _isLoading = false;
         });
+        
+        // Jadwalkan ulang notifikasi lokal untuk anak aktif ini
+        final immunizations = <Map<String, dynamic>>[];
+        for (final immName in childAsync.immunizations) {
+          immunizations.add({'name': immName, 'date': childAsync.birthDate.add(const Duration(days: 90)).toIso8601String()});
+        }
+        ref.read(notificationSchedulerProvider).rescheduleForChild(
+          childId: childAsync.id,
+          childName: childAsync.name,
+          birthDate: childAsync.birthDate,
+          immunizations: immunizations,
+        );
       } else if (mounted) {
         setState(() => _isLoading = false);
       }
@@ -622,7 +635,11 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
           error: (_, __) => const SizedBox.shrink(),
           data: (records) {
             final sorted = [...records]
-              ..sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
+              ..sort((a, b) {
+                final dateComp = b.measuredAt.compareTo(a.measuredAt);
+                if (dateComp != 0) return dateComp;
+                return b.id.compareTo(a.id);
+              });
             final latest = sorted.isNotEmpty ? sorted.first : null;
             return Column(
               children: [

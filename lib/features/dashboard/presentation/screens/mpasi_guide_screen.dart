@@ -14,10 +14,12 @@ class MpasiGuideScreen extends StatefulWidget {
   State<MpasiGuideScreen> createState() => _MpasiGuideScreenState();
 }
 
-class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
+class _MpasiGuideScreenState extends State<MpasiGuideScreen> with TickerProviderStateMixin {
   int _selectedGroup = 0;
   bool _isLoading = true;
   List<Map<String, dynamic>> _panduanMpasi = [];
+  Map<String, dynamic> _resepData = {};
+  late AnimationController _shimmerCtrl;
 
   static const _ageTeal = Color(0xFF00796B);
   static const _ageTealBg = Color(0xFFE0F2F1);
@@ -59,7 +61,17 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
   @override
   void initState() {
     super.initState();
+    _shimmerCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
     _loadMpasiData();
+  }
+
+  @override
+  void dispose() {
+    _shimmerCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadMpasiData() async {
@@ -67,11 +79,23 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
       final raw = await rootBundle.loadString('assets/mpasi_gizi_kia2024.json');
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final panduanMpasi = json['panduan_mpasi'] as List;
+
+      Map<String, dynamic> resepData = {};
+      try {
+        final rawResep = await rootBundle.loadString('assets/resep_mpasi.json');
+        resepData = jsonDecode(rawResep) as Map<String, dynamic>;
+      } catch (e) {
+        // Handle error quietly
+      }
+
+      if (!mounted) return;
       setState(() {
         _panduanMpasi = panduanMpasi.cast<Map<String, dynamic>>();
+        _resepData = resepData;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
@@ -197,7 +221,7 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
         centerTitle: true,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? _buildLoadingSkeleton()
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -283,11 +307,30 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
 
     final ringkasan = mpasiData?['ringkasan'] ?? '';
     final mpasi = mpasiData?['mpasi'] as Map<String, dynamic>?;
-    final resepList = mpasi?['resep_terverifikasi'] as List? ?? [];
+    List<dynamic> resepList = [];
+    if (_resepData.isNotEmpty && _selectedGroup > 0) {
+      String key = '';
+      if (_selectedGroup == 1) {
+        key = 'mpasi_6_8_bulan';
+      }
+      if (_selectedGroup == 2) {
+        key = 'mpasi_9_11_bulan';
+      }
+      if (_selectedGroup == 3) {
+        key = 'mpasi_12_23_bulan';
+      }
+      if (key.isNotEmpty) {
+        resepList = _resepData['resep']?[key]?['daftar_resep'] as List? ?? [];
+      }
+    }
+    if (resepList.isEmpty) {
+      resepList = mpasi?['resep_terverifikasi'] as List? ?? [];
+    }
     final prinsipList = mpasi?['prinsip_mpasi'] as List? ?? [];
     final makananDihindari = mpasiData?['makanan_dihindari'] as List? ?? [];
     final suplemenWajib = mpasiData?['suplemen_wajib'] as List<dynamic>? ?? [];
-    final caraMembuat = mpasi?['cara_membuat_dari_makanan_keluarga'] as Map<String, dynamic>?;
+    final dariKeluarga = mpasi?['cara_membuat_dari_makanan_keluarga'] as Map<String, dynamic>?;
+    final dariMentah = mpasi?['cara_membuat_dari_bahan_mentah'] as Map<String, dynamic>?;
 
     return Column(
       key: ValueKey(_selectedGroup),
@@ -337,12 +380,33 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
             const SizedBox(height: 16),
           ],
 
-          if (caraMembuat != null) ...[
-            _buildCaraMembuatSection(caraMembuat, color, bg),
+          if (dariKeluarga != null || dariMentah != null) ...[
+            _buildCaraMembuatSection(dariKeluarga, dariMentah, color, bg),
             const SizedBox(height: 16),
           ],
 
-          _buildSourceFooter(mpasiData?['sumber'] ?? 'Buku KIA 2024'),
+          _buildSourceFooter(() {
+            String footerSumber = mpasiData?['sumber'] ?? 'Buku KIA 2024';
+            if (_resepData.isNotEmpty && _selectedGroup > 0) {
+              String key = '';
+              if (_selectedGroup == 1) {
+                key = 'mpasi_6_8_bulan';
+              }
+              if (_selectedGroup == 2) {
+                key = 'mpasi_9_11_bulan';
+              }
+              if (_selectedGroup == 3) {
+                key = 'mpasi_12_23_bulan';
+              }
+              if (key.isNotEmpty) {
+                final resepSumber = _resepData['resep']?[key]?['sumber'] as String?;
+                if (resepSumber != null && resepSumber.isNotEmpty) {
+                  footerSumber += ' & $resepSumber';
+                }
+              }
+            }
+            return footerSumber;
+          }()),
         ],
       );
   }
@@ -655,12 +719,44 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
     );
   }
 
-  Widget _buildCaraMembuatSection(Map<String, dynamic> cara, Color color, Color bg) {
-    final bahan = cara['bahan'] as List? ?? [];
-    final langkah = cara['cara'] as List? ?? [];
+  Widget _buildCaraMembuatSection(Map<String, dynamic>? dariKeluarga, Map<String, dynamic>? dariMentah, Color color, Color bg) {
+    if (dariKeluarga == null && dariMentah == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.restaurant_menu_rounded, color: color, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              'Cara Membuat MPASI',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (dariKeluarga != null) ...[
+          _buildCaraCard(color, bg, 'Dari Makanan Keluarga (Matang)', Icons.home_rounded, dariKeluarga),
+          const SizedBox(height: 12),
+        ],
+        if (dariMentah != null)
+          _buildCaraCard(color, bg, 'Dari Bahan Mentah', Icons.kitchen_rounded, dariMentah),
+      ],
+    );
+  }
+
+  Widget _buildCaraCard(Color color, Color bg, String title, IconData icon, Map<String, dynamic> data) {
+    final bahan = (data['bahan'] as List?) ?? [];
+    final cara = (data['cara'] as List?) ?? [];
 
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -670,20 +766,29 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
             color: color.withValues(alpha: 0.06),
             blurRadius: 12,
             offset: const Offset(0, 4),
-          ),
+          )
         ],
       ),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.restaurant_menu_rounded, color: color, size: 20),
-              const SizedBox(width: 8),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, color: color, size: 16),
+              ),
+              const SizedBox(width: 10),
               Text(
-                'Cara Membuat MPASI',
+                title,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: color,
                 ),
@@ -691,99 +796,93 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(12),
+          if (bahan.isNotEmpty) ...[
+            Text(
+              'Bahan:',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Bahan:',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF444444),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ...bahan.map((b) => Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: color,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              b.toString(),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF444444),
-                              ),
-                            ),
-                          ),
-                        ],
+            const SizedBox(height: 6),
+            ...bahan.map((b) => Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 4,
+                        height: 4,
+                        margin: const EdgeInsets.only(top: 6),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.5),
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                    )),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Langkah:',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF444444),
-            ),
-          ),
-          const SizedBox(height: 8),
-          ...langkah.asMap().entries.map((e) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
+                      const SizedBox(width: 8),
+                      Expanded(
                         child: Text(
-                          '${e.key + 1}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: color,
+                          b.toString(),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF666666),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        e.value.toString(),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF444444),
-                          height: 1.4,
+                    ],
+                  ),
+                )),
+            const SizedBox(height: 12),
+          ],
+          if (cara.isNotEmpty) ...[
+            Text(
+              'Cara:',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 6),
+            ...cara.asMap().entries.map((e) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Text(
+                            '${e.key + 1}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: color,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              )),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          e.value.toString(),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF666666),
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )),
+          ],
         ],
       ),
     );
@@ -812,6 +911,432 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> {
       ),
     );
   }
+
+  Widget _buildLoadingSkeleton() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Tab chips
+          SizedBox(
+            height: 44,
+            child: Row(
+              children: List.generate(4, (i) => Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 80,
+                  height: 44,
+                  borderRadius: 100,
+                ),
+              )),
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Info banner
+          _buildInfoBannerSkeleton(),
+          const SizedBox(height: 16),
+          // ASI card (for 0-6 month)
+          _buildAsiCardSkeleton(),
+          const SizedBox(height: 16),
+          // Prinsip section
+          _buildPrinsipSkeleton(),
+          const SizedBox(height: 16),
+          // Source footer
+          _buildSourceFooterSkeleton(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoBannerSkeleton() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Row(
+        children: [
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 44,
+            height: 44,
+            borderRadius: 100,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 100,
+                  height: 14,
+                  borderRadius: 4,
+                ),
+                const SizedBox(height: 6),
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: double.infinity,
+                  height: 12,
+                  borderRadius: 4,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAsiCardSkeleton() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE0E0E0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 56,
+            height: 56,
+            borderRadius: 100,
+          ),
+          const SizedBox(height: 14),
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 120,
+            height: 18,
+            borderRadius: 4,
+          ),
+          const SizedBox(height: 8),
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 200,
+            height: 13,
+            borderRadius: 4,
+          ),
+          const SizedBox(height: 4),
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 180,
+            height: 13,
+            borderRadius: 4,
+          ),
+          const SizedBox(height: 4),
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 160,
+            height: 13,
+            borderRadius: 4,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPrinsipSkeleton() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade300),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _ShimmerBox(
+                controller: _shimmerCtrl,
+                width: 20,
+                height: 20,
+                borderRadius: 4,
+              ),
+              const SizedBox(width: 8),
+              _ShimmerBox(
+                controller: _shimmerCtrl,
+                width: 100,
+                height: 15,
+                borderRadius: 4,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...List.generate(4, (i) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 24,
+                  height: 24,
+                  borderRadius: 100,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _ShimmerBox(
+                    controller: _shimmerCtrl,
+                    width: double.infinity,
+                    height: 13,
+                    borderRadius: 4,
+                  ),
+                ),
+              ],
+            ),
+          )),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSourceFooterSkeleton() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Center(
+        child: _ShimmerBox(
+          controller: _shimmerCtrl,
+          width: 180,
+          height: 11,
+          borderRadius: 4,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildYouTubeCardSkeleton() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFB71C1C),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          _ShimmerBox(
+            controller: _shimmerCtrl,
+            width: 48,
+            height: 48,
+            borderRadius: 12,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 120,
+                  height: 14,
+                  borderRadius: 4,
+                ),
+                const SizedBox(height: 4),
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 180,
+                  height: 11,
+                  borderRadius: 4,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecipeCardSkeleton() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade300),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _ShimmerBox(
+                controller: _shimmerCtrl,
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _ShimmerBox(
+                      controller: _shimmerCtrl,
+                      width: 60,
+                      height: 10,
+                      borderRadius: 4,
+                    ),
+                    const SizedBox(height: 6),
+                    _ShimmerBox(
+                      controller: _shimmerCtrl,
+                      width: 140,
+                      height: 15,
+                      borderRadius: 4,
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        _ShimmerBox(controller: _shimmerCtrl, width: 50, height: 20, borderRadius: 20),
+                        const SizedBox(width: 6),
+                        _ShimmerBox(controller: _shimmerCtrl, width: 80, height: 20, borderRadius: 20),
+                        const SizedBox(width: 6),
+                        _ShimmerBox(controller: _shimmerCtrl, width: 60, height: 20, borderRadius: 20),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContentCardSkeleton() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade300),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _ShimmerBox(
+                controller: _shimmerCtrl,
+                width: 24,
+                height: 24,
+                borderRadius: 8,
+              ),
+              const SizedBox(width: 8),
+              _ShimmerBox(
+                controller: _shimmerCtrl,
+                width: 100,
+                height: 15,
+                borderRadius: 4,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...List.generate(4, (i) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: [
+                _ShimmerBox(
+                  controller: _shimmerCtrl,
+                  width: 24,
+                  height: 24,
+                  borderRadius: 100,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _ShimmerBox(
+                    controller: _shimmerCtrl,
+                    width: double.infinity,
+                    height: 13,
+                    borderRadius: 4,
+                  ),
+                ),
+              ],
+            ),
+          )),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShimmerBox extends StatelessWidget {
+  final AnimationController controller;
+  final double width;
+  final double height;
+  final double borderRadius;
+  final BoxShape shape;
+
+  const _ShimmerBox({
+    required this.controller,
+    required this.width,
+    required this.height,
+    this.borderRadius = 4,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, child) {
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            shape: shape,
+            borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+            gradient: LinearGradient(
+              begin: Alignment(-1.0 + (2.0 * controller.value), 0),
+              end: Alignment(1.0 + (2.0 * controller.value), 0),
+              colors: [
+                Colors.grey.shade200.withValues(alpha: 0.5),
+                Colors.grey.shade200,
+                Colors.grey.shade200.withValues(alpha: 0.5),
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _MpasiResepCardWidget extends StatefulWidget {
@@ -832,6 +1357,24 @@ class _MpasiResepCardWidget extends StatefulWidget {
 class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
   bool _expanded = false;
 
+  Widget _buildNutrientBadge(String label, String value, Color textColor, Color bgColor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        '$label: $value',
+        style: TextStyle(
+          fontSize: 9,
+          fontWeight: FontWeight.w800,
+          color: textColor,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final nama = widget.resep['nama'] ?? '';
@@ -839,6 +1382,8 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
     final bahan = widget.resep['bahan'] as List? ?? [];
     final buahPendamping = widget.resep['buah_pendamping'];
     final caraMembuat = widget.resep['cara_membuat'] as List? ?? [];
+    final nilaiGizi = widget.resep['nilai_gizi_per_porsi'] as Map<String, dynamic>?;
+    final halaman = widget.resep['halaman'];
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
@@ -886,23 +1431,45 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: widget.bg,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                '$jumlahPorsi porsi',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: widget.color,
+                             Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: widget.bg,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    '$jumlahPorsi porsi',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: widget.color,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                if (halaman != null)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF5F5F5),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      'Kemenkes 2023, hal. $halaman',
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF666666),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
-                            const SizedBox(height: 4),
                             Text(
                               nama,
                               style: const TextStyle(
@@ -911,6 +1478,21 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
                                 color: Color(0xFF1A0A12),
                               ),
                             ),
+                            if (nilaiGizi != null) ...[
+                              const SizedBox(height: 6),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    _buildNutrientBadge('Energi', '${nilaiGizi['energi_kkal']} kkal', const Color(0xFFE65100), const Color(0xFFFFF3E0)),
+                                    const SizedBox(width: 4),
+                                    _buildNutrientBadge('Protein', '${nilaiGizi['protein_g']}g', const Color(0xFF2E7D32), const Color(0xFFE8F5E9)),
+                                    const SizedBox(width: 4),
+                                    _buildNutrientBadge('Lemak', '${nilaiGizi['lemak_g']}g', const Color(0xFF1565C0), const Color(0xFFE3F2FD)),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

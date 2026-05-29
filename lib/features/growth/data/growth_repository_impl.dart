@@ -420,11 +420,18 @@ class GrowthRepositoryImpl implements GrowthRepository {
       final snap =
           await _growthCol(parentUid, childId)
               .orderBy(FirestoreSchema.fMeasuredAt, descending: true)
-              .limit(1)
+              .limit(5)
               .get();
 
       if (snap.docs.isEmpty) return null;
-      final model = GrowthDataModel.fromDoc(snap.docs.first);
+      
+      final models = snap.docs.map(GrowthDataModel.fromDoc).toList();
+      models.sort((a, b) {
+        final dateComp = b.measuredAt.compareTo(a.measuredAt);
+        if (dateComp != 0) return dateComp;
+        return b.id.compareTo(a.id);
+      });
+      final model = models.first;
 
       await _cache.set(
         CacheKeys.boxGrowthCache,
@@ -463,6 +470,11 @@ class GrowthRepositoryImpl implements GrowthRepository {
           ).orderBy(FirestoreSchema.fMeasuredAt, descending: false).get();
 
       final records = snap.docs.map(GrowthDataModel.fromDoc).toList();
+      records.sort((a, b) {
+        final dateComp = a.measuredAt.compareTo(b.measuredAt);
+        if (dateComp != 0) return dateComp;
+        return a.id.compareTo(b.id);
+      });
 
       await _cache.set(
         CacheKeys.boxGrowthCache,
@@ -482,14 +494,18 @@ class GrowthRepositoryImpl implements GrowthRepository {
   Stream<GrowthDataModel?> watchLatestRecord(String parentUid, String childId) {
     return _growthCol(parentUid, childId)
         .orderBy(FirestoreSchema.fMeasuredAt, descending: true)
-        .limit(1)
+        .limit(5)
         .snapshots()
-        .map(
-          (snap) =>
-              snap.docs.isEmpty
-                  ? null
-                  : GrowthDataModel.fromDoc(snap.docs.first),
-        );
+        .map((snap) {
+          if (snap.docs.isEmpty) return null;
+          final models = snap.docs.map(GrowthDataModel.fromDoc).toList();
+          models.sort((a, b) {
+            final dateComp = b.measuredAt.compareTo(a.measuredAt);
+            if (dateComp != 0) return dateComp;
+            return b.id.compareTo(a.id);
+          });
+          return models.first;
+        });
   }
 
   @override

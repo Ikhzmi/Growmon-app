@@ -10,6 +10,8 @@ import 'core/router/url_strategy_noop.dart'
     if (dart.library.js_util) 'core/router/url_strategy_web.dart';
 import 'core/theme/app_theme.dart';
 import 'core/sync/sync_engine.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'core/notifications/notification_service.dart';
 
 Future<void> main() async {
   try {
@@ -24,6 +26,15 @@ Future<void> main() async {
 
     await Hive.initFlutter();
     await HiveCacheService.initBoxes();
+
+    // Initialize timezone database untuk notification scheduling
+    tz_data.initializeTimeZones();
+
+    // Setup notification tap handler → navigasi ke dashboard
+    NotificationService.onNotificationTapped = (_) {
+      // Navigation akan ditangani oleh app router saat app direstore
+      // Cukup pastikan app dalam state aktif
+    };
 
     runApp(const ProviderScope(child: GrowmonApp()));
   } catch (e, stackTrace) {

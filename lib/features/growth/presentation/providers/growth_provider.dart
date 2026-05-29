@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/zscore_calculator.dart';
@@ -5,6 +6,7 @@ import '../../../../shared/models/child_model.dart';
 import '../../../../shared/models/growth_data_model.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../../data/growth_repository_impl.dart';
 import '../../domain/growth_repository.dart';
 
@@ -77,6 +79,10 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
     state = const AsyncValue.loading();
     try {
       final impl = _repo as GrowthRepositoryImpl;
+
+      // Ambil record terakhir sebelum menyimpan record baru
+      final prevRecord = await impl.getLatestRecord(parentUid, child.id);
+
       final docId = await impl.saveRecord(
         parentUid: parentUid,
         child: child,
@@ -91,6 +97,12 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
       _ref.invalidate(latestGrowthProvider(child.id));
       _ref.invalidate(dashboardSummaryProvider(child.id));
 
+      // Ambil record yang baru saja disimpan untuk mendapatkan zscore lengkapnya
+      final newRecord = await impl.getLatestRecord(parentUid, child.id);
+      if (newRecord != null) {
+        unawaited(_triggerCelebratoryAndRecommendation(child.name, prevRecord, newRecord));
+      }
+
       return docId;
     } on AppException catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
@@ -101,6 +113,80 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
         StackTrace.current,
       );
       return null;
+    }
+  }
+
+  Future<void> _triggerCelebratoryAndRecommendation(
+    String childName,
+    GrowthDataModel? prevRecord,
+    GrowthDataModel newRecord,
+  ) async {
+    final calc = ZScoreCalculator.instance;
+    final wfa = newRecord.zscoreWfa != null ? calc.interpretWeightForAge(newRecord.zscoreWfa!) : null;
+    final lhfa = newRecord.zscoreLhfa != null ? calc.interpretHeightForAge(newRecord.zscoreLhfa!) : null;
+    final wfl = newRecord.zscoreWfl != null ? calc.interpretWeightForHeight(newRecord.zscoreWfl!) : null;
+
+    final prevWfa = prevRecord?.zscoreWfa != null ? calc.interpretWeightForAge(prevRecord!.zscoreWfa!) : null;
+    final prevLhfa = prevRecord?.zscoreLhfa != null ? calc.interpretHeightForAge(prevRecord!.zscoreLhfa!) : null;
+    final prevWfl = prevRecord?.zscoreWfl != null ? calc.interpretWeightForHeight(prevRecord!.zscoreWfl!) : null;
+
+    bool improved = false;
+    String improvementMsg = '';
+
+    // Cek perbaikan berat badan (BB/U)
+    if (prevWfa != null && wfa != null) {
+      final isPrevPoor = prevWfa.status == NutritionalStatus.underweight || prevWfa.status == NutritionalStatus.severelyUnderweight;
+      final isNewNormal = wfa.status == NutritionalStatus.normal;
+      if (isPrevPoor && isNewNormal) {
+        improved = true;
+        improvementMsg = 'Berat badan $childName kini sudah masuk kategori Normal!';
+      }
+    }
+
+    // Cek perbaikan tinggi badan (TB/U)
+    if (prevLhfa != null && lhfa != null) {
+      final isPrevPoor = prevLhfa.status == NutritionalStatus.stunted || prevLhfa.status == NutritionalStatus.severelyStunted;
+      final isNewNormal = lhfa.status == NutritionalStatus.normal;
+      if (isPrevPoor && isNewNormal) {
+        improved = true;
+        improvementMsg = 'Tinggi badan $childName kini sudah masuk kategori Normal!';
+      }
+    }
+
+    // Cek perbaikan gizi wasting (BB/TB)
+    if (prevWfl != null && wfl != null) {
+      final isPrevPoor = prevWfl.status == NutritionalStatus.wasted || prevWfl.status == NutritionalStatus.severelyWasted;
+      final isNewNormal = wfl.status == NutritionalStatus.normal;
+      if (isPrevPoor && isNewNormal) {
+        improved = true;
+        improvementMsg = 'Status gizi $childName kini sudah masuk kategori Gizi Baik!';
+      }
+    }
+
+    if (improved) {
+      await NotificationService.instance.showLocalNotification(
+        id: 9001,
+        title: 'Luar Biasa, Ayah & Bunda! 🎉',
+        body: 'Grafik perkembangan $childName menunjukkan kemajuan pesat. $improvementMsg Teruskan usaha hebatnya! 💪',
+        category: 'Pencapaian',
+      );
+    } else {
+      // Jika statusnya belum ideal, kirim rekomendasi gizi/resep pintar
+      if (wfa?.status == NutritionalStatus.underweight || wfa?.status == NutritionalStatus.severelyUnderweight) {
+        await NotificationService.instance.showLocalNotification(
+          id: 9002,
+          title: 'Tips Nutrisi untuk $childName 🍲',
+          body: 'Berat badan $childName terindikasi kurang. Yuk sajikan menu MPASI tinggi kalori yang kaya gizi!',
+          category: 'Tips Gizi',
+        );
+      } else if (lhfa?.status == NutritionalStatus.stunted || lhfa?.status == NutritionalStatus.severelyStunted) {
+        await NotificationService.instance.showLocalNotification(
+          id: 9003,
+          title: 'Tips Tumbuh Kembang 🥦',
+          body: 'Tinggi badan $childName terindikasi pendek. Pastikan asupan protein hewani & zat besi harian terpenuhi ya!',
+          category: 'Tips Gizi',
+        );
+      }
     }
   }
 
@@ -189,9 +275,7 @@ final dashboardSummaryProvider = FutureProvider.autoDispose
           break;
         }
       }
-      if (child == null) {
-        child = await ref.read(childDetailProvider(childId).future);
-      }
+      child ??= await ref.read(childDetailProvider(childId).future);
       if (child == null) return null;
 
       final latest = await ref

@@ -16,14 +16,25 @@ class AgeSpecificNutritionScreen extends StatefulWidget {
   State<AgeSpecificNutritionScreen> createState() => _AgeSpecificNutritionScreenState();
 }
 
-class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen> {
+class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen> with TickerProviderStateMixin {
   Map<String, dynamic>? _data;
   bool _loading = true;
+  late AnimationController _shimmerCtrl;
 
   @override
   void initState() {
     super.initState();
+    _shimmerCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
     _loadData();
+  }
+
+  @override
+  void dispose() {
+    _shimmerCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadData() async {
@@ -68,20 +79,54 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
     return null;
   }
 
-  Color _getGroupColor() {
-    if (_effectiveAgeMonths < 6) return const Color(0xFF00796B);
-    if (_effectiveAgeMonths < 9) return const Color(0xFFD81B60);
-    if (_effectiveAgeMonths < 12) return const Color(0xFFEF6C00);
-    if (_effectiveAgeMonths < 24) return const Color(0xFF1565C0);
-    return const Color(0xFF2E7D32);
-  }
-
-  Color _getGroupBg() {
-    if (_effectiveAgeMonths < 6) return const Color(0xFFE0F2F1);
-    if (_effectiveAgeMonths < 9) return const Color(0xFFFCE4EC);
-    if (_effectiveAgeMonths < 12) return const Color(0xFFFFF3E0);
-    if (_effectiveAgeMonths < 24) return const Color(0xFFE3F2FD);
-    return const Color(0xFFF1F8E9);
+  _AgeTheme _getAgeTheme() {
+    final age = _effectiveAgeMonths;
+    if (age < 6) {
+      return const _AgeTheme(
+        primary: Color(0xFF00796B),
+        secondary: Color(0xFF00ACC1),
+        background: Color(0xFFF2F9F9),
+        cardBg: Color(0xFFE0F2F1),
+        gradient: [Color(0xFF00796B), Color(0xFF00ACC1)],
+        icon: Icons.water_drop_rounded,
+      );
+    } else if (age < 9) {
+      return const _AgeTheme(
+        primary: Color(0xFFD81B60),
+        secondary: Color(0xFFEC407A),
+        background: Color(0xFFFFF5F8),
+        cardBg: Color(0xFFFCE4EC),
+        gradient: [Color(0xFFD81B60), Color(0xFFEC407A)],
+        icon: Icons.blender_rounded,
+      );
+    } else if (age < 12) {
+      return const _AgeTheme(
+        primary: Color(0xFFEF6C00),
+        secondary: Color(0xFFFF9800),
+        background: Color(0xFFFFFBF5),
+        cardBg: Color(0xFFFFF3E0),
+        gradient: [Color(0xFFEF6C00), Color(0xFFFF9800)],
+        icon: Icons.restaurant_rounded,
+      );
+    } else if (age < 24) {
+      return const _AgeTheme(
+        primary: Color(0xFF1565C0),
+        secondary: Color(0xFF42A5F5),
+        background: Color(0xFFF5F9FD),
+        cardBg: Color(0xFFE3F2FD),
+        gradient: [Color(0xFF1565C0), Color(0xFF42A5F5)],
+        icon: Icons.child_care_rounded,
+      );
+    } else {
+      return const _AgeTheme(
+        primary: Color(0xFF2E7D32),
+        secondary: Color(0xFF66BB6A),
+        background: Color(0xFFF5FBF6),
+        cardBg: Color(0xFFF1F8E9),
+        gradient: [Color(0xFF2E7D32), Color(0xFF66BB6A)],
+        icon: Icons.dinner_dining_rounded,
+      );
+    }
   }
 
   Color _getKomponenColor(int index) {
@@ -93,14 +138,6 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
       Color(0xFFFF6F00),
     ];
     return colors[index % colors.length];
-  }
-
-  IconData _getGroupIcon() {
-    if (_effectiveAgeMonths < 6) return Icons.water_drop_rounded;
-    if (_effectiveAgeMonths < 9) return Icons.blender_rounded;
-    if (_effectiveAgeMonths < 12) return Icons.restaurant_rounded;
-    if (_effectiveAgeMonths < 24) return Icons.child_care_rounded;
-    return Icons.dinner_dining_rounded;
   }
 
   String _getGroupLabel() {
@@ -115,8 +152,7 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
 
   @override
   Widget build(BuildContext context) {
-    final color = _getGroupColor();
-    final bg = _getGroupBg();
+    final theme = _getAgeTheme();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -134,76 +170,100 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
         centerTitle: true,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? _buildLoadingSkeleton()
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeaderCard(color, bg),
+                  _buildHeaderCard(theme),
                   const SizedBox(height: 12),
-                  _buildYouTubeCtaCard(color, bg),
+                  _buildYouTubeCtaCard(theme),
                   if (_isAsiOnly())
-                    _buildAsiCard(color)
+                    _buildAsiCard(theme)
                   else
-                    _buildNutritionGuide(color, bg),
+                    _buildNutritionGuide(theme),
                 ],
               ),
             ),
     );
   }
 
-  Widget _buildHeaderCard(Color color, Color bg) {
+  Widget _buildHeaderCard(_AgeTheme theme) {
     final data = _getRekomendasiGiziByAge();
     return Container(
-      padding: const EdgeInsets.all(14),
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(_getGroupIcon(), color: color, size: 22),
+        gradient: LinearGradient(
+          colors: theme.gradient,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: theme.primary.withValues(alpha: 0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Usia ${_getGroupLabel()}',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: color,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  data?['label'] as String? ?? '',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: color.withValues(alpha: 0.75),
-                    height: 1.4,
-                  ),
-                ),
-              ],
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -20,
+            top: -20,
+            child: Icon(
+              theme.icon,
+              size: 100,
+              color: Colors.white.withValues(alpha: 0.12),
             ),
+          ),
+          Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(theme.icon, color: Colors.white, size: 26),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Usia ${_getGroupLabel()}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      data?['label'] as String? ?? '',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.white.withValues(alpha: 0.9),
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildAsiCard(Color color) {
+  Widget _buildAsiCard(_AgeTheme theme) {
     final data = _getRekomendasiGiziByAge();
     final catatan = (data?['catatan_khusus'] as List?)?.cast<String>() ?? [];
 
@@ -212,46 +272,70 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE0E0E0)),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: theme.primary.withValues(alpha: 0.12), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: theme.primary.withValues(alpha: 0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         children: [
-          Icon(Icons.water_drop_rounded, size: 56, color: color.withValues(alpha: 0.4)),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: theme.primary.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(theme.icon, size: 48, color: theme.primary),
+          ),
           const SizedBox(height: 14),
           Text(
             'ASI Eksklusif',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: color),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: theme.primary),
           ),
           const SizedBox(height: 8),
           const Text(
-            'Bayi usia 0–5 bulan cukup\nmendapat ASI eksklusif.',
+            'Bayi usia 0–5 bulan cukup mendapat ASI eksklusif.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: Color(0xFF888888), height: 1.5),
+            style: TextStyle(fontSize: 13, color: Color(0xFF666666), height: 1.5),
           ),
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 12),
-          _buildInfoRow(color, Icons.restaurant_rounded, 'Jenis Makanan', data?['jenis_makanan'] as String? ?? 'ASI saja'),
-          _buildInfoRow(color, Icons.schedule_rounded, 'Frekuensi Menyusui', data?['frekuensi_menyusui'] as String? ?? '-'),
-          _buildInfoRow(color, Icons.water_drop_rounded, 'Rekomendasi Cairan', data?['rekomendasi_cairan'] as String? ?? '-'),
+          _buildInfoRow(theme, Icons.restaurant_rounded, 'Jenis Makanan', data?['jenis_makanan'] as String? ?? 'ASI saja'),
+          _buildInfoRow(theme, Icons.schedule_rounded, 'Frekuensi Menyusui', data?['frekuensi_menyusui'] as String? ?? '-'),
+          _buildInfoRow(theme, Icons.water_drop_rounded, 'Rekomendasi Cairan', data?['rekomendasi_cairan'] as String? ?? '-'),
           if (catatan.isNotEmpty) ...[
             const SizedBox(height: 16),
             const Divider(),
             const SizedBox(height: 12),
             Text(
               'Catatan Penting',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: theme.primary),
             ),
             const SizedBox(height: 8),
             ...catatan.map((c) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(width: 6, height: 6, margin: const EdgeInsets.only(top: 6), decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(c, style: const TextStyle(fontSize: 12, color: Color(0xFF666666), height: 1.4))),
+                  Container(
+                    width: 6,
+                    height: 6,
+                    margin: const EdgeInsets.only(top: 6),
+                    decoration: BoxDecoration(color: theme.primary, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      c,
+                      style: const TextStyle(fontSize: 12.5, color: Color(0xFF555555), height: 1.4),
+                    ),
+                  ),
                 ],
               ),
             )),
@@ -261,21 +345,34 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
     );
   }
 
-  Widget _buildInfoRow(Color color, IconData icon, String label, String value) {
+  Widget _buildInfoRow(_AgeTheme theme, IconData icon, String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 10),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: theme.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 18, color: theme.primary),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
-                const SizedBox(height: 2),
-                Text(value, style: const TextStyle(fontSize: 13, color: Color(0xFF444444), height: 1.4)),
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: theme.primary, letterSpacing: 0.5),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF1A0A12), height: 1.4),
+                ),
               ],
             ),
           ),
@@ -284,87 +381,91 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
     );
   }
 
-  Widget _buildNutritionGuide(Color color, Color bg) {
+  Widget _buildNutritionGuide(_AgeTheme theme) {
     final data = _getRekomendasiGiziByAge();
     final sumber = data?['sumber'] as String? ?? '';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildPanduanSection(color, bg, data),
+        _buildPanduanSection(theme, data),
         const SizedBox(height: 20),
         if (data?['komponen_makanan'] != null) ...[
-          _buildKomponenSection(color, bg, data!),
+          _buildKomponenSection(theme, data!),
           const SizedBox(height: 20),
         ],
         if (data?['makanan_dihindari'] != null) ...[
-          _buildMakananDihindariSection(color, bg, data!),
+          _buildMakananDihindariSection(theme, data!),
         ],
         if (data?['catatan_khusus'] != null) ...[
           const SizedBox(height: 20),
-          _buildCatatanSection(color, data!),
+          _buildCatatanSection(theme, data!),
         ],
         if (sumber.isNotEmpty) ...[
           const SizedBox(height: 24),
-          _buildSumberSection(color, sumber),
+          _buildSumberSection(theme.primary, sumber),
         ],
       ],
     );
   }
 
-  Widget _buildPanduanSection(Color color, Color bg, Map<String, dynamic>? data) {
+  Widget _buildPanduanSection(_AgeTheme theme, Map<String, dynamic>? data) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Panduan Pemberian Makan',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: theme.primary),
         ),
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: color.withValues(alpha: 0.2)),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: theme.primary.withValues(alpha: 0.15), width: 1.5),
             boxShadow: [
-              BoxShadow(color: color.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 4)),
+              BoxShadow(
+                color: theme.primary.withValues(alpha: 0.05),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
             ],
           ),
           child: Column(
             children: [
-              _buildInfoRowItem(color, bg, Icons.restaurant_rounded, 'Jenis Makanan',
+              _buildInfoRowItem(theme, Icons.restaurant_rounded, 'Jenis Makanan',
                 data?['jenis_makanan'] as String? ?? '-'),
-              const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF5E5EC)),
-              _buildInfoRowItem(color, bg, Icons.schedule_rounded, 'Frekuensi Menyusui',
+              const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF0E0E8)),
+              _buildInfoRowItem(theme, Icons.schedule_rounded, 'Frekuensi Menyusui',
                 data?['frekuensi_menyusui'] as String? ?? '-'),
               if (data?['takaran_mpasi_per_sekali_makan'] != null) ...[
-                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF5E5EC)),
-                _buildInfoRowItem(color, bg, Icons.scale_rounded, 'Takaran per Makan',
+                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF0E0E8)),
+                _buildInfoRowItem(theme, Icons.scale_rounded, 'Takaran per Makan',
                   data!['takaran_mpasi_per_sekali_makan'] as String? ?? '-'),
               ],
               if (data?['frekuensi_mpasi'] != null) ...[
-                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF5E5EC)),
-                _buildInfoRowItem(color, bg, Icons.timer_outlined, 'Frekuensi MPASI',
+                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF0E0E8)),
+                _buildInfoRowItem(theme, Icons.timer_outlined, 'Frekuensi MPASI',
                   data!['frekuensi_mpasi'] as String? ?? '-'),
               ],
               if (data?['tekstur'] != null) ...[
-                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF5E5EC)),
-                _buildInfoRowItem(color, bg, Icons.texture_rounded, 'Tekstur',
+                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF0E0E8)),
+                _buildInfoRowItem(theme, Icons.texture_rounded, 'Tekstur',
                   data!['tekstur'] as String? ?? '-'),
               ],
               if (data?['energi_mpasi_per_hari_kkal'] != null) ...[
-                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF5E5EC)),
-                _buildInfoRowItem(color, bg, Icons.bolt_rounded, 'Energi dari MPASI',
+                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF0E0E8)),
+                _buildInfoRowItem(theme, Icons.bolt_rounded, 'Energi dari MPASI',
                   '${data!['energi_mpasi_per_hari_kkal']} kkal/hari'),
               ],
               if (data?['kebutuhan_cairan_ml_per_hari'] != null) ...[
-                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF5E5EC)),
-                _buildInfoRowItem(color, bg, Icons.water_drop_rounded, 'Kebutuhan Cairan',
+                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF0E0E8)),
+                _buildInfoRowItem(theme, Icons.water_drop_rounded, 'Kebutuhan Cairan',
                   '${data!['kebutuhan_cairan_ml_per_hari']} ml/hari'),
               ],
               if (data?['kontribusi_gizi'] != null) ...[
-                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF5E5EC)),
-                _buildInfoRowItem(color, bg, Icons.pie_chart_rounded, 'Kontribusi Gizi',
+                const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF0E0E8)),
+                _buildInfoRowItem(theme, Icons.pie_chart_rounded, 'Kontribusi Gizi',
                   'MPASI ${data!['kontribusi_gizi']['dari_mpasi_persen']}% | ASI ${data['kontribusi_gizi']['dari_asi_persen']}%'),
               ],
             ],
@@ -374,7 +475,7 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
     );
   }
 
-  Widget _buildInfoRowItem(Color color, Color bg, IconData icon, String label, String value) {
+  Widget _buildInfoRowItem(_AgeTheme theme, IconData icon, String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
@@ -382,8 +483,11 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
           Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: color, size: 18),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: theme.gradient),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: Colors.white, size: 18),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -392,7 +496,7 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
               children: [
                 Text(
                   label,
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color, letterSpacing: 0.5),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: theme.primary, letterSpacing: 0.5),
                 ),
                 const SizedBox(height: 3),
                 Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1A0A12))),
@@ -404,7 +508,7 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
     );
   }
 
-  Widget _buildKomponenSection(Color color, Color bg, Map<String, dynamic> data) {
+  Widget _buildKomponenSection(_AgeTheme theme, Map<String, dynamic> data) {
     final komponen = data['komponen_makanan'] as Map<String, dynamic>? ?? {};
 
     final komponenList = <MapEntry<String, dynamic>>[];
@@ -417,13 +521,16 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Komponen Makanan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color)),
+        Text(
+          'Komponen Makanan',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: theme.primary),
+        ),
         const SizedBox(height: 12),
         ...komponenList.asMap().entries.map((entry) {
           final index = entry.key;
           final item = entry.value;
           final itemColor = _getKomponenColor(index);
-          final itemBg = HSLColor.fromColor(itemColor).withLightness(0.92).toColor();
+          final itemBg = HSLColor.fromColor(itemColor).withLightness(0.96).toColor();
 
           final title = switch (item.key) {
             'makanan_pokok' => 'Makanan Pokok',
@@ -448,9 +555,15 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: itemColor.withValues(alpha: 0.3)),
-                boxShadow: [BoxShadow(color: itemColor.withValues(alpha: 0.1), blurRadius: 8, offset: const Offset(0, 2))],
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: itemColor.withValues(alpha: 0.15), width: 1.5),
+                boxShadow: [
+                  BoxShadow(
+                    color: itemColor.withValues(alpha: 0.05),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -461,7 +574,10 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
                       Container(
                         width: 40,
                         height: 40,
-                        decoration: BoxDecoration(color: itemBg, borderRadius: BorderRadius.circular(12)),
+                        decoration: BoxDecoration(
+                          color: itemBg,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         child: Icon(icon, color: itemColor, size: 22),
                       ),
                       const SizedBox(width: 12),
@@ -471,19 +587,21 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
                           children: [
                             Text(
                               title,
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: itemColor),
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: itemColor),
                             ),
                             if (item.key == 'protein_hewani_prioritas')
                               Container(
                                 margin: const EdgeInsets.only(top: 4),
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: itemColor.withValues(alpha: 0.1),
+                                  gradient: LinearGradient(
+                                    colors: [itemColor, itemColor.withValues(alpha: 0.8)],
+                                  ),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: Text(
+                                child: const Text(
                                   'DIUTAMAKAN',
-                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: itemColor),
+                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white),
                                 ),
                               ),
                           ],
@@ -500,9 +618,12 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
                       decoration: BoxDecoration(
                         color: itemBg,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: itemColor.withValues(alpha: 0.2)),
+                        border: Border.all(color: itemColor.withValues(alpha: 0.15)),
                       ),
-                      child: Text(c, style: TextStyle(fontSize: 12, color: itemColor, fontWeight: FontWeight.w500)),
+                      child: Text(
+                        c,
+                        style: TextStyle(fontSize: 12, color: itemColor, fontWeight: FontWeight.w700),
+                      ),
                     )).toList(),
                   ),
                 ],
@@ -514,7 +635,7 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
     );
   }
 
-  Widget _buildMakananDihindariSection(Color color, Color bg, Map<String, dynamic> data) {
+  Widget _buildMakananDihindariSection(_AgeTheme theme, Map<String, dynamic> data) {
     final makanan = (data['makanan_dihindari'] as List?)?.cast<String>() ?? [];
     if (makanan.isEmpty) return const SizedBox.shrink();
 
@@ -530,15 +651,29 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
               child: Icon(Icons.warning_rounded, color: Colors.red.shade700, size: 16),
             ),
             const SizedBox(width: 10),
-            Text('Makanan yang Dihindari', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color)),
+            Text(
+              'Makanan yang Dihindari',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: theme.primary),
+            ),
           ],
         ),
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
-            color: Colors.red.shade50,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.red.shade200),
+            gradient: const LinearGradient(
+              colors: [Color(0xFFFFF5F5), Color(0xFFFFF0F0)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.red.shade200, width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.red.shade200.withValues(alpha: 0.15),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -547,9 +682,19 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(width: 6, height: 6, margin: const EdgeInsets.only(top: 6), decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle)),
+                  Container(
+                    width: 6,
+                    height: 6,
+                    margin: const EdgeInsets.only(top: 6),
+                    decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
+                  ),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(m, style: const TextStyle(fontSize: 12, color: Color(0xFF444444), height: 1.4))),
+                  Expanded(
+                    child: Text(
+                      m,
+                      style: const TextStyle(fontSize: 13, color: Color(0xFF553333), height: 1.4),
+                    ),
+                  ),
                 ],
               ),
             )).toList(),
@@ -559,7 +704,7 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
     );
   }
 
-  Widget _buildCatatanSection(Color color, Map<String, dynamic> data) {
+  Widget _buildCatatanSection(_AgeTheme theme, Map<String, dynamic> data) {
     final catatan = (data['catatan_khusus'] as List?)?.cast<String>() ?? [];
     if (catatan.isEmpty) return const SizedBox.shrink();
 
@@ -571,19 +716,32 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
             Container(
               width: 28,
               height: 28,
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-              child: Icon(Icons.info_rounded, color: color, size: 16),
+              decoration: BoxDecoration(
+                color: theme.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(Icons.info_rounded, color: theme.primary, size: 16),
             ),
             const SizedBox(width: 10),
-            Text('Catatan Penting', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color)),
+            Text(
+              'Catatan Penting',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: theme.primary),
+            ),
           ],
         ),
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: color.withValues(alpha: 0.2)),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: theme.primary.withValues(alpha: 0.15), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: theme.primary.withValues(alpha: 0.05),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -592,9 +750,19 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(width: 6, height: 6, margin: const EdgeInsets.only(top: 6), decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                  Container(
+                    width: 6,
+                    height: 6,
+                    margin: const EdgeInsets.only(top: 6),
+                    decoration: BoxDecoration(color: theme.secondary, shape: BoxShape.circle),
+                  ),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(c, style: const TextStyle(fontSize: 12, color: Color(0xFF666666), height: 1.4))),
+                  Expanded(
+                    child: Text(
+                      c,
+                      style: const TextStyle(fontSize: 12.5, color: Color(0xFF555555), height: 1.45),
+                    ),
+                  ),
                 ],
               ),
             )).toList(),
@@ -608,8 +776,8 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade300),
       ),
       child: Row(
@@ -657,7 +825,7 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
     return 'resep makanan sehat balita diatas 2 tahun';
   }
 
-  Widget _buildYouTubeCtaCard(Color color, Color bg) {
+  Widget _buildYouTubeCtaCard(_AgeTheme theme) {
     if (_effectiveAgeMonths < 6) return const SizedBox.shrink();
 
     return Padding(
@@ -668,13 +836,17 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFFB71C1C),
+            gradient: const LinearGradient(
+              colors: [Color(0xFFE52D27), Color(0xFFB31217)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFB71C1C).withValues(alpha: 0.25),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
+                color: const Color(0xFFB31217).withValues(alpha: 0.25),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -713,7 +885,7 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
                       'Tonton video tutorial pemberian gizi seimbang di YouTube resmi.',
                       style: TextStyle(
                         fontSize: 11,
-                        color: Colors.white.withValues(alpha: 0.8),
+                        color: Colors.white.withValues(alpha: 0.85),
                         height: 1.4,
                       ),
                     ),
@@ -732,4 +904,174 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
       ),
     );
   }
+
+  Widget _buildLoadingSkeleton() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeaderCardSkeleton(),
+          const SizedBox(height: 12),
+          _buildAsiCardSkeleton(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeaderCardSkeleton() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.grey.shade400, Colors.grey.shade500],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _ShimmerBox(controller: _shimmerCtrl, width: 120, height: 18, borderRadius: 4),
+                const SizedBox(height: 8),
+                _ShimmerBox(controller: _shimmerCtrl, width: double.infinity, height: 13, borderRadius: 4),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAsiCardSkeleton() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.grey.shade300, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          _ShimmerBox(controller: _shimmerCtrl, width: 80, height: 80, borderRadius: 100),
+          const SizedBox(height: 14),
+          _ShimmerBox(controller: _shimmerCtrl, width: 140, height: 18, borderRadius: 4),
+          const SizedBox(height: 8),
+          _ShimmerBox(controller: _shimmerCtrl, width: double.infinity, height: 13, borderRadius: 4),
+          const SizedBox(height: 16),
+          Container(height: 1, color: Colors.grey.shade200),
+          const SizedBox(height: 12),
+          ...List.generate(3, (i) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              children: [
+                _ShimmerBox(controller: _shimmerCtrl, width: 38, height: 38, borderRadius: 8),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _ShimmerBox(controller: _shimmerCtrl, width: 60, height: 11, borderRadius: 4),
+                      const SizedBox(height: 4),
+                      _ShimmerBox(controller: _shimmerCtrl, width: 100, height: 13, borderRadius: 4),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          )),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShimmerBox extends StatelessWidget {
+  final AnimationController controller;
+  final double width;
+  final double height;
+  final double borderRadius;
+  final BoxShape shape;
+
+  const _ShimmerBox({
+    required this.controller,
+    required this.width,
+    required this.height,
+    this.borderRadius = 4,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, child) {
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            shape: shape,
+            borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+            gradient: LinearGradient(
+              begin: Alignment(-1.0 + (2.0 * controller.value), 0.0),
+              end: Alignment(1.0 + (2.0 * controller.value), 0.0),
+              colors: [
+                Colors.grey.shade200.withValues(alpha: 0.5),
+                Colors.grey.shade200,
+                Colors.grey.shade200.withValues(alpha: 0.5),
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _AgeTheme {
+  final Color primary;
+  final Color secondary;
+  final Color background;
+  final Color cardBg;
+  final List<Color> gradient;
+  final IconData icon;
+
+  const _AgeTheme({
+    required this.primary,
+    required this.secondary,
+    required this.background,
+    required this.cardBg,
+    required this.gradient,
+    required this.icon,
+  });
 }
