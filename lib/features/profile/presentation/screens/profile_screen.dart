@@ -827,81 +827,36 @@ class _ConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-      actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
       title: Row(
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: iconColor.withValues(alpha: 0.12),
-            ),
-            child: Icon(icon, color: iconColor, size: 20),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            title,
-            style: AppTypography.headlineMedium.copyWith(
-              color: AppColors.textPrimary,
+          Icon(icon, color: iconColor, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
           ),
         ],
       ),
       content: Text(
         message,
-        style: AppTypography.bodyMedium.copyWith(
-          color: AppColors.textSecondary,
-        ),
+        style: const TextStyle(fontSize: 15),
       ),
-      contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
       actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 100,
-              child: TextButton(
-                onPressed: () => Navigator.pop(context),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    side: BorderSide(color: AppColors.textSecondary.withValues(alpha: 0.3)),
-                  ),
-                ),
-                child: Text(
-                  'Batal',
-                  style: AppTypography.labelLarge.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: onConfirm,
+          style: FilledButton.styleFrom(
+            backgroundColor: confirmColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 100,
-              child: ElevatedButton(
-                onPressed: onConfirm,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: confirmColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                child: Text(
-                  confirmLabel,
-                  style: AppTypography.labelLarge.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
+          child: Text(confirmLabel),
         ),
       ],
     );
@@ -933,30 +888,13 @@ class _DeleteWithPasswordDialogState extends State<_DeleteWithPasswordDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-      contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-      actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-      title: Row(
+      title: const Row(
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFFC62828).withValues(alpha: 0.12),
-            ),
-            child: const Icon(
-              Icons.delete_forever_rounded,
-              color: Color(0xFFC62828),
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 10),
+          Icon(Icons.delete_forever_rounded, color: Color(0xFFC62828), size: 28),
+          SizedBox(width: 12),
           Text(
             'Hapus Akun?',
-            style: AppTypography.headlineMedium.copyWith(
-              color: AppColors.textPrimary,
-            ),
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
           ),
         ],
       ),
@@ -964,11 +902,9 @@ class _DeleteWithPasswordDialogState extends State<_DeleteWithPasswordDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const Text(
             'Masukkan password Anda untuk mengkonfirmasi penghapusan akun. Semua data akan dihapus permanen dan tidak dapat dikembalikan.',
-            style: AppTypography.bodyMedium.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 15),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -1000,69 +936,44 @@ class _DeleteWithPasswordDialogState extends State<_DeleteWithPasswordDialog> {
           ),
         ],
       ),
-      actionsAlignment: MainAxisAlignment.center,
       actions: [
-        SizedBox(
-          width: 100,
-          child: TextButton(
-            onPressed: _loading ? null : () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
-              ),
-            ),
-            child: Text(
-              'Batal',
-              style: AppTypography.labelLarge.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
+        TextButton(
+          onPressed: _loading ? null : () => Navigator.pop(context),
+          child: const Text('Batal'),
         ),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 120,
-          child: ElevatedButton(
-            onPressed:
-                _loading
-                    ? null
-                    : () async {
-                      final password = _controller.text.trim();
-                      if (password.isEmpty) {
-                        setState(() => _error = 'Password tidak boleh kosong');
-                        return;
-                      }
-                      setState(() => _loading = true);
-                      await widget.onConfirm(password);
-                    },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFC62828),
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: const Color(0xFFC62828).withValues(alpha: 0.5),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
-              ),
+        FilledButton(
+          onPressed: _loading
+              ? null
+              : () async {
+                  final password = _controller.text.trim();
+                  if (password.isEmpty) {
+                    setState(() => _error = 'Password tidak boleh kosong');
+                    return;
+                  }
+                  setState(() => _loading = true);
+                  try {
+                    await widget.onConfirm(password);
+                  } catch (_) {
+                    setState(() => _loading = false);
+                  }
+                },
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFFC62828),
+            disabledBackgroundColor: const Color(0xFFC62828).withOpacity(0.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
-            child:
-                _loading
-                    ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                    : Text(
-                      'Hapus Akun',
-                      style: AppTypography.labelLarge.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
           ),
+          child: _loading
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Hapus'),
         ),
       ],
     );
