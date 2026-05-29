@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/growmon_data_engine.dart';
 import '../../../../shared/models/kpsp_result_model.dart';
+import '../../../../core/constants/route_names.dart';
 
 class KpspResultScreen extends ConsumerWidget {
   final String childId;
@@ -26,7 +27,7 @@ class KpspResultScreen extends ConsumerWidget {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded, color: AppColors.primary),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/child/$childId'),
+          onPressed: () => context.canPop() ? context.pop() : context.go(Routes.childDashboard(childId)),
         ),
         title: Text(
           'Hasil KPSP',
@@ -316,7 +317,7 @@ class KpspResultScreen extends ConsumerWidget {
       width: double.infinity,
       height: 56,
       child: ElevatedButton(
-        onPressed: () => context.go('/child/$childId'),
+        onPressed: () => context.go(Routes.childDashboard(childId)),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,

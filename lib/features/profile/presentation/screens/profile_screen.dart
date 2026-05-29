@@ -101,11 +101,11 @@ class ProfileScreen extends ConsumerWidget {
       builder:
           (_) => _ConfirmDialog(
             icon: Icons.logout_rounded,
-            iconColor: AppColors.error,
+            iconColor: const Color(0xFF880E4F),
             title: 'Keluar?',
             message: 'Anda akan keluar dari akun ini.',
             confirmLabel: 'Keluar',
-            confirmColor: AppColors.error,
+            confirmColor: const Color(0xFF880E4F),
             onConfirm: () async {
               Navigator.pop(context);
               await ref.read(authNotifierProvider.notifier).logout();
@@ -126,12 +126,12 @@ class ProfileScreen extends ConsumerWidget {
         builder:
             (_) => _ConfirmDialog(
               icon: Icons.delete_forever_rounded,
-              iconColor: const Color(0xFFC62828),
+              iconColor: const Color(0xFF880E4F),
               title: 'Hapus Akun?',
               message:
                   'Semua data Anda termasuk data anak, riwayat pertumbuhan, dan hasil KPSP akan dihapus permanen. Anda perlu login ulang dengan Google untuk konfirmasi.',
               confirmLabel: 'Lanjutkan',
-              confirmColor: const Color(0xFFC62828),
+              confirmColor: const Color(0xFF880E4F),
               onConfirm: () async {
                 Navigator.pop(context);
                 await _executeDeleteAccount(context, ref, password: null);
@@ -890,7 +890,7 @@ class _DeleteWithPasswordDialogState extends State<_DeleteWithPasswordDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: const Row(
         children: [
-          Icon(Icons.delete_forever_rounded, color: Color(0xFFC62828), size: 28),
+          Icon(Icons.delete_forever_rounded, color: Color(0xFF880E4F), size: 28),
           SizedBox(width: 12),
           Text(
             'Hapus Akun?',
@@ -958,8 +958,8 @@ class _DeleteWithPasswordDialogState extends State<_DeleteWithPasswordDialog> {
                   }
                 },
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFFC62828),
-            disabledBackgroundColor: const Color(0xFFC62828).withOpacity(0.5),
+            backgroundColor: const Color(0xFF880E4F),
+            disabledBackgroundColor: const Color(0xFF880E4F).withValues(alpha: 0.5),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),

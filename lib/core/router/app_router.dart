@@ -146,6 +146,15 @@ final appRouter = GoRouter(
       path: Routes.dashboard,
       pageBuilder:
           (ctx, state) => _fadeTransition(state, const DashboardScreen()),
+      routes: [
+        GoRoute(
+          path: 'child/:childId',
+          pageBuilder: (ctx, state) {
+            final childId = state.pathParameters['childId'] ?? '';
+            return _fadeTransition(state, ChildDashboardScreen(childId: childId));
+          },
+        ),
+      ],
     ),
     GoRoute(
       path: Routes.growthInput,
@@ -269,13 +278,6 @@ final appRouter = GoRouter(
       pageBuilder: (ctx, state) {
         final child = state.extra as ChildModel;
         return _fadeTransition(state, NearbyFaskesScreen(child: child));
-      },
-    ),
-    GoRoute(
-      path: '/child/:childId',
-      pageBuilder: (ctx, state) {
-        final childId = state.pathParameters['childId'] ?? '';
-        return _fadeTransition(state, ChildDashboardScreen(childId: childId));
       },
     ),
     GoRoute(

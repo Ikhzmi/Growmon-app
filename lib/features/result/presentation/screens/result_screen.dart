@@ -419,7 +419,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
                   _PillButton(
                     label: 'Kembali ke Dashboard Anak',
-                    onTap: () => context.push('/child/$childId'),
+                    onTap: () => context.push(Routes.childDashboard(childId)),
                     fullWidth: true,
                     large: true,
                   ),

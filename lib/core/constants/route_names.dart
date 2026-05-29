@@ -30,7 +30,7 @@ class Routes {
   static const notifications = '/notifications';
 
   static String editChildWithId(String childId) => '/edit-child/$childId';
-  static String childDashboard(String childId) => '/child/$childId';
+  static String childDashboard(String childId) => '/dashboard/child/$childId';
   static String growthHistoryWithId(String childId) => '/growth-history/$childId';
   static String kpspResultWithId(String childId) => '/kpsp-result/$childId';
 }

@@ -1309,7 +1309,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
       ),
     );
 
-    context.go('/child/$childId', extra: {
+    context.go(Routes.childDashboard(childId), extra: {
       'title': title,
       'message': message,
       'icon': icon,

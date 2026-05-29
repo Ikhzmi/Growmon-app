@@ -279,7 +279,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   children: children,
                   onChildTap: (childId) {
                     ref.read(selectedChildProvider.notifier).state = childId;
-                    context.push('/child/$childId');
+                    context.push(Routes.childDashboard(childId));
                   },
                   onEdit: (id) => context.push(Routes.editChildWithId(id)),
                   onDelete: _confirmDeleteChild,
@@ -405,97 +405,49 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     await showDialog<void>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 24),
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: _Palette.rose600.withValues(alpha: 0.15),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: _Palette.rose100,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.person_outline_rounded,
-                  color: _Palette.rose600,
-                  size: 36,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Lengkapi Profil',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: _Palette.ink900,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Sebelum menambah data anak, silakan\nlengkapi profil orang tua terlebih dahulu.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: _Palette.ink600,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    context.go(Routes.completeProfile);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _Palette.rose600,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Lengkapi Profil Sekarang',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(
-                  'Nanti Saja',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: _Palette.ink300,
-                  ),
-                ),
-              ),
-            ],
-          ),
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
         ),
+        title: const Row(
+          children: [
+            Icon(
+              Icons.person_outline_rounded,
+              color: Color(0xFF880E4F),
+              size: 28,
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Lengkapi Profil',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+              ),
+            ),
+          ],
+        ),
+        content: const Text(
+          'Sebelum menambah data anak, silakan lengkapi profil orang tua terlebih dahulu.',
+          style: TextStyle(fontSize: 15),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Nanti Saja'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              context.go(Routes.completeProfile);
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF880E4F),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('Lengkapi Profil Sekarang'),
+          ),
+        ],
       ),
     );
   }
@@ -505,95 +457,44 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.4),
       builder:
-          (ctx) => Dialog(
+          (ctx) => AlertDialog(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(_R.xl),
+              borderRadius: BorderRadius.circular(20),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(_R.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFEBEE),
-                      borderRadius: BorderRadius.circular(_R.md),
-                    ),
-                    child: const Icon(
-                      Icons.delete_outline_rounded,
-                      color: Color(0xFFE53935),
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(height: _R.md),
-                  Text(
-                    'Hapus Data Anak?',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: _Palette.ink900,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Data "${child.name}" akan dihapus secara permanen.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: _Palette.ink600,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: _R.xl),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 13),
-                            side: const BorderSide(color: Color(0xFFE0D0D8)),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(_R.pill),
-                            ),
-                          ),
-                          child: Text(
-                            'Batal',
-                            style: TextStyle(
-                              color: _Palette.ink600,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () => Navigator.pop(ctx, true),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFE53935),
-                            padding: const EdgeInsets.symmetric(vertical: 13),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(_R.pill),
-                            ),
-                          ),
-                          child: const Text(
-                            'Hapus',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+            title: const Row(
+              children: [
+                Icon(
+                  Icons.delete_outline_rounded,
+                  color: Color(0xFF880E4F),
+                  size: 28,
+                ),
+                SizedBox(width: 12),
+                Text(
+                  'Hapus Data Anak?',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                ),
+              ],
+            ),
+            content: Text(
+              'Data "${child.name}" akan dihapus secara permanen.',
+              style: const TextStyle(fontSize: 15),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Batal'),
               ),
-            ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF880E4F),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text('Hapus'),
+              ),
+            ],
           ),
     );
 

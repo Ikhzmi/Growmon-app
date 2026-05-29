@@ -102,18 +102,36 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hapus Data'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Row(
+          children: [
+            Icon(Icons.delete_outline_rounded, color: Color(0xFF880E4F), size: 28),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Hapus Data Pengukuran?',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+              ),
+            ),
+          ],
+        ),
         content: Text(
           'Apakah Anda yakin ingin menghapus data pengukuran pada ${DateFormat('dd MMMM yyyy').format(record.measuredAt)}?',
+          style: const TextStyle(fontSize: 15),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Batal'),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF880E4F),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
             child: const Text('Hapus'),
           ),
         ],

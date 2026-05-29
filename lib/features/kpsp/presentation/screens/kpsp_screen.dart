@@ -154,33 +154,24 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
       builder: (context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(20),
           ),
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.white,
-          titlePadding: const EdgeInsets.only(top: 24, left: 24, right: 24),
-          contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-          title: Row(
+          title: const Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: const BoxDecoration(
-                  color: AppColors.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.help_outline_rounded,
-                  color: AppColors.primary,
-                  size: 24,
-                ),
+              Icon(
+                Icons.help_outline_rounded,
+                color: Color(0xFF880E4F),
+                size: 28,
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Text(
                   'Tentang KPSP',
-                  style: AppTypography.headlineSmall.copyWith(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                    fontSize: 18,
                   ),
                 ),
               ),
@@ -190,19 +181,19 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Kuesioner Pra Skrining Perkembangan (KPSP) adalah instrumen skrining yang digunakan untuk mengetahui ada/tidaknya penyimpangan perkembangan anak.',
-                style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  fontSize: 14,
                   height: 1.5,
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              const Text(
                 'Petunjuk Pengisian:',
-                style: AppTypography.labelLarge.copyWith(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  fontSize: 14,
                 ),
               ),
               const SizedBox(height: 8),
@@ -223,21 +214,15 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
             ],
           ),
           actions: [
-            TextButton(
+            FilledButton(
               onPressed: () => Navigator.pop(context),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF880E4F),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(100),
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: Text(
-                'Mengerti',
-                style: AppTypography.labelLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              child: const Text('Mengerti'),
             ),
           ],
         );
@@ -252,7 +237,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
         Icon(
           icon,
           size: 18,
-          color: AppColors.primary,
+          color: const Color(0xFF880E4F),
         ),
         const SizedBox(width: 8),
         Expanded(
