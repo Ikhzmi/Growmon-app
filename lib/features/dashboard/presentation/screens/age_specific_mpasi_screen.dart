@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/mpasi_data_engine.dart';
 
 class AgeSpecificMpasiScreen extends StatefulWidget {
   final int ageMonths;
@@ -91,20 +92,15 @@ class _AgeSpecificMpasiScreenState extends State<AgeSpecificMpasiScreen> with Ti
 
   Future<void> _loadData() async {
     try {
-      final jsonString = await rootBundle.loadString('assets/mpasi_gizi_kia2024.json');
-      final decoded = json.decode(jsonString) as Map<String, dynamic>;
-
-      Map<String, dynamic> resepDecoded = {};
-      try {
-        final resepString = await rootBundle.loadString('assets/resep_mpasi.json');
-        resepDecoded = json.decode(resepString) as Map<String, dynamic>;
-      } catch (e) {
-        // Quietly fail
+      if (!MpasiDataEngine.instance.isInitialized) {
+        await MpasiDataEngine.instance.initialize();
       }
 
       setState(() {
-        _data = decoded;
-        _resepData = resepDecoded;
+        _data = MpasiDataEngine.instance.rawData.isNotEmpty
+            ? MpasiDataEngine.instance.rawData
+            : null;
+        _resepData = MpasiDataEngine.instance.resepData;
         _loading = false;
       });
     } catch (e) {

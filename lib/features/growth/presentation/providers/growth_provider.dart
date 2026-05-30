@@ -222,6 +222,7 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
     double? headCircCm,
     DateTime? measuredAt,
     DateTime? childBirthDate,
+    required String gender,
   }) async {
     state = const AsyncValue.loading();
     try {
@@ -235,6 +236,7 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
         headCircCm: headCircCm,
         measuredAt: measuredAt,
         childBirthDate: childBirthDate,
+        gender: gender,
       );
       state = const AsyncValue.data(null);
 

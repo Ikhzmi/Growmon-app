@@ -150,6 +150,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             headCircCm: null,
             measuredAt: _measuredDate,
             childBirthDate: child.birthDate,
+            gender: child.gender,
           );
     } else {
       docId = await ref

@@ -5,6 +5,7 @@ import'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/mpasi_data_engine.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 
 class MpasiGuideScreen extends StatefulWidget {
@@ -76,22 +77,14 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> with TickerProvider
 
   Future<void> _loadMpasiData() async {
     try {
-      final raw = await rootBundle.loadString('assets/mpasi_gizi_kia2024.json');
-      final json = jsonDecode(raw) as Map<String, dynamic>;
-      final panduanMpasi = json['panduan_mpasi'] as List;
-
-      Map<String, dynamic> resepData = {};
-      try {
-        final rawResep = await rootBundle.loadString('assets/resep_mpasi.json');
-        resepData = jsonDecode(rawResep) as Map<String, dynamic>;
-      } catch (e) {
-        // Handle error quietly
+      if (!MpasiDataEngine.instance.isInitialized) {
+        await MpasiDataEngine.instance.initialize();
       }
 
       if (!mounted) return;
       setState(() {
-        _panduanMpasi = panduanMpasi.cast<Map<String, dynamic>>();
-        _resepData = resepData;
+        _panduanMpasi = MpasiDataEngine.instance.panduanMpasi;
+        _resepData = MpasiDataEngine.instance.resepData;
         _isLoading = false;
       });
     } catch (e) {

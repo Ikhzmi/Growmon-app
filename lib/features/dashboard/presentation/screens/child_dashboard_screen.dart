@@ -703,11 +703,17 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         const SizedBox(height: 14),
         recordsAsync.when(
           loading:
-              () => Row(
-                children: const [
-                  Expanded(child: SkeletonCard(height: 160)),
-                  SizedBox(width: 16),
-                  Expanded(child: SkeletonCard(height: 160)),
+              () => Column(
+                children: [
+                  const SkeletonCard(height: 80),
+                  const SizedBox(height: 12),
+                  const Row(
+                    children: [
+                      Expanded(child: SkeletonCard(height: 160)),
+                      SizedBox(width: 16),
+                      Expanded(child: SkeletonCard(height: 160)),
+                    ],
+                  ),
                 ],
               ),
           error: (_, __) => const SizedBox.shrink(),

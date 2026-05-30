@@ -351,7 +351,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
           ),
           const SizedBox(height: 10),
           const Text(
-            'growmon',
+            'Growmon',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 24,
@@ -402,267 +402,275 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.fromLTRB(
-                24,
+                0,
                 keyboardVisible ? 14 : 20,
-                24,
-                bottomPad + 24,
+                0,
+                bottomPad > 0 ? bottomPad : 8,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Daftar Akun Baru',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: _textDark,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Mulai pantau tumbuh kembang si kecil',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13,
-                      color: _textLight,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Daftar Akun Baru',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: _textDark,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Mulai pantan tumbuh kembang si kecil',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13,
+                            color: _textLight,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
 
-                  _fieldLabel('Nama Lengkap'),
-                  const SizedBox(height: 8),
-                  _inputField(
-                    controller: _nameCtrl,
-                    hint: 'Nama Bunda',
-                    keyboardType: TextInputType.name,
-                    prefixIcon: Icons.person_outline_rounded,
-                  ),
-                  const SizedBox(height: 16),
+                        _fieldLabel('Nama Lengkap'),
+                        const SizedBox(height: 8),
+                        _inputField(
+                          controller: _nameCtrl,
+                          hint: 'Nama Bunda',
+                          keyboardType: TextInputType.name,
+                          prefixIcon: Icons.person_outline_rounded,
+                        ),
+                        const SizedBox(height: 16),
 
-                  _fieldLabel('Email'),
-                  const SizedBox(height: 8),
-                  _inputField(
-                    controller: _emailCtrl,
-                    hint: 'bunda@email.com',
-                    keyboardType: TextInputType.emailAddress,
-                    prefixIcon: Icons.alternate_email_rounded,
-                  ),
-                  const SizedBox(height: 16),
+                        _fieldLabel('Email'),
+                        const SizedBox(height: 8),
+                        _inputField(
+                          controller: _emailCtrl,
+                          hint: 'bunda@email.com',
+                          keyboardType: TextInputType.emailAddress,
+                          prefixIcon: Icons.alternate_email_rounded,
+                        ),
+                        const SizedBox(height: 16),
 
-                  _fieldLabel('No. Handphone'),
-                  const SizedBox(height: 8),
-                  _inputField(
-                    controller: _phoneCtrl,
-                    hint: '08xxxxxxxxxx',
-                    keyboardType: TextInputType.phone,
-                    prefixIcon: Icons.phone_android_outlined,
-                  ),
-                  const SizedBox(height: 16),
+                        _fieldLabel('No. Handphone'),
+                        const SizedBox(height: 8),
+                        _inputField(
+                          controller: _phoneCtrl,
+                          hint: '08xxxxxxxxxx',
+                          keyboardType: TextInputType.phone,
+                          prefixIcon: Icons.phone_android_outlined,
+                        ),
+                        const SizedBox(height: 16),
 
-                  _fieldLabel('Kata Sandi'),
-                  const SizedBox(height: 8),
-                  _inputField(
-                    controller: _passCtrl,
-                    hint: 'Minimal 8 karakter',
-                    obscure: _obscure,
-                    prefixIcon: Icons.lock_outline_rounded,
-                    suffixIcon: GestureDetector(
-                      onTap: () => setState(() => _obscure = !_obscure),
-                      child: Icon(
-                        _obscure
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: _textLight,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                        _fieldLabel('Kata Sandi'),
+                        const SizedBox(height: 8),
+                        _inputField(
+                          controller: _passCtrl,
+                          hint: 'Minimal 8 karakter',
+                          obscure: _obscure,
+                          prefixIcon: Icons.lock_outline_rounded,
+                          suffixIcon: GestureDetector(
+                            onTap: () => setState(() => _obscure = !_obscure),
+                            child: Icon(
+                              _obscure
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              color: _textLight,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
 
-                  _fieldLabel('Ulangi Kata Sandi'),
-                  const SizedBox(height: 8),
-                  _inputField(
-                    controller: _repassCtrl,
-                    hint: 'Ulangi kata sandi Anda',
-                    obscure: _obscure2,
-                    prefixIcon: Icons.lock_reset_rounded,
-                    suffixIcon: GestureDetector(
-                      onTap: () => setState(() => _obscure2 = !_obscure2),
-                      child: Icon(
-                        _obscure2
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: _textLight,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
+                        _fieldLabel('Ulangi Kata Sandi'),
+                        const SizedBox(height: 8),
+                        _inputField(
+                          controller: _repassCtrl,
+                          hint: 'Ulangi kata sandi Anda',
+                          obscure: _obscure2,
+                          prefixIcon: Icons.lock_reset_rounded,
+                          suffixIcon: GestureDetector(
+                            onTap: () => setState(() => _obscure2 = !_obscure2),
+                            child: Icon(
+                              _obscure2
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              color: _textLight,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 24),
 
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeInOut,
-                    child:
-                        _errorMessage != null
-                            ? Container(
-                              margin: const EdgeInsets.only(bottom: 16),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeInOut,
+                          child:
+                              _errorMessage != null
+                                  ? Container(
+                                    margin: const EdgeInsets.only(bottom: 16),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 12,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFFF0F0),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: const Color(0xFFFFCDD2),
+                                        width: 1.2,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Icon(
+                                          Icons.error_outline_rounded,
+                                          color: Color(0xFFD32F2F),
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            _errorMessage!,
+                                            style: const TextStyle(
+                                              fontFamily: 'Poppins',
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w500,
+                                              color: Color(0xFFB71C1C),
+                                              height: 1.4,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                  : const SizedBox.shrink(),
+                        ),
+
+                        SizedBox(
+                          width: double.infinity,
+                          height: 54,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [_crimsonMid, _roseVivid],
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
                               ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFF0F0),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: const Color(0xFFFFCDD2),
-                                  width: 1.2,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _roseVivid.withValues(alpha: 0.36),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: ElevatedButton(
+                              onPressed: _isLoading ? null : _register,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shadowColor: Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                               ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Icon(
-                                    Icons.error_outline_rounded,
-                                    color: Color(0xFFD32F2F),
-                                    size: 18,
+                              child: _isLoading
+                                  ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      valueColor:
+                                          AlwaysStoppedAnimation<Color>(_white),
+                                    ),
+                                  )
+                                  : const Text(
+                                    'Daftar Sekarang',
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                      color: _white,
+                                      letterSpacing: 0.5,
+                                    ),
                                   ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      _errorMessage!,
-                                      style: const TextStyle(
-                                        fontFamily: 'Poppins',
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFFB71C1C),
-                                        height: 1.4,
-                                      ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        Row(
+                          children: [
+                            const Expanded(child: Divider(color: _divider)),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              child: Text(
+                                'Atau daftar dengan',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: _textLight,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ),
+                            const Expanded(child: Divider(color: _divider)),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+
+                        _socialButtonWithImage(
+                          imagePath: 'assets/images/icon_google.png',
+                          label: 'Daftar dengan Google',
+                          onTap:
+                              (_isLoading || _isGoogleLoading)
+                                  ? null
+                                  : _registerWithGoogle,
+                          isLoading: _isGoogleLoading,
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        Center(
+                          child: GestureDetector(
+                            onTap: () => context.go(Routes.login),
+                            child: RichText(
+                              textAlign: TextAlign.center,
+                              text: const TextSpan(
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 13,
+                                  color: _textMed,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                                children: [
+                                  TextSpan(text: 'Sudah punya akun? '),
+                                  TextSpan(
+                                    text: 'Masuk',
+                                    style: TextStyle(
+                                      color: _roseVivid,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ],
                               ),
-                            )
-                            : const SizedBox.shrink(),
-                  ),
-
-                  SizedBox(
-                    width: double.infinity,
-                    height: 54,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [_crimsonMid, _roseVivid],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: _roseVivid.withValues(alpha: 0.36),
-                            blurRadius: 18,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: ElevatedButton(
-                        onPressed: _isLoading ? null : _register,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        child: _isLoading
-                            ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(_white),
-                              ),
-                            )
-                            : const Text(
-                              'Daftar Sekarang',
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: _white,
-                                letterSpacing: 0.5,
-                              ),
                             ),
-                      ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
 
-                  const SizedBox(height: 24),
-
-                  Row(
-                    children: [
-                      const Expanded(child: Divider(color: _divider)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(
-                          'Atau daftar dengan',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: _textLight,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                      const Expanded(child: Divider(color: _divider)),
-                    ],
-                  ),
                   const SizedBox(height: 16),
-
-                  _socialButtonWithImage(
-                    imagePath: 'assets/images/icon_google.png',
-                    label: 'Daftar dengan Google',
-                    onTap:
-                        (_isLoading || _isGoogleLoading)
-                            ? null
-                            : _registerWithGoogle,
-                    isLoading: _isGoogleLoading,
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  Center(
-                    child: GestureDetector(
-                      onTap: () => context.go(Routes.login),
-                      child: RichText(
-                        textAlign: TextAlign.center,
-                        text: const TextSpan(
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 13,
-                            color: _textMed,
-                            fontWeight: FontWeight.w400,
-                          ),
-                          children: [
-                            TextSpan(text: 'Sudah punya akun? '),
-                            TextSpan(
-                              text: 'Masuk',
-                              style: TextStyle(
-                                color: _roseVivid,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 32),
                   const AppFooter(),
                 ],
               ),

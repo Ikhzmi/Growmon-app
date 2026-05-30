@@ -162,7 +162,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
     required double heightCm,
     double? headCircCm,
     int? ageMonths,
-    String? gender,
+    required String gender,
     DateTime? measuredAt,
     DateTime? childBirthDate,
   }) async {
@@ -171,35 +171,21 @@ class GrowthRepositoryImpl implements GrowthRepository {
     }
 
     int useAgeMonths;
-    String useGender = gender ?? 'L';
+    final useGender = gender;
 
     // Hitung ulang ageMonths berdasarkan measuredAt dan birthDate jika tersedia
     if (measuredAt != null && childBirthDate != null) {
       useAgeMonths = AppDateUtils.calculateAgeMonths(childBirthDate, reference: measuredAt);
-      // Jika gender tidak tersedia, ambil dari existing record
-      if (gender == null) {
-        final existing = await _growthCol(parentUid, childId).doc(recordId).get();
-        if (existing.exists) {
-          final data = existing.data();
-          useGender = (data?[FirestoreSchema.fGender] as String?) ?? 'L';
-        }
-      }
     } else if (ageMonths != null) {
       useAgeMonths = ageMonths;
-      final existing = await _growthCol(parentUid, childId).doc(recordId).get();
-      if (existing.exists && gender == null) {
-        final data = existing.data();
-        useGender = (data?[FirestoreSchema.fGender] as String?) ?? 'L';
-      }
     } else {
-      // Fallback ke existing record
+      // Fallback ke existing record untuk ageMonths
       int existingAgeMonths = 0;
       DateTime? existingMeasuredAt;
       final existing = await _growthCol(parentUid, childId).doc(recordId).get();
       if (existing.exists) {
         final data = existing.data();
         existingAgeMonths = (data?[FirestoreSchema.fAgeMonths] as num?)?.toInt() ?? 0;
-        useGender = (data?[FirestoreSchema.fGender] as String?) ?? 'L';
         existingMeasuredAt = (data?[FirestoreSchema.fMeasuredAt] as Timestamp?)?.toDate();
       }
 

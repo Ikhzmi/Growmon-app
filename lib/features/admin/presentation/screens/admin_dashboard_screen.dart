@@ -2143,10 +2143,18 @@ class _BarStatusPerKotaState extends ConsumerState<_BarStatusPerKota> {
                 if (idx < 0 || idx >= _labels.length) return const SizedBox();
                 return Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(_labels[idx], style: AppTypography.labelSmall.copyWith(fontSize: 9), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: RotatedBox(
+                    quarterTurns: -1,
+                    child: Text(
+                      _labels[idx],
+                      style: AppTypography.labelSmall.copyWith(fontSize: 9),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 );
               },
-              reservedSize: 30,
+              reservedSize: 60,
             ),
           ),
         ),
@@ -2230,10 +2238,18 @@ class _BarStatusPerKotaState extends ConsumerState<_BarStatusPerKota> {
                 if (idx < 0 || idx >= _labels.length) return const SizedBox();
                 return Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(_labels[idx], style: AppTypography.labelSmall.copyWith(fontSize: 9), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: RotatedBox(
+                    quarterTurns: -1,
+                    child: Text(
+                      _labels[idx],
+                      style: AppTypography.labelSmall.copyWith(fontSize: 9),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 );
               },
-              reservedSize: 30,
+              reservedSize: 60,
             ),
           ),
         ),
@@ -3115,5 +3131,4 @@ class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet>
     );
   }
 }
-
 
