@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 import 'app_spacing.dart';
@@ -41,7 +40,7 @@ class AppTheme {
           inversePrimary:           AppColors.primaryLight,
         ),
         scaffoldBackgroundColor: AppColors.background,
-        textTheme: GoogleFonts.plusJakartaSansTextTheme().copyWith(
+        textTheme: const TextTheme().copyWith(
           displayLarge:   AppTypography.displayLarge.copyWith(color: AppColors.textPrimary),
           displayMedium:  AppTypography.displayMedium.copyWith(color: AppColors.textPrimary),
           headlineLarge:  AppTypography.headlineLarge.copyWith(color: AppColors.textPrimary),

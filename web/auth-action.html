@@ -71,7 +71,7 @@
     <img class="logo" src="assets/assets/images/icon.png" alt="Growmon Logo" onerror="this.style.display='none'">
     <div class="spinner"></div>
     <h1 class="title">Memproses...</h1>
-    <p class="subtitle">Mohon tunggu, Anda sedang diarahkan<br>ke halaman reset kata sandi.</p>
+    <p class="subtitle" id="subtitle-text">Mohon tunggu, Anda sedang diarahkan...</p>
   </div>
 
   <script>
@@ -83,12 +83,23 @@
       return params.get(name);
     }
 
-    function showLoading() {
+    function getSubtitle(mode) {
+      if (mode === 'resetPassword') {
+        return 'Mohon tunggu, Anda sedang diarahkan<br>ke halaman reset kata sandi.';
+      } else if (mode === 'verifyEmail' || mode === 'verifyAndChangeEmail') {
+        return 'Mohon tunggu, Anda sedang diarahkan<br>ke halaman verifikasi email.';
+      } else if (mode === 'recoverEmail') {
+        return 'Mohon tunggu, Anda sedang diarahkan<br>ke halaman pemulihan email.';
+      }
+      return 'Mohon tunggu, Anda sedang diarahkan...';
+    }
+
+    function showLoading(mode) {
       const logoHtml = '<img class="logo" src="assets/assets/images/icon.png" alt="Growmon Logo" onerror="this.style.display=\'none\'">';
       appContainer.innerHTML = logoHtml + `
         <div class="spinner"></div>
         <h1 class="title">Memproses...</h1>
-        <p class="subtitle">Mohon tunggu, Anda sedang diarahkan<br>ke halaman reset kata sandi.</p>
+        <p class="subtitle">${getSubtitle(mode)}</p>
       `;
     }
 
@@ -112,8 +123,11 @@
         redirectPath = `/reset-password/confirm?oobCode=${oobCode}`;
       } else if (mode === 'verifyEmail') {
         redirectPath = `/verify-email?oobCode=${oobCode}`;
+      } else if (mode === 'verifyAndChangeEmail') {
+        redirectPath = `/verify-pending-email?oobCode=${oobCode}`;
+      } else if (mode === 'recoverEmail') {
+        redirectPath = `/revert-email-change?oobCode=${oobCode}`;
       } else {
-        // Handle other modes like "recoverEmail" or "verifyAndChangeEmail"
         console.log('Unknown mode:', mode);
         redirectPath = '/';
       }
@@ -135,16 +149,19 @@
     console.log('OobCode:', oobCode);
     console.log('ContinueUrl:', continueUrl);
 
+    // Update initial subtitle
+    const subTextEl = document.getElementById('subtitle-text');
+    if (subTextEl) {
+      subTextEl.innerHTML = getSubtitle(mode);
+    }
+
     if (!oobCode) {
       console.log('ERROR: No oobCode found in URL');
-      showError('Link Tidak Valid', 'Tautan reset kata sandi tidak valid atau sudah kedaluwarsa. Silakan minta reset kata sandi lagi.');
-    } else if (mode === 'resetPassword') {
-      console.log('Handling resetPassword mode');
+      showError('Link Tidak Valid', 'Tautan tidak valid atau sudah kedaluwarsa. Silakan coba lagi.');
+    } else if (mode === 'resetPassword' || mode === 'verifyEmail' || mode === 'verifyAndChangeEmail' || mode === 'recoverEmail') {
+      console.log('Handling mode:', mode);
+      showLoading(mode);
       // Redirect to Flutter app
-      redirectToApp(mode, oobCode);
-    } else if (mode === 'verifyEmail') {
-      console.log('Handling verifyEmail mode');
-      // For email verification
       redirectToApp(mode, oobCode);
     } else {
       console.log('ERROR: Unknown or missing mode. Redirecting to home.');

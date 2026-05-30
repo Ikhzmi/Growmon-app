@@ -24,7 +24,10 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/complete_profile_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/change_password_screen.dart';
-import '../../features/profile/presentation/screens/email_verification_screen.dart';
+import '../../features/profile/presentation/screens/change_email_screen.dart';
+import '../../features/profile/presentation/screens/verify_email_change_screen.dart';
+import '../../features/profile/presentation/screens/verify_pending_email_screen.dart';
+import '../../features/profile/presentation/screens/revert_email_change_screen.dart';
 import '../../features/dashboard/presentation/screens/balanced_nutrition_menu_screen.dart';
 import '../../features/dashboard/presentation/screens/age_specific_nutrition_screen.dart';
 import '../../features/dashboard/presentation/screens/mpasi_guide_screen.dart';
@@ -43,7 +46,11 @@ const _publicRoutes = {
   Routes.resetPassword,
   Routes.resetPasswordConfirm,
   Routes.verifyEmail,
+  Routes.verifyEmailChange,
+  Routes.verifyPendingEmail,
+  Routes.revertEmailChange,
   '/__/auth/action',
+  '/auth-action',
 };
 
 final appRouter = GoRouter(
@@ -52,13 +59,17 @@ final appRouter = GoRouter(
     final loggedIn = FirebaseAuth.instance.currentUser != null;
     final currentPath = state.matchedLocation;
 
-    if (currentPath == '/__/auth/action') {
+    if (currentPath == '/__/auth/action' || currentPath == '/auth-action') {
       final oobCode = state.uri.queryParameters['oobCode'] ?? '';
       final mode = state.uri.queryParameters['mode'] ?? '';
       if (mode == 'verifyEmail') {
-        return '${Routes.verifyEmail}?oobCode=$oobCode';
+        return '${Routes.verifyEmailChange}?oobCode=$oobCode';
+      } else if (mode == 'verifyAndChangeEmail') {
+        return '${Routes.verifyPendingEmail}?oobCode=$oobCode';
       } else if (mode == 'resetPassword') {
         return '${Routes.resetPasswordConfirm}?oobCode=$oobCode';
+      } else if (mode == 'recoverEmail') {
+        return '${Routes.revertEmailChange}?oobCode=$oobCode';
       }
     }
 
@@ -107,12 +118,59 @@ final appRouter = GoRouter(
         if (mode == 'verifyEmail') {
           return _fadeTransition(
             state,
-            EmailVerificationScreen(oobCode: oobCode),
+            VerifyEmailChangeScreen(oobCode: oobCode),
+          );
+        } else if (mode == 'verifyAndChangeEmail') {
+          return _fadeTransition(
+            state,
+            VerifyPendingEmailScreen(oobCode: oobCode),
+          );
+        } else if (mode == 'recoverEmail') {
+          return _fadeTransition(
+            state,
+            RevertEmailChangeScreen(oobCode: oobCode),
+          );
+        } else if (mode == 'resetPassword') {
+          return _fadeTransition(
+            state,
+            ResetPasswordConfirmScreen(oobCode: oobCode),
           );
         }
         return _fadeTransition(
           state,
-          ResetPasswordConfirmScreen(oobCode: oobCode),
+          const SplashScreen(),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/auth-action',
+      pageBuilder: (ctx, state) {
+        final oobCode = state.uri.queryParameters['oobCode'] ?? '';
+        final mode = state.uri.queryParameters['mode'] ?? '';
+        if (mode == 'verifyEmail') {
+          return _fadeTransition(
+            state,
+            VerifyEmailChangeScreen(oobCode: oobCode),
+          );
+        } else if (mode == 'verifyAndChangeEmail') {
+          return _fadeTransition(
+            state,
+            VerifyPendingEmailScreen(oobCode: oobCode),
+          );
+        } else if (mode == 'recoverEmail') {
+          return _fadeTransition(
+            state,
+            RevertEmailChangeScreen(oobCode: oobCode),
+          );
+        } else if (mode == 'resetPassword') {
+          return _fadeTransition(
+            state,
+            ResetPasswordConfirmScreen(oobCode: oobCode),
+          );
+        }
+        return _fadeTransition(
+          state,
+          const SplashScreen(),
         );
       },
     ),
@@ -132,7 +190,27 @@ final appRouter = GoRouter(
         final oobCode = state.uri.queryParameters['oobCode'] ?? '';
         return _fadeTransition(
           state,
-          EmailVerificationScreen(oobCode: oobCode),
+          VerifyEmailChangeScreen(oobCode: oobCode),
+        );
+      },
+    ),
+    GoRoute(
+      path: Routes.verifyPendingEmail,
+      pageBuilder: (ctx, state) {
+        final oobCode = state.uri.queryParameters['oobCode'] ?? '';
+        return _fadeTransition(
+          state,
+          VerifyPendingEmailScreen(oobCode: oobCode),
+        );
+      },
+    ),
+    GoRoute(
+      path: Routes.revertEmailChange,
+      pageBuilder: (ctx, state) {
+        final oobCode = state.uri.queryParameters['oobCode'] ?? '';
+        return _fadeTransition(
+          state,
+          RevertEmailChangeScreen(oobCode: oobCode),
         );
       },
     ),
@@ -222,6 +300,11 @@ final appRouter = GoRouter(
       path: Routes.changePassword,
       pageBuilder:
           (ctx, state) => _fadeTransition(state, const ChangePasswordScreen()),
+    ),
+    GoRoute(
+      path: Routes.changeEmail,
+      pageBuilder:
+          (ctx, state) => _fadeTransition(state, const ChangeEmailScreen()),
     ),
     GoRoute(
       path: Routes.completeProfile,

@@ -97,6 +97,17 @@ class _SplashScreenState extends State<SplashScreen>
       return;
     }
 
+    // Safely check if the router has already navigated away to a deep link (e.g. verify-pending-email)
+    try {
+      final currentPath = GoRouter.of(context).routerDelegate.currentConfiguration.uri.path;
+      if (currentPath != Routes.splash) {
+        debugPrint('🟡 [Splash] Deep link detected: $currentPath. Skipping automatic splash redirect.');
+        return;
+      }
+    } catch (e) {
+      debugPrint('Error checking current path in GoRouter: $e');
+    }
+
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {

@@ -466,7 +466,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                   const SizedBox(height: 8),
                   _inputField(
                     controller: _passCtrl,
-                    hint: 'Minimal 6 karakter',
+                    hint: 'Minimal 8 karakter',
                     obscure: _obscure,
                     prefixIcon: Icons.lock_outline_rounded,
                     suffixIcon: GestureDetector(

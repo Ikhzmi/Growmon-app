@@ -426,7 +426,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           ),
           const SizedBox(height: 16),
           const Text(
-            'growmon',
+            'Growmon',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 28,

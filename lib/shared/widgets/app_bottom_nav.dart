@@ -84,7 +84,7 @@ class AppBottomNav extends StatelessWidget {
                       Text(
                         item.$3,
                         style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: 'PlusJakartaSans',
                           fontSize: 10,
                           fontWeight: active
                               ? FontWeight.w700

@@ -13,7 +13,6 @@ dependencies:
     sdk: flutter
 
   # UI & Design
-  google_fonts: ^6.3.3
   shimmer: ^3.0.0
   fl_chart: ^0.70.2
   flutter_svg: ^2.0.10+1
@@ -106,11 +105,32 @@ flutter:
   fonts:
     - family: PlusJakartaSans
       fonts:
+        - asset: assets/fonts/PlusJakartaSans-ExtraLight.ttf
+          weight: 200
+        - asset: assets/fonts/PlusJakartaSans-Light.ttf
+          weight: 300
         - asset: assets/fonts/PlusJakartaSans-Regular.ttf
           weight: 400
+        - asset: assets/fonts/PlusJakartaSans-Italic.ttf
+          weight: 400
+          style: italic
         - asset: assets/fonts/PlusJakartaSans-Medium.ttf
           weight: 500
+        - asset: assets/fonts/PlusJakartaSans-MediumItalic.ttf
+          weight: 500
+          style: italic
         - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
           weight: 600
+        - asset: assets/fonts/PlusJakartaSans-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
         - asset: assets/fonts/PlusJakartaSans-Bold.ttf
           weight: 700
+        - asset: assets/fonts/PlusJakartaSans-BoldItalic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/PlusJakartaSans-ExtraBoldItalic.ttf
+          weight: 800
+          style: italic

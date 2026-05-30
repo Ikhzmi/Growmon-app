@@ -18,6 +18,10 @@ class Routes {
   static const profile = '/profile';
   static const editProfile = '/edit-profile';
   static const changePassword = '/change-password';
+  static const changeEmail = '/change-email';
+  static const verifyEmailChange = '/verify-email-change';
+  static const verifyPendingEmail = '/verify-pending-email';
+  static const revertEmailChange = '/revert-email-change';
   static const completeProfile = '/complete-profile';
   static const editChild = '/edit-child';
   static const balancedNutritionMenu = '/nutrition-menu';

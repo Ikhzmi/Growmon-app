@@ -14,7 +14,6 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentUserAsync = ref.watch(currentUserProvider);
@@ -57,7 +56,11 @@ class ProfileScreen extends ConsumerWidget {
                         label: 'Informasi Pribadi',
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      _InfoCard(fullName: user.fullName, phone: user.phone),
+                      _InfoCard(
+                        fullName: user.fullName,
+                        phone: user.phone,
+                        email: FirebaseAuth.instance.currentUser?.email ?? '',
+                      ),
                       const SizedBox(height: AppSpacing.xl),
                       _SectionLabel(
                         icon: Icons.analytics_outlined,
@@ -141,12 +144,13 @@ class ProfileScreen extends ConsumerWidget {
     } else {
       showDialog(
         context: context,
-        builder: (_) => _DeleteWithPasswordDialog(
-          onConfirm: (password) async {
-            Navigator.pop(context);
-            await _executeDeleteAccount(context, ref, password: password);
-          },
-        ),
+        builder:
+            (_) => _DeleteWithPasswordDialog(
+              onConfirm: (password) async {
+                Navigator.pop(context);
+                await _executeDeleteAccount(context, ref, password: password);
+              },
+            ),
       );
     }
   }
@@ -160,10 +164,7 @@ class ProfileScreen extends ConsumerWidget {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder:
-          (_) => const Center(
-            child: CircularProgressIndicator(),
-          ),
+      builder: (_) => const Center(child: CircularProgressIndicator()),
     );
     try {
       await ref
@@ -194,10 +195,7 @@ class ProfileScreen extends ConsumerWidget {
           msg = 'Gagal menghapus akun. Silakan coba lagi.';
         }
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(msg),
-            backgroundColor: AppColors.error,
-          ),
+          SnackBar(content: Text(msg), backgroundColor: AppColors.error),
         );
       }
     }
@@ -232,9 +230,7 @@ class _SliverProfileHeader extends StatelessWidget {
           child: Stack(
             children: [
               Container(
-                decoration: const BoxDecoration(
-                  color: Color(0xFF880E4F),
-                ),
+                decoration: const BoxDecoration(color: Color(0xFF880E4F)),
               ),
               Positioned(
                 top: -30,
@@ -267,7 +263,9 @@ class _SliverProfileHeader extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       const SizedBox(height: 48),
-                      Center(child: _ProfileAvatar(photoUrl: photoUrl, size: 88)),
+                      Center(
+                        child: _ProfileAvatar(photoUrl: photoUrl, size: 88),
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         'Bunda ${fullName.isEmpty ? '-' : fullName}',
@@ -333,7 +331,8 @@ class _ProfileAvatar extends StatelessWidget {
                 ? Image.network(
                   photoUrl!,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => _avatarFallback(size),
+                  errorBuilder:
+                      (context, error, stackTrace) => _avatarFallback(size),
                 )
                 : _avatarFallback(size),
       ),
@@ -378,7 +377,6 @@ class _VerifiedBadge extends StatelessWidget {
     );
   }
 }
-
 
 class _IconButtonCircle extends StatelessWidget {
   const _IconButtonCircle({
@@ -435,9 +433,10 @@ class _SectionLabel extends StatelessWidget {
 }
 
 class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.fullName, required this.phone});
+  const _InfoCard({required this.fullName, required this.phone, this.email});
   final String fullName;
   final String phone;
+  final String? email;
 
   @override
   Widget build(BuildContext context) {
@@ -449,6 +448,14 @@ class _InfoCard extends StatelessWidget {
           icon: Icons.badge_outlined,
           label: 'Nama Lengkap',
           value: fullName.isEmpty ? '-' : fullName,
+        ),
+        const _CardDivider(),
+        _InfoRow(
+          iconBg: const Color(0xFFE3F2FD),
+          iconColor: const Color(0xFF1976D2),
+          icon: Icons.email_outlined,
+          label: 'Email',
+          value: email == null || email!.isEmpty ? '-' : email!,
         ),
         const _CardDivider(),
         _InfoRow(
@@ -573,6 +580,15 @@ class _AkunCard extends StatelessWidget {
         _InfoRow(
           iconBg: const Color(0xFFE3F2FD),
           iconColor: const Color(0xFF1976D2),
+          icon: Icons.email_outlined,
+          label: 'Akun',
+          value: 'Ubah Email',
+          onTap: () => context.push(Routes.changeEmail),
+        ),
+        const _CardDivider(),
+        _InfoRow(
+          iconBg: const Color(0xFFE3F2FD),
+          iconColor: const Color(0xFF1976D2),
           icon: Icons.lock_outline_rounded,
           label: 'Keamanan',
           value: 'Ubah Kata Sandi',
@@ -607,7 +623,9 @@ class _LogoutButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFF880E4F).withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF880E4F).withValues(alpha: 0.15)),
+          border: Border.all(
+            color: const Color(0xFF880E4F).withValues(alpha: 0.15),
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -839,10 +857,7 @@ class _ConfirmDialog extends StatelessWidget {
           ),
         ],
       ),
-      content: Text(
-        message,
-        style: const TextStyle(fontSize: 15),
-      ),
+      content: Text(message, style: const TextStyle(fontSize: 15)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
@@ -890,7 +905,11 @@ class _DeleteWithPasswordDialogState extends State<_DeleteWithPasswordDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: const Row(
         children: [
-          Icon(Icons.delete_forever_rounded, color: Color(0xFF880E4F), size: 28),
+          Icon(
+            Icons.delete_forever_rounded,
+            color: Color(0xFF880E4F),
+            size: 28,
+          ),
           SizedBox(width: 12),
           Text(
             'Hapus Akun?',
@@ -918,7 +937,9 @@ class _DeleteWithPasswordDialogState extends State<_DeleteWithPasswordDialog> {
               prefixIcon: const Icon(Icons.lock_outline_rounded),
               suffixIcon: IconButton(
                 icon: Icon(
-                  _obscure ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                  _obscure
+                      ? Icons.visibility_off_rounded
+                      : Icons.visibility_rounded,
                 ),
                 onPressed: () => setState(() => _obscure = !_obscure),
               ),
@@ -942,38 +963,42 @@ class _DeleteWithPasswordDialogState extends State<_DeleteWithPasswordDialog> {
           child: const Text('Batal'),
         ),
         FilledButton(
-          onPressed: _loading
-              ? null
-              : () async {
-                  final password = _controller.text.trim();
-                  if (password.isEmpty) {
-                    setState(() => _error = 'Password tidak boleh kosong');
-                    return;
-                  }
-                  setState(() => _loading = true);
-                  try {
-                    await widget.onConfirm(password);
-                  } catch (_) {
-                    setState(() => _loading = false);
-                  }
-                },
+          onPressed:
+              _loading
+                  ? null
+                  : () async {
+                    final password = _controller.text.trim();
+                    if (password.isEmpty) {
+                      setState(() => _error = 'Password tidak boleh kosong');
+                      return;
+                    }
+                    setState(() => _loading = true);
+                    try {
+                      await widget.onConfirm(password);
+                    } catch (_) {
+                      setState(() => _loading = false);
+                    }
+                  },
           style: FilledButton.styleFrom(
             backgroundColor: const Color(0xFF880E4F),
-            disabledBackgroundColor: const Color(0xFF880E4F).withValues(alpha: 0.5),
+            disabledBackgroundColor: const Color(
+              0xFF880E4F,
+            ).withValues(alpha: 0.5),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          child: _loading
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-              : const Text('Hapus'),
+          child:
+              _loading
+                  ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                  : const Text('Hapus'),
         ),
       ],
     );

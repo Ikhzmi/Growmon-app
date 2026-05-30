@@ -16,6 +16,10 @@
         "destination": "/auth-action.html"
       },
       {
+        "source": "/auth-action",
+        "destination": "/auth-action.html"
+      },
+      {
         "source": "/reset-password/confirm",
         "destination": "/index.html"
       },
