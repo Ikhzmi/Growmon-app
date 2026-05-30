@@ -136,6 +136,7 @@ class _EmailVerificationScreenState
       await FirebaseAuth.instance.applyActionCode(oobCode);
 
       if (mounted) {
+        _timer?.cancel();
         setState(() {
           _isLoading = false;
           _isVerified = true;
@@ -144,16 +145,31 @@ class _EmailVerificationScreenState
         await FirebaseAuth.instance.currentUser?.reload();
       }
     } catch (e) {
+      // OOB code mungkin sudah diproses (race condition dengan polling timer
+      // atau user sudah pernah klik link). Cek status verifikasi email.
+      await FirebaseAuth.instance.currentUser?.reload();
+
+      final isVerified =
+          FirebaseAuth.instance.currentUser?.emailVerified ?? false;
+
       if (mounted) {
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(
-              'Link verifikasi tidak valid atau sudah kedaluwarsa.',
+        if (isVerified) {
+          _timer?.cancel();
+          setState(() {
+            _isLoading = false;
+            _isVerified = true;
+          });
+        } else {
+          setState(() => _isLoading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text(
+                'Link verifikasi tidak valid atau sudah kedaluwarsa.',
+              ),
+              backgroundColor: AppColors.error,
             ),
-            backgroundColor: AppColors.error,
-          ),
-        );
+          );
+        }
       }
     }
   }

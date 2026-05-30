@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../shared/widgets/app_footer.dart';
 import '../providers/auth_provider.dart';
 
@@ -109,8 +110,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       setState(() => _errorMessage = 'Nomor HP terlalu pendek');
       return;
     }
-    if (pass.isEmpty || pass.length < 6) {
-      setState(() => _errorMessage = 'Kata sandi minimal 6 karakter');
+    if (pass.isEmpty || pass.length < 8) {
+      setState(() => _errorMessage = 'Kata sandi minimal 8 karakter');
+      return;
+    }
+    final passwordError = validatePasswordStrength(pass);
+    if (passwordError != null) {
+      setState(() => _errorMessage = passwordError);
       return;
     }
     if (pass != repass) {

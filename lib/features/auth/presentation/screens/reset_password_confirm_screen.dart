@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../core/constants/route_names.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/platform_storage.dart';
 import '../providers/auth_provider.dart';
 
@@ -150,8 +151,14 @@ class _ResetPasswordConfirmScreenState
       return;
     }
 
-    if (password.length < 6) {
-      setState(() => _errorMessage = 'Kata sandi minimal 6 karakter');
+    if (password.length < 8) {
+      setState(() => _errorMessage = 'Kata sandi minimal 8 karakter');
+      return;
+    }
+
+    final passwordError = validatePasswordStrength(password);
+    if (passwordError != null) {
+      setState(() => _errorMessage = passwordError);
       return;
     }
 

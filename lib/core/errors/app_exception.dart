@@ -135,3 +135,92 @@ class DataException extends AppException {
   factory DataException.parseError() =>
       const DataException('Gagal memproses data.', code: 'parse-error');
 }
+
+/// Password yang umum digunakan dan tidak boleh dipakai
+const _commonPasswords = {
+  'password',
+  'password123',
+  'password1234',
+  'qwerty',
+  'qwerty123',
+  'qwerty1234',
+  '123456',
+  '1234567',
+  '12345678',
+  '123456789',
+  '1234567890',
+  'admin',
+  'admin123',
+  'admin1234',
+  'login',
+  'login123',
+  'welcome',
+  'welcome123',
+  'welcome1',
+  'pass1234',
+  'pass12345',
+  'passw0rd',
+  'p@ssw0rd',
+  'p@ssword',
+  'p4ssw0rd',
+  'letmein',
+  'abc123',
+  'abcd1234',
+  '111111',
+  '222222',
+  '333333',
+  '000000',
+  'iloveyou',
+  'monkey',
+  'dragon',
+  'master',
+  'master123',
+  'changeme',
+  'sunshine',
+  'princess',
+  'football',
+  'baseball',
+  'soccer',
+  'batman',
+  'superman',
+  'trustno1',
+  '123123',
+  'killer',
+  'harley',
+  'jessica',
+  'michael',
+  'jennifer',
+  'thunder',
+  'buster',
+  'trustme',
+  'access',
+  'access123',
+  'hello',
+  'hello123',
+  'charlie',
+  'donald',
+  'loveme',
+  'mustang',
+  'shadow',
+  'ninja',
+  'zaq1zaq1',
+  'password1',
+  'password!',
+  'growmon',
+  'growmon123',
+  'growmon2024',
+};
+
+/// Validasi kekuatan password
+/// Returns null jika valid, error message jika tidak
+String? validatePasswordStrength(String password) {
+  if (password.length < 8) {
+    return 'Password minimal 8 karakter.';
+  }
+
+  if (!_commonPasswords.contains(password.toLowerCase())) {
+    return null;
+  }
+
+  return 'Password terlalu umum. Gunakan kombinasi yang lebih unik.';
+}

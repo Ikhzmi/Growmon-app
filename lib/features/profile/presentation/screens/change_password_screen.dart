@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
@@ -39,6 +40,13 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+
+    final newPassword = _newPasswordCtrl.text;
+    final passwordError = validatePasswordStrength(newPassword);
+    if (passwordError != null) {
+      setState(() => _errorMessage = passwordError);
+      return;
+    }
 
     HapticFeedback.mediumImpact();
     setState(() {

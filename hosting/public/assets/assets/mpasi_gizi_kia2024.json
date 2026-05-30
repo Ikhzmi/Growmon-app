@@ -183,8 +183,8 @@
             "Santan 30 g"
           ],
           "cara": [
-            "Masak beras, tambahkan santan dan bumbu yang telah ditumis dengan sedikit minyak (bawang merah, daun salam, kunyit)",
-            "Setelah nasi masak, masukkan telur yang telah dikocok lepas, tempe dan wortel yang telah dicincang",
+            "Memasak beras, tambahkan santan dan bumbu yang telah ditumis dengan sedikit minyak (bawang merah, daun salam, kunyit)",
+            "Setelah nasi masak, masukan telur yang telah dikocok lepas, tempe dan wortel yang telah dicincang",
             "Aduk sampai mendapatkan konsistensi bubur kental lalu sajikan"
           ]
         },
@@ -300,7 +300,7 @@
             "Tempe 10 g"
           ],
           "cara": [
-            "Masak beras, tambahkan bumbu yang telah ditumis (bawang merah, daun salam, kunyit) dengan minyak kelapa",
+            "Memasak beras, tambahkan bumbu yg telah ditumis (bawang merah, daun salam, kunyit) dengan minyak kelapa",
             "Setelah nasi masak, masukkan ikan kembung dan buncis yang telah dicincang",
             "Aduk sampai mendapatkan konsistensi bubur kasar/cincang",
             "Sajikan"
@@ -408,8 +408,7 @@
             "Bening/bobor bayam 20 g"
           ],
           "cara": [
-            "MPASI untuk anak 12–23 bulan disajikan dalam bentuk makanan keluarga",
-            "Dicincang agak besar jika diperlukan"
+            "MPASI untuk anak 12-23 bulan disajikan dalam bentuk makanan keluarga (dicincang gak besar jika diperlukan)."
           ]
         },
 
@@ -422,10 +421,10 @@
             "Santan 50 g"
           ],
           "cara": [
-            "Masak beras sampai menjadi nasi",
-            "Membuat hati ayam goreng (goreng/tumis hati ayam dengan minyak kelapa)",
-            "Membuat sayur bayam",
-            "Sajikan"
+            "Memasak beras sampai menjadi nasi.",
+            "Membuat hati ayam goreng (goreng/tumis hati ayam dengan minyak kelapa).",
+            "Membuat sayur bayam.",
+            "Sajikan."
           ]
         },
 
@@ -458,9 +457,7 @@
       "suplemen_wajib": [
         {
           "nama": "Vitamin A Kapsul Merah",
-          "dosis": "200.000 IU",
-          "frekuensi": "2 kali setahun",
-          "jadwal": "Bulan Februari dan Agustus"
+          "frekuensi": "2 kali setahun"
         },
         {
           "nama": "Obat Cacing",
