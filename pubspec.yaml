@@ -3,7 +3,7 @@ name: growmon_app
 description: "Aplikasi Pemantauan Tumbuh Kembang Anak - Growmon"
 
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.7.2
@@ -95,6 +95,10 @@ flutter:
     - assets/images/kpsp/
     - assets/icons/
     - assets/illustrations/
+    - assets/images/mpasi/
+    - assets/images/mpasi/6-8/
+    - assets/images/mpasi/9-11/
+    - assets/images/mpasi/12-23/
     - assets/data.json
     - assets/growmondata.json
     - assets/bb_per_pb_laki_laki.json

@@ -154,9 +154,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       }
     } catch (e) {
       if (mounted) {
-        setState(
-          () => _errorMessage = cleanErrorMessage(e),
-        );
+        setState(() => _errorMessage = cleanErrorMessage(e));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -190,9 +188,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       }
     } catch (e) {
       if (mounted) {
-        setState(
-          () => _errorMessage = cleanErrorMessage(e),
-        );
+        setState(() => _errorMessage = cleanErrorMessage(e));
       }
     } finally {
       if (mounted) setState(() => _isGoogleLoading = false);
@@ -237,9 +233,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                   curve: Curves.easeInOut,
                   child: SizedBox(
                     height:
-                        keyboardVisible
-                            ? 0
-                            : MediaQuery.of(context).size.height * 0.18,
+                          keyboardVisible
+                              ? 0
+                              : MediaQuery.of(context).size.height * 0.20,
                     child:
                         keyboardVisible
                             ? const SizedBox.shrink()
@@ -323,41 +319,59 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
   Widget _buildHeroZone() {
     return Center(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Container(
-            width: 58,
-            height: 58,
+            width: 72,
+            height: 72,
             decoration: BoxDecoration(
               color: _white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(color: _white.withValues(alpha: 0.22), width: 1.5),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               child: Image.asset(
                 'assets/images/icon.png',
-                width: 58,
-                height: 58,
+                width: 72,
+                height: 72,
                 fit: BoxFit.cover,
                 errorBuilder:
                     (ctx, err, stack) => const Icon(
                       Icons.child_friendly_rounded,
                       color: _white,
-                      size: 28,
+                      size: 34,
                     ),
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           const Text(
             'Growmon',
             style: TextStyle(
-              fontFamily: 'Poppins',
-              fontSize: 24,
+              fontFamily: 'PlusJakartaSans',
+              fontSize: 28,
               fontWeight: FontWeight.w800,
               color: _white,
               letterSpacing: 2.0,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            decoration: BoxDecoration(
+              color: _white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'Pantau tumbuh kembang si kecil',
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                color: _white,
+                letterSpacing: 0.2,
+              ),
             ),
           ),
         ],
@@ -402,187 +416,177 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.fromLTRB(
-                0,
+                24,
                 keyboardVisible ? 14 : 20,
-                0,
-                bottomPad > 0 ? bottomPad : 8,
+                24,
+                bottomPad > 0 ? bottomPad : 24,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Daftar Akun Baru',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: _textDark,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Mulai pantan tumbuh kembang si kecil',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 13,
+                  const Text(
+                    'Daftar Akun Baru',
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: _textDark,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Mulai pantan tumbuh kembang si kecil',
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 13,
+                      color: _textLight,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _fieldLabel('Nama Lengkap'),
+                      const SizedBox(height: 8),
+                      _inputField(
+                        controller: _nameCtrl,
+                        hint: 'Nama Bunda',
+                        keyboardType: TextInputType.name,
+                        prefixIcon: Icons.person_outline_rounded,
+                      ),
+                      const SizedBox(height: 16),
+                      _fieldLabel('Email'),
+                      const SizedBox(height: 8),
+                      _inputField(
+                        controller: _emailCtrl,
+                        hint: 'bunda@email.com',
+                        keyboardType: TextInputType.emailAddress,
+                        prefixIcon: Icons.alternate_email_rounded,
+                      ),
+                      const SizedBox(height: 16),
+                      _fieldLabel('No. Handphone'),
+                      const SizedBox(height: 8),
+                      _inputField(
+                        controller: _phoneCtrl,
+                        hint: '08xxxxxxxxxx',
+                        keyboardType: TextInputType.phone,
+                        prefixIcon: Icons.phone_android_outlined,
+                      ),
+                      const SizedBox(height: 16),
+                      _fieldLabel('Kata Sandi'),
+                      const SizedBox(height: 8),
+                      _inputField(
+                        controller: _passCtrl,
+                        hint: 'Minimal 8 karakter',
+                        obscure: _obscure,
+                        prefixIcon: Icons.lock_outline_rounded,
+                        suffixIcon: GestureDetector(
+                          onTap: () => setState(() => _obscure = !_obscure),
+                          child: Icon(
+                            _obscure
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
                             color: _textLight,
-                            fontWeight: FontWeight.w400,
+                            size: 20,
                           ),
                         ),
-                        const SizedBox(height: 20),
-
-                        _fieldLabel('Nama Lengkap'),
-                        const SizedBox(height: 8),
-                        _inputField(
-                          controller: _nameCtrl,
-                          hint: 'Nama Bunda',
-                          keyboardType: TextInputType.name,
-                          prefixIcon: Icons.person_outline_rounded,
-                        ),
-                        const SizedBox(height: 16),
-
-                        _fieldLabel('Email'),
-                        const SizedBox(height: 8),
-                        _inputField(
-                          controller: _emailCtrl,
-                          hint: 'bunda@email.com',
-                          keyboardType: TextInputType.emailAddress,
-                          prefixIcon: Icons.alternate_email_rounded,
-                        ),
-                        const SizedBox(height: 16),
-
-                        _fieldLabel('No. Handphone'),
-                        const SizedBox(height: 8),
-                        _inputField(
-                          controller: _phoneCtrl,
-                          hint: '08xxxxxxxxxx',
-                          keyboardType: TextInputType.phone,
-                          prefixIcon: Icons.phone_android_outlined,
-                        ),
-                        const SizedBox(height: 16),
-
-                        _fieldLabel('Kata Sandi'),
-                        const SizedBox(height: 8),
-                        _inputField(
-                          controller: _passCtrl,
-                          hint: 'Minimal 8 karakter',
-                          obscure: _obscure,
-                          prefixIcon: Icons.lock_outline_rounded,
-                          suffixIcon: GestureDetector(
-                            onTap: () => setState(() => _obscure = !_obscure),
-                            child: Icon(
-                              _obscure
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                              color: _textLight,
-                              size: 20,
-                            ),
+                      ),
+                      const SizedBox(height: 16),
+                      _fieldLabel('Ulangi Kata Sandi'),
+                      const SizedBox(height: 8),
+                      _inputField(
+                        controller: _repassCtrl,
+                        hint: 'Ulangi kata sandi Anda',
+                        obscure: _obscure2,
+                        prefixIcon: Icons.lock_reset_rounded,
+                        suffixIcon: GestureDetector(
+                          onTap: () => setState(() => _obscure2 = !_obscure2),
+                          child: Icon(
+                            _obscure2
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            color: _textLight,
+                            size: 20,
                           ),
                         ),
-                        const SizedBox(height: 16),
-
-                        _fieldLabel('Ulangi Kata Sandi'),
-                        const SizedBox(height: 8),
-                        _inputField(
-                          controller: _repassCtrl,
-                          hint: 'Ulangi kata sandi Anda',
-                          obscure: _obscure2,
-                          prefixIcon: Icons.lock_reset_rounded,
-                          suffixIcon: GestureDetector(
-                            onTap: () => setState(() => _obscure2 = !_obscure2),
-                            child: Icon(
-                              _obscure2
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                              color: _textLight,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-
-                        AnimatedSize(
-                          duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeInOut,
-                          child:
-                              _errorMessage != null
-                                  ? Container(
-                                    margin: const EdgeInsets.only(bottom: 16),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 12,
+                      ),
+                      const SizedBox(height: 24),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeInOut,
+                        child: _errorMessage != null
+                            ? Container(
+                                margin: const EdgeInsets.only(bottom: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFF0F0),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: const Color(0xFFFFCDD2),
+                                    width: 1.2,
+                                  ),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Icon(
+                                      Icons.error_outline_rounded,
+                                      color: Color(0xFFD32F2F),
+                                      size: 18,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFFFF0F0),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: const Color(0xFFFFCDD2),
-                                        width: 1.2,
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        _errorMessage!,
+                                        style: const TextStyle(
+                                          fontFamily: 'PlusJakartaSans',
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: Color(0xFFB71C1C),
+                                          height: 1.4,
+                                        ),
                                       ),
                                     ),
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        const Icon(
-                                          Icons.error_outline_rounded,
-                                          color: Color(0xFFD32F2F),
-                                          size: 18,
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            _errorMessage!,
-                                            style: const TextStyle(
-                                              fontFamily: 'Poppins',
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w500,
-                                              color: Color(0xFFB71C1C),
-                                              height: 1.4,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  )
-                                  : const SizedBox.shrink(),
-                        ),
-
-                        SizedBox(
-                          width: double.infinity,
-                          height: 54,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [_crimsonMid, _roseVivid],
-                                begin: Alignment.centerLeft,
-                                end: Alignment.centerRight,
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: _roseVivid.withValues(alpha: 0.36),
-                                  blurRadius: 18,
-                                  offset: const Offset(0, 6),
+                                  ],
                                 ),
-                              ],
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [_crimsonMid, _roseVivid],
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
                             ),
-                            child: ElevatedButton(
-                              onPressed: _isLoading ? null : _register,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _roseVivid.withValues(alpha: 0.36),
+                                blurRadius: 18,
+                                offset: const Offset(0, 6),
                               ),
-                              child: _isLoading
-                                  ? const SizedBox(
+                            ],
+                          ),
+                          child: ElevatedButton(
+                            onPressed: _isLoading ? null : _register,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: _isLoading
+                                ? const SizedBox(
                                     width: 22,
                                     height: 22,
                                     child: CircularProgressIndicator(
@@ -591,85 +595,82 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                                           AlwaysStoppedAnimation<Color>(_white),
                                     ),
                                   )
-                                  : const Text(
-                                    'Daftar Sekarang',
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                      color: _white,
-                                      letterSpacing: 0.5,
-                                    ),
+                                : const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        'Daftar Sekarang',
+                                        style: TextStyle(
+                                          fontFamily: 'PlusJakartaSans',
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          color: _white,
+                                          letterSpacing: 0.2,
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Icon(Icons.arrow_forward_rounded, size: 18, color: _white),
+                                    ],
                                   ),
-                            ),
                           ),
                         ),
-
-                        const SizedBox(height: 24),
-
-                        Row(
-                          children: [
-                            const Expanded(child: Divider(color: _divider)),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              child: Text(
-                                'Atau daftar dengan',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: _textLight,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
-                            const Expanded(child: Divider(color: _divider)),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-
-                        _socialButtonWithImage(
-                          imagePath: 'assets/images/icon_google.png',
-                          label: 'Daftar dengan Google',
-                          onTap:
-                              (_isLoading || _isGoogleLoading)
-                                  ? null
-                                  : _registerWithGoogle,
-                          isLoading: _isGoogleLoading,
-                        ),
-
-                        const SizedBox(height: 24),
-
-                        Center(
-                          child: GestureDetector(
-                            onTap: () => context.go(Routes.login),
-                            child: RichText(
-                              textAlign: TextAlign.center,
-                              text: const TextSpan(
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 13,
-                                  color: _textMed,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                                children: [
-                                  TextSpan(text: 'Sudah punya akun? '),
-                                  TextSpan(
-                                    text: 'Masuk',
-                                    style: TextStyle(
-                                      color: _roseVivid,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          const Expanded(child: Divider(color: _divider)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              'Atau daftar dengan',
+                              style: TextStyle(
+                                fontFamily: 'PlusJakartaSans',
+                                fontSize: 11.5,
+                                color: _textLight,
                               ),
                             ),
                           ),
+                          const Expanded(child: Divider(color: _divider)),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      _socialButtonWithImage(
+                        imagePath: 'assets/images/icon_google.png',
+                        label: 'Daftar dengan Google',
+                        onTap:
+                            (_isLoading || _isGoogleLoading)
+                                ? null
+                                : _registerWithGoogle,
+                        isLoading: _isGoogleLoading,
+                      ),
+                      const SizedBox(height: 24),
+                      Center(
+                        child: GestureDetector(
+                          onTap: () => context.go(Routes.login),
+                          child: RichText(
+                            text: TextSpan(
+                              style: const TextStyle(
+                                fontFamily: 'PlusJakartaSans',
+                                fontSize: 13,
+                                color: _textLight,
+                              ),
+                              children: [
+                                const TextSpan(text: 'Sudah punya akun? '),
+                                TextSpan(
+                                  text: 'Masuk',
+                                  style: TextStyle(
+                                    fontFamily: 'PlusJakartaSans',
+                                    fontWeight: FontWeight.w700,
+                                    color: _roseVivid,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-
                   const SizedBox(height: 16),
                   const AppFooter(),
                 ],
@@ -700,7 +701,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
         keyboardType: keyboardType,
         obscureText: obscure,
         style: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'PlusJakartaSans',
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: _textDark,
@@ -708,7 +709,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 13.5,
             color: _textLight,
             fontWeight: FontWeight.w400,
@@ -720,9 +721,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
           suffixIcon:
               suffixIcon != null
                   ? Padding(
-                    padding: const EdgeInsets.only(right: 14),
-                    child: suffixIcon,
-                  )
+                      padding: const EdgeInsets.only(right: 14),
+                      child: suffixIcon,
+                    )
                   : null,
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(
@@ -739,7 +740,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     return Text(
       label,
       style: const TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'PlusJakartaSans',
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: _textMed,
@@ -786,41 +787,41 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
         child:
             isLoading
                 ? const Center(
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(_crimsonMid),
-                    ),
-                  ),
-                )
-                : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset(
-                      imagePath,
+                    child: SizedBox(
                       width: 20,
                       height: 20,
-                      errorBuilder:
-                          (ctx, err, stack) => const Icon(
-                            Icons.g_mobiledata_rounded,
-                            color: _textMed,
-                            size: 20,
-                          ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: _textMed,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(_crimsonMid),
                       ),
                     ),
-                  ],
-                ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        imagePath,
+                        width: 20,
+                        height: 20,
+                        errorBuilder:
+                            (_, __, ___) => const Icon(
+                              Icons.g_mobiledata_rounded,
+                              color: _textMed,
+                              size: 20,
+                            ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: _textMed,
+                        ),
+                      ),
+                    ],
+                  ),
       ),
     );
   }

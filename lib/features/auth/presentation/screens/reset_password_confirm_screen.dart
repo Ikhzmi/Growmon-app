@@ -341,7 +341,7 @@ class _ResetPasswordConfirmScreenState
           const Text(
             'growmon',
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'PlusJakartaSans',
               fontSize: 24,
               fontWeight: FontWeight.w800,
               color: _white,
@@ -446,7 +446,7 @@ class _ResetPasswordConfirmScreenState
         const Text(
           'Kata Sandi Berhasil Diubah! 🎉',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 20,
             fontWeight: FontWeight.w800,
             color: _textDark,
@@ -457,7 +457,7 @@ class _ResetPasswordConfirmScreenState
         const Text(
           'Kata sandi akun Growmon Anda telah berhasil diperbarui. Silakan masuk menggunakan kata sandi baru.',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 13,
             color: _textMed,
             height: 1.6,
@@ -470,7 +470,7 @@ class _ResetPasswordConfirmScreenState
           'Kata sandi berhasil diperbarui.\nSilakan buka aplikasi Growmon untuk masuk.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 15,
             fontWeight: FontWeight.w600,
             color: _white,
@@ -510,7 +510,7 @@ class _ResetPasswordConfirmScreenState
         const Text(
           'Link Tidak Valid',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 20,
             fontWeight: FontWeight.w800,
             color: _textDark,
@@ -520,7 +520,7 @@ class _ResetPasswordConfirmScreenState
         Text(
           _errorMessage ?? 'Link reset tidak valid atau sudah kedaluwarsa.',
           style: const TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 13,
             color: _textMed,
             height: 1.6,
@@ -564,7 +564,7 @@ class _ResetPasswordConfirmScreenState
                   Text(
                     'Minta Reset Baru',
                     style: TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'PlusJakartaSans',
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: _white,
@@ -587,7 +587,7 @@ class _ResetPasswordConfirmScreenState
         const Text(
           'Buat Sandi Baru 🔑',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 22,
             fontWeight: FontWeight.w800,
             color: _textDark,
@@ -597,7 +597,7 @@ class _ResetPasswordConfirmScreenState
         const Text(
           'Masukkan kata sandi baru untuk mengamankan akun Growmon Anda.',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 13,
             color: _textMed,
             height: 1.4,
@@ -635,7 +635,7 @@ class _ResetPasswordConfirmScreenState
                           child: Text(
                             _errorMessage!,
                             style: const TextStyle(
-                              fontFamily: 'Poppins',
+                              fontFamily: 'PlusJakartaSans',
                               fontSize: 12.5,
                               color: Color(0xFFC62828),
                               height: 1.4,
@@ -670,7 +670,7 @@ class _ResetPasswordConfirmScreenState
               const Text(
                 'KATA SANDI BARU',
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   color: _textMed,
@@ -682,7 +682,7 @@ class _ResetPasswordConfirmScreenState
                 controller: _passwordCtrl,
                 obscureText: _obscurePassword,
                 style: const TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
                   color: _textDark,
                   fontWeight: FontWeight.w600,
@@ -690,7 +690,7 @@ class _ResetPasswordConfirmScreenState
                 decoration: InputDecoration(
                   hintText: 'Minimal 6 karakter',
                   hintStyle: const TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'PlusJakartaSans',
                     color: _textLight,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
@@ -738,7 +738,7 @@ class _ResetPasswordConfirmScreenState
               const Text(
                 'KONFIRMASI KATA SANDI',
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   color: _textMed,
@@ -750,7 +750,7 @@ class _ResetPasswordConfirmScreenState
                 controller: _confirmCtrl,
                 obscureText: _obscureConfirm,
                 style: const TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
                   color: _textDark,
                   fontWeight: FontWeight.w600,
@@ -758,7 +758,7 @@ class _ResetPasswordConfirmScreenState
                 decoration: InputDecoration(
                   hintText: 'Masukkan ulang kata sandi',
                   hintStyle: const TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'PlusJakartaSans',
                     color: _textLight,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
@@ -847,7 +847,7 @@ class _ResetPasswordConfirmScreenState
                                 Text(
                                   'Simpan Kata Sandi',
                                   style: TextStyle(
-                                    fontFamily: 'Poppins',
+                                    fontFamily: 'PlusJakartaSans',
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
                                     color: _white,

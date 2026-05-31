@@ -629,7 +629,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
                           AnimatedDefaultTextStyle(
                             duration: const Duration(milliseconds: 200),
                             style: TextStyle(
-                              fontFamily: 'Poppins',
+                              fontFamily: 'PlusJakartaSans',
                               fontSize: 10.5,
                               fontWeight: active ? FontWeight.w700 : FontWeight.w400,
                               color: active

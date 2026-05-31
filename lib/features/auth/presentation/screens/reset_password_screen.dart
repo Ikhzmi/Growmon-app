@@ -263,7 +263,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
           const Text(
             'growmon',
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'PlusJakartaSans',
               fontSize: 26,
               fontWeight: FontWeight.w800,
               color: _white,
@@ -362,7 +362,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
         const Text(
           'Email Terkirim! 🎉',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 22,
             fontWeight: FontWeight.w800,
             color: _textDark,
@@ -373,7 +373,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
         Text(
           'Link reset kata sandi telah dikirim ke\n${_emailCtrl.text}\n\nSilakan cek inbox atau folder spam Anda.',
           style: const TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 13.5,
             color: _textMed,
             height: 1.6,
@@ -402,7 +402,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
               Text(
                 'Tidak menerima email? Periksa folder spam atau coba kirim ulang.',
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 12,
                   color: _textMed,
                   height: 1.4,
@@ -439,7 +439,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
               label: const Text(
                 'Kembali ke Login',
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
                   fontWeight: FontWeight.bold,
                   color: _white,
@@ -467,7 +467,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
         const Text(
           'Lupa Kata Sandi?',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 22,
             fontWeight: FontWeight.w800,
             color: _textDark,
@@ -478,7 +478,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
         const Text(
           'Tenang! Masukkan email Anda dan kami akan kirimkan tautan untuk mengatur ulang kata sandi.',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 13,
             color: _textLight,
             fontWeight: FontWeight.w400,
@@ -529,7 +529,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
                           child: Text(
                             _errorMessage!,
                             style: const TextStyle(
-                              fontFamily: 'Poppins',
+                              fontFamily: 'PlusJakartaSans',
                               fontSize: 12.5,
                               fontWeight: FontWeight.w500,
                               color: Color(0xFFB71C1C),
@@ -568,7 +568,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
               label: const Text(
                 'Kirim Link Reset',
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                   color: _white,
@@ -595,7 +595,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
               textAlign: TextAlign.center,
               text: const TextSpan(
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
                   color: _textMed,
                   fontWeight: FontWeight.w400,
@@ -637,7 +637,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
         keyboardType: keyboardType,
         obscureText: obscure,
         style: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'PlusJakartaSans',
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: _textDark,
@@ -645,7 +645,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 13.5,
             color: _textLight,
             fontWeight: FontWeight.w400,
@@ -676,7 +676,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen>
     return Text(
       label,
       style: const TextStyle(
-        fontFamily: 'Poppins',
+        fontFamily: 'PlusJakartaSans',
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: _textMed,

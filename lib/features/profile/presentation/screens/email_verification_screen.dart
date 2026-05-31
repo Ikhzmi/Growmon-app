@@ -366,7 +366,7 @@ class _EmailVerificationScreenState
           const Text(
             'growmon',
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'PlusJakartaSans',
               fontSize: 24,
               fontWeight: FontWeight.w800,
               color: _white,

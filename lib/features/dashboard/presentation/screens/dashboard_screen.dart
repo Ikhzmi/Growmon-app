@@ -197,6 +197,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         body: RefreshIndicator(
           color: _Palette.rose600,
           edgeOffset: MediaQuery.of(context).padding.top + kToolbarHeight,
+          notificationPredicate: (notification) => notification.depth == 1,
           onRefresh: () async {
             await ConnectivityService.instance.checkConnectionRealtime();
             ref.invalidate(currentUserProvider);
@@ -252,9 +253,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     return FadeTransition(
       opacity: _fadeAnim,
       child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(
-          parent: BouncingScrollPhysics(),
-        ),
+        physics: const ClampingScrollPhysics(),
         slivers: [
           SliverToBoxAdapter(
             child: currentUserAsync.when(
@@ -2606,7 +2605,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                     Text(
                       widget.title ?? 'Anak Ditambahkan!',
                       style: TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: 'PlusJakartaSans',
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: _Palette.rose900,
@@ -2622,7 +2621,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                           widget.subtitle!,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'PlusJakartaSans',
                             fontSize: 13,
                             color: _Palette.ink600,
                             height: 1.5,
@@ -2634,7 +2633,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                         textAlign: TextAlign.center,
                         text: TextSpan(
                           style: const TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'PlusJakartaSans',
                             fontSize: 14,
                             color: _Palette.ink600,
                             height: 1.5,
@@ -2708,7 +2707,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                       child: const Text(
                         'OK',
                         style: TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'PlusJakartaSans',
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),

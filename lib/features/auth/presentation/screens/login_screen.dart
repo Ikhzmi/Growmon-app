@@ -314,7 +314,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     height:
                         keyboardVisible
                             ? 0
-                            : MediaQuery.of(context).size.height * 0.22,
+                            : MediaQuery.of(context).size.height * 0.20,
                     child:
                         keyboardVisible
                             ? const SizedBox.shrink()
@@ -398,7 +398,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   Widget _buildHeroZone() {
     return Center(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Container(
             width: 72,
@@ -424,18 +424,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           const Text(
             'Growmon',
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'PlusJakartaSans',
               fontSize: 28,
               fontWeight: FontWeight.w800,
               color: _white,
               letterSpacing: 2.0,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
             decoration: BoxDecoration(
@@ -445,7 +445,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             child: const Text(
               'Pantau tumbuh kembang si kecil',
               style: TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'PlusJakartaSans',
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
                 color: _white,
@@ -506,7 +506,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   const Text(
                     'Masuk ke Akun',
                     style: TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'PlusJakartaSans',
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       color: _textDark,
@@ -517,7 +517,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                   const Text(
                     'Masukkan detail akun Anda untuk melanjutkan',
                     style: TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'PlusJakartaSans',
                       fontSize: 13,
                       color: _textLight,
                       fontWeight: FontWeight.w400,
@@ -562,7 +562,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       child: const Text(
                         'Lupa Password?',
                         style: TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'PlusJakartaSans',
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: _roseVivid,
@@ -604,7 +604,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                     child: Text(
                                       _errorMessage!,
                                       style: const TextStyle(
-                                        fontFamily: 'Poppins',
+                                        fontFamily: 'PlusJakartaSans',
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w500,
                                         color: Color(0xFFB71C1C),
@@ -663,7 +663,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                     Text(
                                       'Masuk Sekarang',
                                       style: TextStyle(
-                                        fontFamily: 'Poppins',
+                                        fontFamily: 'PlusJakartaSans',
                                         fontSize: 15,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: 0.2,
@@ -687,7 +687,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                         child: Text(
                           'atau lanjutkan dengan',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'PlusJakartaSans',
                             fontSize: 11.5,
                             color: _textLight,
                           ),
@@ -739,7 +739,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     child: RichText(
                       text: TextSpan(
                         style: const TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'PlusJakartaSans',
                           fontSize: 13,
                           color: _textLight,
                         ),
@@ -751,7 +751,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                               child: const Text(
                                 'Daftar Sekarang',
                                 style: TextStyle(
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'PlusJakartaSans',
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: _roseVivid,
@@ -775,7 +775,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   Widget _fieldLabel(String text) => Text(
     text,
     style: const TextStyle(
-      fontFamily: 'Poppins',
+      fontFamily: 'PlusJakartaSans',
       fontSize: 12,
       fontWeight: FontWeight.w600,
       color: _textMed,
@@ -802,7 +802,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         keyboardType: keyboardType,
         obscureText: obscure,
         style: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'PlusJakartaSans',
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: _textDark,
@@ -810,7 +810,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 13.5,
             color: _textLight,
             fontWeight: FontWeight.w400,
@@ -886,7 +886,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     Text(
                       label,
                       style: const TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: 'PlusJakartaSans',
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: _textMed,

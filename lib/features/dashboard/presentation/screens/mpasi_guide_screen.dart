@@ -1409,6 +1409,32 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Gambar resep
+            if (widget.resep['image_path'] != null) ...[
+              ClipRRect(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                child: Image.asset(
+                  widget.resep['image_path'] as String,
+                  height: 140,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    height: 140,
+                    decoration: BoxDecoration(
+                      color: widget.bg,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                    ),
+                    child: Center(
+                      child: Icon(
+                        Icons.restaurant_rounded,
+                        color: widget.color.withValues(alpha: 0.3),
+                        size: 48,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
             Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
@@ -1463,7 +1489,7 @@ class _MpasiResepCardWidgetState extends State<_MpasiResepCardWidget> {
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: Text(
-                                      'Kemenkes 2023, hal. $halaman',
+                                      'Resep Makanan Lokal hal. $halaman',
                                       style: const TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,

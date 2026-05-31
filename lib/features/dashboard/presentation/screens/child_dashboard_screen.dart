@@ -517,7 +517,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
           color: Colors.white,
           fontSize: 18,
           fontWeight: FontWeight.w800,
-          fontFamily: 'Poppins',
+          fontFamily: 'PlusJakartaSans',
         ),
       ),
       centerTitle: true,
@@ -596,7 +596,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   Text(
                     child.name,
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'PlusJakartaSans',
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
                       color: Colors.white,
@@ -1537,7 +1537,7 @@ class _SectionTitle extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'PlusJakartaSans',
             fontSize: 18,
             fontWeight: FontWeight.w800,
             color: _D.text,
@@ -2170,7 +2170,7 @@ class _AnimatedButtonState extends State<_AnimatedButton>
               Text(
                 widget.label,
                 style: const TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
@@ -2803,7 +2803,7 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                     Text(
                       widget.title,
                       style: const TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: 'PlusJakartaSans',
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: _D.roseDark,
@@ -2815,7 +2815,7 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                     Text(
                       widget.message,
                       style: const TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: 'PlusJakartaSans',
                         fontSize: 14,
                         color: _D.textLight,
                         height: 1.5,
@@ -2871,7 +2871,7 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                       child: const Text(
                         'OK',
                         style: TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'PlusJakartaSans',
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),

@@ -206,7 +206,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
               child: Text(
                 msg,
                 style: const TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
@@ -316,7 +316,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
               title: Text(
                 isEditMode ? 'Edit Pertumbuhan' : 'Input Pertumbuhan',
                 style: const TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: _white,
@@ -448,7 +448,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
       title: const Text(
         'Input Pertumbuhan',
         style: TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'PlusJakartaSans',
           fontSize: 16,
           fontWeight: FontWeight.w700,
           color: _white,
@@ -496,7 +496,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
           const Text(
             'Pantau Tumbuh\nKembang si Kecil',
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'PlusJakartaSans',
               fontSize: 26,
               fontWeight: FontWeight.w800,
               color: _white,
@@ -537,7 +537,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
           Text(
             label,
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'PlusJakartaSans',
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: accent,
@@ -642,7 +642,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
   Widget _buildSectionLabel(String text) => Text(
     text,
     style: const TextStyle(
-      fontFamily: 'Poppins',
+      fontFamily: 'PlusJakartaSans',
       fontSize: 13.5,
       fontWeight: FontWeight.w700,
       color: _textDark,
@@ -761,7 +761,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                   const Text(
                     'Referensi Normal WHO',
                     style: TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'PlusJakartaSans',
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: _textDark,
@@ -770,7 +770,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                   Text(
                     '${child.isMale ? 'Laki-laki' : 'Perempuan'} • ${child.ageMonths} bulan',
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'PlusJakartaSans',
                       fontSize: 11,
                       color: _textLight,
                     ),
@@ -800,7 +800,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             const Text(
               'Data referensi tidak tersedia',
               style: TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'PlusJakartaSans',
                 fontSize: 13,
                 color: _textLight,
               ),
@@ -830,7 +830,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
           Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'PlusJakartaSans',
               fontSize: 12.5,
               color: _textMed,
               fontWeight: FontWeight.w500,
@@ -840,7 +840,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
           Text(
             value,
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'PlusJakartaSans',
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: color,
@@ -889,7 +889,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                   const Text(
                     'Panduan Pengukuran',
                     style: TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'PlusJakartaSans',
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: _textDark,
@@ -988,7 +988,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                 Text(
                   title,
                   style: TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'PlusJakartaSans',
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     color: color,
@@ -998,7 +998,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                 Text(
                   desc,
                   style: const TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'PlusJakartaSans',
                     fontSize: 12,
                     color: _textMed,
                     height: 1.5,
@@ -1064,7 +1064,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
                             Text(
                               isEditMode ? 'Perbarui Data' : 'Simpan & Kembali',
                               style: const TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'PlusJakartaSans',
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.1,
@@ -1245,7 +1245,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             Text(
               message,
               style: const TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'PlusJakartaSans',
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: _textDark,
@@ -1257,7 +1257,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
                   color: _textMed,
                 ),
@@ -1399,7 +1399,7 @@ class _CleanInputCardState extends State<_CleanInputCard> {
                   Text(
                     widget.label,
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'PlusJakartaSans',
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: _textDark,
@@ -1409,7 +1409,7 @@ class _CleanInputCardState extends State<_CleanInputCard> {
                   Text(
                     widget.description,
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'PlusJakartaSans',
                       fontSize: 11,
                       color: _textLight,
                     ),
@@ -1439,7 +1439,7 @@ class _CleanInputCardState extends State<_CleanInputCard> {
                   ],
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'PlusJakartaSans',
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: widget.accentColor,
@@ -1447,14 +1447,14 @@ class _CleanInputCardState extends State<_CleanInputCard> {
                   decoration: InputDecoration(
                     hintText: '0.0',
                     hintStyle: TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'PlusJakartaSans',
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: widget.accentColor.withOpacity(0.3),
                     ),
                     suffixText: ' ${widget.unit}',
                     suffixStyle: TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'PlusJakartaSans',
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: widget.accentColor.withOpacity(0.7),
