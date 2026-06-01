@@ -182,6 +182,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
+      locale: const Locale('id', 'ID'),
       initialDate: DateTime.now(),
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
@@ -287,52 +288,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       backgroundColor: _C.bg,
       appBar: _buildAppBar(),
       body: _isCheckingConnection
-          ? Padding(
-              padding: const EdgeInsets.all(20),
-              child: Shimmer.fromColors(
-                baseColor: const Color(0xFFE8D0DC),
-                highlightColor: Colors.white,
-                child: Column(
-                  children: [
-                    Container(
-                      height: 60,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      height: 60,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      height: 60,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      height: 120,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            )
+          ? _buildSkeleton()
           : SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
         child: Column(
@@ -382,6 +338,463 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
         child: Container(height: 1, color: _C.border),
+      ),
+    );
+  }
+
+  Widget _buildSkeleton() {
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: _C.border),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0DAD2B57),
+                  blurRadius: 12,
+                  offset: Offset(0, 3),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Photo Picker Skeleton (Static outline with shimmering circle inside)
+                Center(
+                  child: Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(
+                      color: _C.fieldBg,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.25),
+                        width: 2.5,
+                      ),
+                    ),
+                    child: Shimmer.fromColors(
+                      baseColor: AppColors.skeleton,
+                      highlightColor: Colors.white,
+                      child: ClipOval(
+                        child: Container(
+                          color: AppColors.skeleton,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Nama Anak Skeleton
+                _buildSkeletonField(label: 'NAMA ANAK'),
+
+                // Tanggal Lahir Skeleton
+                _buildSkeletonField(
+                  label: 'TANGGAL LAHIR',
+                  trailingIcon: true,
+                ),
+
+                // Jenis Kelamin Skeleton
+                _buildSkeletonSection(
+                  label: 'JENIS KELAMIN',
+                  children: [
+                    _buildSkeletonGenderTile(),
+                    const SizedBox(width: 10),
+                    _buildSkeletonGenderTile(),
+                  ],
+                ),
+
+                // Tempat Lahir Skeleton (4 Location Fields)
+                _buildSkeletonField(
+                  label: 'PROVINSI',
+                  leadingIcon: true,
+                  dropdown: true,
+                ),
+                _buildSkeletonField(
+                  label: 'KOTA / KABUPATEN',
+                  leadingIcon: true,
+                  dropdown: true,
+                ),
+                _buildSkeletonField(
+                  label: 'KECAMATAN',
+                  leadingIcon: true,
+                  dropdown: true,
+                ),
+                _buildSkeletonField(
+                  label: 'KELURAHAN / DESA',
+                  leadingIcon: true,
+                  dropdown: true,
+                ),
+
+                // Jenis Persalinan Skeleton
+                _buildSkeletonSection(
+                  label: 'JENIS PERSALINAN',
+                  children: [
+                    _buildSkeletonChip(width: 80),
+                    const SizedBox(width: 8),
+                    _buildSkeletonChip(width: 80),
+                    const SizedBox(width: 8),
+                    _buildSkeletonChip(width: 80),
+                  ],
+                ),
+
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 18),
+                  child: Divider(color: _C.border, height: 1),
+                ),
+
+                // Imunisasi Section Skeleton
+                Shimmer.fromColors(
+                  baseColor: AppColors.skeleton,
+                  highlightColor: Colors.white,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 180,
+                        height: 12,
+                        margin: const EdgeInsets.only(bottom: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.skeleton,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      Container(
+                        width: 240,
+                        height: 10,
+                        margin: const EdgeInsets.only(bottom: 14),
+                        decoration: BoxDecoration(
+                          color: AppColors.skeleton,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                    childAspectRatio: 1.05,
+                  ),
+                  itemCount: 9,
+                  itemBuilder: (_, __) => _buildSkeletonImunisasiTile(),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          // Info Card Skeleton (Static green outline with shimmering content)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: _C.greenBg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: _C.green.withValues(alpha: 0.2)),
+            ),
+            child: Shimmer.fromColors(
+              baseColor: const Color(0xFFCBEADF),
+              highlightColor: Colors.white,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 20,
+                    height: 20,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          width: 150,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Submit Button Skeleton (Static colored button with shimmering text bar inside)
+          Container(
+            width: double.infinity,
+            height: 54,
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(100),
+            ),
+            child: Shimmer.fromColors(
+              baseColor: Colors.white.withValues(alpha: 0.3),
+              highlightColor: Colors.white.withValues(alpha: 0.6),
+              child: Center(
+                child: Container(
+                  width: 150,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeletonField({
+    required String label,
+    bool leadingIcon = false,
+    bool trailingIcon = false,
+    bool dropdown = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Label
+          Shimmer.fromColors(
+            baseColor: AppColors.skeleton,
+            highlightColor: Colors.white,
+            child: Container(
+              width: 140,
+              height: 10,
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: AppColors.skeleton,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          // Box input (Static background, shimmering inner elements)
+          Container(
+            width: double.infinity,
+            height: 48,
+            padding: EdgeInsets.symmetric(
+              horizontal: leadingIcon ? 12 : 16,
+            ),
+            decoration: BoxDecoration(
+              color: _C.fieldBg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Shimmer.fromColors(
+              baseColor: AppColors.skeleton,
+              highlightColor: Colors.white,
+              child: Row(
+                children: [
+                  if (leadingIcon) ...[
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: AppColors.skeleton,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: Container(
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: AppColors.skeleton,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                  if (trailingIcon) ...[
+                    const SizedBox(width: 12),
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: AppColors.skeleton,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                  ] else if (dropdown) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: AppColors.skeleton,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeletonSection({
+    required String label,
+    required List<Widget> children,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Label
+          Shimmer.fromColors(
+            baseColor: AppColors.skeleton,
+            highlightColor: Colors.white,
+            child: Container(
+              width: 150,
+              height: 10,
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: AppColors.skeleton,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          Row(children: children),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeletonGenderTile() {
+    return Expanded(
+      child: Container(
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: _C.fieldBg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: _C.border),
+        ),
+        child: Shimmer.fromColors(
+          baseColor: AppColors.skeleton,
+          highlightColor: Colors.white,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: AppColors.skeleton,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: 70,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: AppColors.skeleton,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSkeletonChip({required double width}) {
+    return Container(
+      width: width,
+      height: 40,
+      decoration: BoxDecoration(
+        color: _C.fieldBg,
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: _C.border),
+      ),
+      child: Shimmer.fromColors(
+        baseColor: AppColors.skeleton,
+        highlightColor: Colors.white,
+        child: Center(
+          child: Container(
+            width: width * 0.55,
+            height: 10,
+            decoration: BoxDecoration(
+              color: AppColors.skeleton,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSkeletonImunisasiTile() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _C.border),
+      ),
+      child: Shimmer.fromColors(
+        baseColor: AppColors.skeleton,
+        highlightColor: Colors.white,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: AppColors.skeleton,
+                borderRadius: BorderRadius.circular(7),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              width: 45,
+              height: 10,
+              decoration: BoxDecoration(
+                color: AppColors.skeleton,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

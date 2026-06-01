@@ -5,6 +5,7 @@ import'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/avatar_utils.dart';
 import '../../../../core/utils/mpasi_data_engine.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 
@@ -90,6 +91,15 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> with TickerProvider
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
+    }
+  }
+
+  int _getAvatarAgeForGroup(int group) {
+    switch (group) {
+      case 1: return 7;
+      case 2: return 10;
+      case 3: return 18;
+      default: return 0;
     }
   }
 
@@ -426,8 +436,15 @@ class _MpasiGuideScreenState extends State<MpasiGuideScreen> with TickerProvider
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.15),
               shape: BoxShape.circle,
+              border: Border.all(color: color.withValues(alpha: 0.3), width: 1.5),
             ),
-            child: Icon(icon, color: color, size: 22),
+            child: ClipOval(
+              child: AvatarUtils.childAvatar(
+                ageMonths: _getAvatarAgeForGroup(_selectedGroup),
+                width: 44,
+                height: 44,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(

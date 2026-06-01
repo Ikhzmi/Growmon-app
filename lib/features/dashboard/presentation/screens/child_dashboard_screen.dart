@@ -222,6 +222,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
 
     final child = _child!;
     final ageMonths = child.ageMonths;
+    final isAboveBetaAge = ageMonths >= 25;
 
     return Scaffold(
       backgroundColor: _D.bg,
@@ -230,34 +231,833 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         slivers: [
           _buildAnimatedAppBar(child),
 
-          SliverToBoxAdapter(
-            child: FadeTransition(
-              opacity: _fadeAnim,
-              child: SlideTransition(
-                position: _slideAnim,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildStatusSection(child),
-                      const SizedBox(height: 24),
+          if (isAboveBetaAge)
+            SliverToBoxAdapter(
+              child: FadeTransition(
+                opacity: _fadeAnim,
+                child: SlideTransition(
+                  position: _slideAnim,
+                  child: _buildBetaNoticeSection(child, ageMonths),
+                ),
+              ),
+            )
+          else
+            SliverToBoxAdapter(
+              child: FadeTransition(
+                opacity: _fadeAnim,
+                child: SlideTransition(
+                  position: _slideAnim,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildStatusSection(child),
+                        const SizedBox(height: 24),
 
-                      _buildQuickActions(child),
-                      const SizedBox(height: 24),
+                        _buildQuickActions(child),
+                        const SizedBox(height: 24),
 
-                      _buildImmunizationSection(child),
-                      const SizedBox(height: 24),
+                        _buildImmunizationSection(child),
+                        const SizedBox(height: 24),
 
-                      _buildKpspSection(child),
-                      const SizedBox(height: 24),
+                        _buildKpspSection(child),
+                        const SizedBox(height: 24),
 
-                      _buildServicesSection(child, ageMonths),
-                      const SizedBox(height: 40),
-                    ],
+                        _buildServicesSection(child, ageMonths),
+                        const SizedBox(height: 40),
+                      ],
+                    ),
                   ),
                 ),
               ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBetaNoticeSection(ChildModel child, int ageMonths) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+      child: Column(
+        children: [
+          const SizedBox(height: 8),
+          // Main Card
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
+            decoration: BoxDecoration(
+              color: _D.surface,
+              borderRadius: BorderRadius.circular(_D.radiusLg),
+              boxShadow: [
+                BoxShadow(
+                  color: _D.roseDark.withValues(alpha: 0.08),
+                  blurRadius: 32,
+                  offset: const Offset(0, 12),
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                // App icon — berbentuk kotak sesuai icon aplikasi
+                Container(
+                  width: 120,
+                  height: 120,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    gradient: LinearGradient(
+                      colors: [
+                        _D.roseLight.withValues(alpha: 0.55),
+                        _D.amber.withValues(alpha: 0.35),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _D.roseDark.withValues(alpha: 0.18),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 84,
+                        height: 84,
+                        decoration: BoxDecoration(
+                          color: _D.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: [
+                            BoxShadow(
+                              color: _D.roseDark.withValues(alpha: 0.08),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.all(6),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.asset(
+                            'assets/images/icon.png',
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _D.amber,
+                            border: Border.all(color: _D.surface, width: 2.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _D.amberDark.withValues(alpha: 0.4),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.rocket_launch_rounded,
+                            size: 15,
+                            color: _D.roseDark,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 28),
+
+                // Beta Badge
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFFFB74D), Color(0xFFFFA726)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFFA726).withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.auto_awesome_rounded,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                      SizedBox(width: 6),
+                      Text(
+                        'VERSI BETA',
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Title
+                const Text(
+                  'Belum Tersedia untuk Usia Ini',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: _D.text,
+                    height: 1.3,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Description
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    style: const TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 14,
+                      color: _D.textLight,
+                      height: 1.5,
+                    ),
+                    children: [
+                      const TextSpan(
+                        text:
+                            'Aplikasi Growmon saat ini masih dalam tahap beta dan ',
+                      ),
+                      TextSpan(
+                        text:
+                            'belum mendukung untuk anak berusia di atas 25 bulan',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: _D.roseDark.withValues(alpha: 0.85),
+                        ),
+                      ),
+                      const TextSpan(text: '.'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // Age indicator
+                Container(
+                  margin: const EdgeInsets.only(top: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _D.bg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: _D.divider, width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _D.roseLight.withValues(alpha: 0.4),
+                        ),
+                        child: const Icon(
+                          Icons.cake_rounded,
+                          size: 18,
+                          color: _D.roseDark,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Usia anak saat ini',
+                            style: TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 11,
+                              color: _D.textLight,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '$ageMonths bulan',
+                            style: const TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: _D.roseDark,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Info items
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: _D.bg,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _D.divider, width: 1),
+                  ),
+                  child: Column(
+                    children: [
+                      _buildBetaInfoItem(
+                        icon: Icons.access_time_rounded,
+                        iconColor: _D.blueDark,
+                        iconBg: _D.blue,
+                        title: 'Segera Hadir',
+                        subtitle:
+                            'Fitur untuk usia di atas 25 bulan sedang dalam pengembangan',
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Divider(color: _D.divider, height: 1),
+                      ),
+                      _buildBetaInfoItem(
+                        icon: Icons.notifications_active_rounded,
+                        iconColor: _D.amberDark,
+                        iconBg: _D.amber,
+                        title: 'Dapatkan Notifikasi',
+                        subtitle:
+                            'Kami akan memberitahu saat fitur ini sudah tersedia',
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Divider(color: _D.divider, height: 1),
+                      ),
+                      _buildBetaInfoItem(
+                        icon: Icons.support_agent_rounded,
+                        iconColor: _D.sageDark,
+                        iconBg: _D.sage,
+                        title: 'Butuh Bantuan?',
+                        subtitle:
+                            'Hubungi tim kami untuk informasi lebih lanjut',
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Intervensi: Catat Data Pertumbuhan
+                _buildGrowthTrackingCard(child),
+
+                const SizedBox(height: 24),
+
+                // Action buttons
+                Row(
+                  children: [
+                    Expanded(child: _buildStatistikTerakhirButton(child)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildBetaActionButton(
+                        icon: Icons.home_rounded,
+                        label: 'Beranda',
+                        isPrimary: true,
+                        onTap: () => context.go(Routes.dashboard),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Footer note
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.favorite_rounded,
+                  size: 14,
+                  color: _D.roseDark.withValues(alpha: 0.6),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Terima kasih telah menjadi bagian dari perjalanan kami',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 11,
+                    color: _D.textLight.withValues(alpha: 0.8),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBetaInfoItem({
+    required IconData icon,
+    required Color iconColor,
+    required Color iconBg,
+    required String title,
+    required String subtitle,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: iconBg.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: iconColor, size: 20),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: _D.text,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 12,
+                  color: _D.textLight,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBetaActionButton({
+    required IconData icon,
+    required String label,
+    required bool isPrimary,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 48,
+        decoration: BoxDecoration(
+          gradient:
+              isPrimary
+                  ? const LinearGradient(
+                    colors: [_D.roseDeep, _D.roseDark],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                  : null,
+          color: isPrimary ? null : _D.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: isPrimary ? null : Border.all(color: _D.divider, width: 1.5),
+          boxShadow:
+              isPrimary
+                  ? [
+                    BoxShadow(
+                      color: _D.roseDark.withValues(alpha: 0.25),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                  : null,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 18, color: isPrimary ? Colors.white : _D.roseDark),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: isPrimary ? Colors.white : _D.roseDark,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatistikTerakhirButton(ChildModel child) {
+    return GestureDetector(
+      onTap: () => context.push(Routes.growthChart),
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF667EEA).withValues(alpha: 0.35),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            Icon(Icons.insights_rounded, color: Colors.white, size: 18),
+            SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                'Grafik',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGrowthTrackingCard(ChildModel child) {
+    // Ambil tanggal lahir anak (tanggal, misal 21)
+    final birthDay = child.birthDate.day;
+    final today = DateTime.now();
+
+    // Hitung tanggal pencatatan berikutnya di bulan ini (atau bulan depan
+    // jika tanggal bulan ini sudah lewat)
+    DateTime nextRecordDate = DateTime(today.year, today.month, birthDay);
+    if (nextRecordDate.isBefore(DateTime(today.year, today.month, today.day))) {
+      nextRecordDate = DateTime(today.year, today.month + 1, birthDay);
+    }
+
+    final monthNames = [
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
+    ];
+
+    final isThisMonth =
+        nextRecordDate.month == today.month &&
+        nextRecordDate.year == today.year;
+    final isToday =
+        nextRecordDate.year == today.year &&
+        nextRecordDate.month == today.month &&
+        nextRecordDate.day == today.day;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            _D.roseLight.withValues(alpha: 0.35),
+            _D.amber.withValues(alpha: 0.2),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(_D.radius),
+        border: Border.all(
+          color: _D.roseDark.withValues(alpha: 0.12),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: _D.roseDark.withValues(alpha: 0.06),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF880E4F), Color(0xFFE91E8C)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: _D.roseDark.withValues(alpha: 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.event_available_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Catat Data Pertumbuhan',
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: _D.text,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Pengingat rutin setiap bulan',
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 11.5,
+                        color: _D.textLight,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          // Highlight tanggal pencatatan (kotak besar dengan tanggal)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                // Kotak tanggal besar
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF880E4F), Color(0xFFE91E8C)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _D.roseDark.withValues(alpha: 0.3),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '$birthDay',
+                        style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                          height: 1.0,
+                        ),
+                      ),
+                      Text(
+                        monthNames[today.month - 1]
+                            .substring(0, 3)
+                            .toUpperCase(),
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white.withValues(alpha: 0.9),
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Catat setiap tanggal $birthDay',
+                        style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: _D.text,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Tanggal lahir ${child.name} adalah tanggal $birthDay. Catat pertumbuhan secara rutin setiap bulan.',
+                        style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 11.5,
+                          color: _D.textLight,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.event_rounded,
+                            size: 12,
+                            color: _D.roseDark.withValues(alpha: 0.85),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            isToday
+                                ? 'Jadwal: hari ini'
+                                : (isThisMonth
+                                    ? 'Berikutnya: ${nextRecordDate.day} ${monthNames[nextRecordDate.month - 1]} ${nextRecordDate.year}'
+                                    : 'Berikutnya: ${nextRecordDate.day} ${monthNames[nextRecordDate.month - 1]} ${nextRecordDate.year}'),
+                            style: TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: _D.roseDark.withValues(alpha: 0.9),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          // Footer info: mohon orang tua input data saat aplikasi sudah siap
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.campaign_rounded,
+                  size: 16,
+                  color: _D.roseDark.withValues(alpha: 0.85),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: RichText(
+                    text: TextSpan(
+                      style: const TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 11.5,
+                        color: _D.textLight,
+                        height: 1.45,
+                      ),
+                      children: [
+                        const TextSpan(text: 'Saat aplikasi sudah siap, '),
+                        TextSpan(
+                          text:
+                              'mohon orang tua untuk menginputkan data pertumbuhan yang sudah dicatat',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: _D.roseDark.withValues(alpha: 0.9),
+                          ),
+                        ),
+                        TextSpan(
+                          text:
+                              ' ke dalam aplikasi agar riwayat tumbuh kembang ${child.name} tersimpan dengan rapi.',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

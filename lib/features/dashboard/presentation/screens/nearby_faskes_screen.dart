@@ -40,7 +40,8 @@ const List<FaskesItem> _allFaskes = [
     kelurahan: 'Pantai Labu Pekan',
     nama: 'UPT Puskesmas Pantai Labu',
     jenis: 'Puskesmas Induk',
-    alamat: 'Jl. Pantai Labu Kota, Perkebunan Ramunia, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara 20553',
+    alamat:
+        'Jl. Pantai Labu Kota, Perkebunan Ramunia, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara 20553',
     mapsUrl: 'https://maps.app.goo.gl/nkkqKTjrFtfeCjmb6',
   ),
   FaskesItem(
@@ -50,7 +51,8 @@ const List<FaskesItem> _allFaskes = [
     kelurahan: 'Denai Lama',
     nama: 'Pustu Denai Lama',
     jenis: 'Puskesmas Pembantu',
-    alamat: 'Jl. Utama, Binjai Bakung, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara 20987',
+    alamat:
+        'Jl. Utama, Binjai Bakung, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara 20987',
     mapsUrl: 'https://maps.app.goo.gl/6ALhHwTXLdujPz2Z9',
   ),
   FaskesItem(
@@ -60,7 +62,8 @@ const List<FaskesItem> _allFaskes = [
     kelurahan: 'Paluh Sibaji',
     nama: 'Pustu Paluh Sibaji',
     jenis: 'Puskesmas Pembantu',
-    alamat: 'Jl. Pancang Jermal, Paluh Sibaji, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara',
+    alamat:
+        'Jl. Pancang Jermal, Paluh Sibaji, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara',
     mapsUrl: 'https://maps.app.goo.gl/FKdnugsrTJm3AULd7',
   ),
   FaskesItem(
@@ -70,7 +73,8 @@ const List<FaskesItem> _allFaskes = [
     kelurahan: 'Tengah',
     nama: 'Pustu Tengah',
     jenis: 'Puskesmas Pembantu',
-    alamat: 'Gg. Rukun, Sei Tuan, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara 20553',
+    alamat:
+        'Gg. Rukun, Sei Tuan, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara 20553',
     mapsUrl: 'https://maps.app.goo.gl/neUmQ8uD2nf1zroGA',
   ),
   FaskesItem(
@@ -80,7 +84,8 @@ const List<FaskesItem> _allFaskes = [
     kelurahan: 'Polonia',
     nama: 'UPT Puskesmas Polonia',
     jenis: 'Puskesmas Induk',
-    alamat: 'Gg. A Jl. Pendidikan, Polonia, Kec. Medan Polonia, Kota Medan, Sumatera Utara 20157',
+    alamat:
+        'Gg. A Jl. Pendidikan, Polonia, Kec. Medan Polonia, Kota Medan, Sumatera Utara 20157',
     mapsUrl: 'https://maps.app.goo.gl/zcHhwHbGsz2baHGF8',
   ),
 ];
@@ -102,9 +107,9 @@ class NearbyFaskesScreen extends ConsumerWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: $e')));
       }
     }
   }
@@ -190,20 +195,29 @@ class NearbyFaskesScreen extends ConsumerWidget {
                   return _buildComingSoon(context);
                 }
 
-                final matchedKecamatan = isPantaiLabu ? 'Pantai Labu' : 'Medan Polonia';
-                final faskesList = _allFaskes.where((f) {
-                  if (isPantaiLabu) {
-                    return f.kecamatan.toLowerCase().contains('pantai labu');
-                  } else {
-                    return f.kecamatan.toLowerCase().contains('polonia');
-                  }
-                }).toList();
+                final matchedKecamatan =
+                    isPantaiLabu ? 'Pantai Labu' : 'Medan Polonia';
+                final faskesList =
+                    _allFaskes.where((f) {
+                      if (isPantaiLabu) {
+                        return f.kecamatan.toLowerCase().contains(
+                          'pantai labu',
+                        );
+                      } else {
+                        return f.kecamatan.toLowerCase().contains('polonia');
+                      }
+                    }).toList();
 
                 if (faskesList.isEmpty) {
                   return _buildComingSoon(context);
                 }
 
-                return _buildFaskesList(context, parent, matchedKecamatan, faskesList);
+                return _buildFaskesList(
+                  context,
+                  parent,
+                  matchedKecamatan,
+                  faskesList,
+                );
               },
             ),
           ),
@@ -253,17 +267,18 @@ class NearbyFaskesScreen extends ConsumerWidget {
               child: ListView.builder(
                 itemCount: 2,
                 padding: EdgeInsets.zero,
-                itemBuilder: (context, index) => Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Container(
-                    width: double.infinity,
-                    height: 180,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
+                itemBuilder:
+                    (context, index) => Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Container(
+                        width: double.infinity,
+                        height: 180,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
               ),
             ),
           ],
@@ -429,14 +444,16 @@ class NearbyFaskesScreen extends ConsumerWidget {
                   icon: Icons.my_location_rounded,
                   color: AppColors.primary,
                   title: 'Pemetaan Faskes Real-time',
-                  description: 'Menemukan klinik & posyandu terdekat berbasis GPS.',
+                  description:
+                      'Menemukan klinik & posyandu terdekat berbasis GPS.',
                 ),
                 const Divider(height: 24, color: AppColors.divider),
                 _buildFeatureItem(
                   icon: Icons.event_available_rounded,
                   color: AppColors.secondary,
                   title: 'Layanan & Jadwal Operasional',
-                  description: 'Informasi lengkap imunisasi, jam buka, dan dokter.',
+                  description:
+                      'Informasi lengkap imunisasi, jam buka, dan dokter.',
                 ),
                 const Divider(height: 24, color: AppColors.divider),
                 _buildFeatureItem(
@@ -497,11 +514,7 @@ class NearbyFaskesScreen extends ConsumerWidget {
             color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(
-            icon,
-            color: color,
-            size: 20,
-          ),
+          child: Icon(icon, color: color, size: 20),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -583,7 +596,7 @@ class NearbyFaskesScreen extends ConsumerWidget {
                             color: AppColors.primary.withValues(alpha: 0.05),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
-                          )
+                          ),
                         ],
                       ),
                       child: const Icon(
@@ -631,7 +644,10 @@ class NearbyFaskesScreen extends ConsumerWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.secondary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
@@ -653,7 +669,8 @@ class NearbyFaskesScreen extends ConsumerWidget {
 
         final faskes = faskesList[index - 1];
         final isInduk = faskes.jenis.contains('Induk');
-        final badgeColor = isInduk ? AppColors.puskesmaColor : AppColors.posyanduColor;
+        final badgeColor =
+            isInduk ? AppColors.puskesmaColor : AppColors.posyanduColor;
         final badgeBg = isInduk ? AppColors.puskesmaBg : AppColors.posyanduBg;
 
         return Container(
@@ -687,7 +704,9 @@ class NearbyFaskesScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Icon(
-                      isInduk ? Icons.local_hospital_rounded : Icons.medical_services_rounded,
+                      isInduk
+                          ? Icons.local_hospital_rounded
+                          : Icons.medical_services_rounded,
                       color: badgeColor,
                       size: 24,
                     ),
@@ -698,7 +717,10 @@ class NearbyFaskesScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: badgeBg,
                             borderRadius: BorderRadius.circular(8),

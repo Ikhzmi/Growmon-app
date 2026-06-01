@@ -17,6 +17,7 @@ class Routes {
   static const adminDashboard = '/admin';
   static const profile = '/profile';
   static const editProfile = '/edit-profile';
+  static const aboutApp = '/about-app';
   static const changePassword = '/change-password';
   static const changeEmail = '/change-email';
   static const verifyEmailChange = '/verify-email-change';

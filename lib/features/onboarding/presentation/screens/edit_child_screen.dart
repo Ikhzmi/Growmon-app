@@ -45,6 +45,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
   late TextEditingController _nameCtrl;
   late TextEditingController _birthDateCtrl;
+  late TextEditingController _persalinanLainCtrl;
 
   String _selectedGender = 'L';
   String _selectedDeliveryType = 'normal';
@@ -77,6 +78,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     super.initState();
     _nameCtrl = TextEditingController();
     _birthDateCtrl = TextEditingController();
+    _persalinanLainCtrl = TextEditingController();
     _checkInitialConnection();
   }
 
@@ -99,6 +101,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   void dispose() {
     _nameCtrl.dispose();
     _birthDateCtrl.dispose();
+    _persalinanLainCtrl.dispose();
     super.dispose();
   }
 
@@ -254,6 +257,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     _birthDateCtrl.text = DateFormat('dd/MM/yyyy').format(child.birthDate);
     _selectedGender = child.gender;
     _selectedDeliveryType = child.deliveryType;
+    _persalinanLainCtrl.text = child.deliveryTypeOther ?? '';
 
     _currentChild = child;
 
@@ -286,6 +290,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   Future<void> _selectBirthDate() async {
     final picked = await showDatePicker(
       context: context,
+      locale: const Locale('id', 'ID'),
       initialDate: _birthDate ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
@@ -342,9 +347,12 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       if (uid == null) throw Exception('User tidak ditemukan');
 
       final existingImmunizations = _currentChild?.immunizations ?? [];
-      final existingDeliveryTypeOther = _currentChild?.deliveryTypeOther;
       final existingCreatedAt = _currentChild?.createdAt;
       final existingPhotoUrl = _currentChild?.photoUrl;
+
+      final deliveryTypeOther = _selectedDeliveryType == 'other'
+          ? _persalinanLainCtrl.text.trim()
+          : null;
 
       final updatedChild = ChildModel(
         id: widget.childId,
@@ -354,7 +362,10 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         gender: _selectedGender,
         birthPlace: _selectedCity,
         deliveryType: _selectedDeliveryType,
-        deliveryTypeOther: existingDeliveryTypeOther,
+        deliveryTypeOther:
+            (deliveryTypeOther != null && deliveryTypeOther.isNotEmpty)
+            ? deliveryTypeOther
+            : null,
         immunizations: existingImmunizations,
         photoUrl: existingPhotoUrl,
         kecamatan: _selectedDistrictName,
@@ -406,102 +417,12 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       backgroundColor: _C.bg,
       appBar: _buildAppBar(),
       body: _isCheckingConnection
-          ? Padding(
-              padding: const EdgeInsets.all(20),
-              child: Shimmer.fromColors(
-                baseColor: const Color(0xFFE8D0DC),
-                highlightColor: Colors.white,
-                child: Column(
-                  children: [
-                    Container(
-                      height: 60,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      height: 60,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      height: 60,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      height: 120,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            )
+          ? _buildEditChildSkeleton()
           : FutureBuilder<ChildModel?>(
         future: _childFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Padding(
-              padding: const EdgeInsets.all(20),
-              child: Shimmer.fromColors(
-                baseColor: const Color(0xFFE8D0DC),
-                highlightColor: Colors.white,
-                child: Column(
-                  children: [
-                    Container(
-                      height: 60,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      height: 60,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      height: 60,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      height: 120,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
+            return _buildEditChildSkeleton();
           }
 
           if (snapshot.hasError) {
@@ -531,6 +452,347 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildEditChildSkeleton() {
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Form card (Static white background, shadow, border)
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: _C.border),
+            ),
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Avatar profile skeleton (Static outline with shimmering circle inside)
+                Center(
+                  child: Container(
+                    width: 90,
+                    height: 90,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _C.fieldBg,
+                      border: Border.all(
+                        color: AppColors.primary,
+                        width: 2.5,
+                      ),
+                    ),
+                    child: Shimmer.fromColors(
+                      baseColor: AppColors.skeleton,
+                      highlightColor: Colors.white,
+                      child: ClipOval(
+                        child: Container(
+                          color: AppColors.skeleton,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // NAMA ANAK — input text polos
+                _buildSkeletonField(label: 'NAMA ANAK'),
+                // TANGGAL LAHIR — input dengan icon calendar di kanan
+                _buildSkeletonField(
+                  label: 'TANGGAL LAHIR',
+                  trailingIcon: true,
+                ),
+                // PROVINSI — dropdown dengan icon di kiri
+                _buildSkeletonField(
+                  label: 'PROVINSI',
+                  leadingIcon: true,
+                  dropdown: true,
+                ),
+                // KOTA — dropdown dengan icon di kiri
+                _buildSkeletonField(
+                  label: 'KOTA / KABUPATEN',
+                  leadingIcon: true,
+                  dropdown: true,
+                ),
+                // KECAMATAN — dropdown dengan icon di kiri
+                _buildSkeletonField(
+                  label: 'KECAMATAN',
+                  leadingIcon: true,
+                  dropdown: true,
+                ),
+                // KELURAHAN — dropdown dengan icon di kiri
+                _buildSkeletonField(
+                  label: 'KELURAHAN / DESA',
+                  leadingIcon: true,
+                  dropdown: true,
+                ),
+                // JENIS KELAMIN — label + 2 pill box dengan icon
+                _buildSkeletonSection(
+                  label: 'JENIS KELAMIN',
+                  children: [
+                    _buildSkeletonGenderTile(),
+                    const SizedBox(width: 10),
+                    _buildSkeletonGenderTile(),
+                  ],
+                ),
+                // JENIS PERSALINAN — label + 3 chip
+                _buildSkeletonSection(
+                  label: 'JENIS PERSALINAN',
+                  children: [
+                    _buildSkeletonChip(width: 78),
+                    const SizedBox(width: 8),
+                    _buildSkeletonChip(width: 78),
+                    const SizedBox(width: 8),
+                    _buildSkeletonChip(width: 78),
+                  ],
+                ),
+                // Placeholder TextField (untuk opsi "Lainnya")
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Container(
+                    width: double.infinity,
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: _C.fieldBg,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Shimmer.fromColors(
+                        baseColor: AppColors.skeleton,
+                        highlightColor: Colors.white,
+                        child: Container(
+                          width: 160,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: AppColors.skeleton,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Save button (Static colored button with shimmering text bar inside)
+          Container(
+            width: double.infinity,
+            height: 54,
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(100),
+            ),
+            child: Shimmer.fromColors(
+              baseColor: Colors.white.withValues(alpha: 0.3),
+              highlightColor: Colors.white.withValues(alpha: 0.6),
+              child: Center(
+                child: Container(
+                  width: 150,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeletonField({
+    required String label,
+    bool leadingIcon = false,
+    bool trailingIcon = false,
+    bool dropdown = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Label
+          Shimmer.fromColors(
+            baseColor: AppColors.skeleton,
+            highlightColor: Colors.white,
+            child: Container(
+              width: 140,
+              height: 10,
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: AppColors.skeleton,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          // Box input (Static background, shimmering inner elements)
+          Container(
+            width: double.infinity,
+            height: 48,
+            padding: EdgeInsets.symmetric(
+              horizontal: leadingIcon ? 12 : 16,
+            ),
+            decoration: BoxDecoration(
+              color: _C.fieldBg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Shimmer.fromColors(
+              baseColor: AppColors.skeleton,
+              highlightColor: Colors.white,
+              child: Row(
+                children: [
+                  if (leadingIcon) ...[
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: AppColors.skeleton,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: Container(
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: AppColors.skeleton,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                  if (trailingIcon) ...[
+                    const SizedBox(width: 12),
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: AppColors.skeleton,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                  ] else if (dropdown) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: AppColors.skeleton,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeletonSection({
+    required String label,
+    required List<Widget> children,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Label
+          Shimmer.fromColors(
+            baseColor: AppColors.skeleton,
+            highlightColor: Colors.white,
+            child: Container(
+              width: 150,
+              height: 10,
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: AppColors.skeleton,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          Row(children: children),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeletonGenderTile() {
+    return Expanded(
+      child: Container(
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: _C.fieldBg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: _C.border),
+        ),
+        child: Shimmer.fromColors(
+          baseColor: AppColors.skeleton,
+          highlightColor: Colors.white,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: AppColors.skeleton,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                width: 70,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: AppColors.skeleton,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSkeletonChip({required double width}) {
+    return Container(
+      width: width,
+      height: 40,
+      decoration: BoxDecoration(
+        color: _C.fieldBg,
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: _C.border),
+      ),
+      child: Shimmer.fromColors(
+        baseColor: AppColors.skeleton,
+        highlightColor: Colors.white,
+        child: Center(
+          child: Container(
+            width: width * 0.55,
+            height: 10,
+            decoration: BoxDecoration(
+              color: AppColors.skeleton,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -748,10 +1010,26 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
               _persalinanChip('normal', 'Normal'),
               _persalinanChip('caesar', 'Caesar'),
+              _persalinanChip('other', 'Lainnya'),
             ],
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            child:
+                _selectedDeliveryType == 'other'
+                    ? Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: _buildTextField(
+                        controller: _persalinanLainCtrl,
+                        hint: 'Contoh: Vakum, Forceps...',
+                      ),
+                    )
+                    : const SizedBox.shrink(),
           ),
         ],
       ),
@@ -1004,3 +1282,4 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   }
 }
 
+//

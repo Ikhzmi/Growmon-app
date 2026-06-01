@@ -19,7 +19,8 @@ class GrowthHistoryScreen extends ConsumerStatefulWidget {
   const GrowthHistoryScreen({super.key, required this.childId});
 
   @override
-  ConsumerState<GrowthHistoryScreen> createState() => _GrowthHistoryScreenState();
+  ConsumerState<GrowthHistoryScreen> createState() =>
+      _GrowthHistoryScreenState();
 }
 
 class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
@@ -36,12 +37,21 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary),
-          onPressed: () => context.canPop() ? context.pop() : context.go(Routes.childDashboard(widget.childId)),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.primary,
+          ),
+          onPressed:
+              () =>
+                  context.canPop()
+                      ? context.pop()
+                      : context.go(Routes.childDashboard(widget.childId)),
         ),
         title: Text(
           'Riwayat Pertumbuhan',
-          style: AppTypography.headlineMedium.copyWith(color: AppColors.primary),
+          style: AppTypography.headlineMedium.copyWith(
+            color: AppColors.primary,
+          ),
         ),
         centerTitle: true,
       ),
@@ -69,21 +79,20 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
             },
           );
         },
-        loading: () => Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              SkeletonCard(height: 100),
-              const SizedBox(height: 12),
-              SkeletonCard(height: 100),
-              const SizedBox(height: 12),
-              SkeletonCard(height: 100),
-            ],
-          ),
-        ),
-        error: (error, _) => Center(
-          child: Text('Error: $error'),
-        ),
+        loading:
+            () => Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  SkeletonCard(height: 100),
+                  const SizedBox(height: 12),
+                  SkeletonCard(height: 100),
+                  const SizedBox(height: 12),
+                  SkeletonCard(height: 100),
+                ],
+              ),
+            ),
+        error: (error, _) => Center(child: Text('Error: $error')),
       ),
     );
   }
@@ -91,51 +100,55 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
   void _editRecord(GrowthDataModel record) {
     context.push(
       Routes.growthInput,
-      extra: {
-        'recordId': record.id,
-        'existingData': record,
-      },
+      extra: {'recordId': record.id, 'existingData': record},
     );
   }
 
   Future<void> _deleteRecord(GrowthDataModel record) async {
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
-          children: [
-            Icon(Icons.delete_outline_rounded, color: Color(0xFF880E4F), size: 28),
-            SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Hapus Data Pengukuran?',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
-              ),
+      builder:
+          (context) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
             ),
-          ],
-        ),
-        content: Text(
-          'Apakah Anda yakin ingin menghapus data pengukuran pada ${DateFormat('dd MMMM yyyy').format(record.measuredAt)}?',
-          style: const TextStyle(fontSize: 15),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF880E4F),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+            title: const Row(
+              children: [
+                Icon(
+                  Icons.delete_outline_rounded,
+                  color: Color(0xFF880E4F),
+                  size: 28,
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Hapus Data Pengukuran?',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+                  ),
+                ),
+              ],
             ),
-            child: const Text('Hapus'),
+            content: Text(
+              'Apakah Anda yakin ingin menghapus data pengukuran pada ${DateFormat('dd MMMM yyyy').format(record.measuredAt)}?',
+              style: const TextStyle(fontSize: 15),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Batal'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF880E4F),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text('Hapus'),
+              ),
+            ],
           ),
-        ],
-      ),
     );
 
     if (confirm == true) {
@@ -143,11 +156,13 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
       final uid = auth.asData?.value?.uid;
 
       if (uid != null) {
-        await ref.read(growthNotifierProvider.notifier).deleteRecord(
-          parentUid: uid,
-          childId: widget.childId,
-          recordId: record.id,
-        );
+        await ref
+            .read(growthNotifierProvider.notifier)
+            .deleteRecord(
+              parentUid: uid,
+              childId: widget.childId,
+              recordId: record.id,
+            );
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -174,23 +189,23 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
           const SizedBox(height: 16),
           Text(
             'Belum ada data pengukuran',
-            style: AppTypography.bodyLarge.copyWith(
-              color: AppColors.textHint,
-            ),
+            style: AppTypography.bodyLarge.copyWith(color: AppColors.textHint),
           ),
           const SizedBox(height: 8),
           Text(
             'Input data pertumbuhan untuk melihat riwayat',
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textHint,
-            ),
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textHint),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildRecordCard(GrowthDataModel record, String? gender, DateTime? birthDate) {
+  Widget _buildRecordCard(
+    GrowthDataModel record,
+    String? gender,
+    DateTime? birthDate,
+  ) {
     // Hitung umur anak saat tanggal pengukuran (bukan umur saat ini)
     int ageAtMeasurement;
     if (birthDate != null) {
@@ -239,8 +254,10 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
       final resBB = ZScoreCalculator.instance.interpretWeightForAge(zscoreWfa);
       statusBBLabel = 'BB: ${_mapNutritionalStatusToLabel(resBB.status)}';
       statusBBChip = _mapNutritionalStatusToChip(resBB.status);
-    } else if (record.nutritionalStatus != null && record.nutritionalStatus!.isNotEmpty) {
-      statusBBLabel = 'BB: ${nutritionStatusLabel(record.nutritionalStatus ?? '')}';
+    } else if (record.nutritionalStatus != null &&
+        record.nutritionalStatus!.isNotEmpty) {
+      statusBBLabel =
+          'BB: ${nutritionStatusLabel(record.nutritionalStatus ?? '')}';
       statusBBChip = nutritionStatusToChip(record.nutritionalStatus ?? '');
     }
 
@@ -252,7 +269,9 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
     }
 
     if (zscoreWfl != null) {
-      final resGizi = ZScoreCalculator.instance.interpretWeightForHeight(zscoreWfl);
+      final resGizi = ZScoreCalculator.instance.interpretWeightForHeight(
+        zscoreWfl,
+      );
       statusGiziLabel = 'Gizi: ${_mapNutritionalStatusToLabel(resGizi.status)}';
       statusGiziChip = _mapNutritionalStatusToChip(resGizi.status);
     }
@@ -277,7 +296,10 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryContainer,
                   borderRadius: BorderRadius.circular(100),
@@ -353,11 +375,7 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                   color: AppColors.secondary,
                 ),
               ),
-              Container(
-                width: 1,
-                height: 40,
-                color: AppColors.divider,
-              ),
+              Container(width: 1, height: 40, color: AppColors.divider),
               Expanded(
                 child: _MeasurementItem(
                   icon: Icons.trending_up_rounded,
@@ -381,11 +399,7 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
                   color: AppColors.primary,
                 ),
               ),
-              Container(
-                width: 1,
-                height: 40,
-                color: AppColors.divider,
-              ),
+              Container(width: 1, height: 40, color: AppColors.divider),
               Expanded(
                 child: _MeasurementItem(
                   icon: Icons.trending_up_rounded,
@@ -401,17 +415,11 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
           Row(
             children: [
               Expanded(
-                child: StatusChip(
-                  label: statusBBLabel,
-                  status: statusBBChip,
-                ),
+                child: StatusChip(label: statusBBLabel, status: statusBBChip),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: StatusChip(
-                  label: statusTBLabel,
-                  status: statusTBChip,
-                ),
+                child: StatusChip(label: statusTBLabel, status: statusTBChip),
               ),
             ],
           ),
@@ -422,7 +430,11 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.circle_outlined, size: 14, color: AppColors.textHint),
+                Icon(
+                  Icons.circle_outlined,
+                  size: 14,
+                  color: AppColors.textHint,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   'Lingkar Kepala: ${record.headCircCm} cm',
@@ -440,9 +452,18 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
 
   ChipStatus _mapNutritionalStatusToChip(NutritionalStatus status) {
     return switch (status) {
-      NutritionalStatus.normal || NutritionalStatus.tallStature => ChipStatus.good,
-      NutritionalStatus.underweight || NutritionalStatus.overweightRisk || NutritionalStatus.possibleOverweight || NutritionalStatus.stunted => ChipStatus.warning,
-      NutritionalStatus.severelyUnderweight || NutritionalStatus.overweight || NutritionalStatus.obese || NutritionalStatus.severelyStunted || NutritionalStatus.severelyWasted || NutritionalStatus.wasted => ChipStatus.danger,
+      NutritionalStatus.normal ||
+      NutritionalStatus.tallStature => ChipStatus.good,
+      NutritionalStatus.underweight ||
+      NutritionalStatus.overweightRisk ||
+      NutritionalStatus.possibleOverweight ||
+      NutritionalStatus.stunted => ChipStatus.warning,
+      NutritionalStatus.severelyUnderweight ||
+      NutritionalStatus.overweight ||
+      NutritionalStatus.obese ||
+      NutritionalStatus.severelyStunted ||
+      NutritionalStatus.severelyWasted ||
+      NutritionalStatus.wasted => ChipStatus.danger,
     };
   }
 
@@ -500,13 +521,7 @@ class _MeasurementItem extends StatelessWidget {
       children: [
         Icon(icon, color: color, size: 20),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 10,
-            color: AppColors.textHint,
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 10, color: AppColors.textHint)),
         const SizedBox(height: 2),
         Text(
           value,

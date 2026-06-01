@@ -21,6 +21,7 @@ import '../../features/result/presentation/screens/result_screen.dart';
 import '../../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../../features/admin/presentation/screens/admin_child_detail_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/about_app_screen.dart';
 import '../../features/profile/presentation/screens/complete_profile_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/change_password_screen.dart';
@@ -290,6 +291,11 @@ final appRouter = GoRouter(
       pageBuilder:
           (ctx, state) => _fadeTransition(state, const ProfileScreen()),
     ),
+    GoRoute(
+      path: Routes.aboutApp,
+      pageBuilder:
+          (ctx, state) => _fadeTransition(state, const AboutAppScreen()),
+    ),
 
     GoRoute(
       path: Routes.editProfile,
@@ -334,6 +340,17 @@ final appRouter = GoRouter(
         } else if (extra is int) {
           ageMonths = extra;
         }
+        // Guard: Rekomendasi gizi belum support untuk anak >= 24 bulan (data belum lengkap)
+        if (ageMonths >= 24) {
+          return _fadeTransition(
+            state,
+            const _FeatureUnavailableScreen(
+              title: 'Rekomendasi Gizi',
+              description:
+                  'Layanan rekomendasi gizi untuk usia 24 bulan ke atas saat ini masih dalam tahap pengembangan dan penyempurnaan data. Fitur ini akan kami hadirkan pada pembaruan aplikasi berikutnya.',
+            ),
+          );
+        }
         return _fadeTransition(state, AgeSpecificNutritionScreen(ageMonths: ageMonths, birthDate: birthDate));
       },
     ),
@@ -352,6 +369,17 @@ final appRouter = GoRouter(
           birthDate = extra['birthDate'] as DateTime?;
         } else if (extra is int) {
           ageMonths = extra;
+        }
+        // Guard: MPASI belum support untuk anak >= 24 bulan (data belum lengkap)
+        if (ageMonths >= 24) {
+          return _fadeTransition(
+            state,
+            const _FeatureUnavailableScreen(
+              title: 'Panduan MPASI',
+              description:
+                  'Layanan panduan MPASI untuk usia 24 bulan ke atas saat ini masih dalam tahap pengembangan dan penyempurnaan data. Fitur ini akan kami hadirkan pada pembaruan aplikasi berikutnya.',
+            ),
+          );
         }
         return _fadeTransition(state, AgeSpecificMpasiScreen(ageMonths: ageMonths, birthDate: birthDate));
       },
@@ -393,5 +421,119 @@ CustomTransitionPage<void> _fadeTransition(GoRouterState state, Widget child) {
       return FadeTransition(opacity: fadeAnim, child: child);
     },
   );
+}
+
+/// Widget untuk fitur yang belum tersedia (misal untuk usia di luar jangkauan beta)
+class _FeatureUnavailableScreen extends StatelessWidget {
+  final String title;
+  final String description;
+  const _FeatureUnavailableScreen({
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFCF9F8),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF880E4F),
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontFamily: 'PlusJakartaSans',
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFCE4EC),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF880E4F).withValues(alpha: 0.12),
+                        blurRadius: 24,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.access_time_rounded,
+                    size: 48,
+                    color: Color(0xFF880E4F),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                const Text(
+                  'Fitur Sedang Dikembangkan',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1A0A12),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  description,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 14,
+                    color: Color(0xFF5C3A4A),
+                    height: 1.6,
+                  ),
+                ),
+                const SizedBox(height: 36),
+                FilledButton(
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    }
+                  },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF880E4F),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 36,
+                      vertical: 14,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: const Text(
+                    'Kembali',
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/avatar_utils.dart';
 import '../../../../core/utils/mpasi_data_engine.dart';
 
 class AgeSpecificMpasiScreen extends StatefulWidget {
@@ -287,8 +288,15 @@ class _AgeSpecificMpasiScreenState extends State<AgeSpecificMpasiScreen> with Ti
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 1.5),
                 ),
-                child: Icon(theme.icon, color: Colors.white, size: 26),
+                child: ClipOval(
+                  child: AvatarUtils.childAvatar(
+                    ageMonths: _effectiveAgeMonths,
+                    width: 56,
+                    height: 56,
+                  ),
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -1428,16 +1436,36 @@ class _ResepCard extends StatefulWidget {
 class _ResepCardState extends State<_ResepCard> {
   bool _expanded = false;
 
+  /// Safe cast: handle kasus struktur data tidak sesuai (mis. Map seharusnya List)
+  List<Map<String, dynamic>> _safeCastListOfMap(dynamic raw) {
+    if (raw is List) {
+      return raw.whereType<Map<String, dynamic>>().toList();
+    }
+    return <Map<String, dynamic>>[];
+  }
+
+  List<String> _safeCastListOfString(dynamic raw) {
+    if (raw is List) {
+      return raw.whereType<String>().toList();
+    }
+    return <String>[];
+  }
+
+  Map<String, dynamic>? _safeCastMap(dynamic raw) {
+    if (raw is Map<String, dynamic>) return raw;
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final nama = widget.resep['nama'] as String? ?? 'Resep';
     final usia = widget.resep['usia'] as String? ?? '';
     final jumlahPorsi = widget.resep['jumlah_porsi'] as int? ?? 0;
-    final bahan = (widget.resep['bahan'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-    final caraMembuat = (widget.resep['cara_membuat'] as List?)?.cast<String>() ?? [];
+    final bahan = _safeCastListOfMap(widget.resep['bahan']);
+    final caraMembuat = _safeCastListOfString(widget.resep['cara_membuat']);
     final buahPendamping = widget.resep['buah_pendamping'];
-    final selingan = (widget.mpasiData?['makanan_selingan'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-    final nilaiGizi = widget.resep['nilai_gizi_per_porsi'] as Map<String, dynamic>?;
+    final selingan = _safeCastListOfMap(widget.mpasiData?['makanan_selingan']);
+    final nilaiGizi = _safeCastMap(widget.resep['nilai_gizi_per_porsi']);
     final halaman = widget.resep['halaman'];
 
     return AnimatedContainer(

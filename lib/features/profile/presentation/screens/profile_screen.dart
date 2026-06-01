@@ -80,6 +80,24 @@ class ProfileScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.sm),
                       _AkunCard(context: context, ref: ref),
                       const SizedBox(height: AppSpacing.xl),
+                      _SectionLabel(
+                        icon: Icons.info_outline_rounded,
+                        label: 'Informasi Aplikasi',
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      _RoundedCard(
+                        children: [
+                          _InfoRow(
+                            iconBg: const Color(0xFFE0F2EF),
+                            iconColor: const Color(0xFF006B5F),
+                            icon: Icons.info_outline_rounded,
+                            label: 'Aplikasi',
+                            value: 'Tentang Aplikasi',
+                            onTap: () => context.push(Routes.aboutApp),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
                       _LogoutButton(
                         onTap: () => _showLogoutDialog(context, ref),
                       ),

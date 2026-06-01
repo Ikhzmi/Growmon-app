@@ -656,6 +656,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
       onTap: () async {
         final picked = await showDatePicker(
           context: context,
+          locale: const Locale('id', 'ID'),
           initialDate: _measuredDate ?? now,
           firstDate: now.subtract(const Duration(days: 365)),
           lastDate: now,

@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/avatar_utils.dart';
 
 class AgeSpecificNutritionScreen extends StatefulWidget {
   final int ageMonths;
@@ -228,8 +229,15 @@ class _AgeSpecificNutritionScreenState extends State<AgeSpecificNutritionScreen>
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 1.5),
                 ),
-                child: Icon(theme.icon, color: Colors.white, size: 26),
+                child: ClipOval(
+                  child: AvatarUtils.childAvatar(
+                    ageMonths: _effectiveAgeMonths,
+                    width: 56,
+                    height: 56,
+                  ),
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
