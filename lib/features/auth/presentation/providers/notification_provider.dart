@@ -2,15 +2,57 @@ import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/firebase/firebase_service.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/cache/cache_keys.dart';
 
-/// Apakah permission notifikasi sudah diberikan?
-///
-final requestNotificationPermissionProvider = FutureProvider<bool>((ref) async {
-  return NotificationService.instance.requestPermission();
+export '../../../../core/notifications/notification_service.dart'
+    show NotificationPermissionStatus;
+
+const _kNotifPromptShownKey = 'notif_prompt_shown';
+
+/// Tracks apakah bottom sheet penjelasan sudah ditampilkan.
+/// Menggunakan SharedPreferences agar bisa di-reset saat logout.
+class NotificationPromptShownNotifier extends StateNotifier<bool> {
+  NotificationPromptShownNotifier() : super(false) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    state = prefs.getBool(_kNotifPromptShownKey) ?? false;
+  }
+
+  Future<void> markShown() async {
+    state = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kNotifPromptShownKey, true);
+  }
+
+  Future<void> reset() async {
+    state = false;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kNotifPromptShownKey, false);
+  }
+
+  /// Reset tanpa perlu instance (untuk AuthNotifier yang tidak punya `ref`).
+  static Future<void> resetStatic() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kNotifPromptShownKey, false);
+  }
+}
+
+final notificationPromptShownProvider =
+    StateNotifierProvider<NotificationPromptShownNotifier, bool>((ref) {
+  return NotificationPromptShownNotifier();
+});
+
+/// Provider reaktif untuk status izin — selalu baca state terkini dari OS.
+final notificationPermissionStatusProvider =
+    FutureProvider<NotificationPermissionStatus>((ref) async {
+  return NotificationService.instance.checkPermission();
 });
 
 /// Token FCM device saat ini. Null jika belum ada / gagal.

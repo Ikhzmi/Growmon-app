@@ -314,6 +314,7 @@
         {
           "id": "resep_01",
           "nama": "Bubur Singkong Isi Ikan dan Ayam dengan Saus Jeruk",
+          "image_path": "assets/images/mpasi/6-8/Bubur Singkong Isi Ikan dan Ayam dengan Saus Jeruk.jpeg",
           "usia": "6–8 bulan",
           "jumlah_porsi": 3,
           "halaman": 11,
@@ -354,6 +355,7 @@
         {
           "id": "resep_02",
           "nama": "Bubur Soto Ayam Santan",
+          "image_path": "assets/images/mpasi/6-8/Bubur Soto Ayam Santan.jpeg",
           "usia": "6–8 bulan",
           "jumlah_porsi": 3,
           "halaman": 12,
@@ -396,7 +398,8 @@
         },
         {
           "id": "resep_03",
-          "nama": "Bubur Sup Telur Daging Kacang Merah",
+          "nama": "Bubur Sup Daging Kacang Merah",
+          "image_path": "assets/images/mpasi/6-8/Bubur Sup Daging Kacang Merah.jpeg",
           "usia": "6–8 bulan",
           "jumlah_porsi": 3,
           "halaman": 13,
@@ -439,6 +442,7 @@
         {
           "id": "resep_04",
           "nama": "Bubur Kanju Rumbi Ayam dan Udang",
+          "image_path": "assets/images/mpasi/6-8/Bubur Kanju Rumbi Ayam dan Udang.jpeg",
           "usia": "6–8 bulan",
           "jumlah_porsi": 3,
           "halaman": 14,
@@ -486,6 +490,7 @@
         {
           "id": "resep_05",
           "nama": "Puding Kentang Ayam dan Telur",
+          "image_path": "assets/images/mpasi/6-8/Puding Kentang Ayam dan Telur.jpeg",
           "usia": "6–8 bulan",
           "jumlah_porsi": 3,
           "halaman": 15,
@@ -534,6 +539,7 @@
         {
           "id": "resep_06",
           "nama": "Nasi Tim Ikan Tuna Telur Puyuh",
+          "image_path": "assets/images/mpasi/9-11/Nasi Tim Ikan Tuna Telur Puyuh.jpeg",
           "usia": "9–11 bulan",
           "jumlah_porsi": 3,
           "halaman": 19,
@@ -568,6 +574,7 @@
         {
           "id": "resep_07",
           "nama": "Nasi Tim Ayam Lele Cincang",
+          "image_path": "assets/images/mpasi/9-11/Nasi Tim Ayam Lele Cincang.jpeg",
           "usia": "9–11 bulan",
           "jumlah_porsi": 3,
           "halaman": 20,
@@ -602,6 +609,7 @@
         {
           "id": "resep_08",
           "nama": "Mie Kukus Telur Puyuh",
+          "image_path": "assets/images/mpasi/9-11/Mie Kukus Telur Puyuh.jpeg",
           "usia": "9–11 bulan",
           "jumlah_porsi": 3,
           "halaman": 21,
@@ -637,6 +645,7 @@
         {
           "id": "resep_09",
           "nama": "Nasi Tim Ikan Telur Sayuran",
+          "image_path": "assets/images/mpasi/9-11/Nasi Tim Ikan Telur Sayuran.jpeg",
           "usia": "9–11 bulan",
           "jumlah_porsi": 3,
           "halaman": 22,
@@ -669,6 +678,7 @@
         {
           "id": "resep_10",
           "nama": "Tim Bubur Manado Daging dan Udang",
+          "image_path": "assets/images/mpasi/9-11/Tim Bubur Manado Daging dan Udang.jpeg",
           "usia": "9–11 bulan",
           "jumlah_porsi": 3,
           "halaman": 23,
@@ -716,6 +726,7 @@
         {
           "id": "resep_11",
           "nama": "Nasi Sup Telur Puyuh Bola Tahu Ayam",
+          "image_path": "assets/images/mpasi/12-23/Nasi Sup Telur Puyuh Bola Tahu Ayam.jpg",
           "usia": "12–23 bulan",
           "jumlah_porsi": 3,
           "halaman": 27,
@@ -755,6 +766,7 @@
         {
           "id": "resep_12",
           "nama": "Nasi Soto Ayam Kuah Kuning",
+          "image_path": "assets/images/mpasi/12-23/Nasi Soto Ayam Kuah Kuning.jpg",
           "usia": "12–23 bulan",
           "jumlah_porsi": 3,
           "halaman": 28,
@@ -808,6 +820,7 @@
         {
           "id": "resep_13",
           "nama": "Sup Telur Puyuh Ikan Air Tawar Labu Kuning",
+          "image_path": "assets/images/mpasi/12-23/Sup Telur Puyuh Ikan Air Tawar Labu Kuning.jpg",
           "usia": "12–23 bulan",
           "jumlah_porsi": 3,
           "halaman": 29,
@@ -846,6 +859,7 @@
         {
           "id": "resep_14",
           "nama": "Nasi Ikan Kuah Kuning",
+          "image_path": "assets/images/mpasi/12-23/Nasi Ikan Kuah Kuning.jpg",
           "usia": "12–23 bulan",
           "jumlah_porsi": 3,
           "halaman": 30,
@@ -897,6 +911,7 @@
         {
           "id": "resep_15",
           "nama": "Nugget Tempe Ayam Sayuran",
+          "image_path": "assets/images/mpasi/12-23/Nugget Tempe Ayam Sayuran.jpg",
           "usia": "12–23 bulan",
           "jumlah_porsi": 3,
           "halaman": 31,

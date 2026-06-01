@@ -55,6 +55,7 @@ dependencies:
   # Notification
   flutter_local_notifications: ^18.0.1
   timezone: ^0.9.4
+  permission_handler: ^11.3.1
 
   # Utilities
   in_app_update: ^4.2.3

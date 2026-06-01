@@ -5,10 +5,23 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:permission_handler/permission_handler.dart' as ph;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../remote_config/remote_config_service.dart';
 import '../cache/cache_keys.dart';
+
+/// Status izin notifikasi saat ini.
+enum NotificationPermissionStatus {
+  /// User belum pernah diminta izin (first launch atau reset).
+  notDetermined,
+  /// Permission granted (authorized atau provisional).
+  granted,
+  /// Permission ditolak (bisa minta ulang).
+  denied,
+  /// Permission permanently denied — harus ke pengaturan aplikasi.
+  permanentlyDenied,
+}
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -78,7 +91,7 @@ class NotificationService {
         'growmon_tips',
         'Tips & Gizi',
         description: 'Tips nutrisi dan tumbuh kembang untuk Si Kecil',
-        importance: Importance.defaultImportance,
+        importance: Importance.high,
       );
 
   Future<void> initialize() async {
@@ -96,7 +109,7 @@ class NotificationService {
     await androidImpl?.createNotificationChannel(_tipsChannel);
 
     const initSettings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('@mipmap/launcher_icon'),
       iOS: DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
@@ -171,6 +184,51 @@ class NotificationService {
         settings.authorizationStatus == AuthorizationStatus.provisional;
   }
 
+  /// Cek status izin notifikasi saat ini TANPA menampilkan dialog sistem.
+  Future<NotificationPermissionStatus> checkPermission() async {
+    final settings = await _fcm.getNotificationSettings();
+
+    bool androidEnabled = true;
+    final androidImpl = _localNotif.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (androidImpl != null) {
+      final result = await androidImpl.areNotificationsEnabled();
+      androidEnabled = result ?? true;
+    }
+
+    switch (settings.authorizationStatus) {
+      case AuthorizationStatus.authorized:
+      case AuthorizationStatus.provisional:
+        return androidEnabled
+            ? NotificationPermissionStatus.granted
+            : NotificationPermissionStatus.denied;
+
+      case AuthorizationStatus.denied:
+        // Untuk Android, deteksi permanent denial butuh extra logic.
+        // Sementara, kita anggap "denied" biasa — banner akan show tombol "Aktifkan" untuk retry.
+        // Banner settings hanya muncul kalau user sudah pernah berinteraksi dengan sistem dan
+        // permission_handler mengkonfirmasi permanentlyDenied.
+        try {
+          // Hanya anggap permanentlyDenied jika permission_handler juga mengkonfirmasi
+          // dan notifikasi Android secara eksplisit nonaktif
+          final handlerStatus = await ph.Permission.notification.status;
+          if (handlerStatus.isPermanentlyDenied && !androidEnabled) {
+            return NotificationPermissionStatus.permanentlyDenied;
+          }
+        } catch (_) {}
+        return NotificationPermissionStatus.denied;
+
+      case AuthorizationStatus.notDetermined:
+        return NotificationPermissionStatus.notDetermined;
+    }
+  }
+
+  /// Buka halaman pengaturan aplikasi agar user bisa mengaktifkan notifikasi
+  /// secara manual (untuk kasus permanently denied).
+  Future<void> openAppSettings() async {
+    await ph.openAppSettings();
+  }
+
   /// Ambil FCM token device saat ini.
   Future<String?> getToken() async {
     try {
@@ -236,7 +294,8 @@ class NotificationService {
           androidChannel.id,
           androidChannel.name,
           channelDescription: androidChannel.description,
-          importance: androidChannel.importance,
+          // Selalu paksa high importance agar muncul sebagai heads-up
+          importance: Importance.high,
           priority: Priority.high,
         ),
         iOS: const DarwinNotificationDetails(),

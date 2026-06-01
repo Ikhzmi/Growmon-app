@@ -17,6 +17,8 @@ import '../../../auth/presentation/providers/notification_provider.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../../core/network/connectivity_service.dart';
 import '../widgets/tips_hari_ini_card.dart';
+import '../widgets/notification_permission_sheet.dart';
+import '../../../../core/notifications/notification_service.dart';
 
 class _Palette {
   static const rose900 = Color(0xFF880E4F);
@@ -59,6 +61,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   bool _popupShown = false;
   Object? _lastProcessedExtra;
+  bool _permissionSheetTriggered = false;
 
   @override
   void initState() {
@@ -68,6 +71,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       duration: const Duration(milliseconds: 600),
     )..forward();
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOutCubic);
+  }
+
+  Future<void> _maybeShowPermissionSheet() async {
+    if (!mounted) return;
+    if (ref.read(notificationPromptShownProvider)) return;
+    final status = await NotificationService.instance.checkPermission();
+    if (status == NotificationPermissionStatus.granted) return;
+    if (!mounted) return;
+    // Cek context masih valid (belum di-dispose) sebelum tampilkan sheet
+    if (!context.mounted) return;
+
+    ref.read(notificationPromptShownProvider.notifier).markShown();
+
+    // Tampilkan sheet dan handle hasil
+    final requested = await NotificationPermissionSheet.show(context);
+    if (requested == true) {
+      // User klik "Aktifkan" → request permission + invalidate banner
+      await NotificationService.instance.requestPermission();
+      ref.invalidate(notificationPermissionStatusProvider);
+    }
   }
 
   void _checkForSuccessArgs(Object? extra) {
@@ -225,7 +248,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     child: Text('Error: $e'),
                   ),
                 ),
-            data: (children) => _buildDashboardBody(children, selectedChildId),
+            data: (children) {
+              // Tampilkan bottom sheet SETELAH data dimuat — muncul terlepas dari punya anak atau belum
+              if (!_permissionSheetTriggered) {
+                // Cek apakah izin sudah granted — kalau sudah, jangan tanyakan lagi
+                final status = ref.read(notificationPermissionStatusProvider).valueOrNull;
+                if (status == NotificationPermissionStatus.granted) {
+                  _permissionSheetTriggered = true;
+                  return _buildDashboardBody(children, selectedChildId);
+                }
+                _permissionSheetTriggered = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  _maybeShowPermissionSheet();
+                });
+              }
+              return _buildDashboardBody(children, selectedChildId);
+            },
           ),
         ),
         bottomNavigationBar: const AppBottomNav(
@@ -279,6 +317,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               loading: () => const SizedBox.shrink(),
               error: (e, s) => const SizedBox.shrink(),
             ),
+          ),
+
+          SliverToBoxAdapter(
+            child: _NotificationPermissionBanner(),
           ),
 
           SliverPadding(
@@ -2719,6 +2761,124 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _NotificationPermissionBanner extends ConsumerWidget {
+  const _NotificationPermissionBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final statusAsync = ref.watch(notificationPermissionStatusProvider);
+    final status = statusAsync.valueOrNull;
+
+    if (status == null ||
+        status == NotificationPermissionStatus.granted) {
+      return const SizedBox.shrink();
+    }
+
+    final isPermanentlyDenied =
+        status == NotificationPermissionStatus.permanentlyDenied;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: _R.md, vertical: 8),
+      padding: const EdgeInsets.all(_R.md),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8E1),
+        borderRadius: BorderRadius.circular(_R.md),
+        border: Border.all(
+          color: const Color(0xFFFFCC02).withValues(alpha: 0.5),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF0F5),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              isPermanentlyDenied
+                  ? Icons.notifications_off_rounded
+                  : Icons.notifications_active_rounded,
+              color: const Color(0xFFE91E8C),
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isPermanentlyDenied
+                      ? 'Notifikasi Nonaktif'
+                      : 'Aktifkan Notifikasi',
+                  style: const TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1A0A12),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  isPermanentlyDenied
+                      ? 'Izinkan notifikasi di pengaturan aplikasi.'
+                      : 'Terima pengingat tumbuh kembang & imunisasi.',
+                  style: const TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 11.5,
+                    color: Color(0xFF5C3A4A),
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (isPermanentlyDenied)
+            IconButton(
+              icon: const Icon(
+                Icons.settings_rounded,
+                color: Color(0xFF880E4F),
+                size: 22,
+              ),
+              tooltip: 'Buka Pengaturan',
+              onPressed: () async {
+                await NotificationService.instance.openAppSettings();
+              },
+            )
+          else
+            FilledButton(
+              onPressed: () async {
+                await NotificationService.instance.requestPermission();
+                ref.invalidate(notificationPermissionStatusProvider);
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF880E4F),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                minimumSize: const Size(0, 36),
+              ),
+              child: const Text(
+                'Aktifkan',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -164,8 +164,8 @@ class _SplashScreenState extends State<SplashScreen>
       ]);
       tz.initializeTimeZones();
 
-      // Request notification permission after initialization
-      await NotificationService.instance.requestPermission();
+      // Permission notifikasi sekarang diminta secara eksplisit via
+      // NotificationPermissionSheet di dashboard — HAPUS dari sini.
     } catch (_) {}
   }
 

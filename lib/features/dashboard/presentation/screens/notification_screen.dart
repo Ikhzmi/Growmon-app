@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../../core/cache/cache_keys.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../../../auth/presentation/providers/notification_provider.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
@@ -144,11 +145,73 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen>
             ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _notifications.isEmpty
-              ? _buildEmptyState()
-              : _buildNotificationList(_notifications),
+      body: Column(
+        children: [
+          _buildPermissionWarning(),
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _notifications.isEmpty
+                    ? _buildEmptyState()
+                    : _buildNotificationList(_notifications),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPermissionWarning() {
+    final statusAsync = ref.watch(notificationPermissionStatusProvider);
+    final status = statusAsync.valueOrNull;
+
+    if (status == null ||
+        status == NotificationPermissionStatus.granted) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8E1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFFFFCC02).withValues(alpha: 0.4),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.notifications_off_rounded,
+            size: 20,
+            color: Color(0xFFF57C00),
+          ),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Notifikasi nonaktif. Pengingat tidak akan diterima.',
+              style: TextStyle(
+                fontSize: 12,
+                color: Color(0xFF5C3A4A),
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              await NotificationService.instance.requestPermission();
+              ref.invalidate(notificationPermissionStatusProvider);
+            },
+            style: TextButton.styleFrom(
+              minimumSize: Size.zero,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            ),
+            child: const Text(
+              'Aktifkan',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

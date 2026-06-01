@@ -8,6 +8,7 @@ import '../../../../core/firebase/firestore_schema.dart';
 import '../../../../shared/models/child_model.dart';
 import '../../../../shared/models/parent_model.dart';
 import '../../data/auth_repository_impl.dart';
+import 'notification_provider.dart';
 import '../../domain/auth_repository.dart';
 import '../../../../core/cache/cache_keys.dart';
 import '../../../../core/cache/hive_cache_service.dart';
@@ -156,6 +157,8 @@ class AuthNotifier extends StateNotifier<AsyncValue<void>> {
   Future<void> logout() async {
     state = const AsyncValue.loading();
     try {
+      // Reset flag permission sheet agar user baru dapat melihat prompt lagi
+      await NotificationPromptShownNotifier.resetStatic();
       // Cancel semua notifikasi terjadwal sebelum logout
       await NotificationService.instance.cancelAll();
       await _repo.logout();
