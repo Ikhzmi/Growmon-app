@@ -510,7 +510,7 @@ void main() {
       expect(range!.minWeight, closeTo(7.7, 0.01)); // minus2SD BB/U
       expect(range.maxWeight, closeTo(10.8, 0.01)); // plus1SD BB/U
       expect(range.minHeight, closeTo(71.0, 0.01)); // minus2SD PB/U
-      expect(range.maxHeight, closeTo(80.5, 0.01)); // plus2SD PB/U
+      expect(range.maxHeight, closeTo(82.9, 0.01)); // plus3SD PB/U
     });
 
     test('12 bulan P → rentang berbeda dari L', () {

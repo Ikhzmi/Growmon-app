@@ -275,7 +275,7 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
         final normalRange = ref.watch(
           normalRangeProvider((
             ageMonths: child.ageMonths,
-            gender: child.gender,
+            gender: child.isMale ? 'L' : 'P',
           )),
         );
         return _buildMain(child, normalRange, parentUid);

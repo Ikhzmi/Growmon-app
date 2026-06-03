@@ -228,7 +228,7 @@ class _ResetPasswordConfirmScreenState
                     height:
                         keyboardVisible
                             ? 0
-                            : MediaQuery.of(context).size.height * 0.18,
+                            : MediaQuery.of(context).size.height * 0.20,
                     child:
                         keyboardVisible
                             ? const SizedBox.shrink()
@@ -312,40 +312,58 @@ class _ResetPasswordConfirmScreenState
   Widget _buildHeroZone() {
     return Center(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Container(
-            width: 58,
-            height: 58,
+            width: 72,
+            height: 72,
             decoration: BoxDecoration(
               color: _white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(color: _white.withValues(alpha: 0.22), width: 1.5),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               child: Image.asset(
                 'assets/images/icon.png',
-                width: 58,
-                height: 58,
+                width: 72,
+                height: 72,
                 fit: BoxFit.cover,
                 errorBuilder: (ctx, err, stack) => const Icon(
                       Icons.child_friendly_rounded,
                       color: _white,
-                      size: 28,
+                      size: 34,
                     ),
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           const Text(
-            'growmon',
+            'Growmon',
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
-              fontSize: 24,
+              fontSize: 28,
               fontWeight: FontWeight.w800,
               color: _white,
               letterSpacing: 2.0,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            decoration: BoxDecoration(
+              color: _white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'Pantau tumbuh kembang si kecil',
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                color: _white,
+                letterSpacing: 0.2,
+              ),
             ),
           ),
         ],

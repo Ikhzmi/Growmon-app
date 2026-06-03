@@ -354,9 +354,9 @@ class KpspResultScreen extends ConsumerWidget {
 
   (Color, Color) _getKpspColors(KpspInterpretation interp) {
     return switch (interp) {
-      KpspInterpretation.appropriate => (const Color(0xFF22836A), const Color(0xFFECFDF5)),
-      KpspInterpretation.doubtful => (const Color(0xFFD97706), const Color(0xFFFFFBEB)),
-      KpspInterpretation.deviation => (const Color(0xFFDC2626), const Color(0xFFFEE2E2)),
+      KpspInterpretation.appropriate => (AppColors.sageDark, AppColors.sage),
+      KpspInterpretation.doubtful => (AppColors.amberDark, AppColors.amber),
+      KpspInterpretation.deviation => (AppColors.primary, AppColors.primaryContainer),
     };
   }
 

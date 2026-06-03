@@ -100,7 +100,6 @@ class ChildNotifier extends StateNotifier<AsyncValue<void>> {
 
       _ref.invalidate(childDetailProvider(child.id));
       _ref.invalidate(childrenProvider);
-      _ref.invalidate(selectedChildProvider);
       _ref.invalidate(latestGrowthProvider(child.id));
       _ref.invalidate(growthHistoryProvider(child.id));
       _ref.invalidate(dashboardSummaryProvider(child.id));

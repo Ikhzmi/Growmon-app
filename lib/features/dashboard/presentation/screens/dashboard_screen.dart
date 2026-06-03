@@ -6,6 +6,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/constants/location_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/avatar_utils.dart';
 import '../../../../shared/widgets/app_bottom_nav.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -19,34 +20,6 @@ import '../../../../core/network/connectivity_service.dart';
 import '../widgets/tips_hari_ini_card.dart';
 import '../widgets/notification_permission_sheet.dart';
 import '../../../../core/notifications/notification_service.dart';
-
-class _Palette {
-  static const rose900 = Color(0xFF880E4F);
-
-  static const rose600 = Color(0xFFE91E8C);
-  static const rose100 = Color(0xFFFCE4EC);
-  static const rose50 = Color(0xFFFFF0F5);
-
-  static const violet500 = Color(0xFF9C27B0);
-  static const violet100 = Color(0xFFF3E5F5);
-
-  static const surface = Color(0xFFFFFFFF);
-  static const canvas = Color(0xFFFAF5F8);
-  static const ink900 = Color(0xFF1A0A12);
-  static const ink600 = Color(0xFF5C3A4A);
-  static const ink300 = Color(0xFFB08090);
-
-  static const emerald = Color(0xFF00897B);
-  static const emeraldBg = Color(0xFFE0F2F1);
-}
-
-class _R {
-  static const sm = 12.0;
-  static const md = 16.0;
-  static const lg = 20.0;
-  static const xl = 24.0;
-  static const pill = 100.0;
-}
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -214,11 +187,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: _Palette.canvas,
+        backgroundColor: AppColors.canvas,
         extendBodyBehindAppBar: true,
         appBar: _buildAppBar(),
         body: RefreshIndicator(
-          color: _Palette.rose600,
+          color: AppColors.primary,
           edgeOffset: MediaQuery.of(context).padding.top + kToolbarHeight,
           notificationPredicate: (notification) => notification.depth == 1,
           onRefresh: () async {
@@ -306,7 +279,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               data: (user) {
                 if (user != null && !user.isProfileComplete) {
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: _R.md),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                     child: _ProfileIncompleteBanner(
                       onComplete: () => context.push(Routes.completeProfile),
                     ),
@@ -324,7 +297,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           ),
 
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(_R.md, 0, _R.md, 120),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 120),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 _ChildrenListSection(
@@ -345,7 +318,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   },
                 ),
 
-                const SizedBox(height: _R.lg),
+                const SizedBox(height: AppSpacing.xl),
 
                 const TipsHariIniCard(),
               ]),
@@ -358,13 +331,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      backgroundColor: _Palette.rose900,
+      backgroundColor: AppColors.primary,
       elevation: 0,
       scrolledUnderElevation: 0,
       systemOverlayStyle: SystemUiOverlayStyle.light,
       titleSpacing: 0,
       title: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: _R.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
         child: Row(
           children: [
             const Expanded(
@@ -398,7 +371,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       ),
       actions: [
         Padding(
-          padding: const EdgeInsets.only(right: _R.lg),
+          padding: const EdgeInsets.only(right: AppSpacing.xl),
           child: Consumer(
             builder: (context, ref, _) {
               final unreadAsync = ref.watch(unreadCountProvider);
@@ -578,10 +551,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               ? '"${child.name}" berhasil dihapus'
               : 'Gagal menghapus. Coba lagi.',
         ),
-        backgroundColor: success ? _Palette.emerald : const Color(0xFFE53935),
+        backgroundColor: success ? AppColors.secondary : const Color(0xFFE53935),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_R.md),
+          borderRadius: BorderRadius.circular(AppSpacing.lg),
         ),
       ),
     );
@@ -606,7 +579,7 @@ class _HeroSection extends ConsumerWidget {
 
     return Container(
       decoration: const BoxDecoration(
-        color: _Palette.rose900,
+        color: AppColors.primary,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(32),
           bottomRight: Radius.circular(32),
@@ -627,7 +600,7 @@ class _HeroSection extends ConsumerWidget {
             right: 40,
             child: _Blob(
               size: 90,
-              color: _Palette.rose600.withValues(alpha: 0.35),
+              color: AppColors.primary.withValues(alpha: 0.35),
             ),
           ),
           Positioned(
@@ -641,7 +614,7 @@ class _HeroSection extends ConsumerWidget {
           SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(_R.lg, 50, _R.lg, 60),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 50, AppSpacing.xl, 60),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -658,7 +631,7 @@ class _HeroSection extends ConsumerWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(_R.pill),
+                                borderRadius: BorderRadius.circular(AppRadius.full),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -761,7 +734,7 @@ class _ChildrenListSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _SectionHeader(label: 'ANAKKU', accentColor: _Palette.rose600),
+          const _SectionHeader(label: 'ANAKKU', accentColor: AppColors.primary),
           const SizedBox(height: 14),
           ...children.map(
             (child) => Padding(
@@ -783,7 +756,7 @@ class _ChildrenListSection extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: _Palette.rose100.withValues(alpha: 0.5),
+                  color: AppColors.primaryContainer.withValues(alpha: 0.5),
                   style: BorderStyle.solid,
                 ),
               ),
@@ -792,7 +765,7 @@ class _ChildrenListSection extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.add_circle_outline,
-                    color: _Palette.rose600,
+                    color: AppColors.primary,
                     size: 22,
                   ),
                   const SizedBox(width: 8),
@@ -801,7 +774,7 @@ class _ChildrenListSection extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: _Palette.rose600,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -833,11 +806,11 @@ class _ChildVerticalCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: _Palette.surface,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: _Palette.rose600.withValues(alpha: 0.08),
+              color: AppColors.primary.withValues(alpha: 0.08),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -851,9 +824,9 @@ class _ChildVerticalCard extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: _Palette.rose50,
+                  color: AppColors.surfaceAlt,
                   shape: BoxShape.circle,
-                  border: Border.all(color: _Palette.rose100, width: 1.5),
+                  border: Border.all(color: AppColors.primaryContainer, width: 1.5),
                 ),
                 child: ClipOval(
                   child:
@@ -879,7 +852,7 @@ class _ChildVerticalCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: _Palette.ink900,
+                        color: AppColors.textPrimary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -887,14 +860,14 @@ class _ChildVerticalCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'Usia ${child.ageMonths} bulan',
-                      style: TextStyle(fontSize: 14, color: _Palette.ink300),
+                      style: TextStyle(fontSize: 14, color: AppColors.textHint),
                     ),
                   ],
                 ),
               ),
               Icon(
                 Icons.chevron_right_rounded,
-                color: _Palette.ink300,
+                color: AppColors.textHint,
                 size: 28,
               ),
             ],
@@ -2298,7 +2271,7 @@ class _SectionHeader extends StatelessWidget {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w800,
-          color: _Palette.ink600,
+          color: AppColors.textSecondary,
           letterSpacing: 1.1,
         ),
       ),
@@ -2314,14 +2287,14 @@ class _ProfileIncompleteBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.all(_R.md),
+      margin: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [const Color(0xFF667EEA), const Color(0xFF764BA2)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(_R.lg),
+        borderRadius: BorderRadius.circular(AppSpacing.xl),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF667EEA).withValues(alpha: 0.4),
@@ -2357,7 +2330,7 @@ class _ProfileIncompleteBanner extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(_R.lg),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -2377,7 +2350,7 @@ class _ProfileIncompleteBanner extends StatelessWidget {
                         size: 28,
                       ),
                     ),
-                    const SizedBox(width: _R.md),
+                    const SizedBox(width: AppSpacing.lg),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2549,10 +2522,10 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: _Palette.rose100, width: 1.5),
+              border: Border.all(color: AppColors.primaryContainer, width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: _Palette.rose600.withOpacity(0.18),
+                  color: AppColors.primary.withOpacity(0.18),
                   blurRadius: 36,
                   offset: const Offset(0, 16),
                 ),
@@ -2650,7 +2623,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: _Palette.rose900,
+                        color: AppColors.primary,
                         letterSpacing: -0.3,
                       ),
                       textAlign: TextAlign.center,
@@ -2665,7 +2638,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                           style: const TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 13,
-                            color: _Palette.ink600,
+                            color: AppColors.textSecondary,
                             height: 1.5,
                           ),
                         ),
@@ -2677,7 +2650,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                           style: const TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 14,
-                            color: _Palette.ink600,
+                            color: AppColors.textSecondary,
                             height: 1.5,
                           ),
                           children: [
@@ -2685,7 +2658,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                               text: widget.childName,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: _Palette.rose900,
+                                color: AppColors.primary,
                               ),
                             ),
                             const TextSpan(
@@ -2703,7 +2676,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                           height: 5,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: _Palette.rose50,
+                            color: AppColors.surfaceAlt,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: FractionallySizedBox(
@@ -2737,7 +2710,7 @@ class _ChildAddedSuccessPopupState extends State<_ChildAddedSuccessPopup>
                     TextButton(
                       onPressed: widget.onDismiss,
                       style: TextButton.styleFrom(
-                        foregroundColor: _Palette.rose900,
+                        foregroundColor: AppColors.primary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
@@ -2783,11 +2756,11 @@ class _NotificationPermissionBanner extends ConsumerWidget {
         status == NotificationPermissionStatus.permanentlyDenied;
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: _R.md, vertical: 8),
-      padding: const EdgeInsets.all(_R.md),
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 8),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: const Color(0xFFFFF8E1),
-        borderRadius: BorderRadius.circular(_R.md),
+        borderRadius: BorderRadius.circular(AppSpacing.lg),
         border: Border.all(
           color: const Color(0xFFFFCC02).withValues(alpha: 0.5),
         ),
@@ -2891,7 +2864,7 @@ class _HeroSkeleton extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: _Palette.rose900,
+        color: AppColors.primary,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(32),
           bottomRight: Radius.circular(32),
@@ -2912,7 +2885,7 @@ class _HeroSkeleton extends StatelessWidget {
             right: 40,
             child: _Blob(
               size: 90,
-              color: _Palette.rose600.withValues(alpha: 0.35),
+              color: AppColors.primary.withValues(alpha: 0.35),
             ),
           ),
           Positioned(
@@ -2926,7 +2899,7 @@ class _HeroSkeleton extends StatelessWidget {
           SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(_R.lg, 50, _R.lg, 60),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 50, AppSpacing.xl, 60),
               child: Shimmer.fromColors(
                 baseColor: Colors.white.withValues(alpha: 0.15),
                 highlightColor: Colors.white.withValues(alpha: 0.35),
@@ -2943,7 +2916,7 @@ class _HeroSkeleton extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(_R.pill),
+                              borderRadius: BorderRadius.circular(AppRadius.full),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -3011,7 +2984,7 @@ class _BodySkeleton extends StatelessWidget {
         children: [
           const _HeroSkeleton(),
           Padding(
-            padding: const EdgeInsets.fromLTRB(_R.md, 24, _R.md, 120),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 24, AppSpacing.lg, 120),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

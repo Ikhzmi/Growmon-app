@@ -16,33 +16,6 @@ import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
 import '../../../recommendation/presentation/providers/recommendation_provider.dart';
 
-class _RT {
-  static const cream = Color(0xFFFDF6F0);
-  static const blush = Color(0xFFF9EDE8);
-  static const roseSoft = Color(0xFFFCE4EC); // Dashboard rose100
-  static const rose = Color(0xFFE91E8C);     // Dashboard rose600
-  static const roseLight = Color(0xFFFCE4EC); // Dashboard rose100
-  static const roseMid = Color(0xFFE91E8C);   // Dashboard rose600
-  static const roseDark = Color(0xFF880E4F);  // Dashboard rose900
-  static const roseDeep = Color(0xFF880E4F);  // Dashboard rose900
-  static const sage = Color(0xFFD4E4D0);
-  static const sageMid = Color(0xFF7EAD78);
-  static const sageDark = Color(0xFF3D7A37);
-  static const amber = Color(0xFFF7E4BE);
-  static const amberMid = Color(0xFFE8C46A);
-  static const navy = Color(0xFF2C3550);
-  static const navyLight = Color(0xFF4A5578);
-  static const ink = Color(0xFF1A1F2E);
-  static const inkLight = Color(0xFF4A4F60);
-  static const muted = Color(0xFF9EA4B3);
-  static const white = Color(0xFFFFFFFF);
-  static const divider = Color(0xFFEDE8E3);
-
-  static const radius = 24.0;
-  static const radiusSm = 14.0;
-  static const radiusXl = 32.0;
-}
-
 class ResultScreen extends ConsumerStatefulWidget {
   const ResultScreen({super.key});
   @override
@@ -100,8 +73,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         }
       });
       return const Scaffold(
-        backgroundColor: _RT.cream,
-        body: Center(child: CircularProgressIndicator(color: _RT.roseDark)),
+        backgroundColor: AppColors.cream,
+        body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
       );
     }
 
@@ -113,7 +86,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     );
 
     return Scaffold(
-      backgroundColor: _RT.cream,
+      backgroundColor: AppColors.cream,
       extendBodyBehindAppBar: true,
       appBar: _buildAppBar(context, selectedChild),
       body: childDetailAsync.when(
@@ -185,11 +158,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           },
           child: Container(
             decoration: BoxDecoration(
-              color: _RT.white.withOpacity(0.85),
+              color: AppColors.surface.withOpacity(0.85),
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
-                  color: _RT.roseDark.withOpacity(0.12),
+                  color: AppColors.primary.withOpacity(0.12),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -197,7 +170,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
             ),
             child: const Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: _RT.roseDark,
+              color: AppColors.primary,
               size: 18,
             ),
           ),
@@ -211,13 +184,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       padding: const EdgeInsets.fromLTRB(20, 100, 20, 20),
       child: Column(
         children: [
-          _ShimmerBox(height: 200, radius: _RT.radiusXl),
+          _ShimmerBox(height: 200, radius: AppRadius.xxl),
           const SizedBox(height: 16),
-          _ShimmerBox(height: 120, radius: _RT.radius),
+          _ShimmerBox(height: 120, radius: AppRadius.xl),
           const SizedBox(height: 16),
-          _ShimmerBox(height: 80, radius: _RT.radius),
+          _ShimmerBox(height: 80, radius: AppRadius.xl),
           const SizedBox(height: 16),
-          _ShimmerBox(height: 80, radius: _RT.radius),
+          _ShimmerBox(height: 80, radius: AppRadius.xl),
         ],
       ),
     );
@@ -234,13 +207,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               width: 88,
               height: 88,
               decoration: BoxDecoration(
-                color: _RT.roseSoft,
+                color: AppColors.primaryContainer,
                 borderRadius: BorderRadius.circular(28),
               ),
               child: const Icon(
                 Icons.sentiment_dissatisfied_rounded,
                 size: 44,
-                color: _RT.roseDark,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 24),
@@ -250,14 +223,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 fontFamily: 'Georgia',
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: _RT.ink,
+                color: AppColors.ink,
               ),
             ),
             const SizedBox(height: 10),
             Text(
               msg,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: _RT.inkLight, height: 1.5),
+              style: TextStyle(fontSize: 14, color: AppColors.inkLight, height: 1.5),
             ),
             const SizedBox(height: 28),
             _PillButton(
@@ -295,14 +268,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 height: 100,
                 decoration: BoxDecoration(
                   gradient: const RadialGradient(
-                    colors: [_RT.roseSoft, _RT.blush],
+                    colors: [AppColors.primaryContainer, AppColors.blush],
                   ),
                   borderRadius: BorderRadius.circular(32),
                 ),
                 child: const Icon(
                   Icons.child_care_rounded,
                   size: 48,
-                  color: _RT.roseDark,
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -313,14 +286,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 fontFamily: 'Georgia',
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: _RT.ink,
+                color: AppColors.ink,
               ),
             ),
             const SizedBox(height: 10),
             Text(
               'Input data pertumbuhan anak\nterlebih dahulu',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: _RT.inkLight, height: 1.6),
+              style: TextStyle(fontSize: 14, color: AppColors.inkLight, height: 1.6),
             ),
             const SizedBox(height: 28),
             _PillButton(
@@ -362,8 +335,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
                   _ExpandableCard(
                     icon: Icons.eco_rounded,
-                    accent: _RT.sage,
-                    accentDark: _RT.sageDark,
+                    accent: AppColors.sage,
+                    accentDark: AppColors.sageDark,
                     title: 'Rekomendasi Gizi',
                     subtitle: 'Nutrisi & pola makan',
                     expanded: _giziExpanded,
@@ -381,8 +354,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
                   _ExpandableCard(
                     icon: Icons.auto_awesome_rounded,
-                    accent: _RT.amber,
-                    accentDark: _RT.roseDark,
+                    accent: AppColors.amber,
+                    accentDark: AppColors.primary,
                     title: 'Rekomendasi Stimulasi',
                     subtitle: 'Aktivitas & tumbuh kembang',
                     expanded: _stimulasiExpanded,
@@ -401,8 +374,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
                   _ExpandableCard(
                     icon: Icons.medical_services_rounded,
-                    accent: _RT.roseSoft,
-                    accentDark: _RT.roseDark,
+                    accent: AppColors.primaryContainer,
+                    accentDark: AppColors.primary,
                     title: 'Intervensi',
                     subtitle: 'Tindakan & langkah lanjut',
                     expanded: _intervensiExpanded,
@@ -440,7 +413,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [_RT.roseDeep, _RT.roseDark, _RT.rose],
+          colors: [AppColors.primary, AppColors.primary, AppColors.primary],
         ),
       ),
       child: Stack(
@@ -453,7 +426,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               height: 160,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _RT.white.withOpacity(0.06),
+                color: AppColors.surface.withOpacity(0.06),
               ),
             ),
           ),
@@ -465,7 +438,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               height: 100,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _RT.white.withOpacity(0.05),
+                color: AppColors.surface.withOpacity(0.05),
               ),
             ),
           ),
@@ -477,7 +450,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               height: 60,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _RT.white.withOpacity(0.08),
+                color: AppColors.surface.withOpacity(0.08),
               ),
             ),
           ),
@@ -495,7 +468,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: _RT.white.withOpacity(0.2),
+                      color: AppColors.surface.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -503,14 +476,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                       children: [
                         const Icon(
                           Icons.child_care_rounded,
-                          color: _RT.white,
+                          color: AppColors.surface,
                           size: 14,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           '${child.name} • ${child.ageMonths} Bulan',
                           style: const TextStyle(
-                            color: _RT.white,
+                            color: AppColors.surface,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),
@@ -525,7 +498,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                       fontFamily: 'Georgia',
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
-                      color: _RT.white,
+                      color: AppColors.surface,
                       height: 1.15,
                     ),
                   ),
@@ -533,7 +506,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                   Text(
                     'Rangkuman tumbuh kembang si kecil',
                     style: TextStyle(
-                      color: _RT.white.withOpacity(0.75),
+                      color: AppColors.surface.withOpacity(0.75),
                       fontSize: 14,
                     ),
                   ),
@@ -548,16 +521,16 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
   Widget _buildStatusCards(dynamic child, dynamic growth, dynamic kpsp) {
     String weightLabel = 'Menunggu Data';
-    Color weightColor = _RT.muted;
-    Color weightBg = _RT.blush;
+    Color weightColor = AppColors.muted;
+    Color weightBg = AppColors.blush;
 
     String heightLabel = 'Menunggu Data';
-    Color heightColor = _RT.muted;
-    Color heightBg = _RT.blush;
+    Color heightColor = AppColors.muted;
+    Color heightBg = AppColors.blush;
 
     String wflLabel = 'Menunggu Data';
-    Color wflColor = _RT.muted;
-    Color wflBg = _RT.blush;
+    Color wflColor = AppColors.muted;
+    Color wflBg = AppColors.blush;
 
     if (growth != null && child != null) {
       final zscoreWfa = ZScoreCalculator.instance.calculateZScore(
@@ -647,8 +620,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     final kpspLabel = kpsp?.interpretation.label ?? 'Belum Dievaluasi';
     final kpspScore = kpsp?.score;
     final kpspColor =
-        kpsp != null ? _kpspColor(kpsp.interpretation) : _RT.muted;
-    final kpspBg = kpsp != null ? _kpspBg(kpsp.interpretation) : _RT.blush;
+        kpsp != null ? _kpspColor(kpsp.interpretation) : AppColors.muted;
+    final kpspBg = kpsp != null ? _kpspBg(kpsp.interpretation) : AppColors.blush;
 
     return Column(
       children: [
@@ -681,7 +654,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                             fontSize: 10,
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w600,
-                            color: _RT.muted,
+                            color: AppColors.muted,
                           ),
                         ),
                         Text(
@@ -724,7 +697,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 ],
               ),
               const SizedBox(height: 16),
-              const Divider(color: _RT.divider, height: 1),
+              const Divider(color: AppColors.divider, height: 1),
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -751,7 +724,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                             fontSize: 10,
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w600,
-                            color: _RT.muted,
+                            color: AppColors.muted,
                           ),
                         ),
                         Text(
@@ -797,13 +770,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                       icon: Icons.monitor_weight_outlined,
                       label: 'Berat Badan',
                       value: growth != null ? '${growth.weightKg} kg' : '- kg',
-                      color: _RT.roseMid,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              const Divider(color: _RT.divider, height: 1),
+              const Divider(color: AppColors.divider, height: 1),
               const SizedBox(height: 16),
  
               Row(
@@ -831,7 +804,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                             fontSize: 10,
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w600,
-                            color: _RT.muted,
+                            color: AppColors.muted,
                           ),
                         ),
                         Text(
@@ -877,7 +850,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                       icon: Icons.straighten_rounded,
                       label: 'Tinggi Badan',
                       value: growth != null ? '${growth.heightCm} cm' : '- cm',
-                      color: _RT.roseMid,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -918,7 +891,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                         if (kpspScore != null)
                           const Text(
                             '/10',
-                            style: TextStyle(fontSize: 10, color: _RT.muted),
+                            style: TextStyle(fontSize: 10, color: AppColors.muted),
                           ),
                       ],
                     ),
@@ -936,7 +909,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                         fontSize: 10,
                         letterSpacing: 1.2,
                         fontWeight: FontWeight.w600,
-                        color: _RT.muted,
+                        color: AppColors.muted,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -959,7 +932,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                           : 'Segera konsultasi ke dokter.',
                       style: const TextStyle(
                         fontSize: 13,
-                        color: _RT.inkLight,
+                        color: AppColors.inkLight,
                         height: 1.4,
                       ),
                     ),
@@ -974,23 +947,23 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   }
 
   Color _statusColor(NutritionalStatus status) => switch (status) {
-    NutritionalStatus.normal => _RT.sageDark,
+    NutritionalStatus.normal => AppColors.sageDark,
     NutritionalStatus.underweight ||
     NutritionalStatus.stunted ||
     NutritionalStatus.possibleOverweight ||
     NutritionalStatus.overweightRisk =>
-      _RT.amberMid,
-    _ => _RT.roseDark,
+      AppColors.amberDark,
+    _ => AppColors.primary,
   };
 
   Color _statusBg(NutritionalStatus status) => switch (status) {
-    NutritionalStatus.normal => _RT.sage,
+    NutritionalStatus.normal => AppColors.sage,
     NutritionalStatus.underweight ||
     NutritionalStatus.stunted ||
     NutritionalStatus.possibleOverweight ||
     NutritionalStatus.overweightRisk =>
-      _RT.amber,
-    _ => _RT.roseSoft,
+      AppColors.amber,
+    _ => AppColors.primaryContainer,
   };
 
   String _nutritionalStatusLabel(String code) => switch (code) {
@@ -1004,69 +977,59 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   };
 
   Color _nutritionalStatusColor(String code) => switch (code) {
-    'good' => AppColors.success,
-    'under' => AppColors.warning,
-    'severe' => AppColors.primaryDark,
-    'over' || 'obese' => const Color(0xFFE11D48),
+    'good' || 'normal' => AppColors.sageDark,
+    'under' => AppColors.amberDark,
+    'severe' || 'over' || 'obese' => AppColors.primary,
     _ => AppColors.textHint,
   };
 
   Color _nutritionalStatusBg(String code) => switch (code) {
-    'good' => const Color(0xFFECFDF5),
-    'under' => const Color(0xFFFFFBEB),
-    'severe' => const Color(0xFFFEF2F2),
-    'over' || 'obese' => const Color(0xFFFFF1F2),
-    _ => const Color(0xFFF3F4F6),
+    'good' || 'normal' => AppColors.sage,
+    'under' => AppColors.amber,
+    'severe' || 'over' || 'obese' => AppColors.primaryContainer,
+    _ => AppColors.disabledBg,
   };
 
   Color _kpspColor(dynamic interpretation) => switch (
     interpretation.code as String
   ) {
-    'appropriate' => _RT.sageDark,
-    'doubtful' => _RT.amberMid,
-    _ => _RT.roseDark,
+    'appropriate' => AppColors.sageDark,
+    'doubtful' => AppColors.amberDark,
+    _ => AppColors.primary,
   };
 
   Color _kpspBg(dynamic interpretation) => switch (
     interpretation.code as String
   ) {
-    'appropriate' => _RT.sage,
-    'doubtful' => _RT.amber,
-    _ => _RT.roseSoft,
+    'appropriate' => AppColors.sage,
+    'doubtful' => AppColors.amber,
+    _ => AppColors.primaryContainer,
   };
 
   Color _heightStatusColor(NutritionalStatus status) => switch (status) {
     NutritionalStatus.normal ||
     NutritionalStatus.tallStature =>
-      _RT.sageDark,
-    NutritionalStatus.severelyStunted ||
+      AppColors.sageDark,
     NutritionalStatus.stunted ||
-    NutritionalStatus.severelyUnderweight ||
     NutritionalStatus.underweight ||
-    NutritionalStatus.overweightRisk ||
-    NutritionalStatus.overweight ||
-    NutritionalStatus.obese ||
-    NutritionalStatus.severelyWasted ||
     NutritionalStatus.wasted ||
-    NutritionalStatus.possibleOverweight =>
-      _RT.roseDark,
+    NutritionalStatus.possibleOverweight ||
+    NutritionalStatus.overweightRisk =>
+      AppColors.amberDark,
+    _ => AppColors.primary,
   };
 
   Color _heightStatusBg(NutritionalStatus status) => switch (status) {
     NutritionalStatus.normal ||
     NutritionalStatus.tallStature =>
-      _RT.sage,
-    NutritionalStatus.severelyStunted ||
+      AppColors.sage,
     NutritionalStatus.stunted ||
-    NutritionalStatus.severelyUnderweight ||
     NutritionalStatus.underweight ||
-    NutritionalStatus.overweightRisk ||
-    NutritionalStatus.overweight ||
-    NutritionalStatus.obese ||
-    NutritionalStatus.severelyWasted ||
     NutritionalStatus.wasted ||
-    NutritionalStatus.possibleOverweight =>
-      _RT.roseSoft,
+    NutritionalStatus.possibleOverweight ||
+    NutritionalStatus.overweightRisk =>
+      AppColors.amber,
+    _ => AppColors.primaryContainer,
   };
 
   String _heightStatusLabel(String code) => switch (code) {
@@ -1080,35 +1043,41 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   };
 
   Color _heightStatusColorByCode(String code) => switch (code) {
-    'normal' || 'tall' => _RT.sageDark,
-    'stunted' || 'severelyStunted' => _RT.roseDark,
-    _ => _RT.muted,
+    'normal' || 'tall' => AppColors.sageDark,
+    'stunted' => AppColors.amberDark,
+    'severelyStunted' => AppColors.primary,
+    _ => AppColors.muted,
   };
 
   Color _heightStatusBgByCode(String code) => switch (code) {
-    'normal' || 'tall' => _RT.sage,
-    'stunted' || 'severelyStunted' => _RT.roseSoft,
-    _ => _RT.blush,
+    'normal' || 'tall' => AppColors.sage,
+    'stunted' => AppColors.amber,
+    'severelyStunted' => AppColors.primaryContainer,
+    _ => AppColors.blush,
   };
 
   Color _wflStatusColor(NutritionalStatus status) => switch (status) {
-    NutritionalStatus.normal => _RT.sageDark,
-    NutritionalStatus.possibleOverweight => _RT.amberMid,
-    NutritionalStatus.wasted => _RT.amberMid,
-    NutritionalStatus.overweight => _RT.roseDark,
-    NutritionalStatus.obese => _RT.roseDark,
-    NutritionalStatus.severelyWasted => _RT.roseDark,
-    _ => _RT.muted,
+    NutritionalStatus.normal => AppColors.sageDark,
+    NutritionalStatus.possibleOverweight ||
+    NutritionalStatus.wasted =>
+      AppColors.amberDark,
+    NutritionalStatus.overweight ||
+    NutritionalStatus.obese ||
+    NutritionalStatus.severelyWasted =>
+      AppColors.primary,
+    _ => AppColors.muted,
   };
 
   Color _wflStatusBg(NutritionalStatus status) => switch (status) {
-    NutritionalStatus.normal => _RT.sage,
-    NutritionalStatus.possibleOverweight => _RT.amber,
-    NutritionalStatus.wasted => _RT.amber,
-    NutritionalStatus.overweight => _RT.roseSoft,
-    NutritionalStatus.obese => _RT.roseSoft,
-    NutritionalStatus.severelyWasted => _RT.roseSoft,
-    _ => _RT.blush,
+    NutritionalStatus.normal => AppColors.sage,
+    NutritionalStatus.possibleOverweight ||
+    NutritionalStatus.wasted =>
+      AppColors.amber,
+    NutritionalStatus.overweight ||
+    NutritionalStatus.obese ||
+    NutritionalStatus.severelyWasted =>
+      AppColors.primaryContainer,
+    _ => AppColors.blush,
   };
 
   List<String> _filterMilestones(List<String> tips) {
@@ -1176,21 +1145,21 @@ class _GlassCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: _RT.white,
-        borderRadius: BorderRadius.circular(_RT.radius),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [
           BoxShadow(
-            color: _RT.roseDark.withOpacity(0.07),
+            color: AppColors.primary.withOpacity(0.07),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: _RT.white.withOpacity(0.9),
+            color: AppColors.surface.withOpacity(0.9),
             blurRadius: 0,
             spreadRadius: 0,
           ),
         ],
-        border: Border.all(color: _RT.divider, width: 1.5),
+        border: Border.all(color: AppColors.divider, width: 1.5),
       ),
       child: child,
     );
@@ -1209,7 +1178,7 @@ class _SectionLabel extends StatelessWidget {
           width: 4,
           height: 20,
           decoration: BoxDecoration(
-            color: _RT.roseDark,
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -1220,7 +1189,7 @@ class _SectionLabel extends StatelessWidget {
             fontFamily: 'Georgia',
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: _RT.ink,
+            color: AppColors.ink,
           ),
         ),
       ],
@@ -1252,14 +1221,14 @@ class _MetricTile extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(fontSize: 11, color: _RT.muted),
+              style: const TextStyle(fontSize: 11, color: AppColors.muted),
             ),
             Text(
               value,
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: _RT.ink,
+                color: AppColors.ink,
               ),
             ),
           ],
@@ -1338,10 +1307,10 @@ class _ExpandableCard extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        color: _RT.white,
-        borderRadius: BorderRadius.circular(_RT.radius),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         border: Border.all(
-          color: expanded ? accentDark.withOpacity(0.3) : _RT.divider,
+          color: expanded ? accentDark.withOpacity(0.3) : AppColors.divider,
           width: 1.5,
         ),
         boxShadow: [
@@ -1380,14 +1349,14 @@ class _ExpandableCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: _RT.ink,
+                            color: AppColors.ink,
                           ),
                         ),
                         Text(
                           subtitle,
                           style: const TextStyle(
                             fontSize: 12,
-                            color: _RT.muted,
+                            color: AppColors.muted,
                           ),
                         ),
                       ],
@@ -1400,12 +1369,12 @@ class _ExpandableCard extends StatelessWidget {
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
-                        color: expanded ? accent : _RT.cream,
+                        color: expanded ? accent : AppColors.cream,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
                         Icons.keyboard_arrow_down_rounded,
-                        color: expanded ? accentDark : _RT.muted,
+                        color: expanded ? accentDark : AppColors.muted,
                         size: 18,
                       ),
                     ),
@@ -1458,7 +1427,7 @@ class _ExpandableCard extends StatelessWidget {
                                       entry.value,
                                       style: const TextStyle(
                                         fontSize: 13.5,
-                                        color: _RT.inkLight,
+                                        color: AppColors.inkLight,
                                         height: 1.55,
                                       ),
                                     ),
@@ -1488,12 +1457,12 @@ class _ReminderBanner extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            _RT.roseSoft.withOpacity(0.5),
-            _RT.blush.withOpacity(0.5),
+            AppColors.primaryContainer.withOpacity(0.5),
+            AppColors.blush.withOpacity(0.5),
           ],
         ),
-        borderRadius: BorderRadius.circular(_RT.radius),
-        border: Border.all(color: _RT.roseSoft, width: 1.5),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        border: Border.all(color: AppColors.primaryContainer, width: 1.5),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1501,12 +1470,12 @@ class _ReminderBanner extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: _RT.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.calendar_month_rounded,
-              color: _RT.roseDark,
+              color: AppColors.primary,
               size: 18,
             ),
           ),
@@ -1520,7 +1489,7 @@ class _ReminderBanner extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: _RT.roseDeep,
+                    color: AppColors.primary,
                   ),
                 ),
                 SizedBox(height: 3),
@@ -1528,7 +1497,7 @@ class _ReminderBanner extends StatelessWidget {
                   'Lakukan pemeriksaan setiap bulan untuk memastikan tumbuh kembang si kecil tetap terpantau optimal.',
                   style: TextStyle(
                     fontSize: 12.5,
-                    color: _RT.inkLight,
+                    color: AppColors.inkLight,
                     height: 1.5,
                   ),
                 ),
@@ -1564,14 +1533,14 @@ class _PillButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 28),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [_RT.roseDeep, _RT.roseDark],
+            colors: [AppColors.primary, AppColors.primary],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(50),
           boxShadow: [
             BoxShadow(
-              color: _RT.roseDark.withOpacity(0.35),
+              color: AppColors.primary.withOpacity(0.35),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -1581,7 +1550,7 @@ class _PillButton extends StatelessWidget {
         child: Text(
           label,
           style: const TextStyle(
-            color: _RT.white,
+            color: AppColors.surface,
             fontSize: 15,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.3,
@@ -1632,7 +1601,7 @@ class _ShimmerBoxState extends State<_ShimmerBox>
           (_, __) => Container(
             height: widget.height,
             decoration: BoxDecoration(
-              color: _RT.roseSoft.withOpacity(_anim.value),
+              color: AppColors.primaryContainer.withOpacity(_anim.value),
               borderRadius: BorderRadius.circular(widget.radius),
             ),
           ),

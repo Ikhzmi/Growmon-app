@@ -17,20 +17,6 @@ import '../../../../core/location/location_service.dart';
 import '../../../../core/network/connectivity_service.dart';
 import '../../../../shared/widgets/offline_block_dialog.dart';
 
-class _C {
-  static const primaryLight = Color(0xFFFFF0F3);
-  static const primaryMid = Color(0xFFFFD6DE);
-  static const bg = Color(0xFFFFF8FA);
-  static const surface = Color(0xFFFFFFFF);
-  static const border = Color(0xFFF0E2E7);
-  static const fieldBg = Color(0xFFFAF4F6);
-  static const greenBg = Color(0xFFE6FAF3);
-  static const green = Color(0xFF1B9E6E);
-  static const textSec = Color(0xFF705868);
-  static const textHint = Color(0xFFB09AA4);
-  static const checkedGreen = Color(0xFF1B9E6E);
-}
-
 class ChildFormScreen extends ConsumerStatefulWidget {
   const ChildFormScreen({super.key});
 
@@ -275,7 +261,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        backgroundColor: isError ? AppColors.error : _C.green,
+        backgroundColor: isError ? AppColors.error : AppColors.green,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
@@ -285,7 +271,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _C.bg,
+      backgroundColor: AppColors.formBg,
       appBar: _buildAppBar(),
       body: _isCheckingConnection
           ? _buildSkeleton()
@@ -318,7 +304,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           onTap: () => context.pop(),
           child: Container(
             decoration: BoxDecoration(
-              color: _C.primaryLight,
+              color: AppColors.primaryLight2,
               borderRadius: BorderRadius.circular(50),
             ),
             child: const Icon(
@@ -337,7 +323,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
-        child: Container(height: 1, color: _C.border),
+        child: Container(height: 1, color: AppColors.formBorder),
       ),
     );
   }
@@ -354,7 +340,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _C.border),
+              border: Border.all(color: AppColors.formBorder),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x0DAD2B57),
@@ -373,7 +359,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                     width: 88,
                     height: 88,
                     decoration: BoxDecoration(
-                      color: _C.fieldBg,
+                      color: AppColors.formFieldBg,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: AppColors.primary.withValues(alpha: 0.25),
@@ -448,7 +434,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
 
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 18),
-                  child: Divider(color: _C.border, height: 1),
+                  child: Divider(color: AppColors.formBorder, height: 1),
                 ),
 
                 // Imunisasi Section Skeleton
@@ -501,9 +487,9 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: _C.greenBg,
+              color: AppColors.greenBg,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: _C.green.withValues(alpha: 0.2)),
+              border: Border.all(color: AppColors.green.withValues(alpha: 0.2)),
             ),
             child: Shimmer.fromColors(
               baseColor: const Color(0xFFCBEADF),
@@ -610,7 +596,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
               horizontal: leadingIcon ? 12 : 16,
             ),
             decoration: BoxDecoration(
-              color: _C.fieldBg,
+              color: AppColors.formFieldBg,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Shimmer.fromColors(
@@ -703,9 +689,9 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         height: 46,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: _C.fieldBg,
+          color: AppColors.formFieldBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: _C.border),
+          border: Border.all(color: AppColors.formBorder),
         ),
         child: Shimmer.fromColors(
           baseColor: AppColors.skeleton,
@@ -742,9 +728,9 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       width: width,
       height: 40,
       decoration: BoxDecoration(
-        color: _C.fieldBg,
+        color: AppColors.formFieldBg,
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: _C.border),
+        border: Border.all(color: AppColors.formBorder),
       ),
       child: Shimmer.fromColors(
         baseColor: AppColors.skeleton,
@@ -768,7 +754,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _C.border),
+        border: Border.all(color: AppColors.formBorder),
       ),
       child: Shimmer.fromColors(
         baseColor: AppColors.skeleton,
@@ -803,9 +789,9 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: _C.surface,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _C.border),
+        border: Border.all(color: AppColors.formBorder),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0DAD2B57),
@@ -862,7 +848,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
 
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 18),
-            child: Divider(color: _C.border, height: 1),
+            child: Divider(color: AppColors.formBorder, height: 1),
           ),
           _buildImunisasiSection(),
         ],
@@ -876,7 +862,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         width: 88,
         height: 88,
         decoration: BoxDecoration(
-          color: _C.primaryMid,
+          color: AppColors.primaryMid,
           shape: BoxShape.circle,
           border: Border.all(
             color: AppColors.primary.withValues(alpha: 0.25),
@@ -900,7 +886,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       style: const TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w800,
-        color: _C.textSec,
+        color: AppColors.textSec,
         letterSpacing: 0.7,
       ),
     );
@@ -921,11 +907,11 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         hintText: hint,
         hintStyle: const TextStyle(
           fontSize: 14,
-          color: _C.textHint,
+          color: AppColors.textHint2,
           fontWeight: FontWeight.w500,
         ),
         filled: true,
-        fillColor: _C.fieldBg,
+        fillColor: AppColors.formFieldBg,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -952,7 +938,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         decoration: BoxDecoration(
-          color: _C.fieldBg,
+          color: AppColors.formFieldBg,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -968,13 +954,13 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                   color:
                       _tanggalLahir != null
                           ? AppColors.textPrimary
-                          : _C.textHint,
+                          : AppColors.textHint2,
                 ),
               ),
             ),
             Icon(
               Icons.calendar_month_rounded,
-              color: _tanggalLahir != null ? AppColors.primary : _C.textHint,
+              color: _tanggalLahir != null ? AppColors.primary : AppColors.textHint2,
               size: 20,
             ),
           ],
@@ -1004,10 +990,10 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? _C.primaryMid : Colors.white,
+          color: selected ? AppColors.primaryMid : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? AppColors.primary : _C.border,
+            color: selected ? AppColors.primary : AppColors.formBorder,
             width: selected ? 1.8 : 1,
           ),
         ),
@@ -1016,7 +1002,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           children: [
             Icon(
               icon,
-              color: selected ? AppColors.primary : _C.textSec,
+              color: selected ? AppColors.primary : AppColors.textSec,
               size: 22,
             ),
             const SizedBox(width: 6),
@@ -1025,7 +1011,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: selected ? AppColors.primary : _C.textSec,
+                color: selected ? AppColors.primary : AppColors.textSec,
               ),
             ),
           ],
@@ -1055,10 +1041,10 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color: selected ? _C.primaryMid : Colors.white,
+                  color: selected ? AppColors.primaryMid : Colors.white,
                   borderRadius: BorderRadius.circular(100),
                   border: Border.all(
-                    color: selected ? AppColors.primary : _C.border,
+                    color: selected ? AppColors.primary : AppColors.formBorder,
                     width: selected ? 1.8 : 1,
                   ),
                 ),
@@ -1067,7 +1053,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: selected ? AppColors.primary : _C.textSec,
+                    color: selected ? AppColors.primary : AppColors.textSec,
                   ),
                 ),
               ),
@@ -1195,7 +1181,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: _C.fieldBg,
+        color: AppColors.formFieldBg,
         borderRadius: BorderRadius.circular(12),
       ),
       child: DropdownButtonFormField<T>(
@@ -1203,18 +1189,18 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         isExpanded: true,
         icon: Icon(
           Icons.keyboard_arrow_down_rounded,
-          color: disabled ? _C.textHint : AppColors.primary,
+          color: disabled ? AppColors.textHint2 : AppColors.primary,
         ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: _C.textHint,
+            color: AppColors.textHint2,
           ),
           prefixIcon: Icon(
             icon,
-            color: disabled ? _C.textHint : AppColors.primary,
+            color: disabled ? AppColors.textHint2 : AppColors.primary,
             size: 20,
           ),
           border: OutlineInputBorder(
@@ -1273,7 +1259,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           'Centang vaksinasi yang sudah dilakukan:',
           style: TextStyle(
             fontSize: 12,
-            color: _C.textHint,
+            color: AppColors.textHint2,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1299,10 +1285,10 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 decoration: BoxDecoration(
-                  color: checked ? _C.greenBg : Colors.white,
+                  color: checked ? AppColors.greenBg : Colors.white,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: checked ? _C.checkedGreen : _C.border,
+                    color: checked ? AppColors.green : AppColors.formBorder,
                     width: checked ? 1.5 : 1,
                   ),
                 ),
@@ -1314,10 +1300,10 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                       width: 24,
                       height: 24,
                       decoration: BoxDecoration(
-                        color: checked ? _C.checkedGreen : Colors.transparent,
+                        color: checked ? AppColors.green : Colors.transparent,
                         borderRadius: BorderRadius.circular(7),
                         border: Border.all(
-                          color: checked ? _C.checkedGreen : _C.border,
+                          color: checked ? AppColors.green : AppColors.formBorder,
                           width: 2,
                         ),
                       ),
@@ -1336,7 +1322,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: checked ? _C.checkedGreen : _C.textSec,
+                        color: checked ? AppColors.green : AppColors.textSec,
                       ),
                     ),
                   ],
@@ -1353,14 +1339,14 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _C.greenBg,
+        color: AppColors.greenBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _C.green.withValues(alpha: 0.2)),
+        border: Border.all(color: AppColors.green.withValues(alpha: 0.2)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline_rounded, color: _C.green, size: 20),
+          const Icon(Icons.info_outline_rounded, color: AppColors.green, size: 20),
           const SizedBox(width: 10),
           const Expanded(
             child: Text(

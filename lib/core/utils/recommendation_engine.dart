@@ -8,13 +8,6 @@ import 'growmon_data_engine.dart';
 class RecommendationEngine {
   RecommendationEngine._();
 
-  /// Generate rekomendasi gabungan gizi + stimulasi
-  ///
-  /// [nutritionalStatus] — 'good' | 'under' | 'severe' | 'over' | 'obese'
-  ///   (nilai dari GrowthDataModel.nutritionalStatus)
-  /// [kpspInterpretation] — KpspInterpretation enum dari hasil KPSP terakhir
-  /// [ageMonths] — usia anak dalam bulan saat ini
-  /// [zscoreWfl] — Z-Score BB/PB atau BB/TB, digunakan untuk panduan lebih tepat
   static RecommendationResult generate({
     required String nutritionalStatus,
     required KpspInterpretation kpspInterpretation,

@@ -32,8 +32,6 @@ const _statusOptions = [
   'Belum Diukur',
 ];
 
-const _adminPrimary = Color(0xFF880E4F);
-
 const _navItems = [
   (Icons.dashboard_rounded, 'Dashboard'),
   (Icons.insights_rounded, 'Statistik'),
@@ -197,7 +195,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.logout_rounded, color: _adminPrimary, size: 28),
+            Icon(Icons.logout_rounded, color: AppColors.primary, size: 28),
             SizedBox(width: 12),
             Text('Logout', style: TextStyle(fontWeight: FontWeight.w700)),
           ],
@@ -218,7 +216,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
               if (context.mounted) context.go(Routes.welcome);
             },
             style: FilledButton.styleFrom(
-              backgroundColor: _adminPrimary,
+              backgroundColor: AppColors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -299,11 +297,11 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
       appBar: AppBar(
         systemOverlayStyle: SystemUiOverlayStyle.light,
         toolbarHeight: 70,
-        backgroundColor: _adminPrimary,
+        backgroundColor: AppColors.primary,
         elevation: 0,
         scrolledUnderElevation: 4,
         shadowColor: const Color(0x1AF06292),
-        surfaceTintColor: _adminPrimary,
+        surfaceTintColor: AppColors.primary,
         automaticallyImplyLeading: false,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
@@ -371,7 +369,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
     final pageEntries = filtered.skip(safePage * _kPageSize).take(_kPageSize).toList();
 
     return RefreshIndicator(
-      color: _adminPrimary,
+      color: AppColors.primary,
       onRefresh: () async {
         await ref.read(adminChildrenProvider.notifier).refresh();
       },
@@ -427,7 +425,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
-                          color: _adminPrimary,
+                          color: AppColors.primary,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -551,13 +549,13 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
       onTap: _exporting ? null : onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: const Color(0xFFFFF0F4), borderRadius: BorderRadius.circular(16), border: Border.all(color: _adminPrimary.withValues(alpha: 0.3))),
+        decoration: BoxDecoration(color: const Color(0xFFFFF0F4), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.primary.withValues(alpha: 0.3))),
         child: Column(
           children: [
             Container(
               width: 48, height: 48,
-              decoration: BoxDecoration(color: _adminPrimary.withValues(alpha: 0.1), shape: BoxShape.circle),
-              child: Icon(icon, color: _adminPrimary),
+              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), shape: BoxShape.circle),
+              child: Icon(icon, color: AppColors.primary),
             ),
             const SizedBox(height: 12),
             Text(title, style: AppTypography.labelMedium.copyWith(fontWeight: FontWeight.w700)),
@@ -613,7 +611,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
                             ),
                             decoration: BoxDecoration(
                               color: active
-                                  ? _adminPrimary.withValues(alpha: 0.13)
+                                  ? AppColors.primary.withValues(alpha: 0.13)
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(22),
                             ),
@@ -621,7 +619,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
                               item.$1,
                               size: 22,
                               color: active
-                                  ? _adminPrimary
+                                  ? AppColors.primary
                                   : const Color(0xFF94A3B8),
                             ),
                           ),
@@ -633,7 +631,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
                               fontSize: 10.5,
                               fontWeight: active ? FontWeight.w700 : FontWeight.w400,
                               color: active
-                                  ? _adminPrimary
+                                  ? AppColors.primary
                                   : const Color(0xFF94A3B8),
                             ),
                             child: Text(item.$2),
@@ -831,7 +829,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: _adminPrimary.withValues(alpha: 0.04),
+            color: AppColors.primary.withValues(alpha: 0.04),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -1092,9 +1090,9 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: _adminPrimary.withValues(alpha: 0.1),
+        color: AppColors.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: _adminPrimary.withValues(alpha: 0.2)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1102,7 +1100,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
           Text(
             label,
             style: AppTypography.labelSmall.copyWith(
-              color: _adminPrimary,
+              color: AppColors.primary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1112,7 +1110,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
             child: const Icon(
               Icons.close,
               size: 14,
-              color: _adminPrimary,
+              color: AppColors.primary,
             ),
           ),
         ],
@@ -1152,7 +1150,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
             child: Text(
               'DATA ANAK TERDAFTAR',
               style: AppTypography.labelMedium.copyWith(
-                color: _adminPrimary,
+                color: AppColors.primary,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
               ),
@@ -1277,9 +1275,9 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
                         icon: const Icon(Icons.chevron_left_rounded, size: 20),
                         label: const Text('Sebelumnya'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: _adminPrimary,
+                          foregroundColor: AppColors.primary,
                           side: BorderSide(
-                            color: currentPage > 0 ? _adminPrimary : AppColors.border,
+                            color: currentPage > 0 ? AppColors.primary : AppColors.border,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppRadius.full),
@@ -1302,7 +1300,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
                               }
                             : null,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _adminPrimary,
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -1373,7 +1371,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF0F5),
                 shape: BoxShape.circle,
-                border: Border.all(color: _adminPrimary.withValues(alpha: 0.2), width: 1.5),
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.2), width: 1.5),
               ),
               child: ClipOval(child: avatarWidget),
             ),
@@ -1400,7 +1398,7 @@ class _AdminDashboardScreenV2State extends ConsumerState<AdminDashboardScreen>
                         style: AppTypography.bodyMedium.copyWith(
                           color: isMale
                               ? const Color(0xFF3B82F6)
-                              : _adminPrimary,
+                              : AppColors.primary,
                         ),
                       ),
                     ],
@@ -2954,7 +2952,7 @@ class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet>
               Text(
                 'Filter Wilayah',
                 style: AppTypography.headlineLarge.copyWith(
-                  color: _adminPrimary,
+                  color: AppColors.primary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -3087,7 +3085,7 @@ class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet>
               Navigator.pop(context);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: _adminPrimary,
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(

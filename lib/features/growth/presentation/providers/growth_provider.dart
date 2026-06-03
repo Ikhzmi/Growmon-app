@@ -39,9 +39,11 @@ final normalRangeProvider =
       ref,
       params,
     ) {
+      final clean = params.gender.trim().toLowerCase();
+      final normalized = (clean.startsWith('l') || clean == 'male') ? 'L' : 'P';
       return ZScoreCalculator.instance.getNormalRange(
         params.ageMonths,
-        params.gender,
+        normalized,
       );
     });
 
@@ -295,7 +297,7 @@ final dashboardSummaryProvider = FutureProvider.autoDispose
 
       final normalRange = ZScoreCalculator.instance.getNormalRange(
         child.ageMonths,
-        child.gender,
+        child.isMale ? 'L' : 'P',
       );
 
       return {

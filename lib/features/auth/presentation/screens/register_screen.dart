@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_footer.dart';
 import '../providers/auth_provider.dart';
 
@@ -33,18 +34,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
   late final Animation<Offset> _cardSlide;
   late final Animation<double> _cardFade;
 
-  static const _crimson = Color(0xFF8B1A4A);
-  static const _crimsonMid = Color(0xFFAD2060);
-  static const _magenta = Color(0xFFD4246E);
-  static const _roseVivid = Color(0xFFE8287A);
-  static const _roseSoft = Color(0xFFFFF0F6);
-  static const _cream = Color(0xFFFAF9F7);
-  static const _white = Colors.white;
-  static const _textDark = Color(0xFF1A0A10);
-  static const _textMed = Color(0xFF6B3F52);
-  static const _textLight = Color(0xFFB08090);
-  static const _fieldBorder = Color(0xFFE8D5DC);
-  static const _divider = Color(0xFFEDE0E5);
+  static const _crimson = AppColors.crimson;
+  static const _crimsonMid = AppColors.crimsonMid;
+  static const _magenta = AppColors.magenta;
+  static const _roseVivid = AppColors.roseVivid;
+  static const _roseSoft = AppColors.roseAuthSoft;
+  static const _cream = AppColors.creamAuth;
+  static const _white = AppColors.surface;
+  static const _textDark = AppColors.textPrimary;
+  static const _textMed = AppColors.textMed;
+  static const _textLight = AppColors.textLight;
+  static const _fieldBorder = AppColors.fieldBorder;
+  static const _divider = AppColors.divider2;
 
   @override
   void initState() {

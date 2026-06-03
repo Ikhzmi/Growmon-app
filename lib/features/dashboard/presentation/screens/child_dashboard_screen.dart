@@ -6,6 +6,7 @@ import '../../../../core/constants/route_names.dart';
 import '../../../../core/network/connectivity_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/avatar_utils.dart';
 import '../../../../shared/models/child_model.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
@@ -14,30 +15,8 @@ import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/providers/notification_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
+import '../../../../shared/models/kpsp_result_model.dart';
 
-class _D {
-  static const bg = Color(0xFFF8F5F7);
-  static const surface = Color(0xFFFFFFFF);
-  static const rose = Color(0xFFE91E8C); // Dashboard rose600
-  static const roseLight = Color(0xFFFCE4EC); // Dashboard rose100
-  static const roseDark = Color(0xFF880E4F); // Dashboard rose900
-  static const roseDeep = Color(0xFF880E4F); // Dashboard rose900
-  static const sage = Color(0xFFD4E4D0);
-  static const sageDark = Color(0xFF3D7A37);
-  static const amber = Color(0xFFF7E4BE);
-  static const amberDark = Color(0xFFE8B04A);
-  static const purple = Color(0xFFE8D4F0);
-  static const purpleDark = Color(0xFF9B59B6);
-  static const blue = Color(0xFFD4E8F0);
-  static const blueDark = Color(0xFF3498DB);
-  static const text = Color(0xFF1A1F2E);
-  static const textLight = Color(0xFF6B7280);
-  static const divider = Color(0xFFEDE8E3);
-
-  static const radius = 24.0;
-  static const radiusSm = 16.0;
-  static const radiusLg = 32.0;
-}
 
 class ChildDashboardScreen extends ConsumerStatefulWidget {
   final String childId;
@@ -51,9 +30,6 @@ class ChildDashboardScreen extends ConsumerStatefulWidget {
 
 class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     with TickerProviderStateMixin {
-  ChildModel? _child;
-  bool _isLoading = true;
-
   bool _showSuccess = false;
   String _successTitle = '';
   String _successMessage = '';
@@ -77,7 +53,18 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         ref.read(selectedChildProvider.notifier).state = widget.childId;
       }
     });
-    _loadChildData();
+  }
+
+  @override
+  void didUpdateWidget(covariant ChildDashboardScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.childId != oldWidget.childId) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(selectedChildProvider.notifier).state = widget.childId;
+        }
+      });
+    }
   }
 
   void _checkForSuccessArgs(Object? extra) {
@@ -158,48 +145,12 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     super.dispose();
   }
 
-  Future<void> _loadChildData() async {
-    try {
-      final childAsync = await ref.read(
-        childDetailProvider(widget.childId).future,
-      );
-      if (mounted && childAsync != null) {
-        setState(() {
-          _child = childAsync;
-          _isLoading = false;
-        });
 
-        // Jadwalkan ulang notifikasi lokal untuk anak aktif ini
-        final immunizations = <Map<String, dynamic>>[];
-        for (final immName in childAsync.immunizations) {
-          immunizations.add({
-            'name': immName,
-            'date':
-                childAsync.birthDate
-                    .add(const Duration(days: 90))
-                    .toIso8601String(),
-          });
-        }
-        ref
-            .read(notificationSchedulerProvider)
-            .rescheduleForChild(
-              childId: childAsync.id,
-              childName: childAsync.name,
-              birthDate: childAsync.birthDate,
-              immunizations: immunizations,
-            );
-      } else if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
+    final childDetailAsync = ref.watch(childDetailProvider(widget.childId));
+
     final extra = GoRouterState.of(context).extra;
     if (extra != _lastProcessedExtra) {
       _lastProcessedExtra = extra;
@@ -212,68 +163,92 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
       }
     }
 
-    if (_isLoading) {
-      return _buildLoadingState();
-    }
+    return childDetailAsync.when(
+      loading: () => _buildLoadingState(),
+      error: (_, __) => _buildEmptyState(),
+      data: (child) {
+        if (child == null) {
+          return _buildEmptyState();
+        }
 
-    if (_child == null) {
-      return _buildEmptyState();
-    }
+        // Jadwalkan ulang notifikasi lokal untuk anak aktif ini
+        final immunizations = <Map<String, dynamic>>[];
+        for (final immName in child.immunizations) {
+          immunizations.add({
+            'name': immName,
+            'date':
+                child.birthDate
+                    .add(const Duration(days: 90))
+                    .toIso8601String(),
+          });
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          ref
+              .read(notificationSchedulerProvider)
+              .rescheduleForChild(
+                childId: child.id,
+                childName: child.name,
+                birthDate: child.birthDate,
+                immunizations: immunizations,
+              );
+        });
 
-    final child = _child!;
-    final ageMonths = child.ageMonths;
-    final isAboveBetaAge = ageMonths >= 25;
+        final ageMonths = child.ageMonths;
+        final isAboveBetaAge = ageMonths >= 25;
 
-    return Scaffold(
-      backgroundColor: _D.bg,
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          _buildAnimatedAppBar(child),
+        return Scaffold(
+          backgroundColor: AppColors.bgScreen,
+          body: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              _buildAnimatedAppBar(child),
 
-          if (isAboveBetaAge)
-            SliverToBoxAdapter(
-              child: FadeTransition(
-                opacity: _fadeAnim,
-                child: SlideTransition(
-                  position: _slideAnim,
-                  child: _buildBetaNoticeSection(child, ageMonths),
-                ),
-              ),
-            )
-          else
-            SliverToBoxAdapter(
-              child: FadeTransition(
-                opacity: _fadeAnim,
-                child: SlideTransition(
-                  position: _slideAnim,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildStatusSection(child),
-                        const SizedBox(height: 24),
+              if (isAboveBetaAge)
+                SliverToBoxAdapter(
+                  child: FadeTransition(
+                    opacity: _fadeAnim,
+                    child: SlideTransition(
+                      position: _slideAnim,
+                      child: _buildBetaNoticeSection(child, ageMonths),
+                    ),
+                  ),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: FadeTransition(
+                    opacity: _fadeAnim,
+                    child: SlideTransition(
+                      position: _slideAnim,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildStatusSection(child),
+                            const SizedBox(height: 24),
 
-                        _buildQuickActions(child),
-                        const SizedBox(height: 24),
+                            _buildQuickActions(child),
+                            const SizedBox(height: 24),
 
-                        _buildImmunizationSection(child),
-                        const SizedBox(height: 24),
+                            _buildImmunizationSection(child),
+                            const SizedBox(height: 24),
 
-                        _buildKpspSection(child),
-                        const SizedBox(height: 24),
+                            _buildKpspSection(child),
+                            const SizedBox(height: 24),
 
-                        _buildServicesSection(child, ageMonths),
-                        const SizedBox(height: 40),
-                      ],
+                            _buildServicesSection(child, ageMonths),
+                            const SizedBox(height: 40),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-        ],
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -288,11 +263,11 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
             decoration: BoxDecoration(
-              color: _D.surface,
-              borderRadius: BorderRadius.circular(_D.radiusLg),
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.xxl),
               boxShadow: [
                 BoxShadow(
-                  color: _D.roseDark.withValues(alpha: 0.08),
+                  color: AppColors.primaryDark.withValues(alpha: 0.08),
                   blurRadius: 32,
                   offset: const Offset(0, 12),
                 ),
@@ -314,15 +289,15 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     borderRadius: BorderRadius.circular(28),
                     gradient: LinearGradient(
                       colors: [
-                        _D.roseLight.withValues(alpha: 0.55),
-                        _D.amber.withValues(alpha: 0.35),
+                        AppColors.primaryLight.withValues(alpha: 0.55),
+                        AppColors.amber.withValues(alpha: 0.35),
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: _D.roseDark.withValues(alpha: 0.18),
+                        color: AppColors.primaryDark.withValues(alpha: 0.18),
                         blurRadius: 24,
                         offset: const Offset(0, 10),
                       ),
@@ -335,11 +310,11 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         width: 84,
                         height: 84,
                         decoration: BoxDecoration(
-                          color: _D.surface,
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(18),
                           boxShadow: [
                             BoxShadow(
-                              color: _D.roseDark.withValues(alpha: 0.08),
+                              color: AppColors.primaryDark.withValues(alpha: 0.08),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -362,11 +337,11 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                           height: 30,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: _D.amber,
-                            border: Border.all(color: _D.surface, width: 2.5),
+                            color: AppColors.amber,
+                            border: Border.all(color: AppColors.surface, width: 2.5),
                             boxShadow: [
                               BoxShadow(
-                                color: _D.amberDark.withValues(alpha: 0.4),
+                                color: AppColors.amberDark.withValues(alpha: 0.4),
                                 blurRadius: 6,
                                 offset: const Offset(0, 2),
                               ),
@@ -375,7 +350,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                           child: const Icon(
                             Icons.rocket_launch_rounded,
                             size: 15,
-                            color: _D.roseDark,
+                            color: AppColors.primaryDark,
                           ),
                         ),
                       ),
@@ -437,7 +412,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
-                    color: _D.text,
+                    color: AppColors.ink,
                     height: 1.3,
                     letterSpacing: -0.3,
                   ),
@@ -451,7 +426,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     style: const TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 14,
-                      color: _D.textLight,
+                      color: AppColors.inkLight,
                       height: 1.5,
                     ),
                     children: [
@@ -464,7 +439,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                             'belum mendukung untuk anak berusia di atas 25 bulan',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: _D.roseDark.withValues(alpha: 0.85),
+                          color: AppColors.primaryDark.withValues(alpha: 0.85),
                         ),
                       ),
                       const TextSpan(text: '.'),
@@ -481,9 +456,9 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: _D.bg,
+                    color: AppColors.bgScreen,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: _D.divider, width: 1),
+                    border: Border.all(color: AppColors.divider, width: 1),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -493,12 +468,12 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         height: 36,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: _D.roseLight.withValues(alpha: 0.4),
+                          color: AppColors.primaryLight.withValues(alpha: 0.4),
                         ),
                         child: const Icon(
                           Icons.cake_rounded,
                           size: 18,
-                          color: _D.roseDark,
+                          color: AppColors.primaryDark,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -511,7 +486,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                             style: TextStyle(
                               fontFamily: 'PlusJakartaSans',
                               fontSize: 11,
-                              color: _D.textLight,
+                              color: AppColors.inkLight,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -521,7 +496,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                               fontFamily: 'PlusJakartaSans',
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
-                              color: _D.roseDark,
+                              color: AppColors.primaryDark,
                             ),
                           ),
                         ],
@@ -535,40 +510,40 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: _D.bg,
+                    color: AppColors.bgScreen,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: _D.divider, width: 1),
+                    border: Border.all(color: AppColors.divider, width: 1),
                   ),
                   child: Column(
                     children: [
                       _buildBetaInfoItem(
                         icon: Icons.access_time_rounded,
-                        iconColor: _D.blueDark,
-                        iconBg: _D.blue,
+                        iconColor: AppColors.blueDark,
+                        iconBg: AppColors.blue,
                         title: 'Segera Hadir',
                         subtitle:
                             'Fitur untuk usia di atas 25 bulan sedang dalam pengembangan',
                       ),
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
-                        child: Divider(color: _D.divider, height: 1),
+                        child: Divider(color: AppColors.divider, height: 1),
                       ),
                       _buildBetaInfoItem(
                         icon: Icons.notifications_active_rounded,
-                        iconColor: _D.amberDark,
-                        iconBg: _D.amber,
+                        iconColor: AppColors.amberDark,
+                        iconBg: AppColors.amber,
                         title: 'Dapatkan Notifikasi',
                         subtitle:
                             'Kami akan memberitahu saat fitur ini sudah tersedia',
                       ),
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
-                        child: Divider(color: _D.divider, height: 1),
+                        child: Divider(color: AppColors.divider, height: 1),
                       ),
                       _buildBetaInfoItem(
                         icon: Icons.support_agent_rounded,
-                        iconColor: _D.sageDark,
-                        iconBg: _D.sage,
+                        iconColor: AppColors.sageDark,
+                        iconBg: AppColors.sage,
                         title: 'Butuh Bantuan?',
                         subtitle:
                             'Hubungi tim kami untuk informasi lebih lanjut',
@@ -612,7 +587,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 Icon(
                   Icons.favorite_rounded,
                   size: 14,
-                  color: _D.roseDark.withValues(alpha: 0.6),
+                  color: AppColors.primaryDark.withValues(alpha: 0.6),
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -621,7 +596,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 11,
-                    color: _D.textLight.withValues(alpha: 0.8),
+                    color: AppColors.inkLight.withValues(alpha: 0.8),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -663,7 +638,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: _D.text,
+                  color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 2),
@@ -672,7 +647,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 style: const TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 12,
-                  color: _D.textLight,
+                  color: AppColors.inkLight,
                   height: 1.4,
                 ),
               ),
@@ -697,19 +672,19 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
           gradient:
               isPrimary
                   ? const LinearGradient(
-                    colors: [_D.roseDeep, _D.roseDark],
+                    colors: [AppColors.primary, AppColors.primaryDark],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   )
                   : null,
-          color: isPrimary ? null : _D.surface,
+          color: isPrimary ? null : AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: isPrimary ? null : Border.all(color: _D.divider, width: 1.5),
+          border: isPrimary ? null : Border.all(color: AppColors.divider, width: 1.5),
           boxShadow:
               isPrimary
                   ? [
                     BoxShadow(
-                      color: _D.roseDark.withValues(alpha: 0.25),
+                      color: AppColors.primaryDark.withValues(alpha: 0.25),
                       blurRadius: 12,
                       offset: const Offset(0, 6),
                     ),
@@ -719,7 +694,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 18, color: isPrimary ? Colors.white : _D.roseDark),
+            Icon(icon, size: 18, color: isPrimary ? Colors.white : AppColors.primaryDark),
             const SizedBox(width: 8),
             Text(
               label,
@@ -727,7 +702,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: isPrimary ? Colors.white : _D.roseDark,
+                color: isPrimary ? Colors.white : AppColors.primaryDark,
               ),
             ),
           ],
@@ -822,20 +797,20 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            _D.roseLight.withValues(alpha: 0.35),
-            _D.amber.withValues(alpha: 0.2),
+            AppColors.primaryLight.withValues(alpha: 0.35),
+            AppColors.amber.withValues(alpha: 0.2),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(_D.radius),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         border: Border.all(
-          color: _D.roseDark.withValues(alpha: 0.12),
+          color: AppColors.primaryDark.withValues(alpha: 0.12),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: _D.roseDark.withValues(alpha: 0.06),
+            color: AppColors.primaryDark.withValues(alpha: 0.06),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -858,7 +833,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: _D.roseDark.withValues(alpha: 0.3),
+                      color: AppColors.primaryDark.withValues(alpha: 0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
@@ -881,7 +856,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: _D.text,
+                        color: AppColors.ink,
                       ),
                     ),
                     SizedBox(height: 2),
@@ -890,7 +865,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 11.5,
-                        color: _D.textLight,
+                        color: AppColors.inkLight,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -923,7 +898,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: _D.roseDark.withValues(alpha: 0.3),
+                        color: AppColors.primaryDark.withValues(alpha: 0.3),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -968,7 +943,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
-                          color: _D.text,
+                          color: AppColors.ink,
                           height: 1.2,
                         ),
                       ),
@@ -978,7 +953,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         style: const TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 11.5,
-                          color: _D.textLight,
+                          color: AppColors.inkLight,
                           fontWeight: FontWeight.w600,
                           height: 1.4,
                         ),
@@ -989,7 +964,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                           Icon(
                             Icons.event_rounded,
                             size: 12,
-                            color: _D.roseDark.withValues(alpha: 0.85),
+                            color: AppColors.primaryDark.withValues(alpha: 0.85),
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -1002,7 +977,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                               fontFamily: 'PlusJakartaSans',
                               fontSize: 10.5,
                               fontWeight: FontWeight.w800,
-                              color: _D.roseDark.withValues(alpha: 0.9),
+                              color: AppColors.primaryDark.withValues(alpha: 0.9),
                             ),
                           ),
                         ],
@@ -1027,7 +1002,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 Icon(
                   Icons.campaign_rounded,
                   size: 16,
-                  color: _D.roseDark.withValues(alpha: 0.85),
+                  color: AppColors.primaryDark.withValues(alpha: 0.85),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -1036,7 +1011,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                       style: const TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 11.5,
-                        color: _D.textLight,
+                        color: AppColors.inkLight,
                         height: 1.45,
                       ),
                       children: [
@@ -1046,7 +1021,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                               'mohon orang tua untuk menginputkan data pertumbuhan yang sudah dicatat',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: _D.roseDark.withValues(alpha: 0.9),
+                            color: AppColors.primaryDark.withValues(alpha: 0.9),
                           ),
                         ),
                         TextSpan(
@@ -1067,7 +1042,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
 
   Widget _buildLoadingState() {
     return Scaffold(
-      backgroundColor: _D.bg,
+      backgroundColor: AppColors.bgScreen,
       body: SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
         child: Column(
@@ -1077,7 +1052,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               width: double.infinity,
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [_D.roseDeep, _D.roseDark, _D.rose],
+                  colors: [AppColors.primary, AppColors.primaryDark, AppColors.primary],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -1245,14 +1220,14 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
 
   Widget _buildEmptyState() {
     return Scaffold(
-      backgroundColor: _D.bg,
+      backgroundColor: AppColors.bgScreen,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: _D.roseDark,
+            color: AppColors.primaryDark,
           ),
           onPressed:
               () =>
@@ -1269,13 +1244,13 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: _D.roseLight.withValues(alpha: 0.3),
+                color: AppColors.primaryLight.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(30),
               ),
               child: const Icon(
                 Icons.child_care_rounded,
                 size: 50,
-                color: _D.roseDark,
+                color: AppColors.primaryDark,
               ),
             ),
             const SizedBox(height: 20),
@@ -1294,7 +1269,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
       expandedHeight: 300,
       pinned: true,
       stretch: true,
-      backgroundColor: _D.roseDark,
+      backgroundColor: AppColors.primaryDark,
       leading: _AnimatedBackButton(
         onPressed:
             () =>
@@ -1330,7 +1305,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [_D.roseDeep, _D.roseDark, _D.rose],
+                  colors: [AppColors.primary, AppColors.primaryDark, AppColors.primary],
                 ),
               ),
             ),
@@ -1529,7 +1504,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 _CompactStatusCard(
                   icon: Icons.favorite_rounded,
                   gradient: const [Color(0xFFE8F5E9), Color(0xFFC8E6C9)],
-                  iconColor: _D.sageDark,
+                  iconColor: AppColors.sageDark,
                   title: 'STATUS GIZI :',
                   status:
                       latest?.zscoreWfl != null
@@ -1545,7 +1520,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                       child: _StatusCard(
                         icon: Icons.monitor_weight_rounded,
                         gradient: const [Color(0xFFFFE5DC), Color(0xFFFFD6CC)],
-                        iconColor: _D.roseDark,
+                        iconColor: AppColors.primaryDark,
                         title: 'BERAT BADAN',
                         value:
                             latest != null ? '${latest.weightKg} kg' : '- kg',
@@ -1562,7 +1537,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                       child: _StatusCard(
                         icon: Icons.straighten_rounded,
                         gradient: const [Color(0xFFD4E8F0), Color(0xFFB8E0F0)],
-                        iconColor: _D.blueDark,
+                        iconColor: AppColors.blueDark,
                         title:
                             child.ageMonths < 24
                                 ? 'PANJANG BADAN'
@@ -1629,7 +1604,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             _QuickActionTile(
               icon: Icons.add_chart_rounded,
               label: 'Input\nData',
-              color: _D.rose,
+              color: AppColors.primary,
               bgColor: const Color.fromARGB(
                 255,
                 234,
@@ -1642,24 +1617,24 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             _QuickActionTile(
               icon: Icons.psychology_rounded,
               label: 'KPSP',
-              color: _D.sageDark,
-              bgColor: _D.sage.withValues(alpha: 0.4),
+              color: AppColors.sageDark,
+              bgColor: AppColors.sage.withValues(alpha: 0.4),
               onTap: () => context.push(Routes.kpsp),
               delay: 100,
             ),
             _QuickActionTile(
               icon: Icons.show_chart_rounded,
               label: 'Grafik',
-              color: _D.blueDark,
-              bgColor: _D.blue.withValues(alpha: 0.4),
+              color: AppColors.blueDark,
+              bgColor: AppColors.blue.withValues(alpha: 0.4),
               onTap: () => context.push(Routes.growthChart),
               delay: 200,
             ),
             _QuickActionTile(
               icon: Icons.history_rounded,
               label: 'Riwayat',
-              color: _D.purpleDark,
-              bgColor: _D.purple.withValues(alpha: 0.4),
+              color: AppColors.purpleDark,
+              bgColor: AppColors.purple.withValues(alpha: 0.4),
               onTap: () => context.push(Routes.growthHistoryWithId(child.id)),
               delay: 300,
             ),
@@ -1669,7 +1644,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         _AnimatedButton(
           icon: Icons.analytics_rounded,
           label: 'Lihat Hasil & Rekomendasi',
-          gradient: const [_D.roseDeep, _D.roseDark],
+          gradient: const [AppColors.primary, AppColors.primaryDark],
           onTap: () => context.push(Routes.result),
         ),
       ],
@@ -1703,20 +1678,20 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: _D.roseLight.withValues(alpha: 0.3),
+                  color: AppColors.primaryLight.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: const [
-                    Icon(Icons.edit_rounded, size: 14, color: _D.roseDark),
+                    Icon(Icons.edit_rounded, size: 14, color: AppColors.primaryDark),
                     SizedBox(width: 4),
                     Text(
                       'Update',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: _D.roseDark,
+                        color: AppColors.primaryDark,
                       ),
                     ),
                   ],
@@ -1729,11 +1704,11 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: _D.surface,
-            borderRadius: BorderRadius.circular(_D.radius),
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             boxShadow: [
               BoxShadow(
-                color: _D.roseDark.withValues(alpha: 0.06),
+                color: AppColors.primaryDark.withValues(alpha: 0.06),
                 blurRadius: 20,
                 offset: const Offset(0, 8),
               ),
@@ -1752,12 +1727,12 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                           style: const TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.w900,
-                            color: _D.text,
+                            color: AppColors.ink,
                           ),
                         ),
                         const Text(
                           'Imunisasi selesai',
-                          style: TextStyle(fontSize: 13, color: _D.textLight),
+                          style: TextStyle(fontSize: 13, color: AppColors.inkLight),
                         ),
                       ],
                     ),
@@ -1770,7 +1745,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 ],
               ),
               const SizedBox(height: 16),
-              const Divider(color: _D.divider, height: 1),
+              const Divider(color: AppColors.divider, height: 1),
               const SizedBox(height: 16),
               GridView.builder(
                 shrinkWrap: true,
@@ -1815,24 +1790,67 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             final hasData = kpsp != null;
             final score = hasData ? kpsp.score : 0;
             final total = hasData ? kpsp.answers.length : 10;
-            final isAppropriate = hasData ? kpsp.isAppropriate : true;
+
+            final Color primaryColor;
+            final Color secondaryColor;
+            final String description;
+            final List<Color> circleGradient;
+
+            if (!hasData) {
+              primaryColor = AppColors.sageDark;
+              secondaryColor = AppColors.sage;
+              description = 'Lakukan evaluasi KPSP untuk melihat perkembangan anak';
+              circleGradient = [
+                AppColors.sageDark,
+                AppColors.sageDark.withValues(alpha: 0.7),
+              ];
+            } else {
+              switch (kpsp.interpretation) {
+                case KpspInterpretation.appropriate:
+                  primaryColor = AppColors.sageDark;
+                  secondaryColor = AppColors.sage;
+                  description = 'Anak berkembang sesuai usia';
+                  circleGradient = [
+                    AppColors.sageDark,
+                    AppColors.sageDark.withValues(alpha: 0.7),
+                  ];
+                  break;
+                case KpspInterpretation.doubtful:
+                  primaryColor = AppColors.amberDark;
+                  secondaryColor = AppColors.amber;
+                  description = 'Perlu stimulasi lebih intensif';
+                  circleGradient = [
+                    AppColors.amberDark,
+                    AppColors.amber.withValues(alpha: 0.8),
+                  ];
+                  break;
+                case KpspInterpretation.deviation:
+                  primaryColor = AppColors.primary;
+                  secondaryColor = AppColors.primaryContainer;
+                  description = 'Segera konsultasi ke dokter';
+                  circleGradient = [
+                    AppColors.primary,
+                    AppColors.primary.withValues(alpha: 0.7),
+                  ];
+                  break;
+              }
+            }
 
             return Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors:
-                      isAppropriate
-                          ? [_D.sage.withValues(alpha: 0.3), _D.surface]
-                          : [_D.amber.withValues(alpha: 0.3), _D.surface],
+                  colors: [
+                    secondaryColor.withValues(alpha: 0.3),
+                    AppColors.surface,
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(_D.radius),
+                borderRadius: BorderRadius.circular(AppRadius.xl),
                 boxShadow: [
                   BoxShadow(
-                    color: (isAppropriate ? _D.sageDark : _D.amberDark)
-                        .withValues(alpha: 0.1),
+                    color: primaryColor.withValues(alpha: 0.1),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -1846,23 +1864,13 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
-                        colors:
-                            isAppropriate
-                                ? [
-                                  _D.sageDark,
-                                  _D.sageDark.withValues(alpha: 0.7),
-                                ]
-                                : [
-                                  _D.amberDark,
-                                  _D.amber.withValues(alpha: 0.8),
-                                ],
+                        colors: circleGradient,
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: (isAppropriate ? _D.sageDark : _D.amberDark)
-                              .withValues(alpha: 0.3),
+                          color: primaryColor.withValues(alpha: 0.3),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -1900,7 +1908,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: isAppropriate ? _D.sage : _D.amber,
+                            color: secondaryColor,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
@@ -1910,21 +1918,17 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
-                              color: isAppropriate ? _D.sageDark : _D.amberDark,
+                              color: primaryColor,
                               letterSpacing: 0.5,
                             ),
                           ),
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          hasData
-                              ? (isAppropriate
-                                  ? 'Anak berkembang sesuai usia'
-                                  : 'Perlu stimulasi lebih intensif')
-                              : 'Lakukan evaluasi KPSP untuk melihat perkembangan anak',
+                          description,
                           style: const TextStyle(
                             fontSize: 13,
-                            color: _D.textLight,
+                            color: AppColors.inkLight,
                             height: 1.4,
                           ),
                         ),
@@ -1937,7 +1941,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: _D.roseDark,
+                              color: AppColors.primaryDark,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -1968,7 +1972,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         'icon': Icons.restaurant_menu_rounded,
         'title': 'Menu Gizi Seimbang',
         'subtitle': 'Rekomendasi menu harian',
-        'color': _D.rose,
+        'color': AppColors.primary,
         'route': Routes.ageSpecificNutrition,
         'extra': ageMonths,
       },
@@ -1976,7 +1980,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         'icon': Icons.soup_kitchen_rounded,
         'title': 'Panduan MPASI',
         'subtitle': 'Resep makanan tambahan',
-        'color': _D.amberDark,
+        'color': AppColors.amberDark,
         'route': Routes.ageSpecificMpasi,
         'extra': ageMonths,
       },
@@ -1984,7 +1988,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         'icon': Icons.local_hospital_rounded,
         'title': 'Faskes Terdekat',
         'subtitle': 'Temukan klinik & puskesmas',
-        'color': _D.blueDark,
+        'color': AppColors.blueDark,
         'route': Routes.nearbyFaskes,
         'extra': child,
       },
@@ -2042,9 +2046,9 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               return Container(
                 height: MediaQuery.of(context).size.height * 0.7,
                 decoration: const BoxDecoration(
-                  color: _D.surface,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(_D.radiusLg),
+                    top: Radius.circular(AppRadius.xxl),
                   ),
                 ),
                 child: Column(
@@ -2054,7 +2058,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: _D.divider,
+                        color: AppColors.divider,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -2065,12 +2069,12 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: _D.roseLight.withValues(alpha: 0.3),
+                              color: AppColors.primaryLight.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
                               Icons.vaccines_rounded,
-                              color: _D.roseDark,
+                              color: AppColors.primaryDark,
                               size: 24,
                             ),
                           ),
@@ -2081,7 +2085,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
-                                color: _D.text,
+                                color: AppColors.ink,
                               ),
                             ),
                           ),
@@ -2090,13 +2094,13 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: _D.roseDark,
+                              color: AppColors.primaryDark,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Divider(color: _D.divider, height: 1),
+                    const Divider(color: AppColors.divider, height: 1),
                     Expanded(
                       child: GridView.builder(
                         padding: const EdgeInsets.all(20),
@@ -2126,19 +2130,19 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
                               decoration: BoxDecoration(
-                                color: isSelected ? _D.sage : _D.bg,
+                                color: isSelected ? AppColors.sage : AppColors.bgScreen,
                                 borderRadius: BorderRadius.circular(
-                                  _D.radiusSm,
+                                  AppRadius.lg,
                                 ),
                                 border: Border.all(
-                                  color: isSelected ? _D.sageDark : _D.divider,
+                                  color: isSelected ? AppColors.sageDark : AppColors.divider,
                                   width: isSelected ? 2 : 1,
                                 ),
                                 boxShadow:
                                     isSelected
                                         ? [
                                           BoxShadow(
-                                            color: _D.sageDark.withValues(
+                                            color: AppColors.sageDark.withValues(
                                               alpha: 0.2,
                                             ),
                                             blurRadius: 8,
@@ -2157,14 +2161,14 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                                     decoration: BoxDecoration(
                                       color:
                                           isSelected
-                                              ? _D.sageDark
+                                              ? AppColors.sageDark
                                               : Colors.transparent,
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
                                         color:
                                             isSelected
-                                                ? _D.sageDark
-                                                : _D.textLight,
+                                                ? AppColors.sageDark
+                                                : AppColors.inkLight,
                                         width: 2,
                                       ),
                                     ),
@@ -2185,8 +2189,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                                       fontWeight: FontWeight.w700,
                                       color:
                                           isSelected
-                                              ? _D.sageDark
-                                              : _D.textLight,
+                                              ? AppColors.sageDark
+                                              : AppColors.inkLight,
                                     ),
                                   ),
                                 ],
@@ -2215,15 +2219,12 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
 
                             if (!context.mounted) return;
                             Navigator.pop(context);
-                            setState(() {
-                              _child = updatedChild;
-                            });
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: const Text(
                                   'Status imunisasi berhasil diperbarui',
                                 ),
-                                backgroundColor: _D.sageDark,
+                                backgroundColor: AppColors.sageDark,
                                 behavior: SnackBarBehavior.floating,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -2232,7 +2233,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _D.roseDark,
+                            backgroundColor: AppColors.primaryDark,
                             foregroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
@@ -2329,7 +2330,7 @@ class _SectionTitle extends StatelessWidget {
           width: 4,
           height: 20,
           decoration: BoxDecoration(
-            color: _D.roseDark,
+            color: AppColors.primaryDark,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -2340,7 +2341,7 @@ class _SectionTitle extends StatelessWidget {
             fontFamily: 'PlusJakartaSans',
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: _D.text,
+            color: AppColors.ink,
           ),
         ),
       ],
@@ -2375,6 +2376,7 @@ class _StatusCard extends StatelessWidget {
     'stunted',
     'wasted',
     'possibleOverweight',
+    'overweight',
   ];
   static const _severeStatuses = [
     'severe',
@@ -2382,7 +2384,6 @@ class _StatusCard extends StatelessWidget {
     'obese',
     'over',
     'severelyWasted',
-    'overweight',
     'severelyStunted',
   ];
 
@@ -2453,15 +2454,19 @@ class _StatusCard extends StatelessWidget {
     'good' ||
     'normal' ||
     'tall' => const Color(0xFF4CAF50), // Hijau - Gizi baik
-    'underweight' || 'stunted' || 'wasted' || 'possibleOverweight' =>
+    'underweight' ||
+    'stunted' ||
+    'wasted' ||
+    'possibleOverweight' ||
+    'overweight' =>
       const Color(0xFFF57C00), // Orange - Gizi kurang / berisiko
     'over' ||
     'obese' ||
     'severe' ||
     'severelyWasted' ||
     'severelyStunted' ||
-    'severelyUnderweight' ||
-    'overweight' => const Color(0xFFE11D48), // Merah - Gizi lebih / buruk
+    'severelyUnderweight' =>
+      const Color(0xFFE11D48), // Merah - Gizi lebih / buruk
     _ => AppColors.textHint,
   };
 
@@ -2483,7 +2488,7 @@ class _StatusCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(_D.radius),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           boxShadow: [
             BoxShadow(
               color: currentIconColor.withValues(alpha: 0.2),
@@ -2701,7 +2706,7 @@ class _CompactStatusCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(_D.radius),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           boxShadow: [
             BoxShadow(
               color: currentIconColor.withValues(alpha: 0.2),
@@ -2859,7 +2864,7 @@ class _QuickActionTileState extends State<_QuickActionTile>
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: widget.bgColor,
-              borderRadius: BorderRadius.circular(_D.radiusSm),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               boxShadow: [
                 BoxShadow(
                   color: widget.color.withValues(alpha: 0.1),
@@ -2953,7 +2958,7 @@ class _AnimatedButtonState extends State<_AnimatedButton>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(_D.radius),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             boxShadow: [
               BoxShadow(
                 color: widget.gradient.first.withValues(alpha: 0.4),
@@ -3035,10 +3040,10 @@ class _ImmunizationBadgeState extends State<_ImmunizationBadge>
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
-          color: widget.isDone ? _D.sage.withValues(alpha: 0.3) : _D.bg,
+          color: widget.isDone ? AppColors.sage.withValues(alpha: 0.3) : AppColors.bgScreen,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: widget.isDone ? _D.sageDark : _D.divider,
+            color: widget.isDone ? AppColors.sageDark : AppColors.divider,
             width: widget.isDone ? 1.5 : 1,
           ),
         ),
@@ -3047,7 +3052,7 @@ class _ImmunizationBadgeState extends State<_ImmunizationBadge>
           children: [
             Icon(
               widget.icon,
-              color: widget.isDone ? _D.sageDark : _D.textLight,
+              color: widget.isDone ? AppColors.sageDark : AppColors.inkLight,
               size: 20,
             ),
             const SizedBox(height: 4),
@@ -3056,7 +3061,7 @@ class _ImmunizationBadgeState extends State<_ImmunizationBadge>
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: widget.isDone ? _D.sageDark : _D.textLight,
+                color: widget.isDone ? AppColors.sageDark : AppColors.inkLight,
               ),
             ),
           ],
@@ -3085,8 +3090,8 @@ class _CircularProgress extends StatelessWidget {
             child: CircularProgressIndicator(
               value: 1,
               strokeWidth: 8,
-              backgroundColor: _D.divider,
-              valueColor: const AlwaysStoppedAnimation(_D.divider),
+              backgroundColor: AppColors.divider,
+              valueColor: const AlwaysStoppedAnimation(AppColors.divider),
             ),
           ),
           SizedBox(
@@ -3097,7 +3102,7 @@ class _CircularProgress extends StatelessWidget {
               strokeWidth: 8,
               backgroundColor: Colors.transparent,
               valueColor: AlwaysStoppedAnimation(
-                progress >= 1.0 ? _D.sageDark : _D.roseDark,
+                progress >= 1.0 ? AppColors.sageDark : AppColors.primaryDark,
               ),
               strokeCap: StrokeCap.round,
             ),
@@ -3108,7 +3113,7 @@ class _CircularProgress extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
-                color: _D.text,
+                color: AppColors.ink,
               ),
             ),
           ),
@@ -3182,8 +3187,8 @@ class _ServiceCardState extends State<_ServiceCard>
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: _D.surface,
-              borderRadius: BorderRadius.circular(_D.radius),
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.xl),
               boxShadow: [
                 BoxShadow(
                   color: widget.color.withValues(alpha: 0.08),
@@ -3213,7 +3218,7 @@ class _ServiceCardState extends State<_ServiceCard>
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
-                          color: _D.text,
+                          color: AppColors.ink,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -3221,7 +3226,7 @@ class _ServiceCardState extends State<_ServiceCard>
                         widget.subtitle,
                         style: const TextStyle(
                           fontSize: 13,
-                          color: _D.textLight,
+                          color: AppColors.inkLight,
                         ),
                       ),
                     ],
@@ -3505,10 +3510,10 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: _D.roseLight, width: 1.5),
+              border: Border.all(color: AppColors.primaryLight, width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: _D.rose.withOpacity(0.18),
+                  color: AppColors.primary.withOpacity(0.18),
                   blurRadius: 36,
                   offset: const Offset(0, 16),
                 ),
@@ -3567,13 +3572,13 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: LinearGradient(
-                            colors: [const Color(0xFFFF8DA1), _D.rose],
+                            colors: [const Color(0xFFFF8DA1), AppColors.primary],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: _D.rose.withOpacity(0.35),
+                              color: AppColors.primary.withOpacity(0.35),
                               blurRadius: 24,
                               offset: const Offset(0, 10),
                             ),
@@ -3606,7 +3611,7 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: _D.roseDark,
+                        color: AppColors.primaryDark,
                         letterSpacing: -0.3,
                       ),
                       textAlign: TextAlign.center,
@@ -3617,7 +3622,7 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                       style: const TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 14,
-                        color: _D.textLight,
+                        color: AppColors.inkLight,
                         height: 1.5,
                       ),
                       textAlign: TextAlign.center,
@@ -3630,7 +3635,7 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                           height: 5,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: _D.roseLight.withOpacity(0.2),
+                            color: AppColors.primaryLight.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: FractionallySizedBox(
@@ -3639,12 +3644,12 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                             child: Container(
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
-                                  colors: [const Color(0xFFFF8DA1), _D.rose],
+                                  colors: [const Color(0xFFFF8DA1), AppColors.primary],
                                 ),
                                 borderRadius: BorderRadius.circular(10),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: _D.rose.withOpacity(0.3),
+                                    color: AppColors.primary.withOpacity(0.3),
                                     blurRadius: 6,
                                     offset: const Offset(0, 2),
                                   ),
@@ -3659,7 +3664,7 @@ class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
                     TextButton(
                       onPressed: widget.onDismiss,
                       style: TextButton.styleFrom(
-                        foregroundColor: _D.roseDark,
+                        foregroundColor: AppColors.primaryDark,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),

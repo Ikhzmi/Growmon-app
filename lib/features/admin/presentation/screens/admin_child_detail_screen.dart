@@ -9,8 +9,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/firebase/firestore_schema.dart';
 import '../../../../core/utils/avatar_utils.dart';
 
-const _adminPrimary = Color(0xFF880E4F);
-
 class AdminChildDetailScreen extends ConsumerStatefulWidget {
   final String childId;
   final String parentUid;
@@ -233,20 +231,20 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: _adminPrimary),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary),
           onPressed: () {
             try { context.pop(); } catch (_) { context.go(Routes.adminDashboard); }
           },
         ),
         title: Text(
           _childName ?? 'Detail Anak',
-          style: AppTypography.headlineMedium.copyWith(color: _adminPrimary),
+          style: AppTypography.headlineMedium.copyWith(color: AppColors.primary),
         ),
         bottom: TabBar(
           controller: _tabCtrl,
-          labelColor: _adminPrimary,
+          labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textHint,
-          indicatorColor: _adminPrimary,
+          indicatorColor: AppColors.primary,
           indicatorWeight: 3,
           tabs: const [
             Tab(text: 'Riwayat Pertumbuhan'),
@@ -274,7 +272,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: _adminPrimary.withValues(alpha: 0.3),
+            color: AppColors.primary.withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -793,7 +791,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: _adminPrimary.withValues(alpha: 0.3),
+            color: AppColors.primary.withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -1308,7 +1306,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         decoration: BoxDecoration(color: const Color(0xFFF8F9FC), borderRadius: BorderRadius.circular(10)),
         child: Column(
           children: [
-            Icon(icon, size: 18, color: _adminPrimary),
+            Icon(icon, size: 18, color: AppColors.primary),
             const SizedBox(height: 4),
             Text(label, style: AppTypography.labelSmall.copyWith(color: AppColors.textHint)),
             Text(value, style: AppTypography.labelMedium.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),

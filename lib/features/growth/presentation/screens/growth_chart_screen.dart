@@ -1081,10 +1081,10 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
   _ZInfo _interpretBBU(double? z) {
     if (z == null) return _ZInfo('Belum Ada Data', AppColors.textHint);
     if (z < -3)
-      return _ZInfo('Berat Badan\nSangat Kurang', AppColors.zScoreMinus3);
-    if (z < -2) return _ZInfo('Berat Badan\nKurang', AppColors.zScoreMinus2);
-    if (z <= 1) return _ZInfo('Berat Badan\nNormal', AppColors.success);
-    return _ZInfo('Risiko Berat\nBadan Lebih', AppColors.warning);
+      return _ZInfo('Berat Badan\nSangat Kurang', const Color(0xFFE11D48));
+    if (z < -2) return _ZInfo('Berat Badan\nKurang', const Color(0xFFF57C00));
+    if (z <= 1) return _ZInfo('Berat Badan\nNormal', const Color(0xFF4CAF50));
+    return _ZInfo('Risiko Berat\nBadan Lebih', const Color(0xFFF57C00));
   }
 
   _ZInfo _interpretTBU(double? z) {
@@ -1092,22 +1092,22 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
     if (z < -3)
       return _ZInfo(
         'Sangat Pendek\n(Severely Stunted)',
-        AppColors.zScoreMinus3,
+        const Color(0xFFE11D48),
       );
-    if (z < -2) return _ZInfo('Pendek\n(Stunted)', AppColors.zScoreMinus2);
-    if (z <= 3) return _ZInfo('Tinggi Badan\nNormal', AppColors.success);
-    return _ZInfo('Tinggi', AppColors.info);
+    if (z < -2) return _ZInfo('Pendek\n(Stunted)', const Color(0xFFF57C00));
+    if (z <= 3) return _ZInfo('Tinggi Badan\nNormal', const Color(0xFF4CAF50));
+    return _ZInfo('Tinggi', const Color(0xFF4CAF50));
   }
 
   _ZInfo _interpretBBTB(double? z) {
     if (z == null) return _ZInfo('Belum Ada Data', AppColors.textHint);
     if (z < -3)
-      return _ZInfo('Gizi Buruk\n(Severely Wasted)', AppColors.zScoreMinus3);
-    if (z < -2) return _ZInfo('Gizi Kurang\n(Wasted)', AppColors.zScoreMinus2);
-    if (z <= 1) return _ZInfo('Gizi Baik\n(Normal)', AppColors.success);
-    if (z <= 2) return _ZInfo('Berisiko\nGizi Lebih', AppColors.warning);
-    if (z <= 3) return _ZInfo('Gizi Lebih\n(Overweight)', AppColors.error);
-    return _ZInfo('Obesitas', AppColors.error);
+      return _ZInfo('Gizi Buruk\n(Severely Wasted)', const Color(0xFFE11D48));
+    if (z < -2) return _ZInfo('Gizi Kurang\n(Wasted)', const Color(0xFFF57C00));
+    if (z <= 1) return _ZInfo('Gizi Baik\n(Normal)', const Color(0xFF4CAF50));
+    if (z <= 2) return _ZInfo('Berisiko\nGizi Lebih', const Color(0xFFF57C00));
+    if (z <= 3) return _ZInfo('Gizi Lebih\n(Overweight)', const Color(0xFFE11D48));
+    return _ZInfo('Obesitas', const Color(0xFFE11D48));
   }
 
   Widget _buildChartCard({
@@ -2134,11 +2134,15 @@ class _StatusCardWide extends StatelessWidget {
                   children: [
                     Icon(Icons.scale_rounded, color: statusColor, size: 16),
                     const SizedBox(width: 4),
-                    Text(
-                      indicatorLabel,
-                      style: AppTypography.labelMedium.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Text(
+                        indicatorLabel,
+                        style: AppTypography.labelMedium.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -2150,24 +2154,28 @@ class _StatusCardWide extends StatelessWidget {
                     color: AppColors.textHint,
                     fontSize: 9,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Text(
-                      '${weight.toStringAsFixed(1)} kg',
-                      style: AppTypography.headlineSmall.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${weight.toStringAsFixed(1)} kg',
+                        style: AppTypography.headlineSmall.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '  /  ${height.toStringAsFixed(1)} cm',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
+                      TextSpan(
+                        text: '  /  ${height.toStringAsFixed(1)} cm',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),

@@ -11,24 +11,11 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/models/child_model.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
-import '../../../growth/presentation/providers/growth_provider.dart';
 import '../providers/onboarding_provider.dart';
 import '../../../../core/utils/avatar_utils.dart';
 import '../../../../core/location/location_service.dart';
 import '../../../../core/network/connectivity_service.dart';
 import '../../../../shared/widgets/offline_block_dialog.dart';
-
-class _C {
-  static const bg          = Color(0xFFFFF8FA);
-  static const surface     = Color(0xFFFFFFFF);
-  static const border      = Color(0xFFF0E2E7);
-  static const fieldBg     = Color(0xFFFAF4F6);
-  static const primaryMid  = Color(0xFFFFD6DE);
-  static const primaryLight = Color(0xFFFFF0F3);
-  static const green       = Color(0xFF1B9E6E);
-  static const textSec     = Color(0xFF705868);
-  static const textHint    = Color(0xFFB09AA4);
-}
 
 class EditChildScreen extends ConsumerStatefulWidget {
   final String childId;
@@ -375,12 +362,8 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
       await ref.read(childNotifierProvider.notifier).updateChild(updatedChild);
 
-      ref.invalidate(childDetailProvider(widget.childId));
-      ref.invalidate(childrenProvider);
-      ref.invalidate(selectedChildProvider);
-      ref.invalidate(latestGrowthProvider(widget.childId));
-      ref.invalidate(growthHistoryProvider(widget.childId));
-      ref.invalidate(dashboardSummaryProvider(widget.childId));
+      // Re-set selectedChildProvider to ensure downstream screens use the correct child
+      ref.read(selectedChildProvider.notifier).state = widget.childId;
 
       if (mounted) {
         _showSnack('Data anak berhasil diperbarui');
@@ -397,7 +380,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        backgroundColor: isError ? AppColors.error : _C.green,
+        backgroundColor: isError ? AppColors.error : AppColors.green,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
@@ -414,7 +397,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     _childFuture ??= ref.read(childNotifierProvider.notifier).getChild(uid, widget.childId);
 
     return Scaffold(
-      backgroundColor: _C.bg,
+      backgroundColor: AppColors.formBg,
       appBar: _buildAppBar(),
       body: _isCheckingConnection
           ? _buildEditChildSkeleton()
@@ -469,7 +452,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _C.border),
+              border: Border.all(color: AppColors.formBorder),
             ),
             padding: const EdgeInsets.all(18),
             child: Column(
@@ -482,7 +465,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                     height: 90,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: _C.fieldBg,
+                      color: AppColors.formFieldBg,
                       border: Border.all(
                         color: AppColors.primary,
                         width: 2.5,
@@ -559,7 +542,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                     height: 48,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: _C.fieldBg,
+                      color: AppColors.formFieldBg,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Align(
@@ -644,7 +627,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
               horizontal: leadingIcon ? 12 : 16,
             ),
             decoration: BoxDecoration(
-              color: _C.fieldBg,
+              color: AppColors.formFieldBg,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Shimmer.fromColors(
@@ -737,9 +720,9 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         height: 46,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: _C.fieldBg,
+          color: AppColors.formFieldBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: _C.border),
+          border: Border.all(color: AppColors.formBorder),
         ),
         child: Shimmer.fromColors(
           baseColor: AppColors.skeleton,
@@ -776,9 +759,9 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       width: width,
       height: 40,
       decoration: BoxDecoration(
-        color: _C.fieldBg,
+        color: AppColors.formFieldBg,
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: _C.border),
+        border: Border.all(color: AppColors.formBorder),
       ),
       child: Shimmer.fromColors(
         baseColor: AppColors.skeleton,
@@ -809,7 +792,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           onTap: () => context.canPop() ? context.pop() : context.go(Routes.childDashboard(widget.childId)),
           child: Container(
             decoration: BoxDecoration(
-              color: _C.primaryLight,
+              color: AppColors.primaryLight2,
               borderRadius: BorderRadius.circular(50),
             ),
             child: const Icon(
@@ -828,7 +811,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
-        child: Container(height: 1, color: _C.border),
+        child: Container(height: 1, color: AppColors.formBorder),
       ),
     );
   }
@@ -837,9 +820,9 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: _C.surface,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _C.border),
+        border: Border.all(color: AppColors.formBorder),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0DAD2B57),
@@ -1084,7 +1067,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       style: const TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w800,
-        color: _C.textSec,
+        color: AppColors.textSec,
         letterSpacing: 0.7,
       ),
     );
@@ -1107,9 +1090,9 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(fontSize: 14, color: _C.textHint),
+        hintStyle: const TextStyle(fontSize: 14, color: AppColors.textHint2),
         filled: true,
-        fillColor: _C.fieldBg,
+        fillColor: AppColors.formFieldBg,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -1134,7 +1117,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         decoration: BoxDecoration(
-          color: _C.fieldBg,
+          color: AppColors.formFieldBg,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -1147,13 +1130,13 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: _birthDate != null ? AppColors.textPrimary : _C.textHint,
+                  color: _birthDate != null ? AppColors.textPrimary : AppColors.textHint2,
                 ),
               ),
             ),
             Icon(
               Icons.calendar_month_rounded,
-              color: _birthDate != null ? AppColors.primary : _C.textHint,
+              color: _birthDate != null ? AppColors.primary : AppColors.textHint2,
               size: 20,
             ),
           ],
@@ -1173,7 +1156,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: _C.fieldBg,
+        color: AppColors.formFieldBg,
         borderRadius: BorderRadius.circular(12),
       ),
       child: DropdownButtonFormField<T>(
@@ -1181,12 +1164,12 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         isExpanded: true,
         icon: Icon(
           Icons.keyboard_arrow_down_rounded,
-          color: disabled ? _C.textHint : AppColors.primary,
+          color: disabled ? AppColors.textHint2 : AppColors.primary,
         ),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(fontSize: 14, color: _C.textHint),
-          prefixIcon: Icon(icon, color: disabled ? _C.textHint : AppColors.primary, size: 20),
+          hintStyle: const TextStyle(fontSize: 14, color: AppColors.textHint2),
+          prefixIcon: Icon(icon, color: disabled ? AppColors.textHint2 : AppColors.primary, size: 20),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
@@ -1228,24 +1211,24 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? _C.primaryMid : Colors.white,
+          color: selected ? AppColors.primaryMid : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? AppColors.primary : _C.border,
+            color: selected ? AppColors.primary : AppColors.formBorder,
             width: selected ? 1.8 : 1,
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: selected ? AppColors.primary : _C.textSec, size: 22),
+            Icon(icon, color: selected ? AppColors.primary : AppColors.textSec, size: 22),
             const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: selected ? AppColors.primary : _C.textSec,
+                color: selected ? AppColors.primary : AppColors.textSec,
               ),
             ),
           ],
@@ -1262,10 +1245,10 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? _C.primaryMid : Colors.white,
+          color: selected ? AppColors.primaryMid : Colors.white,
           borderRadius: BorderRadius.circular(100),
           border: Border.all(
-            color: selected ? AppColors.primary : _C.border,
+            color: selected ? AppColors.primary : AppColors.formBorder,
             width: selected ? 1.8 : 1,
           ),
         ),
@@ -1274,7 +1257,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: selected ? AppColors.primary : _C.textSec,
+            color: selected ? AppColors.primary : AppColors.textSec,
           ),
         ),
       ),

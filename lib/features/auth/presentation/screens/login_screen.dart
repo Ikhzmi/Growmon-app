@@ -34,19 +34,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   late final Animation<Offset> _cardSlide;
   late final Animation<double> _cardFade;
 
-  static const _crimson = Color(0xFF8B1A4A);
-  static const _crimsonMid = Color(0xFFAD2060);
-  static const _magenta = Color(0xFFD4246E);
-  static const _roseVivid = Color(0xFFE8287A);
-  static const _roseSoft = Color(0xFFFFF0F6);
-  static const _cream = Color(0xFFFAF9F7);
-  static const _white = Colors.white;
-  static const _textDark = Color(0xFF1A0A10);
-  static const _textMed = Color(0xFF6B3F52);
-  static const _textLight = Color(0xFFB08090);
-  static const _fieldBorder = Color(0xFFE8D5DC);
-  static const _divider = Color(0xFFEDE0E5);
-
   @override
   void initState() {
     super.initState();
@@ -278,7 +265,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
-      backgroundColor: _crimson,
+      backgroundColor: AppColors.crimson,
       resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
@@ -350,7 +337,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF5C0F2D), _crimson, _crimsonMid, _magenta],
+              colors: [Color(0xFF5C0F2D), AppColors.crimson, AppColors.crimsonMid, AppColors.magenta],
               stops: [0.0, 0.35, 0.65, 1.0],
             ),
           ),
@@ -364,7 +351,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(
-                colors: [_roseVivid.withOpacity(0.22), Colors.transparent],
+                colors: [AppColors.roseVivid.withOpacity(0.22), Colors.transparent],
               ),
             ),
           ),
@@ -386,7 +373,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               height: 3,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _white.withOpacity(0.18),
+                color: AppColors.surface.withOpacity(0.18),
               ),
             ),
           );
@@ -404,9 +391,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: _white.withOpacity(0.14),
+              color: AppColors.surface.withOpacity(0.14),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: _white.withOpacity(0.22), width: 1.5),
+              border: Border.all(color: AppColors.surface.withOpacity(0.22), width: 1.5),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
@@ -418,7 +405,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 errorBuilder:
                     (_, __, ___) => const Icon(
                       Icons.child_friendly_rounded,
-                      color: _white,
+                      color: AppColors.surface,
                       size: 34,
                     ),
               ),
@@ -431,7 +418,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               fontFamily: 'PlusJakartaSans',
               fontSize: 28,
               fontWeight: FontWeight.w800,
-              color: _white,
+              color: AppColors.surface,
               letterSpacing: 2.0,
             ),
           ),
@@ -439,7 +426,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
             decoration: BoxDecoration(
-              color: _white.withOpacity(0.12),
+              color: AppColors.surface.withOpacity(0.12),
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Text(
@@ -448,7 +435,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
-                color: _white,
+                color: AppColors.surface,
                 letterSpacing: 0.2,
               ),
             ),
@@ -463,7 +450,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: _cream,
+        color: AppColors.creamAuth,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(32),
           topRight: Radius.circular(32),
@@ -485,7 +472,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 width: 36,
                 height: 3.5,
                 decoration: BoxDecoration(
-                  color: _divider,
+                  color: AppColors.divider2,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -509,7 +496,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
-                      color: _textDark,
+                      color: AppColors.textPrimary,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -519,7 +506,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 13,
-                      color: _textLight,
+                      color: AppColors.textLight,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -548,7 +535,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                         _obscure
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
-                        color: _textLight,
+                        color: AppColors.textLight,
                         size: 20,
                       ),
                     ),
@@ -565,7 +552,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: _roseVivid,
+                          color: AppColors.roseVivid,
                         ),
                       ),
                     ),
@@ -624,14 +611,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [_crimsonMid, _roseVivid],
+                          colors: [AppColors.crimsonMid, AppColors.roseVivid],
                           begin: Alignment.centerLeft,
                           end: Alignment.centerRight,
                         ),
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: _roseVivid.withValues(alpha: 0.36),
+                            color: AppColors.roseVivid.withValues(alpha: 0.36),
                             blurRadius: 18,
                             offset: const Offset(0, 6),
                           ),
@@ -642,7 +629,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           shadowColor: Colors.transparent,
-                          foregroundColor: _white,
+                          foregroundColor: AppColors.surface,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -653,7 +640,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                   width: 22,
                                   height: 22,
                                   child: CircularProgressIndicator(
-                                    color: _white,
+                                    color: AppColors.surface,
                                     strokeWidth: 2.5,
                                   ),
                                 )
@@ -681,7 +668,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
                   Row(
                     children: [
-                      Expanded(child: Divider(color: _divider, thickness: 1)),
+                      Expanded(child: Divider(color: AppColors.divider2, thickness: 1)),
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
@@ -689,11 +676,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 11.5,
-                            color: _textLight,
+                            color: AppColors.textLight,
                           ),
                         ),
                       ),
-                      Expanded(child: Divider(color: _divider, thickness: 1)),
+                      Expanded(child: Divider(color: AppColors.divider2, thickness: 1)),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -741,7 +728,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                         style: const TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 13,
-                          color: _textLight,
+                          color: AppColors.textLight,
                         ),
                         children: [
                           const TextSpan(text: 'Belum punya akun? '),
@@ -754,7 +741,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                   fontFamily: 'PlusJakartaSans',
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: _roseVivid,
+                                  color: AppColors.roseVivid,
                                 ),
                               ),
                             ),
@@ -778,7 +765,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       fontFamily: 'PlusJakartaSans',
       fontSize: 12,
       fontWeight: FontWeight.w600,
-      color: _textMed,
+      color: AppColors.textMed,
       letterSpacing: 0.8,
     ),
   );
@@ -793,9 +780,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: _roseSoft,
+        color: AppColors.roseAuthSoft,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _fieldBorder, width: 1.2),
+        border: Border.all(color: AppColors.fieldBorder, width: 1.2),
       ),
       child: TextField(
         controller: controller,
@@ -805,19 +792,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           fontFamily: 'PlusJakartaSans',
           fontSize: 14,
           fontWeight: FontWeight.w500,
-          color: _textDark,
+          color: AppColors.textPrimary,
         ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 13.5,
-            color: _textLight,
+            color: AppColors.textLight,
             fontWeight: FontWeight.w400,
           ),
           prefixIcon: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Icon(prefixIcon, color: _textLight, size: 20),
+            child: Icon(prefixIcon, color: AppColors.textLight, size: 20),
           ),
           suffixIcon:
               suffixIcon != null
@@ -849,10 +836,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         duration: const Duration(milliseconds: 180),
         height: 48,
         decoration: BoxDecoration(
-          color: isLoading ? const Color(0xFFF5F5F5) : _white,
+          color: isLoading ? const Color(0xFFF5F5F5) : AppColors.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isLoading ? const Color(0xFFDDDDDD) : _fieldBorder,
+            color: isLoading ? const Color(0xFFDDDDDD) : AppColors.fieldBorder,
             width: 1.2,
           ),
         ),
@@ -864,7 +851,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(_crimsonMid),
+                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.crimsonMid),
                     ),
                   ),
                 )
@@ -878,7 +865,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       errorBuilder:
                           (_, __, ___) => const Icon(
                             Icons.g_mobiledata_rounded,
-                            color: _textMed,
+                            color: AppColors.textMed,
                             size: 20,
                           ),
                     ),
@@ -889,7 +876,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: _textMed,
+                        color: AppColors.textMed,
                       ),
                     ),
                   ],

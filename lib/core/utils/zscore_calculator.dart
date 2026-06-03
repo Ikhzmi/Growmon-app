@@ -241,7 +241,15 @@ class ZScoreCalculator {
     required double value,
   }) {
     if (!_initialized) return null;
-    final normalizedGender = (gender.trim().toLowerCase().startsWith('l') || gender.trim().toLowerCase() == 'male') ? 'L' : 'P';
+    final cleanGender = gender.trim().toLowerCase();
+    final String normalizedGender;
+    if (cleanGender.startsWith('l') || cleanGender == 'male') {
+      normalizedGender = 'L';
+    } else if (cleanGender.startsWith('p') || cleanGender == 'female') {
+      normalizedGender = 'P';
+    } else {
+      return null;
+    }
     WhoReferenceRow? ref = _getReference(indicator, normalizedGender, ageMonths);
 
     if (ref == null) {
@@ -300,7 +308,15 @@ class ZScoreCalculator {
     required double heightCm,
   }) {
     if (!_initialized) return null;
-    final normalizedGender = (gender.trim().toLowerCase().startsWith('l') || gender.trim().toLowerCase() == 'male') ? 'L' : 'P';
+    final cleanGender = gender.trim().toLowerCase();
+    final String normalizedGender;
+    if (cleanGender.startsWith('l') || cleanGender == 'male') {
+      normalizedGender = 'L';
+    } else if (cleanGender.startsWith('p') || cleanGender == 'female') {
+      normalizedGender = 'P';
+    } else {
+      return null;
+    }
     final rows = _wflData['BB_per_PB_$normalizedGender'];
     if (rows == null || rows.isEmpty) return null;
 
@@ -421,19 +437,19 @@ class ZScoreCalculator {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.severelyWasted,
-        statusLabel: 'Gizi buruk',
+        statusLabel: 'Gizi Buruk',
       );
     } else if (zScore >= -3 && zScore < -2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.wasted,
-        statusLabel: 'Gizi kurang',
+        statusLabel: 'Gizi Kurang',
       );
     } else if (zScore >= -2 && zScore <= 1) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.normal,
-        statusLabel: 'Gizi baik',
+        statusLabel: 'Gizi Baik',
       );
     } else if (zScore > 1 && zScore <= 2) {
       return ZScoreResult(
@@ -445,7 +461,7 @@ class ZScoreCalculator {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.overweight,
-        statusLabel: 'Gizi lebih',
+        statusLabel: 'Gizi Lebih',
       );
     } else {
       return ZScoreResult(
@@ -465,10 +481,10 @@ class ZScoreCalculator {
     return NormalRange(
       ageMonths: ageMonths,
       gender: gender,
-      minWeight: bbRef.minus1SD,
+      minWeight: bbRef.minus2SD,
       maxWeight: bbRef.plus1SD,
-      minHeight: pbRef.minus1SD,
-      maxHeight: pbRef.plus1SD,
+      minHeight: pbRef.minus2SD,
+      maxHeight: pbRef.plus3SD,
     );
   }
 
