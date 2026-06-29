@@ -1,5 +1,4 @@
 /// Failure — representasi error dalam lapisan domain (FP-style)
-/// Digunakan oleh repository untuk return error ke presentation layer
 sealed class Failure {
   const Failure(this.message);
   final String message;

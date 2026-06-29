@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 /// Singleton accessor untuk Firebase services
-/// Gunakan ini di seluruh app untuk konsistensi (mudah di-mock saat testing)
 class FirebaseService {
   FirebaseService._();
 

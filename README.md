@@ -1,217 +1,183 @@
-# 👶 Growmon - Aplikasi Pemantauan Tumbuh Kembang Anak
+# 👶 Growmon — Aplikasi Pemantauan Tumbuh Kembang Anak
 
-> Sistem pemantauan tumbuh kembang anak berbasis standar WHO dengan fitur KPSP dan rekomendasi gizi.
+> Aplikasi mobile untuk memantau pertumbuhan dan perkembangan anak usia **0–24 bulan** berdasarkan **Standar Antropometri WHO**, **KPSP (Kuesioner Pra Skrining Perkembangan)**, serta panduan **MPASI & Gizi Buku KIA / Kemenkes 2024**.
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.27.2-blue.svg)](https://flutter.dev/)
-[![Firebase](https://img.shields.io/badge/Firebase-Latest-orange.svg)](https://firebase.google.com/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Flutter](https://img.shields.io/badge/Flutter-3.7%2B-blue.svg)](https://flutter.dev/)
+[![Dart](https://img.shields.io/badge/Dart-3.7.2%2B-0175C2.svg)](https://dart.dev/)
+[![Firebase](https://img.shields.io/badge/Firebase-Backend-orange.svg)](https://firebase.google.com/)
 
 ---
 
 ## 📋 Tentang Aplikasi
 
-Growmon adalah aplikasi mobile untuk membantu orang tua memantau pertumbuhan dan perkembangan anak usia 6-24 bulan berdasarkan:
+Growmon membantu orang tua dan tenaga kesehatan memantau status gizi serta perkembangan anak. Aplikasi menghitung **Z-Score** dari pengukuran antropometri, menjalankan **skrining KPSP**, dan memberikan **rekomendasi gizi & stimulasi** yang dipersonalisasi. Seluruh antarmuka berbahasa Indonesia.
 
-- **Standar Antropometri WHO** - Z-Score untuk BB/U, TB/U, BB/TB
-- **KPSP (Kuesioner Pra Skrining Perkembangan)** - Evaluasi perkembangan anak
-- **Rekomendasi Gizi & Stimulasi** - Sesuai status gizi dan perkembangan
-- **Offline Mode** - Tetap berfungsi tanpa koneksi internet
-- **Dashboard Admin** - Monitoring data anak untuk tenaga kesehatan
+**Fitur utama:**
+
+- **Antropometri & Z-Score WHO** — perhitungan BB/U, TB/U (PB/U), dan BB/TB (BB/PB) dengan acuan ±3 SD.
+- **KPSP** — kuesioner 10 pertanyaan per kelompok usia (6, 9, 12, 15, 18, 21, 24 bulan) lengkap dengan interpretasi.
+- **Rekomendasi otomatis** — tips gizi & stimulasi berdasarkan status gizi dan hasil KPSP (acuan Buku KIA 2024 & SDIDTK).
+- **Panduan MPASI** — resep dan panduan per kelompok usia (0–6, 6–8, 9–11, 12–23 bulan) dari data Kemenkes.
+- **Faskes Terdekat** — pencarian fasilitas kesehatan terdekat berbasis lokasi.
+- **Mode Offline & Sinkronisasi** — input tetap tersimpan tanpa internet dan disinkronkan otomatis saat kembali online.
+- **Notifikasi** — pengingat dan notifikasi pertumbuhan via FCM + notifikasi lokal.
+- **Dashboard Admin** — pemantauan agregat data anak untuk tenaga kesehatan (statistik gizi, KPSP, imunisasi).
 
 ---
 
-## 🚀 Quick Start
+## 🛠️ Teknologi
 
-### Prerequisites
+| Kategori | Teknologi |
+|----------|-----------|
+| Framework | Flutter (Dart) |
+| State Management | flutter_riverpod |
+| Routing | go_router |
+| Backend | Firebase (Auth, Firestore, Messaging, Remote Config, Storage) |
+| Lokal / Offline | Hive, shared_preferences |
+| Chart | fl_chart |
+| Ekspor | pdf, excel, share_plus |
+| Lainnya | image_picker, permission_handler, connectivity_plus, flutter_local_notifications |
 
-- Flutter SDK 3.27.2 atau lebih baru
-- Dart SDK 3.7.2 atau lebih baru
+Font: **Plus Jakarta Sans**.
+
+---
+
+## 🚀 Memulai
+
+### Prasyarat
+
+- Flutter SDK 3.7+ dan Dart SDK 3.7.2+
 - Android Studio / VS Code
-- Firebase account
+- Akun & proyek Firebase (konfigurasi sudah ada di `lib/core/firebase/firebase_options.dart`)
 
-### Installation
+### Instalasi
 
 ```bash
-# Clone repository
-git clone https://github.com/your-org/growmon_app.git
-cd growmon_app
-
 # Install dependencies
 flutter pub get
 
-# Run app
+# Generate kode Hive (model adapter)
+dart run build_runner build --delete-conflicting-outputs
+
+# Jalankan aplikasi
 flutter run
 ```
 
 ---
 
-## 🧪 Testing
-
-### Integration Tests
-
-```bash
-# Run all integration tests
-flutter test integration_test
-
-# Run specific test
-flutter test integration_test/auth_flow_test.dart
-flutter test integration_test/offline_sync_test.dart
-
-# With verbose output
-flutter test integration_test --verbose
-```
-
-**Quick Start:** See [integration_test/QUICK_START.md](integration_test/QUICK_START.md)
-
-**Full Guide:** See [integration_test/README.md](integration_test/README.md)
-
-### Unit Tests
-
-```bash
-# Run all unit tests
-flutter test
-
-# With coverage
-flutter test --coverage
-```
-
----
-
-## 📁 Project Structure
+## 🧱 Struktur Proyek
 
 ```
 lib/
-├── core/               # Core utilities, theme, Firebase
-├── features/           # Feature modules (auth, growth, kpsp, etc.)
-└── shared/            # Shared widgets & models
+├── main.dart                 # Inisialisasi Firebase, Hive, timezone, notifikasi
+├── core/
+│   ├── auth/                 # Social auth (Google Sign-In)
+│   ├── cache/                # Wrapper Hive (TTL) + cache keys
+│   ├── constants/            # Konstanta route, role, status, lokasi
+│   ├── data/                 # Data wilayah Indonesia
+│   ├── errors/               # AppException & Failure
+│   ├── firebase/             # firebase_options, service, schema Firestore
+│   ├── location/             # Layanan geolokasi (faskes terdekat)
+│   ├── network/              # Konektivitas & rate limiter
+│   ├── notifications/        # FCM + notifikasi lokal
+│   ├── remote_config/        # Remote Config & cek versi aplikasi
+│   ├── router/               # GoRouter (semua rute & auth guard)
+│   ├── sync/                 # Sync engine & antrian operasi offline
+│   ├── theme/                # Warna, tipografi, spacing, theme
+│   └── utils/                # ZScoreCalculator, KpspEngine, engine MPASI & rekomendasi
+├── features/
+│   ├── splash/               # Inisialisasi engine & routing berdasarkan role
+│   ├── onboarding/           # Registrasi profil orang tua & anak
+│   ├── auth/                 # Login, register, reset & verifikasi email
+│   ├── dashboard/            # Hub utama, MPASI, gizi, faskes, riwayat, notifikasi
+│   ├── growth/               # Input antropometri & grafik pertumbuhan
+│   ├── kpsp/                 # Skrining KPSP & hasil
+│   ├── recommendation/       # Mesin rekomendasi gizi & stimulasi
+│   ├── result/               # Ringkasan kesehatan terkonsolidasi
+│   ├── profile/              # Manajemen akun & profil
+│   └── admin/                # Dashboard tenaga kesehatan
+└── shared/                   # Widget & model bersama
 
-integration_test/       # Integration tests
-├── auth_flow_test.dart
-├── offline_sync_test.dart
-├── helpers/           # Test utilities
-└── fixtures/          # Mock data
-
-test/                  # Unit tests
-└── core/
+test/core/                    # Unit test (cache, network, utils)
+assets/                       # Data JSON, gambar, font
 ```
 
 ---
 
-## 🎯 Features
+## 📊 Data & Standar
 
-### ✅ Completed (Sprint 1-5)
+Sumber data tersimpan di `assets/`:
 
-- ✅ Firebase Authentication (Email/Password)
-- ✅ Firestore Database
-- ✅ Z-Score Calculator (WHO Standards)
-- ✅ KPSP Engine
-- ✅ Recommendation Engine
-- ✅ Offline Mode & Sync
-- ✅ Push Notifications
-- ✅ Admin Dashboard
+| File | Kegunaan |
+|------|----------|
+| `data.json` | Standar antropometri WHO (BB/U, TB/U per gender) + pertanyaan KPSP + data rekomendasi |
+| `bb_per_pb_laki_laki.json` / `bb_per_pb_perempuan.json` | Kurva acuan BB/TB (BB/PB) per panjang badan |
+| `mpasi_gizi_kia2024.json` | Panduan MPASI & gizi per kelompok usia (Buku KIA 2024) |
+| `resep_mpasi.json` | Kumpulan resep MPASI Kemenkes per kelompok usia |
+| `growmondata.json` | Data rekomendasi (Buku KIA 2024 & SDIDTK) |
 
-### 🚧 In Progress (Sprint 6)
+**Interpretasi KPSP:** skor ≥ 9 = *Sesuai*, skor 7–8 = *Meragukan*, skor < 7 = *Kemungkinan Penyimpangan*.
 
-- 🚧 Integration Tests
-- 🚧 Unit Tests
-- 🚧 Performance Optimization
-- 🚧 Production Deployment
+> Catatan: fitur rekomendasi gizi & MPASI saat ini dibatasi untuk anak usia **< 24 bulan**.
 
 ---
 
-## 👥 Team
+## 🔐 Peran Pengguna
 
-**Dev A - Backend & Infrastructure:**
-- Firebase setup & configuration
-- Auth, Firestore, FCM
-- Z-Score, KPSP, Recommendation engines
-- Offline sync & caching
-- Testing & deployment
-
-**Dev B - UI/UX:**
-- Design system
-- All screens & components
-- User flows
-- Animations & interactions
+- **Orang tua** — input pertumbuhan, jalankan KPSP, lihat rekomendasi, panduan MPASI, dan faskes terdekat.
+- **Admin (tenaga kesehatan)** — akses dashboard agregat: statistik status gizi, hasil KPSP, imunisasi, serta detail per anak. Routing peran ditentukan otomatis di splash screen berdasarkan field `role` pada Firestore.
 
 ---
 
-## 📚 Documentation
+## 🧪 Testing
 
-- [Design Document](design.md) - Design system & architecture
-- [Dev A Plan](plan_devA.md) - Backend development plan
-- [Dev B Plan](plan_devB.md) - Frontend development plan
-- [Sprint 6 Testing](SPRINT_6_TESTING.md) - Testing documentation
-- [Sprint 6 Summary](SPRINT_6_SUMMARY.md) - Sprint 6 progress
-
----
-
-## 🔧 Development
-
-### Run in Development Mode
+Saat ini tersedia **unit test** di `test/core/`:
 
 ```bash
-flutter run --debug
+# Jalankan semua test
+flutter test
+
+# Dengan coverage
+flutter test --coverage
 ```
 
-### Build for Production
+Cakupan: `cache_service`, `rate_limiter`, `kpsp_engine`, `recommendation_engine`, `zscore_calculator`.
+
+---
+
+## 🔧 Build & Analisis
 
 ```bash
-# Android APK
-flutter build apk --release
-
-# Android App Bundle
-flutter build appbundle --release
-
-# iOS
-flutter build ios --release
-```
-
-### Code Analysis
-
-```bash
-# Analyze code
+# Analisis kode
 flutter analyze
 
-# Format code
-flutter format .
+# Build Android
+flutter build apk --release
+flutter build appbundle --release
+
+# Build iOS
+flutter build ios --release
 ```
 
 ---
 
 ## 🐛 Troubleshooting
 
-### Common Issues
-
-**Firebase Connection Error:**
-- Check `google-services.json` (Android)
-- Check `GoogleService-Info.plist` (iOS)
-- Verify internet connection
-
-**Build Error:**
+**Error build / dependency:**
 ```bash
 flutter clean
 flutter pub get
-flutter run
+dart run build_runner build --delete-conflicting-outputs
 ```
 
-**Test Timeout:**
-```bash
-flutter test --timeout=5m
-```
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+**Koneksi Firebase:** pastikan `android/app/google-services.json` (Android) dan konfigurasi iOS tersedia, serta perangkat terhubung internet untuk operasi yang membutuhkan online.
 
 ---
 
 ## 🙏 Acknowledgments
 
-- **WHO** - Standar Antropometri Anak
-- **Kemenkes RI** - Panduan KPSP
+- **WHO** — Standar Antropometri Anak
+- **Kemenkes RI** — Panduan KPSP, MPASI, & Buku KIA 2024
 - **Tim Peneliti:**
   - Sukaisi, S.SiT, M.Biomed (Ketua)
   - Zuraidah, S.SiT, M.Kes
@@ -219,12 +185,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-## 📞 Contact
-
-**Issues & Bugs:** [GitHub Issues](https://github.com/your-org/growmon_app/issues)
-
-**Email:** support@growmon.app
-
----
-
-**Made with ❤️ for Indonesian children**
+**Dibuat dengan ❤️ untuk tumbuh kembang anak Indonesia.**

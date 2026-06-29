@@ -1,5 +1,4 @@
 /// Custom exception types untuk Growmon App
-/// Setiap exception memiliki pesan yang user-friendly dalam Bahasa Indonesia
 abstract class AppException implements Exception {
   const AppException(this.message, {this.code});
   final String message;
