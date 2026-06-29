@@ -147,7 +147,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             recordId: widget.recordId!,
             weightKg: weightKg,
             heightCm: heightCm,
-            headCircCm: null,
             measuredAt: _measuredDate,
             childBirthDate: child.birthDate,
             gender: child.gender,
@@ -160,7 +159,6 @@ class _GrowthInputScreenState extends ConsumerState<GrowthInputScreen>
             child: child,
             weightKg: weightKg,
             heightCm: heightCm,
-            headCircCm: null,
             measuredAt: _measuredDate ?? DateTime.now(),
           );
       success = docId != null;

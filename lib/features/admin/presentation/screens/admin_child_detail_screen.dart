@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/firebase/firestore_schema.dart';
 import '../../../../core/utils/avatar_utils.dart';
+import '../providers/admin_provider.dart';
+import '../widgets/models/vaccine_info.dart';
+import '../widgets/shimmer_box.dart';
 
 class AdminChildDetailScreen extends ConsumerStatefulWidget {
   final String childId;
@@ -22,16 +24,6 @@ class AdminChildDetailScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<AdminChildDetailScreen> createState() =>
       _AdminChildDetailScreenState();
-}
-
-class _VaccineInfo {
-  final String name;
-  final List<int> doses;
-  final String disease;
-  final IconData icon;
-  final Color color;
-  final String? dbKey;
-  const _VaccineInfo(this.name, this.doses, this.disease, this.icon, this.color, {this.dbKey});
 }
 
 class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
@@ -53,16 +45,16 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
   List<String> _childImmunizations = [];
   late AnimationController _shimmerCtrl;
 
-  static final List<_VaccineInfo> _vaccines = [
-    _VaccineInfo('BCG', [1], 'Tuberkulosis', Icons.security_rounded, const Color(0xFF4FC3F7), dbKey: 'BCG'),
-    _VaccineInfo('DPT 1', [2], 'Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, const Color(0xFFE57373), dbKey: 'DPT 1'),
-    _VaccineInfo('DPT 2', [3], 'Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, const Color(0xFFE57373), dbKey: 'DPT 2'),
-    _VaccineInfo('DPT 3', [4], 'Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, const Color(0xFFE57373), dbKey: 'DPT 3'),
-    _VaccineInfo('DPT 4', [18], 'Booster Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, const Color(0xFFE57373), dbKey: 'DPT 4'),
-    _VaccineInfo('Polio 1', [1], 'Polio', Icons.local_pharmacy_rounded, const Color(0xFF9575CD), dbKey: 'Polio 1'),
-    _VaccineInfo('Polio 2', [2], 'Polio', Icons.local_pharmacy_rounded, const Color(0xFF9575CD), dbKey: 'Polio 2'),
-    _VaccineInfo('Polio 3', [3], 'Polio', Icons.local_pharmacy_rounded, const Color(0xFF9575CD), dbKey: 'Polio 3'),
-    _VaccineInfo('Campak', [9], 'Campak, Rubella', Icons.thermostat_rounded, const Color(0xFFFF8A65), dbKey: 'Campak'),
+  static final List<VaccineInfo> _vaccines = [
+    VaccineInfo('BCG', [1], 'Tuberkulosis', Icons.security_rounded, AppColors.vaccineBlue, dbKey: 'BCG'),
+    VaccineInfo('DPT 1', [2], 'Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, AppColors.vaccineRed, dbKey: 'DPT 1'),
+    VaccineInfo('DPT 2', [3], 'Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, AppColors.vaccineRed, dbKey: 'DPT 2'),
+    VaccineInfo('DPT 3', [4], 'Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, AppColors.vaccineRed, dbKey: 'DPT 3'),
+    VaccineInfo('DPT 4', [18], 'Booster Difteria, Pertusis, Tetanus', Icons.medical_services_rounded, AppColors.vaccineRed, dbKey: 'DPT 4'),
+    VaccineInfo('Polio 1', [1], 'Polio', Icons.local_pharmacy_rounded, AppColors.vaccinePurple, dbKey: 'Polio 1'),
+    VaccineInfo('Polio 2', [2], 'Polio', Icons.local_pharmacy_rounded, AppColors.vaccinePurple, dbKey: 'Polio 2'),
+    VaccineInfo('Polio 3', [3], 'Polio', Icons.local_pharmacy_rounded, AppColors.vaccinePurple, dbKey: 'Polio 3'),
+    VaccineInfo('Campak', [9], 'Campak, Rubella', Icons.thermostat_rounded, AppColors.vaccineOrange, dbKey: 'Campak'),
   ];
 
   @override
@@ -86,119 +78,61 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
   Future<void> _loadData() async {
     setState(() => _isLoading = true);
 
-    final db = FirebaseFirestore.instance;
-    final base = db
-        .collection(FirestoreSchema.users)
-        .doc(widget.parentUid)
-        .collection(FirestoreSchema.children)
-        .doc(widget.childId);
-
     try {
-      final childDoc = await base.get();
-      if (!childDoc.exists) {
-        if (mounted && context.mounted) {
-          try { context.pop(); } catch (_) {}
-        }
-        return;
-      }
-
-      final d = childDoc.data()!;
-      final bd = d[FirestoreSchema.fBirthDate] as Timestamp?;
-      final now = DateTime.now();
-      final age = bd != null
-          ? (now.year - bd.toDate().year) * 12 + (now.month - bd.toDate().month)
-          : 0;
-
-      final results = await Future.wait([
-        base.collection(FirestoreSchema.growthRecords)
-            .orderBy(FirestoreSchema.fMeasuredAt, descending: true)
-            .get() as Future,
-        base.collection(FirestoreSchema.kpspResults)
-            .orderBy(FirestoreSchema.fEvaluatedAt, descending: true)
-            .get() as Future,
-        db.collection(FirestoreSchema.users).doc(widget.parentUid).get(),
-      ]);
+      final repo = ref.read(adminRepositoryProvider);
+      final childDetail = await repo.fetchChildDetail(widget.parentUid, widget.childId);
 
       if (!mounted) return;
 
-      final growthSnap = results[0] as QuerySnapshot<Map<String, dynamic>>;
-      final kpspSnap = results[1] as QuerySnapshot<Map<String, dynamic>>;
-      final parentDoc = results[2] as DocumentSnapshot<Map<String, dynamic>>;
-
-      _growthRecords = growthSnap.docs.map((doc) {
-        final data = doc.data();
-        final wfhZscore = data[FirestoreSchema.fZscoreWfl]?.toString();
-
-        String? wfhStatus;
-        if (wfhZscore != null) {
-          final z = double.tryParse(wfhZscore);
-          if (z != null) {
-            if (z < -3) {
-              wfhStatus = 'severelyWasted';
-            } else if (z >= -3 && z < -2) {
-              wfhStatus = 'wasted';
-            } else if (z >= -2 && z <= 1) {
-              wfhStatus = 'normal';
-            } else if (z > 1 && z <= 2) {
-              wfhStatus = 'possibleOverweight';
-            } else if (z > 2 && z <= 3) {
-              wfhStatus = 'overweight';
-            } else if (z > 3) {
-              wfhStatus = 'obese';
-            }
-          }
-        }
-
-        return {
-          'date': data[FirestoreSchema.fMeasuredAt],
-          'weight': data[FirestoreSchema.fWeightKg],
-          'height': data[FirestoreSchema.fHeightCm],
-          'headCircumference': data[FirestoreSchema.fHeadCircCm],
-          'nutritionalStatus': data[FirestoreSchema.fNutritionalStatus],
-          'weightForAge': data[FirestoreSchema.fZscoreWfa]?.toString(),
-          'weightForHeight': wfhZscore,
-          'weightForHeightStatus': wfhStatus,
-          'heightForAge': data[FirestoreSchema.fZscoreLhfa]?.toString(),
-          'ageMonths': data[FirestoreSchema.fAgeMonths],
-        };
-      }).toList();
-
-      _kpspRecords = kpspSnap.docs.map((doc) {
-        final data = doc.data();
-        return {
-          'date': data[FirestoreSchema.fEvaluatedAt],
-          'score': data[FirestoreSchema.fScore],
-          'interpretation': data[FirestoreSchema.fInterpretation],
-        };
-      }).toList();
-
-      String? parentCity;
-      if (parentDoc.exists) {
-        final parentData = parentDoc.data();
-        if (parentData != null) {
-          parentCity = parentData[FirestoreSchema.fCity] as String?;
-        }
+      if (childDetail == null) {
+        try { context.pop(); } catch (_) {}
+        return;
       }
 
+      final parentProfile = await repo.getParentProfile(widget.parentUid);
+
+      _growthRecords = childDetail.growthRecords.map((r) {
+        return <String, dynamic>{
+          'date': r.date,
+          'weight': r.weight,
+          'height': r.height,
+          'nutritionalStatus': r.nutritionalStatus,
+          'weightForAge': r.weightForAge,
+          'weightForHeight': r.weightForHeight,
+          'weightForHeightStatus': r.weightForHeightStatus,
+          'heightForAge': r.heightForAge,
+          'ageMonths': r.ageMonths,
+        };
+      }).toList();
+
+      _kpspRecords = childDetail.kpspRecords.map((r) {
+        return <String, dynamic>{
+          'date': r.date,
+          'score': r.score,
+          'interpretation': r.interpretation,
+        };
+      }).toList();
+
       setState(() {
-        _childImmunizations = List<String>.from(d[FirestoreSchema.fImmunizations] ?? []);
-        _childName = d[FirestoreSchema.fName] as String? ?? '-';
-        _childGender = d[FirestoreSchema.fGender] as String? ?? 'L';
-        _city = (d[FirestoreSchema.fCity] as String?) ?? parentCity;
-        _ageMonths = age;
+        _childImmunizations = childDetail.immunizations;
+        _childName = childDetail.childName;
+        _childGender = childDetail.childGender;
+        _city = childDetail.city ?? parentProfile?['city'] as String?;
+        _ageMonths = childDetail.ageMonths;
         _isLoading = false;
       });
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal memuat data. Silakan coba lagi.')),
+          const SnackBar(content: Text('Gagal memuat data. Silakan coba lagi.')),
         );
       }
     }
   }
 
   String _formatDate(dynamic date) {
+    if (date is DateTime) return DateFormat('dd MMM yyyy').format(date);
     if (date is Timestamp) return DateFormat('dd MMM yyyy').format(date.toDate());
     if (date is String) {
       final d = DateTime.tryParse(date);
@@ -216,7 +150,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     _ => '-',
   };
 
-  bool _isImmunizationGiven(_VaccineInfo vaccine) {
+  bool _isImmunizationGiven(VaccineInfo vaccine) {
     if (_childImmunizations.isEmpty) return false;
     final dbKey = vaccine.dbKey;
     if (dbKey == null) return false;
@@ -226,7 +160,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FC),
+      backgroundColor: AppColors.bgLight,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -265,7 +199,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF880E4F), Color(0xFFE91E8C)],
+          colors: [AppColors.primary, AppColors.accent],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -311,7 +245,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
               children: [
                 Row(
                   children: [
-                    _ShimmerBox(
+                    ShimmerBox(
                       controller: _shimmerCtrl,
                       width: 72,
                       height: 72,
@@ -322,7 +256,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _ShimmerBox(
+                          ShimmerBox(
                             controller: _shimmerCtrl,
                             width: 140,
                             height: 20,
@@ -331,14 +265,14 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              _ShimmerBox(
+                              ShimmerBox(
                                 controller: _shimmerCtrl,
                                 width: 80,
                                 height: 24,
                                 borderRadius: 12,
                               ),
                               const SizedBox(width: 8),
-                              _ShimmerBox(
+                              ShimmerBox(
                                 controller: _shimmerCtrl,
                                 width: 90,
                                 height: 24,
@@ -363,21 +297,21 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                       Expanded(
                         child: Column(
                           children: [
-                            _ShimmerBox(
+                            ShimmerBox(
                               controller: _shimmerCtrl,
                               width: 18,
                               height: 18,
                               borderRadius: 4,
                             ),
                             const SizedBox(height: 4),
-                            _ShimmerBox(
+                            ShimmerBox(
                               controller: _shimmerCtrl,
                               width: 50,
                               height: 14,
                               borderRadius: 4,
                             ),
                             const SizedBox(height: 4),
-                            _ShimmerBox(
+                            ShimmerBox(
                               controller: _shimmerCtrl,
                               width: 40,
                               height: 10,
@@ -390,21 +324,21 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                       Expanded(
                         child: Column(
                           children: [
-                            _ShimmerBox(
+                            ShimmerBox(
                               controller: _shimmerCtrl,
                               width: 18,
                               height: 18,
                               borderRadius: 4,
                             ),
                             const SizedBox(height: 4),
-                            _ShimmerBox(
+                            ShimmerBox(
                               controller: _shimmerCtrl,
                               width: 50,
                               height: 14,
                               borderRadius: 4,
                             ),
                             const SizedBox(height: 4),
-                            _ShimmerBox(
+                            ShimmerBox(
                               controller: _shimmerCtrl,
                               width: 40,
                               height: 10,
@@ -421,25 +355,25 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _ShimmerBox(
+                    ShimmerBox(
                       controller: _shimmerCtrl,
                       width: 80,
                       height: 26,
                       borderRadius: 20,
                     ),
-                    _ShimmerBox(
+                    ShimmerBox(
                       controller: _shimmerCtrl,
                       width: 80,
                       height: 26,
                       borderRadius: 20,
                     ),
-                    _ShimmerBox(
+                    ShimmerBox(
                       controller: _shimmerCtrl,
                       width: 80,
                       height: 26,
                       borderRadius: 20,
                     ),
-                    _ShimmerBox(
+                    ShimmerBox(
                       controller: _shimmerCtrl,
                       width: 100,
                       height: 26,
@@ -475,7 +409,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF16A34A), Color(0xFF22C55E)],
+                colors: [AppColors.immunGreen1, AppColors.immunGreen2],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -492,7 +426,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                     color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: _ShimmerBox(
+                  child: ShimmerBox(
                     controller: _shimmerCtrl,
                     width: 24,
                     height: 24,
@@ -500,7 +434,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                   ),
                 ),
                 const SizedBox(width: 12),
-                _ShimmerBox(
+                ShimmerBox(
                   controller: _shimmerCtrl,
                   width: 120,
                   height: 18,
@@ -521,7 +455,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Row(
                   children: [
-                    _ShimmerBox(
+                    ShimmerBox(
                       controller: _shimmerCtrl,
                       width: 40,
                       height: 40,
@@ -532,14 +466,14 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _ShimmerBox(
+                          ShimmerBox(
                             controller: _shimmerCtrl,
                             width: 100,
                             height: 14,
                             borderRadius: 4,
                           ),
                           const SizedBox(height: 6),
-                          _ShimmerBox(
+                          ShimmerBox(
                             controller: _shimmerCtrl,
                             width: 60,
                             height: 12,
@@ -548,7 +482,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                         ],
                       ),
                     ),
-                    _ShimmerBox(
+                    ShimmerBox(
                       controller: _shimmerCtrl,
                       width: 70,
                       height: 24,
@@ -576,7 +510,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ShimmerBox(
+          ShimmerBox(
             controller: _shimmerCtrl,
             width: 80,
             height: 14,
@@ -589,26 +523,26 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8F9FC),
+                    color: AppColors.bgLight,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
                     children: [
-                      _ShimmerBox(
+                      ShimmerBox(
                         controller: _shimmerCtrl,
                         width: 18,
                         height: 18,
                         borderRadius: 4,
                       ),
                       const SizedBox(height: 4),
-                      _ShimmerBox(
+                      ShimmerBox(
                         controller: _shimmerCtrl,
                         width: 40,
                         height: 10,
                         borderRadius: 4,
                       ),
                       const SizedBox(height: 4),
-                      _ShimmerBox(
+                      ShimmerBox(
                         controller: _shimmerCtrl,
                         width: 50,
                         height: 12,
@@ -623,26 +557,26 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8F9FC),
+                    color: AppColors.bgLight,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
                     children: [
-                      _ShimmerBox(
+                      ShimmerBox(
                         controller: _shimmerCtrl,
                         width: 18,
                         height: 18,
                         borderRadius: 4,
                       ),
                       const SizedBox(height: 4),
-                      _ShimmerBox(
+                      ShimmerBox(
                         controller: _shimmerCtrl,
                         width: 40,
                         height: 10,
                         borderRadius: 4,
                       ),
                       const SizedBox(height: 4),
-                      _ShimmerBox(
+                      ShimmerBox(
                         controller: _shimmerCtrl,
                         width: 50,
                         height: 12,
@@ -669,12 +603,12 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
+        color: AppColors.bgGray,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          _ShimmerBox(
+          ShimmerBox(
             controller: _shimmerCtrl,
             width: 28,
             height: 28,
@@ -685,14 +619,14 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _ShimmerBox(
+                ShimmerBox(
                   controller: _shimmerCtrl,
                   width: 40,
                   height: 10,
                   borderRadius: 4,
                 ),
                 const SizedBox(height: 2),
-                _ShimmerBox(
+                ShimmerBox(
                   controller: _shimmerCtrl,
                   width: 100,
                   height: 13,
@@ -701,7 +635,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
               ],
             ),
           ),
-          _ShimmerBox(
+          ShimmerBox(
             controller: _shimmerCtrl,
             width: 40,
             height: 22,
@@ -716,14 +650,14 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _ShimmerBox(
+        ShimmerBox(
           controller: _shimmerCtrl,
           width: 180,
           height: 16,
           borderRadius: 4,
         ),
         const SizedBox(height: 12),
-        _ShimmerBox(
+        ShimmerBox(
           controller: _shimmerCtrl,
           width: double.infinity,
           height: 64,
@@ -733,7 +667,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
         Row(
           children: [
             Expanded(
-              child: _ShimmerBox(
+              child: ShimmerBox(
                 controller: _shimmerCtrl,
                 width: double.infinity,
                 height: 100,
@@ -742,7 +676,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _ShimmerBox(
+              child: ShimmerBox(
                 controller: _shimmerCtrl,
                 width: double.infinity,
                 height: 100,
@@ -784,7 +718,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF880E4F), Color(0xFFE91E8C)],
+          colors: [AppColors.primary, AppColors.accent],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -1083,7 +1017,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF16A34A), Color(0xFF22C55E)],
+                colors: [AppColors.immunGreen1, AppColors.immunGreen2],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -1138,7 +1072,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     );
   }
 
-  Widget _buildVaccineRow(_VaccineInfo vaccine) {
+  Widget _buildVaccineRow(VaccineInfo vaccine) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -1303,7 +1237,7 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(color: const Color(0xFFF8F9FC), borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: AppColors.bgLight, borderRadius: BorderRadius.circular(10)),
         child: Column(
           children: [
             Icon(icon, size: 18, color: AppColors.primary),
@@ -1327,19 +1261,27 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return '-';
     final z = double.tryParse(zscoreStr);
     if (z == null) return '-';
-    if (z < -3.0) return 'Berat badan sangat kurang (severely underweight)';
-    if (z >= -3.0 && z < -2.0) return 'Berat badan kurang (underweight)';
-    if (z >= -2.0 && z <= 1.0) return 'Berat badan normal';
-    return 'Risiko berat badan lebih';
+    // BB/U: Z < -3: Berat Badan Sangat Kurang
+    if (z < -3.0) return 'Berat Badan Sangat Kurang';
+    // BB/U: Z >= -3 && Z < -2: Berat Badan Kurang
+    if (z < -2.0) return 'Berat Badan Kurang';
+    // BB/U: Z >= -2 && Z <= 1: Berat Badan Normal
+    if (z <= 1.0) return 'Berat Badan Normal';
+    // BB/U: Z > 1: Risiko Berat Badan Lebih
+    return 'Risiko Berat Badan Lebih';
   }
 
   String _getHeightStatus(String? zscoreStr) {
     if (zscoreStr == null) return '-';
     final z = double.tryParse(zscoreStr);
     if (z == null) return '-';
-    if (z < -3.0) return 'Sangat pendek (severely stunted)';
-    if (z >= -3.0 && z < -2.0) return 'Pendek (stunted)';
-    if (z >= -2.0 && z <= 3.0) return 'Normal';
+    // PB/U: Z < -3: Sangat Pendek
+    if (z < -3.0) return 'Sangat Pendek';
+    // PB/U: Z >= -3 && Z < -2: Pendek (Stunted)
+    if (z < -2.0) return 'Pendek (Stunted)';
+    // PB/U: Z >= -2 && Z <= 3: Normal
+    if (z <= 3.0) return 'Normal';
+    // PB/U: Z > 3: Tinggi
     return 'Tinggi';
   }
 
@@ -1347,34 +1289,43 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return AppColors.textHint;
     final z = double.tryParse(zscoreStr);
     if (z == null) return AppColors.textHint;
-    if (z < -3.0) return AppColors.error; // Gizi buruk
-    if (z >= -3.0 && z < -2.0) return AppColors.warning; // Gizi kurang
-    if (z >= -2.0 && z <= 1.0) return AppColors.success; // Gizi baik
-    if (z > 1.0 && z <= 2.0) return AppColors.warning; // Berisiko gizi lebih
-    if (z > 2.0 && z <= 3.0) return AppColors.error; // Gizi lebih
-    return AppColors.error; // Obesitas
+    // BB/PB: Z < -3: Gizi Buruk - Pink
+    if (z < -3.0) return AppColors.primary;
+    // BB/PB: Z >= -3 && Z < -2: Gizi Kurang - Orange
+    if (z < -2.0) return AppColors.amberDark;
+    // BB/PB: Z >= -2 && Z <= 1: Gizi Baik - Hijau
+    if (z <= 1.0) return AppColors.sageDark;
+    // BB/PB: Z > 1 && Z <= 2: Berisiko Gizi Lebih - Orange
+    if (z <= 2.0) return AppColors.amberDark;
+    // BB/PB: Z > 2: Gizi Lebih / Obesitas - Pink
+    return AppColors.primary;
   }
 
   Color _getWeightHeightBg(String? zscoreStr) {
-    if (zscoreStr == null) return const Color(0xFFF3F4F6);
+    if (zscoreStr == null) return AppColors.bgGray;
     final z = double.tryParse(zscoreStr);
-    if (z == null) return const Color(0xFFF3F4F6);
-    if (z < -3.0) return const Color(0xFFFFE4E6);
-    if (z >= -3.0 && z < -2.0) return const Color(0xFFFFF3E0);
-    if (z >= -2.0 && z <= 1.0) return const Color(0xFFECFDF5);
-    if (z > 1.0 && z <= 2.0) return const Color(0xFFFFF3E0);
-    if (z > 2.0 && z <= 3.0) return const Color(0xFFFFE4E6);
-    return const Color(0xFFFFE4E6);
+    if (z == null) return AppColors.bgGray;
+    // BB/PB: Z < -3: Gizi Buruk - Pink
+    if (z < -3.0) return AppColors.primaryContainer;
+    // BB/PB: Z >= -3 && Z < -2: Gizi Kurang - Orange
+    if (z < -2.0) return AppColors.amber;
+    // BB/PB: Z >= -2 && Z <= 1: Gizi Baik - Hijau
+    if (z <= 1.0) return AppColors.sage;
+    // BB/PB: Z > 1 && Z <= 2: Berisiko Gizi Lebih - Orange
+    if (z <= 2.0) return AppColors.amber;
+    // BB/PB: Z > 2: Gizi Lebih / Obesitas - Pink
+    return AppColors.primaryContainer;
   }
 
   String _getWeightHeightStatus(String? status) {
+    // BB/PB atau BB/TB (Status Gizi)
     return switch (status) {
-      'obese' => 'Obesitas (obese)',
-      'overweight' => 'Gizi Lebih (overweight)',
+      'obese' => 'Obesitas',
+      'overweight' => 'Gizi Lebih',
       'possibleOverweight' => 'Berisiko Gizi Lebih',
-      'normal' || 'good' => 'Gizi Baik (normal)',
-      'wasted' || 'underweight' => 'Gizi Kurang (wasted)',
-      'severelyWasted' || 'severe' => 'Gizi Buruk (severely wasted)',
+      'normal' || 'good' => 'Gizi Baik',
+      'wasted' || 'underweight' => 'Gizi Kurang',
+      'severelyWasted' || 'severe' => 'Gizi Buruk',
       _ => status ?? '-',
     };
   }
@@ -1383,40 +1334,56 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return AppColors.textHint;
     final z = double.tryParse(zscoreStr);
     if (z == null) return AppColors.textHint;
-    if (z < -3.0) return AppColors.error;
-    if (z >= -3.0 && z < -2.0) return AppColors.warning;
-    if (z >= -2.0 && z <= 1.0) return AppColors.success;
-    return AppColors.warning; // Risiko berat badan lebih
+    // BB/U: Z < -3: Berat Badan Sangat Kurang - Pink
+    if (z < -3.0) return AppColors.primary;
+    // BB/U: Z >= -3 && Z < -2: Berat Badan Kurang - Orange
+    if (z < -2.0) return AppColors.amberDark;
+    // BB/U: Z >= -2 && Z <= 1: Berat Badan Normal - Hijau
+    if (z <= 1.0) return AppColors.sageDark;
+    // BB/U: Z > 1: Risiko Berat Badan Lebih - Orange
+    return AppColors.amberDark;
   }
 
   Color _getWeightStatusBg(String? zscoreStr) {
-    if (zscoreStr == null) return const Color(0xFFF3F4F6);
+    if (zscoreStr == null) return AppColors.bgGray;
     final z = double.tryParse(zscoreStr);
-    if (z == null) return const Color(0xFFF3F4F6);
-    if (z < -3.0) return const Color(0xFFFFE4E6);
-    if (z >= -3.0 && z < -2.0) return const Color(0xFFFFF3E0);
-    if (z >= -2.0 && z <= 1.0) return const Color(0xFFECFDF5);
-    return const Color(0xFFFFF3E0); // Risiko berat badan lebih
+    if (z == null) return AppColors.bgGray;
+    // BB/U: Z < -3: Berat Badan Sangat Kurang - Pink
+    if (z < -3.0) return AppColors.primaryContainer;
+    // BB/U: Z >= -3 && Z < -2: Berat Badan Kurang - Orange
+    if (z < -2.0) return AppColors.amber;
+    // BB/U: Z >= -2 && Z <= 1: Berat Badan Normal - Hijau
+    if (z <= 1.0) return AppColors.sage;
+    // BB/U: Z > 1: Risiko Berat Badan Lebih - Orange
+    return AppColors.amber;
   }
 
   Color _getHeightStatusColor(String? zscoreStr) {
     if (zscoreStr == null) return AppColors.textHint;
     final z = double.tryParse(zscoreStr);
     if (z == null) return AppColors.textHint;
-    if (z < -3.0) return AppColors.error;
-    if (z >= -3.0 && z < -2.0) return AppColors.warning;
-    if (z >= -2.0 && z <= 3.0) return AppColors.success;
-    return const Color(0xFF3B82F6); // Tinggi (Blue)
+    // PB/U: Z < -3: Sangat Pendek - Pink
+    if (z < -3.0) return AppColors.primary;
+    // PB/U: Z >= -3 && Z < -2: Pendek (Stunted) - Orange
+    if (z < -2.0) return AppColors.amberDark;
+    // PB/U: Z >= -2 && Z <= 3: Normal - Hijau
+    if (z <= 3.0) return AppColors.sageDark;
+    // PB/U: Z > 3: Tinggi - Hijau
+    return AppColors.sageDark;
   }
 
   Color _getHeightStatusBg(String? zscoreStr) {
-    if (zscoreStr == null) return const Color(0xFFF3F4F6);
+    if (zscoreStr == null) return AppColors.bgGray;
     final z = double.tryParse(zscoreStr);
-    if (z == null) return const Color(0xFFF3F4F6);
-    if (z < -3.0) return const Color(0xFFFFE4E6);
-    if (z >= -3.0 && z < -2.0) return const Color(0xFFFFF3E0);
-    if (z >= -2.0 && z <= 3.0) return const Color(0xFFECFDF5);
-    return const Color(0xFFEFF6FF); // Tinggi (Blue soft)
+    if (z == null) return AppColors.bgGray;
+    // PB/U: Z < -3: Sangat Pendek - Pink
+    if (z < -3.0) return AppColors.primaryContainer;
+    // PB/U: Z >= -3 && Z < -2: Pendek (Stunted) - Orange
+    if (z < -2.0) return AppColors.amber;
+    // PB/U: Z >= -2 && Z <= 3: Normal - Hijau
+    if (z <= 3.0) return AppColors.sage;
+    // PB/U: Z > 3: Tinggi - Hijau
+    return AppColors.sage;
   }
 
   Widget _buildStatusRow({
@@ -1741,10 +1708,10 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
 
   (Color, Color) _getKpspColors(String interp) {
     return switch (interp) {
-      'appropriate' => (const Color.fromARGB(255, 36, 135, 72), const Color(0xFFECFDF5)),
-      'doubtful' => (const Color.fromARGB(255, 222, 168, 5), const Color(0xFFFFFBEB)),
-      'deviation' => (const Color.fromARGB(255, 181, 29, 29), const Color(0xFFFEE2E2)),
-      _ => (AppColors.textHint, const Color(0xFFF3F4F6)),
+      'appropriate' => (AppColors.kpspAppropriate, AppColors.zscoreGreen),
+      'doubtful' => (AppColors.kpspDoubtful, AppColors.kpspYellowSoft),
+      'deviation' => (AppColors.kpspDeviation, AppColors.kpspRedSoft),
+      _ => (AppColors.textHint, AppColors.bgGray),
     };
   }
 
@@ -1776,9 +1743,9 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
             ),
           ),
           const SizedBox(height: 12),
-          _buildLegendItem(const Color(0xFF22C55E), 'Sesuai', 'Skor 9-10'),
-          _buildLegendItem(const Color(0xFFF59E0B), 'Meragukan', 'Skor 7-8'),
-          _buildLegendItem(const Color(0xFFDC2626), 'Penyimpangan', 'Skor <6'),
+          _buildLegendItem(AppColors.kpspLegendGreen, 'Sesuai', 'Skor 9-10'),
+          _buildLegendItem(AppColors.kpspLegendYellow, 'Meragukan', 'Skor 7-8'),
+          _buildLegendItem(AppColors.kpspLegendRed, 'Penyimpangan', 'Skor <6'),
         ],
       ),
     );
@@ -2090,19 +2057,21 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
   }
 
   List<Color> _getCategoryGradient(String cat) {
+    // Sesuai aturan: Good=Hijau, Warning=Orange, Severe=Pink
     return switch (cat) {
-      'good' => const [Color(0xFFE8F5E9), Color(0xFFC8E6C9)],
-      'warning' => const [Color(0xFFFFF3E0), Color(0xFFFFE0B2)],
-      'severe' => const [Color(0xFFFFEBEE), Color(0xFFFFCDD2)],
-      _ => const [Color(0xFFF5F5F5), Color(0xFFE0E0E0)],
+      'good' => const [Color(0xFFE8F5E9), Color(0xFFC8E6C9)], // Hijau muda
+      'warning' => const [Color(0xFFFFF3E0), Color(0xFFFFE0B2)], // Orange muda
+      'severe' => const [Color(0xFFFFEBEE), Color(0xFFFFCDD2)], // Merah muda
+      _ => const [AppColors.bgGray, AppColors.divider],
     };
   }
 
   Color _getCategoryColor(String cat) {
+    // Sesuai aturan: Good=Hijau, Warning=Orange, Severe=Pink
     return switch (cat) {
-      'good' => const Color(0xFF2E7D32),
-      'warning' => const Color(0xFFEF6C00),
-      'severe' => const Color(0xFFC62828),
+      'good' => const Color(0xFF4CAF50), // Hijau
+      'warning' => const Color(0xFFF57C00), // Orange
+      'severe' => AppColors.primary, // Pink
       _ => AppColors.textHint,
     };
   }
@@ -2111,9 +2080,13 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return 'unknown';
     final z = double.tryParse(zscoreStr);
     if (z == null) return 'unknown';
+    // BB/U: Z < -3: Berat Badan Sangat Kurang - Severe
     if (z < -3.0) return 'severe';
-    if (z >= -3.0 && z < -2.0) return 'warning';
-    if (z >= -2.0 && z <= 1.0) return 'good';
+    // BB/U: Z >= -3 && Z < -2: Berat Badan Kurang - Warning
+    if (z < -2.0) return 'warning';
+    // BB/U: Z >= -2 && Z <= 1: Berat Badan Normal - Good
+    if (z <= 1.0) return 'good';
+    // BB/U: Z > 1: Risiko Berat Badan Lebih - Warning
     return 'warning';
   }
 
@@ -2121,9 +2094,13 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return 'unknown';
     final z = double.tryParse(zscoreStr);
     if (z == null) return 'unknown';
+    // PB/U: Z < -3: Sangat Pendek - Severe
     if (z < -3.0) return 'severe';
-    if (z >= -3.0 && z < -2.0) return 'warning';
-    if (z >= -2.0 && z <= 3.0) return 'good';
+    // PB/U: Z >= -3 && Z < -2: Pendek (Stunted) - Warning
+    if (z < -2.0) return 'warning';
+    // PB/U: Z >= -2 && Z <= 3: Normal - Good
+    if (z <= 3.0) return 'good';
+    // PB/U: Z > 3: Tinggi - Good
     return 'good';
   }
 
@@ -2140,9 +2117,13 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return '-';
     final z = double.tryParse(zscoreStr);
     if (z == null) return '-';
+    // BB/U: Z < -3: Berat Badan Sangat Kurang
     if (z < -3.0) return 'Sangat Kurang';
-    if (z >= -3.0 && z < -2.0) return 'Kurang';
-    if (z >= -2.0 && z <= 1.0) return 'Normal';
+    // BB/U: Z >= -3 && Z < -2: Berat Badan Kurang
+    if (z < -2.0) return 'Kurang';
+    // BB/U: Z >= -2 && Z <= 1: Berat Badan Normal
+    if (z <= 1.0) return 'Normal';
+    // BB/U: Z > 1: Risiko Berat Badan Lebih
     return 'Risiko Lebih';
   }
 
@@ -2150,9 +2131,13 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
     if (zscoreStr == null) return '-';
     final z = double.tryParse(zscoreStr);
     if (z == null) return '-';
+    // PB/U: Z < -3: Sangat Pendek
     if (z < -3.0) return 'Sangat Pendek';
-    if (z >= -3.0 && z < -2.0) return 'Pendek';
-    if (z >= -2.0 && z <= 3.0) return 'Normal';
+    // PB/U: Z >= -3 && Z < -2: Pendek (Stunted)
+    if (z < -2.0) return 'Pendek';
+    // PB/U: Z >= -2 && Z <= 3: Normal
+    if (z <= 3.0) return 'Normal';
+    // PB/U: Z > 3: Tinggi
     return 'Tinggi';
   }
 
@@ -2166,48 +2151,5 @@ class _AdminChildDetailScreenState extends ConsumerState<AdminChildDetailScreen>
       'severelyWasted' || 'severe' => 'Gizi Buruk',
       _ => '-',
     };
-  }
-}
-
-class _ShimmerBox extends StatelessWidget {
-  final AnimationController controller;
-  final double width;
-  final double height;
-  final double borderRadius;
-  final BoxShape shape;
-
-  const _ShimmerBox({
-    required this.controller,
-    required this.width,
-    required this.height,
-    this.borderRadius = 4,
-    this.shape = BoxShape.rectangle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, child) {
-        return Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            shape: shape,
-            borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
-            gradient: LinearGradient(
-              begin: Alignment(-1.0 + (2.0 * controller.value), 0),
-              end: Alignment(1.0 + (2.0 * controller.value), 0),
-              colors: [
-                AppColors.skeleton.withValues(alpha: 0.5),
-                AppColors.skeleton,
-                AppColors.skeleton.withValues(alpha: 0.5),
-              ],
-              stops: const [0.0, 0.5, 1.0],
-            ),
-          ),
-        );
-      },
-    );
   }
 }

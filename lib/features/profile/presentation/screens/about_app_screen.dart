@@ -19,14 +19,17 @@ class AboutAppScreen extends StatelessWidget {
         surfaceTintColor: Colors.white,
         leading: IconButton(
           onPressed: () => context.go(Routes.profile),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: AppColors.primary,
+          ),
         ),
         title: Text(
           'Tentang Aplikasi',
           style: AppTypography.headlineMedium.copyWith(
             color: AppColors.primary,
             fontWeight: FontWeight.w600,
-          ),//
+          ), //
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -78,11 +81,12 @@ class AboutAppScreen extends StatelessWidget {
                           width: 80,
                           height: 80,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => const Icon(
-                            Icons.child_care_rounded,
-                            size: 48,
-                            color: Colors.white,
-                          ),
+                          errorBuilder:
+                              (context, error, stackTrace) => const Icon(
+                                Icons.child_care_rounded,
+                                size: 48,
+                                color: Colors.white,
+                              ),
                         ),
                       ),
                     ),
@@ -106,7 +110,7 @@ class AboutAppScreen extends StatelessWidget {
                     const Divider(color: Color(0xFFFAF0F5), thickness: 1),
                     const SizedBox(height: 12),
                     Text(
-                      'Growmon adalah aplikasi mobile cerdas yang dirancang untuk mendampingi orang tahu dalam memantau secara optimal pertumbuhan dan perkembangan buah hati tercinta.',
+                      'Growmon adalah aplikasi mobile cerdas yang dirancang khusus untuk mendampingi orang tua dalam memantau pertumbuhan dan perkembangan anak usia 0–24 bulan secara optimal berdasarkan standar WHO.',
                       textAlign: TextAlign.center,
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textSecondary,
@@ -167,7 +171,10 @@ class AboutAppScreen extends StatelessWidget {
               // Research Team Card
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 20,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
@@ -237,11 +244,10 @@ class AboutAppScreen extends StatelessWidget {
                         ),
                         _LogoItem(
                           assetPath: 'assets/images/polkes.png',
-                          height: 72,
+                          height: 100,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
                     Text(
                       'Aplikasi ini dikembangkan dalam rangka:',
                       style: AppTypography.labelSmall.copyWith(
@@ -252,7 +258,7 @@ class AboutAppScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Penelitian Hibah Kementerian Kesehatan RI © 2026',
+                      'Penelitian Hibah Kementerian Kesehatan RI ©2026',
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w500,
@@ -362,10 +368,7 @@ class AboutAppScreen extends StatelessWidget {
         Container(
           width: 40,
           height: 40,
-          decoration: BoxDecoration(
-            color: bg,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
           child: Icon(icon, color: color, size: 20),
         ),
         const SizedBox(width: 12),
@@ -408,19 +411,20 @@ class _LogoItem extends StatelessWidget {
       assetPath,
       height: height,
       fit: BoxFit.contain,
-      errorBuilder: (context, error, stackTrace) => Container(
-        height: height,
-        width: height,
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFE4EB),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const Icon(
-          Icons.local_hospital_outlined,
-          size: 20,
-          color: Color(0xFFAD2B57),
-        ),
-      ),
+      errorBuilder:
+          (context, error, stackTrace) => Container(
+            height: height,
+            width: height,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFE4EB),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.local_hospital_outlined,
+              size: 20,
+              color: Color(0xFFAD2B57),
+            ),
+          ),
     );
   }
 }

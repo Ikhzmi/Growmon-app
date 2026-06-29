@@ -2,7 +2,12 @@
   "permissions": {
     "allow": [
       "Bash(flutter analyze *)",
-      "Bash(flutter pub *)"
+      "Bash(flutter pub *)",
+      "Bash(Get-Content lib\\\\features\\\\dashboard\\\\presentation\\\\screens\\\\dashboard_screen.dart)",
+      "Bash(Measure-Object -Line)",
+      "Bash(powershell -Command \"\\(Get-Content 'lib\\\\features\\\\dashboard\\\\presentation\\\\screens\\\\dashboard_screen.dart'\\).Count\")",
+      "Bash(Get-ChildItem \"d:\\\\Sistem Informasi\\\\Joki\\\\Project App Kesehatan\\\\growmon_app\\\\lib\\\\features\\\\dashboard\\\\presentation\\\\widgets\\\\facility\")",
+      "Bash(Select-Object Name)"
     ]
   }
 }

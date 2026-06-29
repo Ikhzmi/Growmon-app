@@ -66,8 +66,8 @@ class AdminChildEntry {
     required this.gender,
     this.city,
     this.province,
-    this.kecamatan,
-    this.kelurahan,
+    this.district,
+    this.village,
     this.weightForHeight,
     this.weightForHeightStatus,
     this.kpspInterpretation,
@@ -84,8 +84,8 @@ class AdminChildEntry {
   final String gender;
   final String? city;
   final String? province;
-  final String? kecamatan;
-  final String? kelurahan;
+  final String? district;
+  final String? village;
   final String? weightForHeight;
   final String? weightForHeightStatus;
   final String? kpspInterpretation;
@@ -103,8 +103,8 @@ class AdminChildEntry {
         'gender': gender,
         'city': city,
         'province': province,
-        'kecamatan': kecamatan,
-        'kelurahan': kelurahan,
+        'district': district,
+        'village': village,
         'weightForHeight': weightForHeight,
         'weightForHeightStatus': weightForHeightStatus,
         'kpspInterpretation': kpspInterpretation,
@@ -123,8 +123,8 @@ class AdminChildEntry {
         gender: json['gender'] as String,
         city: json['city'] as String?,
         province: json['province'] as String?,
-        kecamatan: json['kecamatan'] as String?,
-        kelurahan: json['kelurahan'] as String?,
+        district: json['district'] as String? ?? json['kecamatan'] as String?,
+        village: json['village'] as String? ?? json['kelurahan'] as String?,
         weightForHeight: json['weightForHeight'] as String?,
         weightForHeightStatus: json['weightForHeightStatus'] as String?,
         kpspInterpretation: json['kpspInterpretation'] as String?,
@@ -170,8 +170,8 @@ class AdminChildEntry {
     String? gender,
     String? city,
     String? province,
-    String? kecamatan,
-    String? kelurahan,
+    String? district,
+    String? village,
     String? weightForHeight,
     String? weightForHeightStatus,
     String? kpspInterpretation,
@@ -191,8 +191,8 @@ class AdminChildEntry {
       gender: gender ?? this.gender,
       city: city ?? this.city,
       province: province ?? this.province,
-      kecamatan: kecamatan ?? this.kecamatan,
-      kelurahan: kelurahan ?? this.kelurahan,
+      district: district ?? this.district,
+      village: village ?? this.village,
       weightForHeight:
           updateWeightForHeight ? weightForHeight : this.weightForHeight,
       weightForHeightStatus:
@@ -258,4 +258,65 @@ class AdminListState {
   }
 
   static const initial = AdminListState();
+}
+
+/// Detail lengkap anak untuk admin child detail screen
+class AdminChildDetail {
+  const AdminChildDetail({
+    required this.childId,
+    required this.childName,
+    required this.childGender,
+    required this.ageMonths,
+    required this.city,
+    required this.immunizations,
+    required this.growthRecords,
+    required this.kpspRecords,
+  });
+
+  final String childId;
+  final String childName;
+  final String childGender;
+  final int ageMonths;
+  final String? city;
+  final List<String> immunizations;
+  final List<AdminGrowthRecord> growthRecords;
+  final List<AdminKpspRecord> kpspRecords;
+}
+
+/// Record pertumbuhan untuk admin
+class AdminGrowthRecord {
+  const AdminGrowthRecord({
+    required this.date,
+    required this.weight,
+    required this.height,
+    required this.nutritionalStatus,
+    required this.weightForAge,
+    required this.weightForHeight,
+    required this.weightForHeightStatus,
+    required this.heightForAge,
+    required this.ageMonths,
+  });
+
+  final DateTime? date;
+  final double? weight;
+  final double? height;
+  final String? nutritionalStatus;
+  final String? weightForAge;
+  final String? weightForHeight;
+  final String? weightForHeightStatus;
+  final String? heightForAge;
+  final int? ageMonths;
+}
+
+/// Record KPSP untuk admin
+class AdminKpspRecord {
+  const AdminKpspRecord({
+    required this.date,
+    required this.score,
+    required this.interpretation,
+  });
+
+  final DateTime? date;
+  final int score;
+  final String? interpretation;
 }

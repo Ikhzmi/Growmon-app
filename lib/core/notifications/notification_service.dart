@@ -67,6 +67,7 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
+  bool _isRequestingPermission = false;
 
   static Function(String?)? onNotificationTapped;
 
@@ -149,39 +150,48 @@ class NotificationService {
   }
 
   Future<bool> requestPermission() async {
-    final settings = await _fcm.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-      provisional: false,
-    );
+    // Guard against concurrent permission requests which cause
+    // FirebaseException "A request for permissions is already running"
+    if (_isRequestingPermission) return false;
+    _isRequestingPermission = true;
 
-    // Request Android 13+ local notifications permission
-    final androidImplementation =
-        _localNotif
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >();
-    if (androidImplementation != null) {
-      await androidImplementation.requestNotificationsPermission();
-    }
-
-    // Request iOS local notifications permission
-    final iosImplementation =
-        _localNotif
-            .resolvePlatformSpecificImplementation<
-              IOSFlutterLocalNotificationsPlugin
-            >();
-    if (iosImplementation != null) {
-      await iosImplementation.requestPermissions(
+    try {
+      final settings = await _fcm.requestPermission(
         alert: true,
         badge: true,
         sound: true,
+        provisional: false,
       );
-    }
 
-    return settings.authorizationStatus == AuthorizationStatus.authorized ||
-        settings.authorizationStatus == AuthorizationStatus.provisional;
+      // Request Android 13+ local notifications permission
+      final androidImplementation =
+          _localNotif
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >();
+      if (androidImplementation != null) {
+        await androidImplementation.requestNotificationsPermission();
+      }
+
+      // Request iOS local notifications permission
+      final iosImplementation =
+          _localNotif
+              .resolvePlatformSpecificImplementation<
+                IOSFlutterLocalNotificationsPlugin
+              >();
+      if (iosImplementation != null) {
+        await iosImplementation.requestPermissions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+      }
+
+      return settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional;
+    } finally {
+      _isRequestingPermission = false;
+    }
   }
 
   /// Cek status izin notifikasi saat ini TANPA menampilkan dialog sistem.

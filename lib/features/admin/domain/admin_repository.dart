@@ -39,6 +39,12 @@ abstract class AdminRepository {
   >
   fetchChildHealthData(String parentUid, String childId);
 
+  /// Fetch full child details with growth and KPSP records
+  Future<AdminChildDetail?> fetchChildDetail(String parentUid, String childId);
+
+  /// Get parent profile by UID
+  Future<Map<String, dynamic>?> getParentProfile(String parentUid);
+
   /// Generate laporan PDF dari data yang sudah diambil.
   /// Return raw bytes — bisa save ke file atau share.
   Future<Uint8List> exportPdf(List<AdminChildEntry> data);

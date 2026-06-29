@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -39,7 +39,8 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final newEmail = _newEmailCtrl.text.trim();
-    final currentEmail = FirebaseAuth.instance.currentUser?.email ?? '';
+    final repo = ref.read(authRepositoryProvider);
+    final currentEmail = repo.getCurrentUserEmail() ?? '';
     if (newEmail.toLowerCase() == currentEmail.toLowerCase()) {
       setState(() => _errorMessage = 'Email baru tidak boleh sama dengan email saat ini.');
       return;
@@ -52,48 +53,14 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
     });
 
     try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
-        setState(() => _errorMessage = 'Sesi login tidak valid. Silakan login ulang.');
-        return;
-      }
-
-      // Re-authenticate
-      final credential = EmailAuthProvider.credential(
-        email: user.email!,
-        password: _passwordCtrl.text,
-      );
-      await user.reauthenticateWithCredential(credential);
-
-      // Update email with verification - email baru belum aktif sampai diverifikasi
-      await user.verifyBeforeUpdateEmail(_newEmailCtrl.text.trim());
-
-      await user.reload();
+      await repo.reauthenticateWithPassword(_passwordCtrl.text);
+      await repo.verifyBeforeUpdateEmail(_newEmailCtrl.text.trim());
+      await repo.reloadCurrentUser();
 
       if (!mounted) return;
       setState(() => _isSuccess = true);
-    } on FirebaseAuthException catch (e) {
-      String msg;
-      switch (e.code) {
-        case 'invalid-email':
-          msg = 'Format email tidak valid.';
-          break;
-        case 'email-already-in-use':
-          msg = 'Email sudah terdaftar. Gunakan email lain.';
-          break;
-        case 'wrong-password':
-          msg = 'Password yang Anda masukkan salah.';
-          break;
-        case 'too-many-requests':
-          msg = 'Terlalu banyak percobaan. Silakan coba lagi beberapa saat.';
-          break;
-        case 'requires-recent-login':
-          msg = 'Silakan login ulang sebelum mengubah email.';
-          break;
-        default:
-          msg = cleanErrorMessage(e);
-      }
-      setState(() => _errorMessage = msg);
+    } on AuthException catch (e) {
+      setState(() => _errorMessage = e.message);
     } catch (e) {
       setState(() => _errorMessage = 'Gagal mengubah email. Silakan coba lagi.');
     } finally {

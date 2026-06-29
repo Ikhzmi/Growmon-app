@@ -384,8 +384,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       IndonesiaLocations.provinsiOptions,
     );
     _selectedProvince = normalizedProvince;
-    _selectedKecamatan = parent.kecamatan;
-    _selectedKelurahan = parent.kelurahan;
+    _selectedKecamatan = parent.district;
+    _selectedKelurahan = parent.village;
     if (normalizedProvince != null) {
       final kotaList =
           IndonesiaLocations.kotaByProvinsi[normalizedProvince] ?? [];
@@ -395,8 +395,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           if (mounted) {
             _loadDistrictsAndMatch(
               _selectedCity!,
-              targetDistrict: parent.kecamatan,
-              targetVillage: parent.kelurahan,
+              targetDistrict: parent.district,
+              targetVillage: parent.village,
             );
           }
         });
@@ -442,8 +442,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         address: _addressCtrl.text.trim(),
         city: _selectedCity,
         province: _selectedProvince,
-        kecamatan: _selectedKecamatan,
-        kelurahan: _selectedKelurahan,
+        district: _selectedKecamatan,
+        village: _selectedKelurahan,
         photoUrl: currentParent?.photoUrl,
       );
 
@@ -852,6 +852,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
     return DropdownButtonFormField<String>(
       value: safeValue,
+      isExpanded: true,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon, color: AppColors.primary),
@@ -868,7 +869,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ),
       ),
       items: items
-          .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+          .map((item) => DropdownMenuItem(
+                value: item,
+                child: Text(
+                  item,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ))
           .toList(),
       onChanged: onChanged,
     );
@@ -887,6 +894,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
     return DropdownButtonFormField<LocationItem>(
       value: safeValue,
+      isExpanded: true,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon, color: AppColors.primary),
@@ -905,7 +913,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       items: items
           .map((item) => DropdownMenuItem<LocationItem>(
                 value: item,
-                child: Text(item.name),
+                child: Text(
+                  item.name,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ))
           .toList(),
       onChanged: onChanged,

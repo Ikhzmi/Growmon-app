@@ -3,7 +3,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'Growmon';
-  static const String appVersion = '0.1.0';
+  static const String appVersion = '1.0.0';
 
   static const String colUsers = 'users';
   static const String colChildren = 'children';
@@ -30,7 +30,10 @@ class AppConstants {
   static const String fieldParentUid = 'parent_uid';
   static const String fieldName = 'name';
   static const String fieldBirthDate = 'birth_date';
-  static const String fieldBirthPlace = 'birth_place';
+  static const String fieldBirthProvince = 'birth_province';
+  static const String fieldBirthCity = 'birth_city';
+  static const String fieldBirthDistrict = 'birth_district';
+  static const String fieldBirthVillage = 'birth_village';
   static const String fieldGender = 'gender';
   static const String fieldDeliveryType = 'delivery_type';
   static const String fieldDeliveryTypeOther = 'delivery_type_other';

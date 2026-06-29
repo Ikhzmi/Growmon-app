@@ -42,6 +42,9 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
 
       await _db.collection(AppConstants.colUsers).doc(profile.uid).set({
         ...profile.toMap(),
+        // Hapus field lama (bahasa Indonesia) agar hanya field baru yang tersisa
+        'kecamatan': FieldValue.delete(),
+        'kelurahan': FieldValue.delete(),
         'onboarding_step': step,
         'onboarding_complete': step >= 3,
         FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
@@ -191,6 +194,10 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
 
         await childRef.update({
           ...child.toMap(),
+          // Hapus field lama agar hanya field baru yang tersisa
+          'birth_place': FieldValue.delete(),
+          'kecamatan': FieldValue.delete(),
+          'kelurahan': FieldValue.delete(),
           FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
         });
 
@@ -258,8 +265,7 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
       id: 'child_create_$docId',
       type: SyncOperationType.createChild,
       payload: {
-        ...child.toMap(),
-        FirestoreSchema.fChildId: docId,
+        ...child.toCacheMap(),
         FirestoreSchema.fCreatedAt: DateTime.now().toIso8601String(),
       },
       path: path,
@@ -273,7 +279,7 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     ) ?? [];
 
     final List<Map<String, dynamic>> updated = List.from(cached);
-    updated.add(child.toMap());
+    updated.add(child.toCacheMap());
 
     await _cache.set(
       CacheKeys.boxChildrenCache,
@@ -291,7 +297,7 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
       id: 'child_update_${child.id}',
       type: SyncOperationType.updateChild,
       payload: {
-        ...child.toMap(),
+        ...child.toCacheMap(),
         FirestoreSchema.fUpdatedAt: DateTime.now().toIso8601String(),
       },
       path: path,
@@ -306,7 +312,7 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
 
     final List<Map<String, dynamic>> updated = List.from(cached);
     updated.removeWhere((item) => item[FirestoreSchema.fChildId] == child.id || item['id'] == child.id);
-    updated.add(child.toMap());
+    updated.add(child.toCacheMap());
 
     await _cache.set(
       CacheKeys.boxChildrenCache,

@@ -1,13 +1,10 @@
 import 'dart:async';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/route_names.dart';
-import '../../../../core/firebase/firestore_schema.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../providers/auth_provider.dart';
 
@@ -58,12 +55,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
     _bgCtrl.forward().then((_) => _cardCtrl.forward());
 
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null && !user.emailVerified) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+    final repo = ref.read(authRepositoryProvider);
+    // Check if user needs email verification — only if actually logged in
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final currentUserId = repo.getCurrentUserId();
+      if (currentUserId != null && !repo.isEmailVerified()) {
         _showUnverifiedEmailDialog();
-      });
-    }
+      }
+    });
   }
 
   @override
@@ -75,13 +74,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     super.dispose();
   }
 
-  /// Fetch role dari Firestore lalu navigate ke dashboard yang sesuai.
+  /// Fetch role dari repository lalu navigate ke dashboard yang sesuai.
   /// Timeout 8 detik — jika gagal tampilkan snackbar dengan opsi retry.
   Future<void> _navigateByRole() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null || !mounted) return;
+    final repo = ref.read(authRepositoryProvider);
 
-    if (!user.emailVerified) {
+    if (!repo.isEmailVerified()) {
       if (mounted) {
         setState(() => _isLoading = false);
         _showUnverifiedEmailDialog();
@@ -90,15 +88,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     }
 
     try {
-      final doc = await FirebaseFirestore.instance
-          .collection(AppConstants.colUsers)
-          .doc(user.uid)
-          .get()
-          .timeout(const Duration(seconds: 8));
+      final role = await repo.getCurrentUserRole().timeout(
+        const Duration(seconds: 8),
+        onTimeout: () => 'parent',
+      );
 
       if (!mounted) return;
 
-      final role = doc.data()?[FirestoreSchema.fRole] as String? ?? 'parent';
       if (role == AppConstants.roleAdmin) {
         context.go(Routes.adminDashboard);
       } else {
@@ -111,18 +107,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           'Koneksi lambat atau terputus. Silakan coba lagi.',
           retry: true,
         );
-      }
-    } on FirebaseException catch (e) {
-      if (mounted) {
-        if (e.code == 'permission-denied') {
-          context.go(Routes.dashboard);
-        } else {
-          setState(() => _isLoading = false);
-          _showNavigationError(
-            'Gagal memuat data akun: ${e.message ?? "Coba lagi"}',
-            retry: true,
-          );
-        }
       }
     } catch (_) {
       if (mounted) context.go(Routes.dashboard);
@@ -139,7 +123,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           children: [
             Icon(
               Icons.email_outlined,
-              color: Color(0xFF880E4F),
+              color: AppColors.primary,
               size: 28,
             ),
             SizedBox(width: 12),
@@ -163,7 +147,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               _emailCtrl.clear();
               _passCtrl.clear();
               setState(() => _errorMessage = null);
-              await FirebaseAuth.instance.signOut();
+              await ref.read(authNotifierProvider.notifier).logout();
             },
             child: const Text('Batal'),
           ),
@@ -183,7 +167,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               }
             },
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF880E4F),
+              backgroundColor: AppColors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -337,7 +321,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF5C0F2D), AppColors.crimson, AppColors.crimsonMid, AppColors.magenta],
+              colors: [AppColors.crimsonDeep, AppColors.crimson, AppColors.crimsonMid, AppColors.magenta],
               stops: [0.0, 0.35, 0.65, 1.0],
             ),
           ),
@@ -571,10 +555,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                 vertical: 12,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFF0F0),
+                                color: AppColors.roseAuthSoft,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: const Color(0xFFFFCDD2),
+                                  color: AppColors.errorRed,
                                   width: 1.2,
                                 ),
                               ),
@@ -583,7 +567,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                 children: [
                                   const Icon(
                                     Icons.error_outline_rounded,
-                                    color: Color(0xFFD32F2F),
+                                    color: AppColors.errorRed,
                                     size: 18,
                                   ),
                                   const SizedBox(width: 10),
@@ -594,7 +578,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                         fontFamily: 'PlusJakartaSans',
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w500,
-                                        color: Color(0xFFB71C1C),
+                                        color: AppColors.errorRed,
                                         height: 1.4,
                                       ),
                                     ),
@@ -836,10 +820,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         duration: const Duration(milliseconds: 180),
         height: 48,
         decoration: BoxDecoration(
-          color: isLoading ? const Color(0xFFF5F5F5) : AppColors.surface,
+          color: isLoading ? AppColors.disabledBg : AppColors.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isLoading ? const Color(0xFFDDDDDD) : AppColors.fieldBorder,
+            color: isLoading ? AppColors.disabledBorder : AppColors.fieldBorder,
             width: 1.2,
           ),
         ),

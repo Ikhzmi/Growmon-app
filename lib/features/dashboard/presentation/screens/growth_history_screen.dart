@@ -424,27 +424,6 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
             ],
           ),
 
-          if (record.headCircCm != null) ...[
-            const SizedBox(height: 12),
-            const Divider(color: AppColors.divider),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(
-                  Icons.circle_outlined,
-                  size: 14,
-                  color: AppColors.textHint,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Lingkar Kepala: ${record.headCircCm} cm',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textHint,
-                  ),
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     );

@@ -124,8 +124,8 @@ class AdminRepositoryImpl implements AdminRepository {
             gender: d[FirestoreSchema.fGender] as String? ?? 'L',
             city: pd?[FirestoreSchema.fCity] as String?,
             province: pd?[FirestoreSchema.fProvince] as String?,
-            kecamatan: pd?[FirestoreSchema.fKecamatan] as String?,
-            kelurahan: pd?[FirestoreSchema.fKelurahan] as String?,
+            district: pd?[FirestoreSchema.fDistrict] as String? ?? pd?['kecamatan'] as String?,
+            village: pd?[FirestoreSchema.fVillage] as String? ?? pd?['kelurahan'] as String?,
             weightForHeight: null,
             weightForHeightStatus: null,
             kpspInterpretation: null,
@@ -159,10 +159,10 @@ class AdminRepositoryImpl implements AdminRepository {
         filteredEntries = filteredEntries.where((x) => x.city?.toLowerCase() == cityFilter.toLowerCase()).toList();
       }
       if (kecamatanFilter != null && kecamatanFilter.isNotEmpty) {
-        filteredEntries = filteredEntries.where((x) => x.kecamatan?.toLowerCase() == kecamatanFilter.toLowerCase()).toList();
+        filteredEntries = filteredEntries.where((x) => x.district?.toLowerCase() == kecamatanFilter.toLowerCase()).toList();
       }
       if (kelurahanFilter != null && kelurahanFilter.isNotEmpty) {
-        filteredEntries = filteredEntries.where((x) => x.kelurahan?.toLowerCase() == kelurahanFilter.toLowerCase()).toList();
+        filteredEntries = filteredEntries.where((x) => x.village?.toLowerCase() == kelurahanFilter.toLowerCase()).toList();
       }
 
       if (sortBy == 'oldest') {
@@ -654,5 +654,121 @@ class AdminRepositoryImpl implements AdminRepository {
     if (b == null) return 0;
     final n = DateTime.now();
     return (n.year - b.year) * 12 + (n.month - b.month);
+  }
+
+  @override
+  Future<AdminChildDetail?> fetchChildDetail(String parentUid, String childId) async {
+    try {
+      final base = _db
+          .collection(FirestoreSchema.users)
+          .doc(parentUid)
+          .collection(FirestoreSchema.children)
+          .doc(childId);
+
+      final results = await Future.wait([
+        base.get(),
+        base.collection(FirestoreSchema.growthRecords)
+            .orderBy(FirestoreSchema.fMeasuredAt, descending: true)
+            .get(),
+        base.collection(FirestoreSchema.kpspResults)
+            .orderBy(FirestoreSchema.fEvaluatedAt, descending: true)
+            .get(),
+      ]);
+
+      final childDoc = results[0] as DocumentSnapshot;
+      if (!childDoc.exists) return null;
+
+      final d = childDoc.data() as Map<String, dynamic>;
+      final growthSnap = results[1] as QuerySnapshot;
+      final kpspSnap = results[2] as QuerySnapshot;
+
+      final bdRaw = d[FirestoreSchema.fBirthDate];
+      final DateTime? bdDate = bdRaw is Timestamp
+          ? bdRaw.toDate()
+          : (bdRaw is String && bdRaw.isNotEmpty ? DateTime.tryParse(bdRaw) : null);
+      final now = DateTime.now();
+      final age = bdDate != null
+          ? (now.year - bdDate.year) * 12 + (now.month - bdDate.month)
+          : 0;
+
+      final growthRecords = growthSnap.docs.map((doc) {
+        final rawData = doc.data();
+        if (rawData == null) {
+          return const AdminGrowthRecord(
+            date: null, weight: null, height: null,
+            nutritionalStatus: null, weightForAge: null, weightForHeight: null,
+            weightForHeightStatus: null, heightForAge: null, ageMonths: null,
+          );
+        }
+        final data = rawData as Map<String, dynamic>;
+        return AdminGrowthRecord(
+          date: data[FirestoreSchema.fMeasuredAt] is Timestamp
+              ? (data[FirestoreSchema.fMeasuredAt] as Timestamp).toDate()
+              : null,
+          weight: (data[FirestoreSchema.fWeightKg] as num?)?.toDouble(),
+          height: (data[FirestoreSchema.fHeightCm] as num?)?.toDouble(),
+          nutritionalStatus: data[FirestoreSchema.fNutritionalStatus] as String?,
+          weightForAge: data[FirestoreSchema.fZscoreWfa]?.toString(),
+          weightForHeight: data[FirestoreSchema.fZscoreWfl]?.toString(),
+          weightForHeightStatus: _calcWfhStatus(data[FirestoreSchema.fZscoreWfl]),
+          heightForAge: data[FirestoreSchema.fZscoreLhfa]?.toString(),
+          ageMonths: data[FirestoreSchema.fAgeMonths] as int?,
+        );
+      }).toList();
+
+      final kpspRecords = kpspSnap.docs.map((doc) {
+        final rawData = doc.data();
+        if (rawData == null) {
+          return AdminKpspRecord(date: null, score: 0, interpretation: null);
+        }
+        final data = rawData as Map<String, dynamic>;
+        return AdminKpspRecord(
+          date: data[FirestoreSchema.fEvaluatedAt] is Timestamp
+              ? (data[FirestoreSchema.fEvaluatedAt] as Timestamp).toDate()
+              : null,
+          score: data[FirestoreSchema.fScore] as int? ?? 0,
+          interpretation: data[FirestoreSchema.fInterpretation] as String?,
+        );
+      }).toList();
+
+      return AdminChildDetail(
+        childId: childId,
+        childName: d[FirestoreSchema.fName] as String? ?? '-',
+        childGender: d[FirestoreSchema.fGender] as String? ?? 'L',
+        ageMonths: age,
+        city: d[FirestoreSchema.fCity] as String?,
+        immunizations: List<String>.from(d[FirestoreSchema.fImmunizations] ?? []),
+        growthRecords: growthRecords,
+        kpspRecords: kpspRecords,
+      );
+    } catch (e) {
+      debugPrint('❌ [AdminRepository] Error fetching child detail: $e');
+      return null;
+    }
+  }
+
+  String? _calcWfhStatus(dynamic zscore) {
+    if (zscore == null) return null;
+    final z = (zscore is num) ? zscore.toDouble() : double.tryParse(zscore.toString());
+    if (z == null) return null;
+    if (z < -3) return 'severelyWasted';
+    if (z >= -3 && z < -2) return 'wasted';
+    if (z >= -2 && z <= 1) return 'normal';
+    if (z > 1 && z <= 2) return 'possibleOverweight';
+    if (z > 2 && z <= 3) return 'overweight';
+    if (z > 3) return 'obese';
+    return null;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> getParentProfile(String parentUid) async {
+    try {
+      final doc = await _db.collection(FirestoreSchema.users).doc(parentUid).get();
+      if (!doc.exists) return null;
+      return doc.data();
+    } catch (e) {
+      debugPrint('❌ [AdminRepository] Error fetching parent profile: $e');
+      return null;
+    }
   }
 }

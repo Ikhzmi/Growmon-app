@@ -1,14 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/route_names.dart';
-import '../../../../core/firebase/firestore_schema.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/growmon_data_engine.dart';
 import '../../../../core/utils/mpasi_data_engine.dart';
 import '../../../../core/utils/zscore_calculator.dart';
@@ -16,18 +12,19 @@ import '../../../../core/utils/kpsp_engine.dart';
 import '../../../../core/remote_config/remote_config_service.dart';
 import '../../../../core/remote_config/app_version_service.dart';
 import '../../../../core/notifications/notification_service.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
   late final Animation<double> _fadeAnim;
@@ -102,42 +99,35 @@ class _SplashScreenState extends State<SplashScreen>
     } catch (_) {}
 
     try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
+      final repo = ref.read(authRepositoryProvider);
+
+      // Check if user is logged in first
+      final currentUserId = repo.getCurrentUserId();
+      if (currentUserId == null) {
         if (mounted) context.go(Routes.welcome);
         return;
       }
 
-      if (!user.emailVerified) {
+      if (!repo.isEmailVerified()) {
         if (mounted) context.go(Routes.login);
         return;
       }
 
       await Future.delayed(const Duration(milliseconds: 500));
 
-      final doc = await FirebaseFirestore.instance
-          .collection(AppConstants.colUsers)
-          .doc(user.uid)
-          .get()
-          .timeout(
-            const Duration(seconds: 15),
-            onTimeout: () {
-              throw TimeoutException('Failed to fetch user data');
-            },
-          );
+      final role = await repo.getCurrentUserRole().timeout(
+        const Duration(seconds: 15),
+        onTimeout: () => null,
+      );
 
       if (!mounted) return;
 
-      if (!doc.exists) {
-        await FirebaseAuth.instance.signOut();
+      if (role == null) {
+        // User not found in Firestore, logout and go to welcome
+        await repo.logout();
         if (mounted) context.go(Routes.welcome);
         return;
       }
-
-      final data = doc.data();
-      final role = data?[FirestoreSchema.fRole] as String? ?? 'parent';
-
-      if (!mounted) return;
 
       if (role == AppConstants.roleAdmin) {
         context.go(Routes.adminDashboard);

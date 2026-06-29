@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -70,30 +69,27 @@ class _EmailVerificationScreenState
 
     _bgCtrl.forward().then((_) => _cardCtrl.forward());
 
-    final user = FirebaseAuth.instance.currentUser;
-    _userEmail = user?.email ?? '';
+    final repo = ref.read(authRepositoryProvider);
+    _userEmail = repo.getCurrentUserEmail() ?? '';
 
-    if (user != null && !user.emailVerified) {
+    if (!repo.isEmailVerified()) {
       _timer = Timer.periodic(const Duration(seconds: 3), (timer) async {
-        final currentUser = FirebaseAuth.instance.currentUser;
-        if (currentUser != null) {
-          await currentUser.reload();
-          if (currentUser.emailVerified) {
-            timer.cancel();
-            if (mounted) {
-              setState(() {
-                _isVerified = true;
-              });
-            }
+        await repo.reloadCurrentUser();
+        if (repo.isEmailVerified()) {
+          timer.cancel();
+          if (mounted) {
+            setState(() {
+              _isVerified = true;
+            });
           }
         }
       });
     }
 
     final effectiveOobCode = _getOobCode();
-    print('=== EmailVerificationScreen ===');
-    print('widget.oobCode: ${widget.oobCode}');
-    print('effectiveOobCode: $effectiveOobCode');
+    debugPrint('=== EmailVerificationScreen ===');
+    debugPrint('widget.oobCode: ${widget.oobCode}');
+    debugPrint('effectiveOobCode: $effectiveOobCode');
 
     if (effectiveOobCode != null && effectiveOobCode.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -131,9 +127,10 @@ class _EmailVerificationScreenState
     HapticFeedback.mediumImpact();
     setState(() => _isLoading = true);
 
+    final repo = ref.read(authRepositoryProvider);
     try {
-      await FirebaseAuth.instance.checkActionCode(oobCode);
-      await FirebaseAuth.instance.applyActionCode(oobCode);
+      await repo.checkActionCode(oobCode);
+      await repo.applyActionCode(oobCode);
 
       if (mounted) {
         _timer?.cancel();
@@ -142,15 +139,14 @@ class _EmailVerificationScreenState
           _isVerified = true;
         });
 
-        await FirebaseAuth.instance.currentUser?.reload();
+        await repo.reloadCurrentUser();
       }
     } catch (e) {
       // OOB code mungkin sudah diproses (race condition dengan polling timer
       // atau user sudah pernah klik link). Cek status verifikasi email.
-      await FirebaseAuth.instance.currentUser?.reload();
+      await repo.reloadCurrentUser();
 
-      final isVerified =
-          FirebaseAuth.instance.currentUser?.emailVerified ?? false;
+      final isVerified = repo.isEmailVerified();
 
       if (mounted) {
         if (isVerified) {
@@ -336,41 +332,59 @@ class _EmailVerificationScreenState
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 58,
-            height: 58,
+            width: 72,
+            height: 72,
             decoration: BoxDecoration(
               color: _white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(
                 color: _white.withValues(alpha: 0.22),
                 width: 1.5,
               ),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               child: Image.asset(
                 'assets/images/icon.png',
-                width: 58,
-                height: 58,
+                width: 72,
+                height: 72,
                 fit: BoxFit.cover,
                 errorBuilder:
                     (ctx, err, stack) => const Icon(
                       Icons.child_friendly_rounded,
                       color: _white,
-                      size: 28,
+                      size: 34,
                     ),
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           const Text(
-            'growmon',
+            'Growmon',
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
-              fontSize: 24,
+              fontSize: 28,
               fontWeight: FontWeight.w800,
               color: _white,
               letterSpacing: 2.0,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            decoration: BoxDecoration(
+              color: _white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'Pantau tumbuh kembang si kecil',
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                color: _white,
+                letterSpacing: 0.2,
+              ),
             ),
           ),
         ],

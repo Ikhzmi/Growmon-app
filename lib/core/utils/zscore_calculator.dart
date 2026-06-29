@@ -365,54 +365,52 @@ class ZScoreCalculator {
 
 
   /// Interpretasi BB/U (Berat Badan menurut Umur)
-  /// Label sesuai data.json Kemenkes
   ZScoreResult interpretWeightForAge(double zScore) {
-    if (zScore <= -3) {
+    if (zScore < -3) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.severelyUnderweight,
-        statusLabel: 'Berat badan sangat kurang (severely underweight)',
+        statusLabel: 'Berat Badan Sangat Kurang',
       );
     } else if (zScore < -2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.underweight,
-        statusLabel: 'Berat badan kurang (underweight)',
+        statusLabel: 'Berat Badan Kurang',
       );
     } else if (zScore <= 1) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.normal,
-        statusLabel: 'Berat badan normal',
+        statusLabel: 'Berat Badan Normal',
       );
     } else {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.overweightRisk,
-        statusLabel: 'Risiko berat badan lebih',
+        statusLabel: 'Risiko Berat Badan Lebih',
       );
     }
   }
 
   /// Interpretasi PB/U atau TB/U (Tinggi/Panjang Badan menurut Umur)
-  /// Label sesuai data.json Kemenkes
   ZScoreResult interpretHeightForAge(double zScore) {
-    if (zScore <= -3) {
+    if (zScore < -3) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.severelyStunted,
-        statusLabel: 'Sangat pendek (severely stunted)',
+        statusLabel: 'Sangat Pendek',
       );
     } else if (zScore < -2) {
       return ZScoreResult(
         zScore: zScore,
         status: NutritionalStatus.stunted,
-        statusLabel: 'Pendek (stunted)',
+        statusLabel: 'Pendek (Stunted)',
       );
     } else if (zScore <= 3) {
       return ZScoreResult(
         zScore: zScore,
-        status: NutritionalStatus.normal,
+        status: NutritionalStatus.tallStature,
         statusLabel: 'Normal',
       );
     } else {
@@ -425,13 +423,6 @@ class ZScoreCalculator {
   }
 
   /// Interpretasi BB/TB (Berat Badan menurut Tinggi/Panjang Badan)
-  /// Pembagian status berdasarkan Z-Score:
-  /// < -3    → Gizi buruk (obese)
-  /// >= -3 and < -2 → Gizi kurang (wasted)
-  /// >= -2 and <= 1  → Gizi baik (normal)
-  /// > 1 and <= 2   → Berisiko (possibleOverweight)
-  /// > 2 and <= 3   → Gizi lebih (overweight)
-  /// > 3            → Obesitas (obese)
   ZScoreResult interpretWeightForHeight(double zScore) {
     if (zScore < -3) {
       return ZScoreResult(

@@ -10,7 +10,6 @@ import '../../../../core/notifications/notification_service.dart';
 import '../../data/growth_repository_impl.dart';
 import '../../domain/growth_repository.dart';
 
-
 final growthRepositoryProvider = Provider<GrowthRepository>((ref) {
   return GrowthRepositoryImpl();
 });
@@ -34,18 +33,14 @@ final growthHistoryProvider = FutureProvider.autoDispose
     });
 
 /// Returns map dengan minWeight, maxWeight, minHeight, maxHeight
-final normalRangeProvider =
-    Provider.family<NormalRange?, ({int ageMonths, String gender})>((
-      ref,
-      params,
-    ) {
-      final clean = params.gender.trim().toLowerCase();
-      final normalized = (clean.startsWith('l') || clean == 'male') ? 'L' : 'P';
-      return ZScoreCalculator.instance.getNormalRange(
-        params.ageMonths,
-        normalized,
-      );
-    });
+final normalRangeProvider = Provider.family<
+  NormalRange?,
+  ({int ageMonths, String gender})
+>((ref, params) {
+  final clean = params.gender.trim().toLowerCase();
+  final normalized = (clean.startsWith('l') || clean == 'male') ? 'L' : 'P';
+  return ZScoreCalculator.instance.getNormalRange(params.ageMonths, normalized);
+});
 
 final zScoreInterpretProvider =
     Provider.family<ZScoreResult?, ({double zScore, String type})>((
@@ -61,7 +56,6 @@ final zScoreInterpretProvider =
       };
     });
 
-
 class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
   GrowthNotifier(this._repo, this._ref) : super(const AsyncValue.data(null));
 
@@ -75,7 +69,6 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
     required ChildModel child,
     required double weightKg,
     required double heightCm,
-    double? headCircCm,
     required DateTime measuredAt,
   }) async {
     state = const AsyncValue.loading();
@@ -90,7 +83,6 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
         child: child,
         weightKg: weightKg,
         heightCm: heightCm,
-        headCircCm: headCircCm,
         measuredAt: measuredAt,
       );
       state = const AsyncValue.data(null);
@@ -102,7 +94,13 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
       // Ambil record yang baru saja disimpan untuk mendapatkan zscore lengkapnya
       final newRecord = await impl.getLatestRecord(parentUid, child.id);
       if (newRecord != null) {
-        unawaited(_triggerCelebratoryAndRecommendation(child.name, prevRecord, newRecord));
+        unawaited(
+          _triggerCelebratoryAndRecommendation(
+            child.name,
+            prevRecord,
+            newRecord,
+          ),
+        );
       }
 
       return docId;
@@ -124,44 +122,71 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
     GrowthDataModel newRecord,
   ) async {
     final calc = ZScoreCalculator.instance;
-    final wfa = newRecord.zscoreWfa != null ? calc.interpretWeightForAge(newRecord.zscoreWfa!) : null;
-    final lhfa = newRecord.zscoreLhfa != null ? calc.interpretHeightForAge(newRecord.zscoreLhfa!) : null;
-    final wfl = newRecord.zscoreWfl != null ? calc.interpretWeightForHeight(newRecord.zscoreWfl!) : null;
+    final wfa =
+        newRecord.zscoreWfa != null
+            ? calc.interpretWeightForAge(newRecord.zscoreWfa!)
+            : null;
+    final lhfa =
+        newRecord.zscoreLhfa != null
+            ? calc.interpretHeightForAge(newRecord.zscoreLhfa!)
+            : null;
+    final wfl =
+        newRecord.zscoreWfl != null
+            ? calc.interpretWeightForHeight(newRecord.zscoreWfl!)
+            : null;
 
-    final prevWfa = prevRecord?.zscoreWfa != null ? calc.interpretWeightForAge(prevRecord!.zscoreWfa!) : null;
-    final prevLhfa = prevRecord?.zscoreLhfa != null ? calc.interpretHeightForAge(prevRecord!.zscoreLhfa!) : null;
-    final prevWfl = prevRecord?.zscoreWfl != null ? calc.interpretWeightForHeight(prevRecord!.zscoreWfl!) : null;
+    final prevWfa =
+        prevRecord?.zscoreWfa != null
+            ? calc.interpretWeightForAge(prevRecord!.zscoreWfa!)
+            : null;
+    final prevLhfa =
+        prevRecord?.zscoreLhfa != null
+            ? calc.interpretHeightForAge(prevRecord!.zscoreLhfa!)
+            : null;
+    final prevWfl =
+        prevRecord?.zscoreWfl != null
+            ? calc.interpretWeightForHeight(prevRecord!.zscoreWfl!)
+            : null;
 
     bool improved = false;
     String improvementMsg = '';
 
     // Cek perbaikan berat badan (BB/U)
     if (prevWfa != null && wfa != null) {
-      final isPrevPoor = prevWfa.status == NutritionalStatus.underweight || prevWfa.status == NutritionalStatus.severelyUnderweight;
+      final isPrevPoor =
+          prevWfa.status == NutritionalStatus.underweight ||
+          prevWfa.status == NutritionalStatus.severelyUnderweight;
       final isNewNormal = wfa.status == NutritionalStatus.normal;
       if (isPrevPoor && isNewNormal) {
         improved = true;
-        improvementMsg = 'Berat badan $childName kini sudah masuk kategori Normal!';
+        improvementMsg =
+            'Berat badan $childName kini sudah masuk kategori Normal!';
       }
     }
 
     // Cek perbaikan tinggi badan (TB/U)
     if (prevLhfa != null && lhfa != null) {
-      final isPrevPoor = prevLhfa.status == NutritionalStatus.stunted || prevLhfa.status == NutritionalStatus.severelyStunted;
+      final isPrevPoor =
+          prevLhfa.status == NutritionalStatus.stunted ||
+          prevLhfa.status == NutritionalStatus.severelyStunted;
       final isNewNormal = lhfa.status == NutritionalStatus.normal;
       if (isPrevPoor && isNewNormal) {
         improved = true;
-        improvementMsg = 'Tinggi badan $childName kini sudah masuk kategori Normal!';
+        improvementMsg =
+            'Tinggi badan $childName kini sudah masuk kategori Normal!';
       }
     }
 
     // Cek perbaikan gizi wasting (BB/TB)
     if (prevWfl != null && wfl != null) {
-      final isPrevPoor = prevWfl.status == NutritionalStatus.wasted || prevWfl.status == NutritionalStatus.severelyWasted;
+      final isPrevPoor =
+          prevWfl.status == NutritionalStatus.wasted ||
+          prevWfl.status == NutritionalStatus.severelyWasted;
       final isNewNormal = wfl.status == NutritionalStatus.normal;
       if (isPrevPoor && isNewNormal) {
         improved = true;
-        improvementMsg = 'Status gizi $childName kini sudah masuk kategori Gizi Baik!';
+        improvementMsg =
+            'Status gizi $childName kini sudah masuk kategori Gizi Baik!';
       }
     }
 
@@ -169,24 +194,38 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
       await NotificationService.instance.showLocalNotification(
         id: 9001,
         title: 'Luar Biasa, Ayah & Bunda! 🎉',
-        body: 'Grafik perkembangan $childName menunjukkan kemajuan pesat. $improvementMsg Teruskan usaha hebatnya! 💪',
+        body:
+            'Grafik perkembangan $childName menunjukkan kemajuan pesat. $improvementMsg Teruskan usaha hebatnya! 💪',
         category: 'Pencapaian',
       );
     } else {
       // Jika statusnya belum ideal, kirim rekomendasi gizi/resep pintar
-      if (wfa?.status == NutritionalStatus.underweight || wfa?.status == NutritionalStatus.severelyUnderweight) {
+      if (wfa?.status == NutritionalStatus.underweight ||
+          wfa?.status == NutritionalStatus.severelyUnderweight) {
         await NotificationService.instance.showLocalNotification(
           id: 9002,
           title: 'Tips Nutrisi untuk $childName 🍲',
-          body: 'Berat badan $childName terindikasi kurang. Yuk sajikan menu MPASI tinggi kalori yang kaya gizi!',
+          body:
+              'Berat badan $childName terindikasi kurang. Yuk sajikan menu MPASI tinggi kalori yang kaya gizi!',
           category: 'Tips Gizi',
         );
-      } else if (lhfa?.status == NutritionalStatus.stunted || lhfa?.status == NutritionalStatus.severelyStunted) {
+      } else if (lhfa?.status == NutritionalStatus.stunted ||
+          lhfa?.status == NutritionalStatus.severelyStunted) {
         await NotificationService.instance.showLocalNotification(
           id: 9003,
           title: 'Tips Tumbuh Kembang 🥦',
-          body: 'Tinggi badan $childName terindikasi pendek. Pastikan asupan protein hewani & zat besi harian terpenuhi ya!',
+          body:
+              'Tinggi badan $childName terindikasi pendek. Pastikan asupan protein hewani & zat besi harian terpenuhi ya!',
           category: 'Tips Gizi',
+        );
+      } else {
+        // Jika statusnya ideal/normal, kirim apresiasi
+        await NotificationService.instance.showLocalNotification(
+          id: 9004,
+          title: 'Tumbuh Kembang $childName Ideal! 🌟',
+          body:
+              'Status pertumbuhan $childName saat ini dalam rentang normal & sehat. Teruskan menjaga pola makan & nutrisi si kecil ya, Bunda! ❤️',
+          category: 'Pencapaian',
         );
       }
     }
@@ -221,7 +260,6 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
     required String recordId,
     required double weightKg,
     required double heightCm,
-    double? headCircCm,
     DateTime? measuredAt,
     DateTime? childBirthDate,
     required String gender,
@@ -235,7 +273,6 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
         recordId: recordId,
         weightKg: weightKg,
         heightCm: heightCm,
-        headCircCm: headCircCm,
         measuredAt: measuredAt,
         childBirthDate: childBirthDate,
         gender: gender,

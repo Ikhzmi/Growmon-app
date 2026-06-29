@@ -9,82 +9,61 @@ import '../../../../shared/models/child_model.dart';
 import '../../../../shared/models/parent_model.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
-
-class FaskesItem {
-  final int no;
-  final String kabupaten;
-  final String kecamatan;
-  final String kelurahan;
-  final String nama;
-  final String jenis;
-  final String alamat;
-  final String mapsUrl;
-
-  const FaskesItem({
-    required this.no,
-    required this.kabupaten,
-    required this.kecamatan,
-    required this.kelurahan,
-    required this.nama,
-    required this.jenis,
-    required this.alamat,
-    required this.mapsUrl,
-  });
-}
+import '../../data/models/faskes_item.dart';
 
 const List<FaskesItem> _allFaskes = [
   FaskesItem(
     no: 1,
-    kabupaten: 'Kabupaten Deli Serdang',
-    kecamatan: 'Pantai Labu',
-    kelurahan: 'Pantai Labu Pekan',
-    nama: 'UPT Puskesmas Pantai Labu',
-    jenis: 'Puskesmas Induk',
-    alamat:
+    city: 'Kabupaten Deli Serdang',
+    district: 'Pantai Labu',
+    village: 'Pantai Labu Pekan',
+    name: 'UPT Puskesmas Pantai Labu',
+    type: 'Puskesmas Induk',
+    address:
         'Jl. Pantai Labu Kota, Perkebunan Ramunia, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara 20553',
     mapsUrl: 'https://maps.app.goo.gl/nkkqKTjrFtfeCjmb6',
   ),
   FaskesItem(
     no: 2,
-    kabupaten: 'Kabupaten Deli Serdang',
-    kecamatan: 'Pantai Labu',
-    kelurahan: 'Denai Lama',
-    nama: 'Pustu Denai Lama',
-    jenis: 'Puskesmas Pembantu',
-    alamat:
+    city: 'Kabupaten Deli Serdang',
+    district: 'Pantai Labu',
+    village: 'Denai Lama',
+    name: 'Pustu Denai Lama',
+    type: 'Puskesmas Pembantu',
+    address:
         'Jl. Utama, Binjai Bakung, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara 20987',
     mapsUrl: 'https://maps.app.goo.gl/6ALhHwTXLdujPz2Z9',
   ),
   FaskesItem(
     no: 3,
-    kabupaten: 'Kabupaten Deli Serdang',
-    kecamatan: 'Pantai Labu',
-    kelurahan: 'Paluh Sibaji',
-    nama: 'Pustu Paluh Sibaji',
-    jenis: 'Puskesmas Pembantu',
-    alamat:
+    city: 'Kabupaten Deli Serdang',
+    district: 'Pantai Labu',
+    village: 'Paluh Sibaji',
+    name: 'Pustu Paluh Sibaji',
+    type: 'Puskesmas Pembantu',
+    address:
         'Jl. Pancang Jermal, Paluh Sibaji, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara',
     mapsUrl: 'https://maps.app.goo.gl/FKdnugsrTJm3AULd7',
   ),
   FaskesItem(
     no: 4,
-    kabupaten: 'Kabupaten Deli Serdang',
-    kecamatan: 'Pantai Labu',
-    kelurahan: 'Tengah',
-    nama: 'Pustu Tengah',
-    jenis: 'Puskesmas Pembantu',
-    alamat:
+    city: 'Kabupaten Deli Serdang',
+    district: 'Pantai Labu',
+    village: 'Tengah',
+    name: 'Pustu Tengah',
+    type: 'Puskesmas Pembantu',
+    address:
         'Gg. Rukun, Sei Tuan, Kec. Pantai Labu, Kabupaten Deli Serdang, Sumatera Utara 20553',
-    mapsUrl: 'https://maps.app.goo.gl/neUmQ8uD2nf1zroGA',
+    mapsUrl: 'https://maps.app.goo.gl/PHeSkYc4yBZ1Qte38',
   ),
   FaskesItem(
     no: 28,
-    kabupaten: 'Kota Medan',
-    kecamatan: 'Medan Polonia',
-    kelurahan: 'Polonia',
-    nama: 'UPT Puskesmas Polonia',
-    jenis: 'Puskesmas Induk',
-    alamat:
+    city: 'Kota Medan',
+    district: 'Medan Polonia',
+    village: 'Polonia',
+    name: 'UPT Puskesmas Polonia',
+    type: 'Puskesmas Induk',
+    address:
         'Gg. A Jl. Pendidikan, Polonia, Kec. Medan Polonia, Kota Medan, Sumatera Utara 20157',
     mapsUrl: 'https://maps.app.goo.gl/zcHhwHbGsz2baHGF8',
   ),
@@ -186,7 +165,7 @@ class NearbyFaskesScreen extends ConsumerWidget {
                   return _buildComingSoon(context);
                 }
 
-                final rawKec = parent.kecamatan ?? '';
+                final rawKec = parent.district ?? '';
                 final normalizedKec = rawKec.trim().toLowerCase();
                 final isPantaiLabu = normalizedKec.contains('pantai labu');
                 final isPolonia = normalizedKec.contains('polonia');
@@ -200,11 +179,11 @@ class NearbyFaskesScreen extends ConsumerWidget {
                 final faskesList =
                     _allFaskes.where((f) {
                       if (isPantaiLabu) {
-                        return f.kecamatan.toLowerCase().contains(
+                        return f.district.toLowerCase().contains(
                           'pantai labu',
                         );
                       } else {
-                        return f.kecamatan.toLowerCase().contains('polonia');
+                        return f.district.toLowerCase().contains('polonia');
                       }
                     }).toList();
 
@@ -668,7 +647,7 @@ class NearbyFaskesScreen extends ConsumerWidget {
         }
 
         final faskes = faskesList[index - 1];
-        final isInduk = faskes.jenis.contains('Induk');
+        final isInduk = faskes.type.contains('Induk');
         final badgeColor =
             isInduk ? AppColors.puskesmaColor : AppColors.posyanduColor;
         final badgeBg = isInduk ? AppColors.puskesmaBg : AppColors.posyanduBg;
@@ -726,7 +705,7 @@ class NearbyFaskesScreen extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            faskes.jenis,
+                            faskes.type,
                             style: AppTypography.labelSmall.copyWith(
                               color: badgeColor,
                               fontWeight: FontWeight.bold,
@@ -736,7 +715,7 @@ class NearbyFaskesScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          faskes.nama,
+                          faskes.name,
                           style: AppTypography.headlineSmall.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.bold,
@@ -762,7 +741,7 @@ class NearbyFaskesScreen extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      faskes.alamat,
+                      faskes.address,
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                         height: 1.4,
@@ -771,7 +750,7 @@ class NearbyFaskesScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              if (faskes.kelurahan.isNotEmpty) ...[
+              if (faskes.village.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -782,7 +761,7 @@ class NearbyFaskesScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'Desa/Kel: ${faskes.kelurahan}',
+                      'Desa/Kel: ${faskes.village}',
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                       ),

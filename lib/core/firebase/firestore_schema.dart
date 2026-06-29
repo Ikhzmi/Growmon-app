@@ -29,14 +29,18 @@ class FirestoreSchema {
   static const String fParentUid = 'parent_uid';
   static const String fName = 'name';
   static const String fBirthDate = 'birth_date';
-  static const String fBirthPlace = 'birth_place';
   static const String fGender = 'gender';
   static const String fDeliveryType = 'delivery_type';
   static const String fDeliveryTypeOther = 'delivery_type_other';
   static const String fImmunizations = 'immunizations';
   static const String fPhotoUrl = 'photo_url';
-  static const String fKecamatan = 'kecamatan';
-  static const String fKelurahan = 'kelurahan';
+  static const String fDistrict = 'district';
+  static const String fVillage = 'village';
+
+  static const String fBirthProvince = 'birth_province';
+  static const String fBirthCity = 'birth_city';
+  static const String fBirthDistrict = 'birth_district';
+  static const String fBirthVillage = 'birth_village';
 
   static const String fMeasuredAt = 'measured_at';
   static const String fAgeMonths = 'age_months';

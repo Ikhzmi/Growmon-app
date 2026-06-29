@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../../core/cache/cache_keys.dart';
 import '../../../../core/notifications/notification_service.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/providers/notification_provider.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
@@ -49,8 +49,8 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen>
   }
 
   // Key user-specific — isolasi notif antar akun
-  static String get _boxKey {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+  String get _boxKey {
+    final uid = ref.read(authRepositoryProvider).getCurrentUserId();
     return uid != null ? 'notif_list_v2_$uid' : 'notif_list_v2';
   }
 

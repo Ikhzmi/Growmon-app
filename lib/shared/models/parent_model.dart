@@ -2,6 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../core/firebase/firestore_schema.dart';
 import '../../core/utils/string_utils.dart';
 
+/// Helper: Mengurai Timestamp Firestore atau String ISO8601 menjadi DateTime
+DateTime? _parseDate(dynamic value) {
+  if (value == null) return null;
+  if (value is Timestamp) return value.toDate();
+  if (value is String && value.isNotEmpty) return DateTime.tryParse(value);
+  return null;
+}
+
 /// Model profil orang tua
 class ParentModel {
   ParentModel({
@@ -16,8 +24,8 @@ class ParentModel {
     this.address,
     this.city,
     this.province,
-    this.kecamatan,
-    this.kelurahan,
+    this.district,
+    this.village,
     this.role = 'parent',
     this.fcmToken,
     this.photoUrl,
@@ -37,15 +45,14 @@ class ParentModel {
   final String? address;
   final String? city;
   final String? province;
-  final String? kecamatan;
-  final String? kelurahan;
+  final String? district;
+  final String? village;
   final String role;
   final String? fcmToken;
   final String? photoUrl;
   final String? authProvider;
   final DateTime? createdAt;
   final DateTime? updatedAt;
-
 
   factory ParentModel.fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
@@ -61,14 +68,14 @@ class ParentModel {
       address: data[FirestoreSchema.fAddress] as String?,
       city: data[FirestoreSchema.fCity] as String?,
       province: data[FirestoreSchema.fProvince] as String?,
-      kecamatan: data[FirestoreSchema.fKecamatan] as String?,
-      kelurahan: data[FirestoreSchema.fKelurahan] as String?,
+      district: data[FirestoreSchema.fDistrict] as String? ?? data['kecamatan'] as String?,
+      village: data[FirestoreSchema.fVillage] as String? ?? data['kelurahan'] as String?,
       role: data[FirestoreSchema.fRole] as String? ?? 'parent',
       fcmToken: data[FirestoreSchema.fFcmToken] as String?,
       photoUrl: data[FirestoreSchema.fPhotoUrl] as String?,
       authProvider: data[FirestoreSchema.fAuthProvider] as String?,
-      createdAt: (data[FirestoreSchema.fCreatedAt] as Timestamp?)?.toDate(),
-      updatedAt: (data[FirestoreSchema.fUpdatedAt] as Timestamp?)?.toDate(),
+      createdAt: _parseDate(data[FirestoreSchema.fCreatedAt]),
+      updatedAt: _parseDate(data[FirestoreSchema.fUpdatedAt]),
     );
   }
 
@@ -85,8 +92,8 @@ class ParentModel {
       address: data[FirestoreSchema.fAddress] as String?,
       city: data[FirestoreSchema.fCity] as String?,
       province: data[FirestoreSchema.fProvince] as String?,
-      kecamatan: data[FirestoreSchema.fKecamatan] as String?,
-      kelurahan: data[FirestoreSchema.fKelurahan] as String?,
+      district: data[FirestoreSchema.fDistrict] as String? ?? data['kecamatan'] as String?,
+      village: data[FirestoreSchema.fVillage] as String? ?? data['kelurahan'] as String?,
       role: data[FirestoreSchema.fRole] as String? ?? 'parent',
       fcmToken: data[FirestoreSchema.fFcmToken] as String?,
       photoUrl: data[FirestoreSchema.fPhotoUrl] as String?,
@@ -96,7 +103,6 @@ class ParentModel {
 
   factory ParentModel.fromJson(Map<String, dynamic> json) =>
       ParentModel.fromMap(json, json['uid'] as String? ?? '');
-
 
   Map<String, dynamic> toMap() => {
     FirestoreSchema.fUid: uid,
@@ -110,8 +116,8 @@ class ParentModel {
     if (address != null) FirestoreSchema.fAddress: address,
     if (city != null) FirestoreSchema.fCity: city,
     if (province != null) FirestoreSchema.fProvince: province,
-    if (kecamatan != null) FirestoreSchema.fKecamatan: kecamatan,
-    if (kelurahan != null) FirestoreSchema.fKelurahan: kelurahan,
+    if (district != null) FirestoreSchema.fDistrict: district,
+    if (village != null) FirestoreSchema.fVillage: village,
     FirestoreSchema.fRole: role,
     if (fcmToken != null) FirestoreSchema.fFcmToken: fcmToken,
     if (photoUrl != null) FirestoreSchema.fPhotoUrl: photoUrl,
@@ -120,7 +126,6 @@ class ParentModel {
 
   /// Gunakan [toMap] untuk kode baru.
   Map<String, dynamic> toJson() => toMap();
-
 
   bool get isAdmin => role == 'admin';
 
@@ -138,8 +143,8 @@ class ParentModel {
     String? address,
     String? city,
     String? province,
-    String? kecamatan,
-    String? kelurahan,
+    String? district,
+    String? village,
     String? fcmToken,
     String? photoUrl,
     String? authProvider,
@@ -156,8 +161,8 @@ class ParentModel {
       address: address ?? this.address,
       city: city ?? this.city,
       province: province ?? this.province,
-      kecamatan: kecamatan ?? this.kecamatan,
-      kelurahan: kelurahan ?? this.kelurahan,
+      district: district ?? this.district,
+      village: village ?? this.village,
       role: role,
       fcmToken: fcmToken ?? this.fcmToken,
       photoUrl: photoUrl ?? this.photoUrl,

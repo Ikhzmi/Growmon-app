@@ -248,12 +248,17 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
 
     _currentChild = child;
 
-    if (child.birthPlace != null) {
-      _selectedCity = child.birthPlace;
-      for (final entry in IndonesiaLocations.kotaByProvinsi.entries) {
-        if (entry.value.contains(child.birthPlace)) {
-          _selectedProvince = entry.key;
-          break;
+    if (child.city != null) {
+      _selectedCity = child.city;
+      // Try to find province from the city
+      if (child.province != null) {
+        _selectedProvince = child.province;
+      } else {
+        for (final entry in IndonesiaLocations.kotaByProvinsi.entries) {
+          if (entry.value.contains(child.city)) {
+            _selectedProvince = entry.key;
+            break;
+          }
         }
       }
       if (_selectedCity != null) {
@@ -261,8 +266,8 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
           if (mounted) {
             _loadDistrictsAndMatch(
               _selectedCity!,
-              targetDistrict: child.kecamatan,
-              targetVillage: child.kelurahan,
+              targetDistrict: child.district,
+              targetVillage: child.village,
             );
           }
         });
@@ -347,7 +352,10 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         name: _nameCtrl.text.trim(),
         birthDate: _birthDate!,
         gender: _selectedGender,
-        birthPlace: _selectedCity,
+        province: _selectedProvince,
+        city: _selectedCity,
+        district: _selectedDistrictName,
+        village: _selectedVillageName,
         deliveryType: _selectedDeliveryType,
         deliveryTypeOther:
             (deliveryTypeOther != null && deliveryTypeOther.isNotEmpty)
@@ -355,8 +363,6 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
             : null,
         immunizations: existingImmunizations,
         photoUrl: existingPhotoUrl,
-        kecamatan: _selectedDistrictName,
-        kelurahan: _selectedVillageName,
         createdAt: existingCreatedAt,
       );
 
@@ -909,7 +915,7 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Shimmer.fromColors(
-                baseColor: const Color(0xFFE8D0DC),
+                baseColor: AppColors.shimmerHighlight,
                 highlightColor: Colors.white,
                 child: Column(
                   children: [
@@ -1193,7 +1199,10 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
         items: items
             .map((item) => DropdownMenuItem<T>(
                   value: item,
-                  child: Text(itemLabel != null ? itemLabel(item) : item.toString()),
+                  child: Text(
+                    itemLabel != null ? itemLabel(item) : item.toString(),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ))
             .toList(),
         onChanged: onChanged,

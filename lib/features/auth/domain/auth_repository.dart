@@ -50,4 +50,35 @@ abstract class AuthRepository {
 
   /// Apply action code (untuk verifikasi email dari link)
   Future<void> applyActionCode(String code);
+
+  /// Check action code (untuk verifikasi email dari link)
+  Future<void> checkActionCode(String code);
+
+  /// Get user role by UID
+  Future<String> getUserRole(String uid);
+
+  /// Check if user exists in Firestore (for splash/navigation)
+  /// Returns null if user doesn't exist or not logged in
+  Future<String?> getCurrentUserRole();
+
+  /// Get current user email
+  String? getCurrentUserEmail();
+
+  /// Get current user ID
+  String? getCurrentUserId();
+
+  /// Reload current user
+  Future<void> reloadCurrentUser();
+
+  /// Verify password reset code
+  Future<String> verifyPasswordResetCode(String oobCode);
+
+  /// Confirm password reset with new password
+  Future<void> confirmPasswordReset(String oobCode, String newPassword);
+
+  /// Re-authenticate user with password
+  Future<void> reauthenticateWithPassword(String password);
+
+  /// Send email change verification to new email
+  Future<void> verifyBeforeUpdateEmail(String newEmail);
 }

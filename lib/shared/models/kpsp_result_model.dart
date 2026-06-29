@@ -1,6 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../core/firebase/firestore_schema.dart';
 
+/// Helper: Mengurai Timestamp Firestore atau String ISO8601 menjadi DateTime
+DateTime? _parseDate(dynamic value) {
+  if (value == null) return null;
+  if (value is Timestamp) return value.toDate();
+  if (value is String && value.isNotEmpty) return DateTime.tryParse(value);
+  return null;
+}
+
 /// Interpretasi hasil KPSP
 enum KpspInterpretation {
   appropriate,
@@ -99,13 +107,12 @@ class KpspResultModel {
       id: doc.id,
       childId: d[FirestoreSchema.fChildId] as String? ?? '',
       evaluatedAt:
-          (d[FirestoreSchema.fEvaluatedAt] as Timestamp?)?.toDate() ??
-          DateTime.now(),
+          _parseDate(d[FirestoreSchema.fEvaluatedAt]) ?? DateTime.now(),
       ageGroup: (d[FirestoreSchema.fAgeGroup] as num?)?.toInt() ?? 6,
       answers: rawAnswers.map((key, value) => MapEntry(key, value as bool)),
       score: score,
       interpretation: interpretation,
-      createdAt: (d[FirestoreSchema.fCreatedAt] as Timestamp?)?.toDate(),
+      createdAt: _parseDate(d[FirestoreSchema.fCreatedAt]),
     );
   }
 

@@ -13,10 +13,24 @@ class LocationItem {
   LocationItem({required this.id, required this.name});
 
   factory LocationItem.fromJson(Map<String, dynamic> json) {
+    final rawName = json['name'] as String? ?? '';
     return LocationItem(
-      id: json['id'] as String,
-      name: json['name'] as String,
+      id: json['id'] as String? ?? '',
+      name: _toTitleCase(rawName),
     );
+  }
+
+  static String _toTitleCase(String text) {
+    if (text.isEmpty) return text;
+    return text
+        .trim()
+        .split(' ')
+        .where((word) => word.isNotEmpty)
+        .map((word) {
+          if (word.isEmpty) return word;
+          return word[0].toUpperCase() + word.substring(1).toLowerCase();
+        })
+        .join(' ');
   }
 
   Map<String, dynamic> toJson() => {

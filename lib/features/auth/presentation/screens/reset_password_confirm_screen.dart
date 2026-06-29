@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/platform_storage.dart';
@@ -124,8 +123,9 @@ class _ResetPasswordConfirmScreenState
       return;
     }
 
+    final repo = ref.read(authRepositoryProvider);
     try {
-      await FirebaseAuth.instance.verifyPasswordResetCode(oobCode);
+      await repo.verifyPasswordResetCode(oobCode);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -173,11 +173,9 @@ class _ResetPasswordConfirmScreenState
       _errorMessage = null;
     });
 
+    final repo = ref.read(authRepositoryProvider);
     try {
-      await FirebaseAuth.instance.confirmPasswordReset(
-        code: effectiveOobCode,
-        newPassword: password,
-      );
+      await repo.confirmPasswordReset(effectiveOobCode, password);
       if (mounted) {
         setState(() {
           _isLoading = false;

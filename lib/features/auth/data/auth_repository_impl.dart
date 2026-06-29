@@ -228,6 +228,9 @@ class AuthRepositoryImpl implements AuthRepository {
             .doc(profile.uid)
             .update({
               ...profile.toMap(),
+              // Hapus field lama (bahasa Indonesia) agar hanya field baru yang tersisa
+              'kecamatan': FieldValue.delete(),
+              'kelurahan': FieldValue.delete(),
               FirestoreSchema.fUpdatedAt: FieldValue.serverTimestamp(),
             });
 
@@ -386,6 +389,113 @@ class AuthRepositoryImpl implements AuthRepository {
       throw AuthException.fromFirebaseCode(e.code);
     } catch (e) {
       throw AuthException('Gagal verifikasi email. Silakan coba lagi.');
+    }
+  }
+
+  @override
+  Future<void> checkActionCode(String code) async {
+    try {
+      await _auth.checkActionCode(code);
+    } on FirebaseAuthException catch (e) {
+      throw AuthException.fromFirebaseCode(e.code);
+    } catch (e) {
+      throw AuthException('Gagal memeriksa kode. Silakan coba lagi.');
+    }
+  }
+
+  @override
+  Future<String> getUserRole(String uid) async {
+    try {
+      final doc = await _firestore.collection(AppConstants.colUsers).doc(uid).get();
+      if (!doc.exists) return 'parent';
+      return doc.data()?[FirestoreSchema.fRole] as String? ?? 'parent';
+    } catch (_) {
+      return 'parent';
+    }
+  }
+
+  @override
+  Future<String?> getCurrentUserRole() async {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    try {
+      final doc = await _firestore.collection(AppConstants.colUsers).doc(user.uid).get();
+      if (!doc.exists) return null;
+      return doc.data()?[FirestoreSchema.fRole] as String? ?? 'parent';
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  String? getCurrentUserEmail() {
+    return _auth.currentUser?.email;
+  }
+
+  @override
+  String? getCurrentUserId() {
+    return _auth.currentUser?.uid;
+  }
+
+  @override
+  Future<void> reloadCurrentUser() async {
+    await _auth.currentUser?.reload();
+  }
+
+  @override
+  Future<String> verifyPasswordResetCode(String oobCode) async {
+    try {
+      return await _auth.verifyPasswordResetCode(oobCode);
+    } on FirebaseAuthException catch (e) {
+      throw AuthException.fromFirebaseCode(e.code);
+    } catch (e) {
+      throw AuthException('Gagal verifikasi kode reset. Silakan coba lagi.');
+    }
+  }
+
+  @override
+  Future<void> confirmPasswordReset(String oobCode, String newPassword) async {
+    try {
+      await _auth.confirmPasswordReset(code: oobCode, newPassword: newPassword);
+    } on FirebaseAuthException catch (e) {
+      throw AuthException.fromFirebaseCode(e.code);
+    } catch (e) {
+      throw AuthException('Gagal reset password. Silakan coba lagi.');
+    }
+  }
+
+  @override
+  Future<void> reauthenticateWithPassword(String password) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw const AuthException('Sesi login tidak valid. Silakan login ulang.');
+    }
+    final email = user.email;
+    if (email == null) {
+      throw const AuthException('Email tidak ditemukan.');
+    }
+    try {
+      final credential = EmailAuthProvider.credential(email: email, password: password);
+      await user.reauthenticateWithCredential(credential);
+    } on FirebaseAuthException catch (e) {
+      throw AuthException.fromFirebaseCode(e.code);
+    } catch (e) {
+      throw AuthException('Gagal autentikasi ulang. Silakan coba lagi.');
+    }
+  }
+
+  @override
+  Future<void> verifyBeforeUpdateEmail(String newEmail) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw const AuthException('Sesi login tidak valid. Silakan login ulang.');
+    }
+    try {
+      await user.verifyBeforeUpdateEmail(newEmail);
+    } on FirebaseAuthException catch (e) {
+      throw AuthException.fromFirebaseCode(e.code);
+    } catch (e) {
+      throw AuthException('Gagal mengirim link verifikasi email. Silakan coba lagi.');
     }
   }
 }

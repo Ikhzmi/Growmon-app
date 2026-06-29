@@ -16,6 +16,7 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../core/location/location_service.dart';
 import '../../../../core/network/connectivity_service.dart';
 import '../../../../shared/widgets/offline_block_dialog.dart';
+import '../../../../core/notifications/notification_service.dart';
 
 class ChildFormScreen extends ConsumerStatefulWidget {
   const ChildFormScreen({super.key});
@@ -44,8 +45,6 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   List<LocationItem> _villageOptions = [];
   bool _isLoadingLocations = false;
 
-
-
   static const _imunisasiItems = [
     'BCG',
     'DPT 1',
@@ -70,7 +69,8 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
   }
 
   Future<void> _checkInitialConnection() async {
-    final isOnline = await ConnectivityService.instance.checkConnectionRealtime();
+    final isOnline =
+        await ConnectivityService.instance.checkConnectionRealtime();
     if (!isOnline) {
       if (mounted) {
         showOfflineBlockDialog(context, featureName: 'Tambah Data Anak');
@@ -154,16 +154,12 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     }
   }
 
-
-
   @override
   void dispose() {
     _namaCtrl.dispose();
     _persalinanLainCtrl.dispose();
     super.dispose();
   }
-
-
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
@@ -192,7 +188,8 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       '${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   Future<void> _save() async {
-    final isOnline = await ConnectivityService.instance.checkConnectionRealtime();
+    final isOnline =
+        await ConnectivityService.instance.checkConnectionRealtime();
     if (!isOnline) {
       if (mounted) {
         showOfflineBlockDialog(context, featureName: 'Tambah Data Anak');
@@ -226,14 +223,10 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       name: _namaCtrl.text.trim(),
       birthDate: _tanggalLahir!,
       gender: _jenisKelamin!,
-      birthPlace: _selectedCity,
-      deliveryType: _jenisPersalinan!,
-      deliveryTypeOther:
-          _jenisPersalinan == 'other' ? _persalinanLainCtrl.text.trim() : null,
-      immunizations: _imunisasi.toList(),
-      photoUrl: photoUrl,
-      kecamatan: _selectedDistrictName,
-      kelurahan: _selectedVillageName,
+      province: _selectedProvince,
+      city: _selectedCity,
+      district: _selectedDistrictName,
+      village: _selectedVillageName,
       createdAt: DateTime.now(),
     );
 
@@ -273,22 +266,23 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
     return Scaffold(
       backgroundColor: AppColors.formBg,
       appBar: _buildAppBar(),
-      body: _isCheckingConnection
-          ? _buildSkeleton()
-          : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildFormCard(),
-            const SizedBox(height: 14),
-            _buildInfoCard(),
-            const SizedBox(height: 20),
-            _buildSubmitButton(),
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
+      body:
+          _isCheckingConnection
+              ? _buildSkeleton()
+              : SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 40),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildFormCard(),
+                    const SizedBox(height: 14),
+                    _buildInfoCard(),
+                    const SizedBox(height: 20),
+                    _buildSubmitButton(),
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
     );
   }
 
@@ -317,9 +311,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       ),
       title: Text(
         'Data Anak',
-        style: AppTypography.headlineMedium.copyWith(
-          color: AppColors.primary,
-        ),
+        style: AppTypography.headlineMedium.copyWith(color: AppColors.primary),
       ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
@@ -370,9 +362,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                       baseColor: AppColors.skeleton,
                       highlightColor: Colors.white,
                       child: ClipOval(
-                        child: Container(
-                          color: AppColors.skeleton,
-                        ),
+                        child: Container(color: AppColors.skeleton),
                       ),
                     ),
                   ),
@@ -383,10 +373,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                 _buildSkeletonField(label: 'NAMA ANAK'),
 
                 // Tanggal Lahir Skeleton
-                _buildSkeletonField(
-                  label: 'TANGGAL LAHIR',
-                  trailingIcon: true,
-                ),
+                _buildSkeletonField(label: 'TANGGAL LAHIR', trailingIcon: true),
 
                 // Jenis Kelamin Skeleton
                 _buildSkeletonSection(
@@ -468,8 +455,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     mainAxisSpacing: 8,
                     crossAxisSpacing: 8,
@@ -492,7 +478,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
               border: Border.all(color: AppColors.green.withValues(alpha: 0.2)),
             ),
             child: Shimmer.fromColors(
-              baseColor: const Color(0xFFCBEADF),
+              baseColor: AppColors.shimmerBase,
               highlightColor: Colors.white,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -592,9 +578,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           Container(
             width: double.infinity,
             height: 48,
-            padding: EdgeInsets.symmetric(
-              horizontal: leadingIcon ? 12 : 16,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: leadingIcon ? 12 : 16),
             decoration: BoxDecoration(
               color: AppColors.formFieldBg,
               borderRadius: BorderRadius.circular(12),
@@ -870,11 +854,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           ),
         ),
         child: ClipOval(
-          child: AvatarUtils.childAvatar(
-            ageMonths: 0,
-            width: 88,
-            height: 88,
-          ),
+          child: AvatarUtils.childAvatar(ageMonths: 0, width: 88, height: 88),
         ),
       ),
     );
@@ -960,7 +940,10 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
             ),
             Icon(
               Icons.calendar_month_rounded,
-              color: _tanggalLahir != null ? AppColors.primary : AppColors.textHint2,
+              color:
+                  _tanggalLahir != null
+                      ? AppColors.primary
+                      : AppColors.textHint2,
               size: 20,
             ),
           ],
@@ -1071,15 +1054,16 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           hint: 'Pilih Provinsi',
           icon: Icons.map_outlined,
           items: IndonesiaLocations.provinsiOptions,
-          onChanged: (v) => setState(() {
-            _selectedProvince = v;
-            _selectedCity = null;
-            _selectedDistrictId = null;
-            _selectedDistrictName = null;
-            _selectedVillageName = null;
-            _districtOptions = [];
-            _villageOptions = [];
-          }),
+          onChanged:
+              (v) => setState(() {
+                _selectedProvince = v;
+                _selectedCity = null;
+                _selectedDistrictId = null;
+                _selectedDistrictName = null;
+                _selectedVillageName = null;
+                _districtOptions = [];
+                _villageOptions = [];
+              }),
         ),
         const SizedBox(height: 10),
         _buildStyledDropdown<String>(
@@ -1087,23 +1071,24 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
           hint: 'Pilih Kota/Kabupaten',
           icon: Icons.location_city_outlined,
           items: _kotaOptions,
-          onChanged: _selectedProvince == null
-              ? null
-              : (v) {
-                  setState(() {
-                    _selectedCity = v;
-                  });
-                  if (v != null) {
-                    _loadDistricts(v);
-                  }
-                },
+          onChanged:
+              _selectedProvince == null
+                  ? null
+                  : (v) {
+                    setState(() {
+                      _selectedCity = v;
+                    });
+                    if (v != null) {
+                      _loadDistricts(v);
+                    }
+                  },
           disabled: _selectedProvince == null,
         ),
         if (_isLoadingLocations)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Shimmer.fromColors(
-              baseColor: const Color(0xFFE8D0DC),
+              baseColor: AppColors.shimmerHighlight,
               highlightColor: Colors.white,
               child: Column(
                 children: [
@@ -1131,9 +1116,12 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         if (_selectedCity != null && !_isLoadingLocations) ...[
           const SizedBox(height: 10),
           _buildStyledDropdown<LocationItem>(
-            value: _districtOptions.any((d) => d.id == _selectedDistrictId)
-                ? _districtOptions.firstWhere((d) => d.id == _selectedDistrictId)
-                : null,
+            value:
+                _districtOptions.any((d) => d.id == _selectedDistrictId)
+                    ? _districtOptions.firstWhere(
+                      (d) => d.id == _selectedDistrictId,
+                    )
+                    : null,
             hint: 'Pilih Kecamatan',
             icon: Icons.holiday_village_outlined,
             items: _districtOptions,
@@ -1152,9 +1140,12 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
         if (_selectedDistrictId != null && !_isLoadingLocations) ...[
           const SizedBox(height: 10),
           _buildStyledDropdown<LocationItem>(
-            value: _villageOptions.any((v) => v.name == _selectedVillageName)
-                ? _villageOptions.firstWhere((v) => v.name == _selectedVillageName)
-                : null,
+            value:
+                _villageOptions.any((v) => v.name == _selectedVillageName)
+                    ? _villageOptions.firstWhere(
+                      (v) => v.name == _selectedVillageName,
+                    )
+                    : null,
             hint: 'Pilih Kelurahan/Desa',
             icon: Icons.home_work_outlined,
             items: _villageOptions,
@@ -1231,7 +1222,10 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                 .map(
                   (item) => DropdownMenuItem<T>(
                     value: item,
-                    child: Text(itemLabel != null ? itemLabel(item) : item.toString()),
+                    child: Text(
+                      itemLabel != null ? itemLabel(item) : item.toString(),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 )
                 .toList(),
@@ -1303,7 +1297,8 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
                         color: checked ? AppColors.green : Colors.transparent,
                         borderRadius: BorderRadius.circular(7),
                         border: Border.all(
-                          color: checked ? AppColors.green : AppColors.formBorder,
+                          color:
+                              checked ? AppColors.green : AppColors.formBorder,
                           width: 2,
                         ),
                       ),
@@ -1346,7 +1341,11 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline_rounded, color: AppColors.green, size: 20),
+          const Icon(
+            Icons.info_outline_rounded,
+            color: AppColors.green,
+            size: 20,
+          ),
           const SizedBox(width: 10),
           const Expanded(
             child: Text(
@@ -1354,7 +1353,7 @@ class _ChildFormScreenState extends ConsumerState<ChildFormScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF0D6E4A),
+                color: AppColors.textGreen,
                 height: 1.5,
               ),
             ),

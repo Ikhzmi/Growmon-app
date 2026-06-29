@@ -1080,34 +1080,42 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
 
   _ZInfo _interpretBBU(double? z) {
     if (z == null) return _ZInfo('Belum Ada Data', AppColors.textHint);
-    if (z < -3)
-      return _ZInfo('Berat Badan\nSangat Kurang', const Color(0xFFE11D48));
-    if (z < -2) return _ZInfo('Berat Badan\nKurang', const Color(0xFFF57C00));
-    if (z <= 1) return _ZInfo('Berat Badan\nNormal', const Color(0xFF4CAF50));
-    return _ZInfo('Risiko Berat\nBadan Lebih', const Color(0xFFF57C00));
+    // Z < -3: Berat Badan Sangat Kurang
+    if (z < -3) return _ZInfo('Berat Badan\nSangat Kurang', const Color(0xFFE11D48)); // Merah
+    // Z >= -3 && Z < -2: Berat Badan Kurang
+    if (z < -2) return _ZInfo('Berat Badan\nKurang', const Color(0xFFF57C00)); // Orange
+    // Z >= -2 && Z <= 1: Berat Badan Normal
+    if (z <= 1) return _ZInfo('Berat Badan\nNormal', const Color(0xFF4CAF50)); // Hijau
+    // Z > 1: Risiko Berat Badan Lebih
+    return _ZInfo('Risiko Berat\nBadan Lebih', const Color(0xFFF57C00)); // Orange
   }
 
   _ZInfo _interpretTBU(double? z) {
     if (z == null) return _ZInfo('Belum Ada Data', AppColors.textHint);
-    if (z < -3)
-      return _ZInfo(
-        'Sangat Pendek\n(Severely Stunted)',
-        const Color(0xFFE11D48),
-      );
-    if (z < -2) return _ZInfo('Pendek\n(Stunted)', const Color(0xFFF57C00));
-    if (z <= 3) return _ZInfo('Tinggi Badan\nNormal', const Color(0xFF4CAF50));
-    return _ZInfo('Tinggi', const Color(0xFF4CAF50));
+    // Z < -3: Sangat Pendek
+    if (z < -3) return _ZInfo('Sangat Pendek', const Color(0xFFE11D48)); // Merah
+    // Z >= -3 && Z < -2: Pendek (Stunted)
+    if (z < -2) return _ZInfo('Pendek\n(Stunted)', const Color(0xFFF57C00)); // Orange
+    // Z >= -2 && Z <= 3: Normal
+    if (z <= 3) return _ZInfo('Normal', const Color(0xFF4CAF50)); // Hijau
+    // Z > 3: Tinggi
+    return _ZInfo('Tinggi', const Color(0xFF4CAF50)); // Hijau
   }
 
   _ZInfo _interpretBBTB(double? z) {
     if (z == null) return _ZInfo('Belum Ada Data', AppColors.textHint);
-    if (z < -3)
-      return _ZInfo('Gizi Buruk\n(Severely Wasted)', const Color(0xFFE11D48));
-    if (z < -2) return _ZInfo('Gizi Kurang\n(Wasted)', const Color(0xFFF57C00));
-    if (z <= 1) return _ZInfo('Gizi Baik\n(Normal)', const Color(0xFF4CAF50));
-    if (z <= 2) return _ZInfo('Berisiko\nGizi Lebih', const Color(0xFFF57C00));
-    if (z <= 3) return _ZInfo('Gizi Lebih\n(Overweight)', const Color(0xFFE11D48));
-    return _ZInfo('Obesitas', const Color(0xFFE11D48));
+    // Z < -3: Gizi Buruk
+    if (z < -3) return _ZInfo('Gizi Buruk', const Color(0xFFE11D48)); // Merah
+    // Z >= -3 && Z < -2: Gizi Kurang
+    if (z < -2) return _ZInfo('Gizi Kurang', const Color(0xFFF57C00)); // Orange
+    // Z >= -2 && Z <= 1: Gizi Baik
+    if (z <= 1) return _ZInfo('Gizi Baik', const Color(0xFF4CAF50)); // Hijau
+    // Z > 1 && Z <= 2: Berisiko Gizi Lebih
+    if (z <= 2) return _ZInfo('Berisiko\nGizi Lebih', const Color(0xFFF57C00)); // Orange
+    // Z > 2 && Z <= 3: Gizi Lebih
+    if (z <= 3) return _ZInfo('Gizi Lebih', const Color(0xFFE11D48)); // Merah
+    // Z > 3: Obesitas
+    return _ZInfo('Obesitas', const Color(0xFFE11D48)); // Merah
   }
 
   Widget _buildChartCard({
@@ -1952,11 +1960,7 @@ class _GrowthChartScreenState extends ConsumerState<GrowthChartScreen> {
   }
 }
 
-class _ZInfo {
-  final String label;
-  final Color color;
-  const _ZInfo(this.label, this.color);
-}
+// NOTE: ChartLegendItem class removed - using _ZInfo instead (sesuai versi 1)
 
 class _StatusEmptyCard extends StatelessWidget {
   const _StatusEmptyCard();
@@ -2233,6 +2237,13 @@ class _StatusCardWide extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Helper class untuk info interpretasi Z-score (sesuai versi 1)
+class _ZInfo {
+  final String label;
+  final Color color;
+  const _ZInfo(this.label, this.color);
 }
 
 class _DashPainter extends CustomPainter {

@@ -3,7 +3,7 @@ name: growmon_app
 description: "Aplikasi Pemantauan Tumbuh Kembang Anak - Growmon"
 
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.0.0+4
 
 environment:
   sdk: ^3.7.2

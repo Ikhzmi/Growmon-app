@@ -334,8 +334,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
           _alamatCtrl.text = currentUser.address ?? '';
           _provinsi = currentUser.province;
           _kota = currentUser.city;
-          _kecamatan = currentUser.kecamatan;
-          _kelurahan = currentUser.kelurahan;
+          _kecamatan = currentUser.district;
+          _kelurahan = currentUser.village;
           _isLoading = false;
         });
         if (currentUser.city != null) {
@@ -343,8 +343,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
             if (mounted) {
               _loadDistrictsAndMatch(
                 currentUser.city!,
-                targetDistrict: currentUser.kecamatan,
-                targetVillage: currentUser.kelurahan,
+                targetDistrict: currentUser.district,
+                targetVillage: currentUser.village,
               );
             }
           });
@@ -446,8 +446,8 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       address: _alamatCtrl.text.trim(),
       city: _kota!,
       province: _provinsi!,
-      kecamatan: _kecamatan,
-      kelurahan: _kelurahan,
+      district: _kecamatan,
+      village: _kelurahan,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );

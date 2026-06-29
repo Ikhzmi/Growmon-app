@@ -995,6 +995,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   ) {
     'appropriate' => AppColors.sageDark,
     'doubtful' => AppColors.amberDark,
+    'deviation' => AppColors.primary, // Sesuai versi 1: Pink, bukan merah
     _ => AppColors.primary,
   };
 
@@ -1003,6 +1004,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   ) {
     'appropriate' => AppColors.sage,
     'doubtful' => AppColors.amber,
+    'deviation' => AppColors.primaryContainer, // Sesuai versi 1: Pink, bukan merah
     _ => AppColors.primaryContainer,
   };
 
@@ -1016,7 +1018,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     NutritionalStatus.possibleOverweight ||
     NutritionalStatus.overweightRisk =>
       AppColors.amberDark,
-    _ => AppColors.primary,
+    NutritionalStatus.severelyStunted ||
+    NutritionalStatus.severelyUnderweight ||
+    NutritionalStatus.severelyWasted ||
+    NutritionalStatus.obese =>
+      AppColors.primary, // Sesuai versi 1: Pink, bukan merah
+    _ => AppColors.textHint,
   };
 
   Color _heightStatusBg(NutritionalStatus status) => switch (status) {
@@ -1029,7 +1036,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     NutritionalStatus.possibleOverweight ||
     NutritionalStatus.overweightRisk =>
       AppColors.amber,
-    _ => AppColors.primaryContainer,
+    NutritionalStatus.severelyStunted ||
+    NutritionalStatus.severelyUnderweight ||
+    NutritionalStatus.severelyWasted ||
+    NutritionalStatus.obese =>
+      AppColors.primaryContainer, // Sesuai versi 1: Pink, bukan merah
+    _ => AppColors.bgGray,
   };
 
   String _heightStatusLabel(String code) => switch (code) {

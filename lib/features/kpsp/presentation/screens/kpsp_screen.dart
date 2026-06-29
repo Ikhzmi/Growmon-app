@@ -12,6 +12,7 @@ import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
 import '../providers/kpsp_provider.dart';
+import '../widgets/answer_pill.dart';
 
 class KpspScreen extends ConsumerStatefulWidget {
   const KpspScreen({super.key});
@@ -627,7 +628,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
   ) {
     return Column(
       children: [
-        _AnswerPill(
+        AnswerPill(
           label: 'Ya, sudah bisa',
           icon: Icons.check_rounded,
           isYes: true,
@@ -635,7 +636,7 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
           onTap: () => _answer(qId, true, questions),
         ),
         const SizedBox(height: AppSpacing.md),
-        _AnswerPill(
+        AnswerPill(
           label: 'Tidak, belum bisa',
           icon: Icons.close_rounded,
           isYes: false,
@@ -834,77 +835,3 @@ class _KpspScreenState extends ConsumerState<KpspScreen>
   }
 }
 
-class _AnswerPill extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool isYes;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _AnswerPill({
-    required this.label,
-    required this.icon,
-    required this.isYes,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final activeColor = isYes ? AppColors.secondary : AppColors.primary;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: isSelected ? activeColor : AppColors.surfaceAlt,
-          borderRadius: BorderRadius.circular(AppRadius.full),
-          border: Border.all(
-            color: isSelected ? activeColor : AppColors.border,
-          ),
-          boxShadow:
-              isSelected
-                  ? [
-                    BoxShadow(
-                      color: activeColor.withValues(alpha: 0.25),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                  : null,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color:
-                    isSelected
-                        ? Colors.white.withValues(alpha: 0.2)
-                        : activeColor.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                icon,
-                size: 18,
-                color: isSelected ? Colors.white : activeColor,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Text(
-              label,
-              style: AppTypography.labelLarge.copyWith(
-                color: isSelected ? Colors.white : AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

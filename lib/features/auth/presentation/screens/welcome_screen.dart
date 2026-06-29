@@ -364,7 +364,7 @@ class _HeroImage extends StatelessWidget {
                     bottom: size.width * 0.10,
                     child: _FloatingBadge(
                       icon: Icons.monitor_weight_outlined,
-                      label: 'BB/TB',
+                      label: 'BB/PB',
                       offset: Offset(0, -bobAnim.value * 0.6),
                     ),
                   ),
@@ -500,9 +500,7 @@ class _ContentCard extends StatelessWidget {
                       const SizedBox(height: 10),
 
                       Text(
-                        'Pantau pertumbuhan dan perkembangan anak\n'
-                        'dengan standar WHO dan KPSP secara akurat\n'
-                        'dan mudah bersama Growmon.',
+                        'Pantau pertumbuhan dan perkembangan anak usia 0–24 bulan dengan standar WHO dan KPSP secara akurat bersama Growmon.',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodyMedium.copyWith(
                           color: AppColors.textSecondary,

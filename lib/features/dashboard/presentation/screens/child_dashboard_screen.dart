@@ -15,6 +15,18 @@ import '../../../growth/presentation/providers/growth_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../auth/presentation/providers/notification_provider.dart';
 import '../../../kpsp/presentation/providers/kpsp_provider.dart';
+import '../widgets/common/status_card.dart';
+import '../widgets/common/compact_status_card.dart';
+import '../widgets/common/section_title.dart';
+import '../widgets/health/circular_progress.dart';
+import '../widgets/actions/quick_action_tile.dart';
+import '../widgets/actions/animated_button.dart';
+import '../widgets/immunization/immunization_badge.dart';
+import '../widgets/health/service_card.dart';
+import '../widgets/common/animated/animated_back_button.dart';
+import '../widgets/common/animated/animated_icon_button.dart';
+import '../widgets/common/animated/animated_blob.dart';
+import '../widgets/common/success_popup.dart';
 import '../../../../shared/models/kpsp_result_model.dart';
 
 
@@ -93,7 +105,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.4),
       builder:
-          (ctx) => _ChildSuccessPopup(
+          (ctx) => SuccessPopup(
             title: _successTitle,
             message: _successMessage,
             icon: _successIcon,
@@ -367,14 +379,14 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   ),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFFFB74D), Color(0xFFFFA726)],
+                      colors: [AppColors.amberSoft, AppColors.warningSoft],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFFA726).withValues(alpha: 0.3),
+                        color: AppColors.warningSoft.withValues(alpha: 0.3),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -719,14 +731,14 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+            colors: [AppColors.violetSoft2, AppColors.violetDark2],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF667EEA).withValues(alpha: 0.35),
+              color: AppColors.violetSoft2.withValues(alpha: 0.35),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),
@@ -827,7 +839,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF880E4F), Color(0xFFE91E8C)],
+                    colors: [AppColors.primary, AppColors.accent],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -892,7 +904,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF880E4F), Color(0xFFE91E8C)],
+                      colors: [AppColors.primary, AppColors.accent],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -1110,7 +1122,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
               child: Shimmer.fromColors(
-                baseColor: const Color(0xFFE8D0DC),
+                baseColor: AppColors.shimmerHighlight,
                 highlightColor: Colors.white,
                 child: Column(
                   children: [
@@ -1270,17 +1282,17 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
       pinned: true,
       stretch: true,
       backgroundColor: AppColors.primaryDark,
-      leading: _AnimatedBackButton(
+      leading: AnimatedBackButton(
         onPressed:
             () =>
                 context.canPop() ? context.pop() : context.go(Routes.dashboard),
       ),
       actions: [
-        _AnimatedIconButton(
+        AnimatedIconButton(
           icon: Icons.edit_outlined,
           onPressed: () => context.push(Routes.editChildWithId(child.id)),
         ),
-        _AnimatedIconButton(
+        AnimatedIconButton(
           icon: Icons.delete_outline_rounded,
           onPressed: () => _confirmDeleteChild(child),
         ),
@@ -1312,7 +1324,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             Positioned(
               top: -20,
               right: -50,
-              child: _AnimatedBlob(
+              child: AnimatedBlob(
                 color: Colors.white.withValues(alpha: 0.08),
                 size: 200,
               ),
@@ -1320,7 +1332,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             Positioned(
               bottom: -30,
               left: -30,
-              child: _AnimatedBlob(
+              child: AnimatedBlob(
                 color: Colors.white.withValues(alpha: 0.05),
                 size: 150,
               ),
@@ -1328,7 +1340,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             Positioned(
               top: 80,
               right: 80,
-              child: _AnimatedBlob(
+              child: AnimatedBlob(
                 color: Colors.white.withValues(alpha: 0.06),
                 size: 80,
               ),
@@ -1433,8 +1445,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                                 shape: BoxShape.circle,
                                 color:
                                     isOnline
-                                        ? const Color(0xFF69F0AE)
-                                        : const Color(0xFFB0B0B0),
+                                        ? AppColors.successSoft
+                                        : AppColors.muted,
                               ),
                             );
                           },
@@ -1474,7 +1486,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle(title: 'Status Pertumbuhan'),
+        const SectionTitle(title: 'Status Pertumbuhan'),
         const SizedBox(height: 14),
         recordsAsync.when(
           loading:
@@ -1501,10 +1513,9 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
             final latest = sorted.isNotEmpty ? sorted.first : null;
             return Column(
               children: [
-                _CompactStatusCard(
+                // STATUS GIZI - warna kondisional berdasarkan status BB/PB
+                CompactStatusCard(
                   icon: Icons.favorite_rounded,
-                  gradient: const [Color(0xFFE8F5E9), Color(0xFFC8E6C9)],
-                  iconColor: AppColors.sageDark,
                   title: 'STATUS GIZI :',
                   status:
                       latest?.zscoreWfl != null
@@ -1516,11 +1527,10 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 const SizedBox(height: 12),
                 Row(
                   children: [
+                    // BERAT BADAN - warna kondisional berdasarkan status BB/U
                     Expanded(
-                      child: _StatusCard(
+                      child: StatusCard(
                         icon: Icons.monitor_weight_rounded,
-                        gradient: const [Color(0xFFFFE5DC), Color(0xFFFFD6CC)],
-                        iconColor: AppColors.primaryDark,
                         title: 'BERAT BADAN',
                         value:
                             latest != null ? '${latest.weightKg} kg' : '- kg',
@@ -1533,11 +1543,10 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                       ),
                     ),
                     const SizedBox(width: 12),
+                    // PANJANG/TINGGI BADAN - warna kondisional berdasarkan status PB/U
                     Expanded(
-                      child: _StatusCard(
+                      child: StatusCard(
                         icon: Icons.straighten_rounded,
-                        gradient: const [Color(0xFFD4E8F0), Color(0xFFB8E0F0)],
-                        iconColor: AppColors.blueDark,
                         title:
                             child.ageMonths < 24
                                 ? 'PANJANG BADAN'
@@ -1590,7 +1599,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle(title: 'Aksi Cepat'),
+        const SectionTitle(title: 'Aksi Cepat'),
         const SizedBox(height: 12),
         GridView.count(
           padding: EdgeInsets.zero,
@@ -1601,7 +1610,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
           crossAxisSpacing: 12,
           childAspectRatio: 0.85,
           children: [
-            _QuickActionTile(
+            QuickActionTile(
               icon: Icons.add_chart_rounded,
               label: 'Input\nData',
               color: AppColors.primary,
@@ -1614,7 +1623,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               onTap: () => context.push(Routes.growthInput),
               delay: 0,
             ),
-            _QuickActionTile(
+            QuickActionTile(
               icon: Icons.psychology_rounded,
               label: 'KPSP',
               color: AppColors.sageDark,
@@ -1622,7 +1631,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               onTap: () => context.push(Routes.kpsp),
               delay: 100,
             ),
-            _QuickActionTile(
+            QuickActionTile(
               icon: Icons.show_chart_rounded,
               label: 'Grafik',
               color: AppColors.blueDark,
@@ -1630,7 +1639,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               onTap: () => context.push(Routes.growthChart),
               delay: 200,
             ),
-            _QuickActionTile(
+            QuickActionTile(
               icon: Icons.history_rounded,
               label: 'Riwayat',
               color: AppColors.purpleDark,
@@ -1641,7 +1650,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
           ],
         ),
         const SizedBox(height: 20),
-        _AnimatedButton(
+        AnimatedButton(
           icon: Icons.analytics_rounded,
           label: 'Lihat Hasil & Rekomendasi',
           gradient: const [AppColors.primary, AppColors.primaryDark],
@@ -1669,7 +1678,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
       children: [
         Row(
           children: [
-            const Expanded(child: _SectionTitle(title: 'Status Imunisasi')),
+            const Expanded(child: SectionTitle(title: 'Status Imunisasi')),
             GestureDetector(
               onTap: () => _showImmunizationDialog(child),
               child: Container(
@@ -1737,7 +1746,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                       ],
                     ),
                   ),
-                  _CircularProgress(
+                  CircularProgress(
                     progress:
                         child.immunizations.length / imunisasiItems.length,
                     size: 70,
@@ -1760,7 +1769,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                 itemBuilder: (_, i) {
                   final item = imunisasiItems[i];
                   final isDone = child.immunizations.contains(item['name']);
-                  return _ImmunizationBadge(
+                  return ImmunizationBadge(
                     icon: item['icon'] as IconData,
                     label: item['name'] as String,
                     isDone: isDone,
@@ -1781,7 +1790,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle(title: 'Perkembangan Kognitif'),
+        const SectionTitle(title: 'Perkembangan Kognitif'),
         const SizedBox(height: 14),
         kpspAsync.when(
           loading: () => const SkeletonCard(height: 140),
@@ -1997,14 +2006,14 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle(title: 'Layanan'),
+        const SectionTitle(title: 'Layanan'),
         const SizedBox(height: 14),
         ...services.asMap().entries.map((entry) {
           final i = entry.key;
           final service = entry.value;
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: _ServiceCard(
+            child: ServiceCard(
               icon: service['icon'] as IconData,
               title: service['title'] as String,
               subtitle: service['subtitle'] as String,
@@ -2271,7 +2280,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               children: [
                 Icon(
                   Icons.delete_outline_rounded,
-                  color: Color(0xFF880E4F),
+                  color: AppColors.primary,
                   size: 28,
                 ),
                 SizedBox(width: 12),
@@ -2293,7 +2302,7 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF880E4F),
+                  backgroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -2309,1386 +2318,22 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
     final uid = ref.read(authStateProvider).value?.uid;
     if (uid == null) return;
 
-    await ref.read(childNotifierProvider.notifier).deleteChild(uid, child.id);
+    final success = await ref.read(childNotifierProvider.notifier).deleteChild(uid, child.id);
 
     if (!mounted) return;
 
-    ref.read(selectedChildProvider.notifier).state = null;
-    context.canPop() ? context.pop() : context.go(Routes.dashboard);
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  final String title;
-  const _SectionTitle({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: 20,
-          decoration: BoxDecoration(
-            color: AppColors.primaryDark,
-            borderRadius: BorderRadius.circular(2),
-          ),
+    if (success) {
+      ref.read(selectedChildProvider.notifier).state = null;
+      context.go(Routes.dashboard, extra: {'deletedChildName': child.name});
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal menghapus "${child.name}". Coba lagi.'),
+          backgroundColor: const Color(0xFFE53935),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
-        const SizedBox(width: 10),
-        Text(
-          title,
-          style: const TextStyle(
-            fontFamily: 'PlusJakartaSans',
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: AppColors.ink,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatusCard extends StatelessWidget {
-  final IconData icon;
-  final List<Color> gradient;
-  final Color iconColor;
-  final String title;
-  final String value;
-  final String status;
-  final bool isLoading;
-  final VoidCallback onTap;
-
-  const _StatusCard({
-    required this.icon,
-    required this.gradient,
-    required this.iconColor,
-    required this.title,
-    required this.value,
-    required this.status,
-    required this.isLoading,
-    required this.onTap,
-  });
-
-  static const _goodStatuses = ['normal', 'good', 'tall'];
-  static const _warningStatuses = [
-    'underweight',
-    'stunted',
-    'wasted',
-    'possibleOverweight',
-    'overweight',
-  ];
-  static const _severeStatuses = [
-    'severe',
-    'severelyUnderweight',
-    'obese',
-    'over',
-    'severelyWasted',
-    'severelyStunted',
-  ];
-
-  List<Color> get statusGradient {
-    if (_goodStatuses.contains(status)) {
-      return [const Color(0xFFE8F5E9), const Color(0xFFC8E6C9)];
-    } else if (_warningStatuses.contains(status)) {
-      return [const Color(0xFFFFF3E0), const Color(0xFFFFE0B2)];
-    } else if (_severeStatuses.contains(status)) {
-      return [const Color(0xFFFFEBEE), const Color(0xFFFFCDD2)];
+      );
     }
-    return [const Color(0xFFF5F5F5), const Color(0xFFE0E0E0)];
-  }
-
-  Color get statusIconColor {
-    if (_goodStatuses.contains(status)) {
-      return const Color(0xFF4CAF50);
-    } else if (_warningStatuses.contains(status)) {
-      return const Color(0xFFF57C00);
-    } else if (_severeStatuses.contains(status)) {
-      return const Color(0xFFE11D48);
-    }
-    return AppColors.textHint;
-  }
-
-  IconData? get statusIndicatorIcon {
-    if (_goodStatuses.contains(status)) {
-      return Icons.check_circle_rounded;
-    } else if (_warningStatuses.contains(status)) {
-      return Icons.warning_rounded;
-    } else if (_severeStatuses.contains(status)) {
-      return Icons.error_rounded;
-    }
-    return null;
-  }
-
-  String get statusLabel {
-    if (title == 'BERAT BADAN') {
-      return switch (status) {
-        'severelyUnderweight' => 'Berat Badan Sangat Kurang',
-        'underweight' => 'Berat Badan Kurang',
-        'normal' => 'Berat Badan Normal',
-        'overweight' => 'Risiko Berat Badan Lebih',
-        _ => '-',
-      };
-    }
-    return switch (status) {
-      'good' => 'Gizi Baik',
-      'under' => 'Gizi Kurang',
-      'severe' => 'Gizi Buruk',
-      'over' => 'Gizi Lebih',
-      'obese' => 'Obesitas',
-      'normal' => 'Normal',
-      'stunted' => 'Pendek (stunted)',
-      'severelyStunted' => 'Sangat Pendek',
-      'tall' => 'Tinggi',
-      'wasted' => 'Gizi Kurang',
-      'severelyWasted' => 'Gizi Buruk',
-      'severelyUnderweight' => 'Berat Badan Sangat Kurang',
-      'underweight' => 'Berat Badan Kurang',
-      'overweight' => 'Gizi Lebih',
-      'possibleOverweight' => 'Berisiko Gizi Lebih',
-      _ => '-',
-    };
-  }
-
-  Color get statusColor => switch (status) {
-    'good' ||
-    'normal' ||
-    'tall' => const Color(0xFF4CAF50), // Hijau - Gizi baik
-    'underweight' ||
-    'stunted' ||
-    'wasted' ||
-    'possibleOverweight' ||
-    'overweight' =>
-      const Color(0xFFF57C00), // Orange - Gizi kurang / berisiko
-    'over' ||
-    'obese' ||
-    'severe' ||
-    'severelyWasted' ||
-    'severelyStunted' ||
-    'severelyUnderweight' =>
-      const Color(0xFFE11D48), // Merah - Gizi lebih / buruk
-    _ => AppColors.textHint,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isNarrow = screenWidth < 350;
-    final currentGradient = statusGradient;
-    final currentIconColor = statusIconColor;
-    final statusIndicator = statusIndicatorIcon;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(isNarrow ? 12 : 16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: currentGradient,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          boxShadow: [
-            BoxShadow(
-              color: currentIconColor.withValues(alpha: 0.2),
-              blurRadius: 16,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(isNarrow ? 8 : 10),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.8),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        icon,
-                        color: currentIconColor,
-                        size: isNarrow ? 18 : 22,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: isNarrow ? 12 : 16),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: isNarrow ? 10 : 11,
-                    fontWeight: FontWeight.w700,
-                    color: currentIconColor.withValues(alpha: 0.7),
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: isNarrow ? 22 : 26,
-                    fontWeight: FontWeight.w900,
-                    color: currentIconColor,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                if (status != 'unknown' && statusLabel != '-') ...[
-                  const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      statusLabel,
-                      style: TextStyle(
-                        fontSize: isNarrow ? 9 : 10,
-                        fontWeight: FontWeight.w700,
-                        color: statusColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            if (statusIndicator != null)
-              Positioned(
-                right: 0,
-                top: 0,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: currentIconColor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    statusIndicator,
-                    color: Colors.white,
-                    size: isNarrow ? 12 : 14,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CompactStatusCard extends StatelessWidget {
-  final IconData icon;
-  final List<Color> gradient;
-  final Color iconColor;
-  final String title;
-  final String status;
-  final bool isLoading;
-  final VoidCallback onTap;
-
-  const _CompactStatusCard({
-    required this.icon,
-    required this.gradient,
-    required this.iconColor,
-    required this.title,
-    required this.status,
-    required this.isLoading,
-    required this.onTap,
-  });
-
-  static const _goodStatuses = ['normal', 'good', 'tall'];
-  static const _warningStatuses = [
-    'underweight',
-    'stunted',
-    'wasted',
-    'possibleOverweight',
-  ];
-  static const _severeStatuses = [
-    'severe',
-    'severelyUnderweight',
-    'obese',
-    'over',
-    'severelyWasted',
-    'overweight',
-    'severelyStunted',
-  ];
-
-  List<Color> get statusGradient {
-    if (_goodStatuses.contains(status)) {
-      return [const Color(0xFFE8F5E9), const Color(0xFFC8E6C9)];
-    } else if (_warningStatuses.contains(status)) {
-      return [const Color(0xFFFFF3E0), const Color(0xFFFFE0B2)];
-    } else if (_severeStatuses.contains(status)) {
-      return [const Color(0xFFFFEBEE), const Color(0xFFFFCDD2)];
-    }
-    return [const Color(0xFFF5F5F5), const Color(0xFFE0E0E0)];
-  }
-
-  Color get statusIconColor {
-    if (_goodStatuses.contains(status)) {
-      return const Color(0xFF4CAF50);
-    } else if (_warningStatuses.contains(status)) {
-      return const Color(0xFFF57C00);
-    } else if (_severeStatuses.contains(status)) {
-      return const Color(0xFFE11D48);
-    }
-    return AppColors.textHint;
-  }
-
-  IconData? get statusIndicatorIcon {
-    if (_goodStatuses.contains(status)) {
-      return Icons.check_circle_rounded;
-    } else if (_warningStatuses.contains(status)) {
-      return Icons.warning_rounded;
-    } else if (_severeStatuses.contains(status)) {
-      return Icons.error_rounded;
-    }
-    return null;
-  }
-
-  String get statusLabel => switch (status) {
-    'good' => 'Gizi Baik',
-    'under' => 'Gizi Kurang',
-    'severe' => 'Gizi Buruk',
-    'over' => 'Gizi Lebih',
-    'obese' => 'Obesitas',
-    'normal' => 'Normal',
-    'stunted' => 'Pendek (stunted)',
-    'severelyStunted' => 'Sangat Pendek',
-    'tall' => 'Tinggi',
-    'wasted' => 'Gizi Kurang',
-    'severelyWasted' => 'Gizi Buruk',
-    'severelyUnderweight' => 'Berat Badan Sangat Kurang',
-    'underweight' => 'Berat Badan Kurang',
-    'overweight' => 'Gizi Lebih',
-    'possibleOverweight' => 'Berisiko Gizi Lebih',
-    _ => '-',
-  };
-
-  Color get statusColor => switch (status) {
-    'good' ||
-    'normal' ||
-    'tall' => const Color(0xFF4CAF50), // Hijau - Gizi baik
-    'underweight' || 'stunted' || 'wasted' || 'possibleOverweight' =>
-      const Color(0xFFF57C00), // Orange - Gizi kurang / berisiko
-    'over' ||
-    'obese' ||
-    'severe' ||
-    'severelyWasted' ||
-    'severelyStunted' ||
-    'severelyUnderweight' ||
-    'overweight' => const Color(0xFFE11D48), // Merah - Gizi lebih / buruk
-    _ => AppColors.textHint,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final currentGradient = statusGradient;
-    final currentIconColor = statusIconColor;
-    final statusIndicator = statusIndicatorIcon;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: currentGradient,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          boxShadow: [
-            BoxShadow(
-              color: currentIconColor.withValues(alpha: 0.2),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.8),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, color: statusIconColor, size: 22),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: currentIconColor.withValues(alpha: 0.7),
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                      if (status != 'unknown' && statusLabel != '-') ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: statusColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            statusLabel,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: statusColor,
-                            ),
-                          ),
-                        ),
-                      ] else ...[
-                        const SizedBox(width: 8),
-                        Text(
-                          isLoading ? 'Memuat...' : '-',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: currentIconColor.withValues(alpha: 0.5),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (statusIndicator != null)
-              Positioned(
-                right: 0,
-                top: 0,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: currentIconColor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(statusIndicator, color: Colors.white, size: 14),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickActionTile extends StatefulWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final Color bgColor;
-  final VoidCallback onTap;
-  final int delay;
-
-  const _QuickActionTile({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.bgColor,
-    required this.onTap,
-    required this.delay,
-  });
-
-  @override
-  State<_QuickActionTile> createState() => _QuickActionTileState();
-}
-
-class _QuickActionTileState extends State<_QuickActionTile>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnim;
-  late Animation<double> _fadeAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 400),
-    );
-    _scaleAnim = Tween<double>(
-      begin: 0.8,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
-    _fadeAnim = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-    Future.delayed(Duration(milliseconds: widget.delay), () {
-      if (mounted) _controller.forward();
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _fadeAnim,
-      child: ScaleTransition(
-        scale: _scaleAnim,
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: widget.bgColor,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              boxShadow: [
-                BoxShadow(
-                  color: widget.color.withValues(alpha: 0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(widget.icon, color: widget.color, size: 28),
-                const SizedBox(height: 6),
-                Text(
-                  widget.label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: widget.color,
-                    height: 1.2,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AnimatedButton extends StatefulWidget {
-  final IconData icon;
-  final String label;
-  final List<Color> gradient;
-  final VoidCallback onTap;
-
-  const _AnimatedButton({
-    required this.icon,
-    required this.label,
-    required this.gradient,
-    required this.onTap,
-  });
-
-  @override
-  State<_AnimatedButton> createState() => _AnimatedButtonState();
-}
-
-class _AnimatedButtonState extends State<_AnimatedButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 150),
-    );
-    _scaleAnim = Tween<double>(
-      begin: 1.0,
-      end: 0.95,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => _controller.forward(),
-      onTapUp: (_) {
-        _controller.reverse();
-        widget.onTap();
-      },
-      onTapCancel: () => _controller.reverse(),
-      child: ScaleTransition(
-        scale: _scaleAnim,
-        child: Container(
-          width: double.infinity,
-          height: 56,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: widget.gradient,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            boxShadow: [
-              BoxShadow(
-                color: widget.gradient.first.withValues(alpha: 0.4),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(widget.icon, color: Colors.white, size: 22),
-              const SizedBox(width: 10),
-              Text(
-                widget.label,
-                style: const TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ImmunizationBadge extends StatefulWidget {
-  final IconData icon;
-  final String label;
-  final bool isDone;
-  final int delay;
-
-  const _ImmunizationBadge({
-    required this.icon,
-    required this.label,
-    required this.isDone,
-    required this.delay,
-  });
-
-  @override
-  State<_ImmunizationBadge> createState() => _ImmunizationBadgeState();
-}
-
-class _ImmunizationBadgeState extends State<_ImmunizationBadge>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
-    _scaleAnim = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
-    Future.delayed(Duration(milliseconds: widget.delay), () {
-      if (mounted) _controller.forward();
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ScaleTransition(
-      scale: _scaleAnim,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          color: widget.isDone ? AppColors.sage.withValues(alpha: 0.3) : AppColors.bgScreen,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: widget.isDone ? AppColors.sageDark : AppColors.divider,
-            width: widget.isDone ? 1.5 : 1,
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              widget.icon,
-              color: widget.isDone ? AppColors.sageDark : AppColors.inkLight,
-              size: 20,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              widget.label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: widget.isDone ? AppColors.sageDark : AppColors.inkLight,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CircularProgress extends StatelessWidget {
-  final double progress;
-  final double size;
-
-  const _CircularProgress({required this.progress, required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        children: [
-          SizedBox(
-            width: size,
-            height: size,
-            child: CircularProgressIndicator(
-              value: 1,
-              strokeWidth: 8,
-              backgroundColor: AppColors.divider,
-              valueColor: const AlwaysStoppedAnimation(AppColors.divider),
-            ),
-          ),
-          SizedBox(
-            width: size,
-            height: size,
-            child: CircularProgressIndicator(
-              value: progress,
-              strokeWidth: 8,
-              backgroundColor: Colors.transparent,
-              valueColor: AlwaysStoppedAnimation(
-                progress >= 1.0 ? AppColors.sageDark : AppColors.primaryDark,
-              ),
-              strokeCap: StrokeCap.round,
-            ),
-          ),
-          Center(
-            child: Text(
-              '${(progress * 100).toInt()}%',
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: AppColors.ink,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ServiceCard extends StatefulWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-  final VoidCallback onTap;
-  final int delay;
-
-  const _ServiceCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-    required this.onTap,
-    required this.delay,
-  });
-
-  @override
-  State<_ServiceCard> createState() => _ServiceCardState();
-}
-
-class _ServiceCardState extends State<_ServiceCard>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Offset> _slideAnim;
-  late Animation<double> _fadeAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-    _slideAnim = Tween<Offset>(
-      begin: const Offset(0.3, 0),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
-    _fadeAnim = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-    Future.delayed(Duration(milliseconds: widget.delay), () {
-      if (mounted) _controller.forward();
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SlideTransition(
-      position: _slideAnim,
-      child: FadeTransition(
-        opacity: _fadeAnim,
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              boxShadow: [
-                BoxShadow(
-                  color: widget.color.withValues(alpha: 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: widget.color.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(widget.icon, color: widget.color, size: 26),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.title,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        widget.subtitle,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.inkLight,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: widget.color.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: widget.color.withValues(alpha: 0.7),
-                    size: 16,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AnimatedBackButton extends StatefulWidget {
-  final VoidCallback onPressed;
-
-  const _AnimatedBackButton({required this.onPressed});
-
-  @override
-  State<_AnimatedBackButton> createState() => _AnimatedBackButtonState();
-}
-
-class _AnimatedBackButtonState extends State<_AnimatedBackButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    )..forward();
-    _scaleAnim = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ScaleTransition(
-      scale: _scaleAnim,
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: GestureDetector(
-          onTap: widget.onPressed,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: Colors.white,
-              size: 18,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AnimatedIconButton extends StatefulWidget {
-  final IconData icon;
-  final VoidCallback onPressed;
-
-  const _AnimatedIconButton({required this.icon, required this.onPressed});
-
-  @override
-  State<_AnimatedIconButton> createState() => _AnimatedIconButtonState();
-}
-
-class _AnimatedIconButtonState extends State<_AnimatedIconButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    )..forward();
-    _scaleAnim = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ScaleTransition(
-      scale: _scaleAnim,
-      child: IconButton(
-        icon: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(widget.icon, color: Colors.white, size: 18),
-        ),
-        onPressed: widget.onPressed,
-      ),
-    );
-  }
-}
-
-class _AnimatedBlob extends StatefulWidget {
-  final Color color;
-  final double size;
-
-  const _AnimatedBlob({required this.color, required this.size});
-
-  @override
-  State<_AnimatedBlob> createState() => _AnimatedBlobState();
-}
-
-class _AnimatedBlobState extends State<_AnimatedBlob>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat(reverse: true);
-    _scaleAnim = Tween<double>(
-      begin: 1.0,
-      end: 1.2,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ScaleTransition(
-      scale: _scaleAnim,
-      child: Container(
-        width: widget.size,
-        height: widget.size,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color),
-      ),
-    );
-  }
-}
-
-class _ChildSuccessPopup extends StatefulWidget {
-  final String title;
-  final String message;
-  final IconData icon;
-  final VoidCallback onDismiss;
-
-  const _ChildSuccessPopup({
-    required this.title,
-    required this.message,
-    required this.icon,
-    required this.onDismiss,
-  });
-
-  @override
-  State<_ChildSuccessPopup> createState() => _ChildSuccessPopupState();
-}
-
-class _ChildSuccessPopupState extends State<_ChildSuccessPopup>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnim;
-  late Animation<double> _fadeAnim;
-  late Animation<double> _checkAnim;
-  late Animation<double> _rotateAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1000),
-    );
-
-    _scaleAnim = Tween<double>(begin: 0.3, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.7, curve: Curves.elasticOut),
-      ),
-    );
-
-    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.3, curve: Curves.easeOut),
-      ),
-    );
-
-    _checkAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.3, 0.9, curve: Curves.fastOutSlowIn),
-      ),
-    );
-
-    _rotateAnim = Tween<double>(begin: -0.2, end: 0.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.8, curve: Curves.elasticOut),
-      ),
-    );
-
-    _controller.forward();
-
-    Future.delayed(const Duration(milliseconds: 3200), () {
-      if (mounted) widget.onDismiss();
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _fadeAnim,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          return Transform.rotate(
-            angle: _rotateAnim.value,
-            child: ScaleTransition(scale: _scaleAnim, child: child),
-          );
-        },
-        child: Dialog(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 320),
-            padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: AppColors.primaryLight, width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withOpacity(0.18),
-                  blurRadius: 36,
-                  offset: const Offset(0, 16),
-                ),
-                BoxShadow(
-                  color: Colors.white.withOpacity(0.9),
-                  blurRadius: 0,
-                  spreadRadius: -2,
-                ),
-              ],
-            ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  top: -8,
-                  left: 40,
-                  child: AnimatedBuilder(
-                    animation: _checkAnim,
-                    builder: (context, _) {
-                      return Transform.scale(
-                        scale: _checkAnim.value,
-                        child: const Icon(
-                          Icons.auto_awesome,
-                          color: Color(0xFFFFB1C2),
-                          size: 16,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Positioned(
-                  top: 24,
-                  right: 36,
-                  child: AnimatedBuilder(
-                    animation: _checkAnim,
-                    builder: (context, _) {
-                      return Transform.scale(
-                        scale: _checkAnim.value,
-                        child: const Icon(
-                          Icons.star_rounded,
-                          color: Color(0xFFFFD54F),
-                          size: 14,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ScaleTransition(
-                      scale: _checkAnim,
-                      child: Container(
-                        width: 96,
-                        height: 96,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            colors: [const Color(0xFFFF8DA1), AppColors.primary],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withOpacity(0.35),
-                              blurRadius: 24,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                          child: Container(
-                            width: 84,
-                            height: 84,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.25),
-                                width: 2,
-                              ),
-                            ),
-                            child: Icon(
-                              widget.icon,
-                              size: 46,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    Text(
-                      widget.title,
-                      style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primaryDark,
-                        letterSpacing: -0.3,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      widget.message,
-                      style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 14,
-                        color: AppColors.inkLight,
-                        height: 1.5,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 32),
-                    AnimatedBuilder(
-                      animation: _checkAnim,
-                      builder: (context, child) {
-                        return Container(
-                          height: 5,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryLight.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: FractionallySizedBox(
-                            alignment: Alignment.centerLeft,
-                            widthFactor: _checkAnim.value,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [const Color(0xFFFF8DA1), AppColors.primary],
-                                ),
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.primary.withOpacity(0.3),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: widget.onDismiss,
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primaryDark,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 8,
-                        ),
-                      ),
-                      child: const Text(
-                        'OK',
-                        style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

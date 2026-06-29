@@ -80,7 +80,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
     required ChildModel child,
     required double weightKg,
     required double heightCm,
-    double? headCircCm,
     required DateTime measuredAt,
   }) async {
     if (!_limiter.allow(RateLimitKeys.saveGrowthRecord)) {
@@ -124,7 +123,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
       ageMonths: ageMonths,
       weightKg: weightKg,
       heightCm: heightCm,
-      headCircCm: headCircCm,
       zscoreWfa: zWfa,
       zscoreLhfa: zLhfa,
       zscoreWfl: zWfl,
@@ -160,7 +158,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
     required String recordId,
     required double weightKg,
     required double heightCm,
-    double? headCircCm,
     int? ageMonths,
     required String gender,
     DateTime? measuredAt,
@@ -186,10 +183,13 @@ class GrowthRepositoryImpl implements GrowthRepository {
       if (existing.exists) {
         final data = existing.data();
         existingAgeMonths = (data?[FirestoreSchema.fAgeMonths] as num?)?.toInt() ?? 0;
-        existingMeasuredAt = (data?[FirestoreSchema.fMeasuredAt] as Timestamp?)?.toDate();
+        final rawMeasured = data?[FirestoreSchema.fMeasuredAt];
+        existingMeasuredAt = rawMeasured is Timestamp
+            ? rawMeasured.toDate()
+            : (rawMeasured is String && rawMeasured.isNotEmpty ? DateTime.tryParse(rawMeasured) : null);
       }
 
-      // Jika measuredAt berubah, hitung ageMonths dari perbedaan waktu
+      // Jika measuredAt berubah, hitung ageMonths dari perubahan tanggal
       if (measuredAt != null && existingMeasuredAt != null) {
         // Hitung perubahan bulan dari perubahan tanggal
         final monthDiff = measuredAt.difference(existingMeasuredAt).inDays / 30;
@@ -231,7 +231,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
         final updateData = <String, dynamic>{
           FirestoreSchema.fWeightKg: weightKg,
           FirestoreSchema.fHeightCm: heightCm,
-          FirestoreSchema.fHeadCircCm: headCircCm,
           FirestoreSchema.fZscoreWfa: zWfa,
           FirestoreSchema.fZscoreLhfa: zLhfa,
           FirestoreSchema.fZscoreWfl: zWfl,
@@ -249,7 +248,7 @@ class GrowthRepositoryImpl implements GrowthRepository {
       }
     }
 
-    await _updateOffline(parentUid, childId, recordId, weightKg, heightCm, headCircCm, zWfa, zLhfa, zWfl, nutritionStatus, measuredAt: measuredAt);
+    await _updateOffline(parentUid, childId, recordId, weightKg, heightCm, zWfa, zLhfa, zWfl, nutritionStatus, measuredAt: measuredAt);
     return true;
   }
 
@@ -259,7 +258,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
     String recordId,
     double weightKg,
     double heightCm,
-    double? headCircCm,
     double? zWfa,
     double? zLhfa,
     double? zWfl,
@@ -274,7 +272,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
         'record_id': recordId,
         FirestoreSchema.fWeightKg: weightKg,
         FirestoreSchema.fHeightCm: heightCm,
-        FirestoreSchema.fHeadCircCm: headCircCm,
         FirestoreSchema.fZscoreWfa: zWfa,
         FirestoreSchema.fZscoreLhfa: zLhfa,
         FirestoreSchema.fZscoreWfl: zWfl,
@@ -327,11 +324,9 @@ class GrowthRepositoryImpl implements GrowthRepository {
         FirestoreSchema.fAgeMonths: record.ageMonths,
         FirestoreSchema.fWeightKg: record.weightKg,
         FirestoreSchema.fHeightCm: record.heightCm,
-        if (record.headCircCm != null) FirestoreSchema.fHeadCircCm: record.headCircCm,
         if (record.zscoreWfa != null) FirestoreSchema.fZscoreWfa: record.zscoreWfa,
         if (record.zscoreLhfa != null) FirestoreSchema.fZscoreLhfa: record.zscoreLhfa,
         if (record.zscoreWfl != null) FirestoreSchema.fZscoreWfl: record.zscoreWfl,
-        if (record.zscoreHcfa != null) FirestoreSchema.fZscoreHcfa: record.zscoreHcfa,
         if (record.nutritionalStatus != null)
           FirestoreSchema.fNutritionalStatus: record.nutritionalStatus,
         FirestoreSchema.fCreatedAt: Timestamp.now(), // Gunakan Timestamp untuk validitas Firestore
@@ -584,7 +579,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
       ageMonths: record.ageMonths,
       weightKg: record.weightKg,
       heightCm: record.heightCm,
-      headCircCm: record.headCircCm,
       zscoreWfa: zWfa,
       zscoreLhfa: zLhfa,
       zscoreWfl: zWfl,
@@ -631,7 +625,6 @@ class GrowthRepositoryImpl implements GrowthRepository {
         ageMonths: (map[FirestoreSchema.fAgeMonths] as num?)?.toInt() ?? 0,
         weightKg: (map[FirestoreSchema.fWeightKg] as num?)?.toDouble() ?? 0,
         heightCm: (map[FirestoreSchema.fHeightCm] as num?)?.toDouble() ?? 0,
-        headCircCm: (map[FirestoreSchema.fHeadCircCm] as num?)?.toDouble(),
         zscoreWfa: (map[FirestoreSchema.fZscoreWfa] as num?)?.toDouble(),
         zscoreLhfa: (map[FirestoreSchema.fZscoreLhfa] as num?)?.toDouble(),
         zscoreWfl: (map[FirestoreSchema.fZscoreWfl] as num?)?.toDouble(),

@@ -36,6 +36,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
 
   static const _crimson = AppColors.crimson;
   static const _crimsonMid = AppColors.crimsonMid;
+  static const _crimsonDeep = AppColors.crimsonDeep;
   static const _magenta = AppColors.magenta;
   static const _roseVivid = AppColors.roseVivid;
   static const _roseSoft = AppColors.roseAuthSoft;
@@ -46,6 +47,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
   static const _textLight = AppColors.textLight;
   static const _fieldBorder = AppColors.fieldBorder;
   static const _divider = AppColors.divider2;
+  static const _errorRed = AppColors.errorRed;
+  static const _disabledBg = AppColors.disabledBg;
+  static const _disabledBorder = AppColors.disabledBorder;
 
   @override
   void initState() {
@@ -272,7 +276,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF5C0F2D), _crimson, _crimsonMid, _magenta],
+              colors: [_crimsonDeep, _crimson, _crimsonMid, _magenta],
               stops: [0.0, 0.35, 0.65, 1.0],
             ),
           ),
@@ -525,10 +529,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                                   vertical: 12,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFF0F0),
+                                  color: _roseSoft,
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
-                                    color: const Color(0xFFFFCDD2),
+                                    color: _errorRed,
                                     width: 1.2,
                                   ),
                                 ),
@@ -537,7 +541,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                                   children: [
                                     const Icon(
                                       Icons.error_outline_rounded,
-                                      color: Color(0xFFD32F2F),
+                                      color: _errorRed,
                                       size: 18,
                                     ),
                                     const SizedBox(width: 10),
@@ -548,7 +552,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
                                           fontFamily: 'PlusJakartaSans',
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w500,
-                                          color: Color(0xFFB71C1C),
+                                          color: _errorRed,
                                           height: 1.4,
                                         ),
                                       ),
@@ -778,10 +782,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
         duration: const Duration(milliseconds: 180),
         height: 48,
         decoration: BoxDecoration(
-          color: isLoading ? const Color(0xFFF5F5F5) : _white,
+          color: isLoading ? _disabledBg : _white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isLoading ? const Color(0xFFDDDDDD) : _fieldBorder,
+            color: isLoading ? _disabledBorder : _fieldBorder,
             width: 1.2,
           ),
         ),

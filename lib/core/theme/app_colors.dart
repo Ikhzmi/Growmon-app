@@ -80,6 +80,56 @@ class AppColors {
   static const Color violetSoft  = Color(0xFFF3E5F5);
   static const Color canvas      = Color(0xFFFAF5F8);
   static const Color errorRed    = Color(0xFFE53935);
+  // Additional colors for status cards and gradients
+  static const Color greenSoft = Color(0xFFE8F5E9);
+  static const Color greenMid = Color(0xFFC8E6C9);
+  static const Color orangeSoft  = Color(0xFFFFE5DC);
+  static const Color orangeMid = Color(0xFFFFD6CC);
+  static const Color blueSoft     = Color(0xFFD4E8F0);
+  static const Color blueMid      = Color(0xFFB8E0F0);
+  static const Color successSoft  = Color(0xFF69F0AE);
+  static const Color warningSoft  = Color(0xFFFFA726);
+  static const Color amberSoft   = Color(0xFFFFB74D);
+  static const Color violetSoft2 = Color(0xFF667EEA);
+  static const Color violetDark2  = Color(0xFF764BA2);
+  // Z-score status colors
+  static const Color zscoreRed = Color(0xFFFFE4E6);
+  static const Color zscoreOrange = Color(0xFFFFF3E0);
+  static const Color zscoreGreen  = Color(0xFFECFDF5);
+  static const Color zscoreBlue = Color(0xFFEFF6FF);
+  static const Color zscoreBlueSolid = Color(0xFF3B82F6);
+  // KPSP interpretation colors
+  static const Color kpspAppropriate = Color(0xFF247A48);
+  static const Color kpspDoubtful   = Color(0xFFDEA805);
+  static const Color kpspDeviation  = Color(0xFFB51D1D);
+  // Vaccine colors
+  static const Color vaccineBlue   = Color(0xFF4FC3F7);
+  static const Color vaccineRed    = Color(0xFFE57373);
+  static const Color vaccinePurple = Color(0xFF9575CD);
+  static const Color vaccineOrange = Color(0xFFFF8A65);
+  // Immunization card gradient
+  static const Color immunGreen1 = Color(0xFF16A34A);
+  static const Color immunGreen2 = Color(0xFF22C55E);
+  // Growth category colors
+  static const Color categoryGood = Color(0xFF2E7D32);
+  static const Color categoryWarning = Color(0xFFEF6C00);
+  static const Color categorySevere = Color(0xFFC62828);
+  // Background colors
+  static const Color bgLight = Color(0xFFF8F9FC);
+  static const Color bgGray = Color(0xFFF3F4F6);
+  static const Color bgWhite      = Color(0xFFFFFFFF);
+  // KPSP legend colors
+  static const Color kpspLegendGreen = Color(0xFF22C55E);
+  static const Color kpspLegendYellow = Color(0xFFF59E0B);
+  static const Color kpspLegendRed = Color(0xFFDC2626);
+  // KPSP status gradients
+  static const Color kpspYellowSoft = Color(0xFFFFFBEB);
+  static const Color kpspRedSoft = Color(0xFFFEE2E2);
+  // Form/shimmer colors
+  static const Color shimmerBase = Color(0xFFCBEADF);
+  static const Color shimmerHighlight = Color(0xFFE8D0DC);
+  static const Color shadowSoft = Color(0x0DAD2B57);
+  static const Color textGreen    = Color(0xFF0D6E4A);
   // Form-specific palette (formerly _C in child_form_screen, edit_child_screen)
   static const Color formBg        = Color(0xFFFFF8FA);
   static const Color formBorder    = Color(0xFFF0E2E7);
