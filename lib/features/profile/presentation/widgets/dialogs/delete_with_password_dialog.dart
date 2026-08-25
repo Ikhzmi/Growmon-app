@@ -95,11 +95,31 @@ class _DeleteWithPasswordDialogState extends State<DeleteWithPasswordDialog> {
                     setState(() => _error = 'Password tidak boleh kosong');
                     return;
                   }
-                  setState(() => _loading = true);
+                  setState(() {
+                    _loading = true;
+                    _error = null;
+                  });
                   try {
                     await widget.onConfirm(password);
-                  } catch (_) {
-                    setState(() => _loading = false);
+                    if (mounted) {
+                      Navigator.pop(context);
+                    }
+                  } catch (e) {
+                    if (mounted) {
+                      setState(() {
+                        _loading = false;
+                        final errStr = e.toString().toLowerCase();
+                        if (errStr.contains('wrong-password') ||
+                            errStr.contains('invalid-credential') ||
+                            errStr.contains('invalid_login_credentials')) {
+                          _error = 'Password salah. Silakan coba lagi.';
+                        } else if (errStr.contains('too-many-requests')) {
+                          _error = 'Terlalu banyak percobaan. Coba lagi nanti.';
+                        } else {
+                          _error = 'Gagal memverifikasi password. Coba lagi.';
+                        }
+                      });
+                    }
                   }
                 },
           style: FilledButton.styleFrom(

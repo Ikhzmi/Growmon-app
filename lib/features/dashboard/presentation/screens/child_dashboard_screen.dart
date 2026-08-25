@@ -8,6 +8,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/avatar_utils.dart';
+import '../../../../core/utils/date_utils.dart';
+import '../../../../core/utils/zscore_calculator.dart';
 import '../../../../shared/models/child_model.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../onboarding/presentation/providers/onboarding_provider.dart';
@@ -1511,6 +1513,42 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
               return b.id.compareTo(a.id);
             });
             final latest = sorted.isNotEmpty ? sorted.first : null;
+            final latestAgeMonths = latest != null
+                ? AppDateUtils.calculateAgeMonths(
+                    child.birthDate,
+                    reference: latest.measuredAt,
+                  )
+                : child.ageMonths;
+
+            final zWfa = latest != null
+                ? (ZScoreCalculator.instance.calculateZScore(
+                      indicator: 'BB_per_U',
+                      gender: child.gender,
+                      ageMonths: latestAgeMonths,
+                      value: latest.weightKg,
+                    ) ??
+                    latest.zscoreWfa)
+                : null;
+
+            final zLhfa = latest != null
+                ? (ZScoreCalculator.instance.calculateZScore(
+                      indicator: 'PB_per_U',
+                      gender: child.gender,
+                      ageMonths: latestAgeMonths,
+                      value: latest.heightCm,
+                    ) ??
+                    latest.zscoreLhfa)
+                : null;
+
+            final zWfl = latest != null
+                ? (ZScoreCalculator.instance.calculateZScoreWeightForHeight(
+                      gender: child.gender,
+                      weightKg: latest.weightKg,
+                      heightCm: latest.heightCm,
+                    ) ??
+                    latest.zscoreWfl)
+                : null;
+
             return Column(
               children: [
                 // STATUS GIZI - warna kondisional berdasarkan status BB/PB
@@ -1518,8 +1556,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                   icon: Icons.favorite_rounded,
                   title: 'STATUS GIZI :',
                   status:
-                      latest?.zscoreWfl != null
-                          ? _getWeightForHeightStatus(latest!.zscoreWfl!)
+                      zWfl != null
+                          ? _getWeightForHeightStatus(zWfl)
                           : 'unknown',
                   isLoading: latest == null,
                   onTap: () => context.push(Routes.growthInput),
@@ -1535,8 +1573,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         value:
                             latest != null ? '${latest.weightKg} kg' : '- kg',
                         status:
-                            latest?.zscoreWfa != null
-                                ? _getWeightForAgeStatus(latest!.zscoreWfa!)
+                            zWfa != null
+                                ? _getWeightForAgeStatus(zWfa)
                                 : 'unknown',
                         isLoading: latest == null,
                         onTap: () => context.push(Routes.growthInput),
@@ -1554,8 +1592,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen>
                         value:
                             latest != null ? '${latest.heightCm} cm' : '- cm',
                         status:
-                            latest?.zscoreLhfa != null
-                                ? _getHeightStatus(latest!.zscoreLhfa!)
+                            zLhfa != null
+                                ? _getHeightStatus(zLhfa)
                                 : 'unknown',
                         isLoading: latest == null,
                         onTap: () => context.push(Routes.growthInput),

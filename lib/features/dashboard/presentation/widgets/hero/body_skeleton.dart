@@ -5,15 +5,18 @@ import 'hero_skeleton.dart';
 
 /// Skeleton loading untuk body halaman dashboard.
 class BodySkeleton extends StatelessWidget {
-  const BodySkeleton({super.key});
+  final bool showHero;
+  const BodySkeleton({super.key, this.showHero = false});
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    physics: const NeverScrollableScrollPhysics(),
+    physics: const AlwaysScrollableScrollPhysics(
+      parent: BouncingScrollPhysics(),
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const HeroSkeleton(),
+        if (showHero) const HeroSkeleton(),
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 24, AppSpacing.lg, 120),
           child: Column(

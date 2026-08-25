@@ -207,12 +207,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         appBar: _buildAppBar(),
         body: RefreshIndicator(
           color: AppColors.primary,
+          backgroundColor: Colors.white,
           edgeOffset: MediaQuery.of(context).padding.top + kToolbarHeight,
-          notificationPredicate: (notification) => notification.depth == 1,
           onRefresh: () async {
             await ConnectivityService.instance.checkConnectionRealtime();
             ref.invalidate(currentUserProvider);
             ref.invalidate(childrenProvider);
+            ref.invalidate(unreadCountProvider);
             if (selectedChildId != null) {
               ref.invalidate(latestGrowthProvider(selectedChildId));
               ref.invalidate(growthHistoryProvider(selectedChildId));
@@ -226,10 +227,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             } catch (_) {}
           },
           child: childrenAsync.when(
-            loading: () => const BodySkeleton(),
+            loading: () => const BodySkeleton(showHero: true),
             error:
                 (e, _) => SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: ClampingScrollPhysics(),
+                  ),
                   child: Container(
                     height: MediaQuery.of(context).size.height - 150,
                     alignment: Alignment.center,
@@ -240,7 +243,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               // Tampilkan bottom sheet SETELAH data dimuat — muncul terlepas dari punya anak atau belum
               if (!_permissionSheetTriggered) {
                 // Cek apakah izin sudah granted — kalau sudah, jangan tanyakan lagi
-                final status = ref.read(notificationPermissionStatusProvider).valueOrNull;
+                final status =
+                    ref
+                        .read(notificationPermissionStatusProvider)
+                        .valueOrNull;
                 if (status == NotificationPermissionStatus.granted) {
                   _permissionSheetTriggered = true;
                   return _buildDashboardBody(children, selectedChildId);
@@ -279,7 +285,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     return FadeTransition(
       opacity: _fadeAnim,
       child: CustomScrollView(
-        physics: const ClampingScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: ClampingScrollPhysics(),
+        ),
         slivers: [
           SliverToBoxAdapter(
             child: currentUserAsync.when(
@@ -307,12 +315,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ),
           ),
 
-          SliverToBoxAdapter(
-            child: const NotificationPermissionBanner(),
+          const SliverToBoxAdapter(
+            child: NotificationPermissionBanner(),
           ),
 
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 120),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              120,
+            ),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 ChildrenListSection(

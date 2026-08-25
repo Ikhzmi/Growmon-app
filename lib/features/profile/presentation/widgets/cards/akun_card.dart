@@ -7,9 +7,14 @@ import '../common/info_row.dart';
 
 /// Card pengaturan akun.
 class AkunCard extends StatelessWidget {
-  final BuildContext context;
+  final BuildContext? context;
+  final VoidCallback? onDeleteAccount;
 
-  const AkunCard({super.key, required this.context});
+  const AkunCard({
+    super.key,
+    this.context,
+    this.onDeleteAccount,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +46,7 @@ class AkunCard extends StatelessWidget {
           value: 'Hapus Akun',
           valueColor: const Color(0xFFC62828),
           labelColor: const Color(0xFFC62828),
+          onTap: onDeleteAccount,
         ),
       ],
     );

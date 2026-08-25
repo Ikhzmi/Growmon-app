@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/zscore_calculator.dart';
@@ -293,6 +294,18 @@ class GrowthNotifier extends StateNotifier<AsyncValue<void>> {
         StackTrace.current,
       );
       return false;
+    }
+  }
+
+  /// Hitung ulang seluruh rekam data pertumbuhan saat profil anak (gender / tanggal lahir) diperbarui
+  Future<void> recalculateForChild(String parentUid, ChildModel child) async {
+    try {
+      await _repo.recalculateAllRecordsForChild(parentUid, child);
+      _ref.invalidate(growthHistoryProvider(child.id));
+      _ref.invalidate(latestGrowthProvider(child.id));
+      _ref.invalidate(dashboardSummaryProvider(child.id));
+    } catch (e) {
+      debugPrint('Error in recalculateForChild: $e');
     }
   }
 }

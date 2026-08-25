@@ -20,4 +20,7 @@ abstract class GrowthRepository {
 
   /// Hapus satu record
   Future<void> deleteRecord(String parentUid, String childId, String recordId);
+
+  /// Hitung ulang seluruh Z-Score rekam pertumbuhan saat profil anak (gender / tanggal lahir) diperbarui
+  Future<void> recalculateAllRecordsForChild(String parentUid, dynamic child);
 }

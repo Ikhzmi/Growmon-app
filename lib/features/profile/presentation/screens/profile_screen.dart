@@ -92,7 +92,10 @@ class ProfileScreen extends ConsumerWidget {
                         label: 'Pengaturan Akun',
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      AkunCard(context: context),
+                      AkunCard(
+                        context: context,
+                        onDeleteAccount: () => _showDeleteAccountDialog(context, ref),
+                      ),
                       const SizedBox(height: AppSpacing.xl),
                       SectionLabel(
                         icon: Icons.info_outline_rounded,
@@ -151,8 +154,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   static void _showDeleteAccountDialog(BuildContext context, WidgetRef ref) {
-    // TODO: Add isGoogle check via AuthNotifier or auth provider
-    final isGoogle = false;
+    final isGoogle = ref.read(authNotifierProvider.notifier).isGoogleUser;
 
     if (isGoogle) {
       showDialog(
@@ -178,8 +180,18 @@ class ProfileScreen extends ConsumerWidget {
         builder:
             (_) => DeleteWithPasswordDialog(
               onConfirm: (password) async {
-                Navigator.pop(context);
-                await _executeDeleteAccount(context, ref, password: password);
+                await ref
+                    .read(authNotifierProvider.notifier)
+                    .reauthenticateAndDeleteAccount(password: password);
+                if (context.mounted) {
+                  context.go(Routes.welcome);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Akun berhasil dihapus'),
+                      backgroundColor: AppColors.success,
+                    ),
+                  );
+                }
               },
             ),
       );

@@ -26,6 +26,7 @@ import '../../features/profile/presentation/screens/complete_profile_screen.dart
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/change_password_screen.dart';
 import '../../features/profile/presentation/screens/change_email_screen.dart';
+import '../../features/profile/presentation/screens/email_verification_screen.dart';
 import '../../features/profile/presentation/screens/verify_email_change_screen.dart';
 import '../../features/profile/presentation/screens/verify_pending_email_screen.dart';
 import '../../features/profile/presentation/screens/revert_email_change_screen.dart';
@@ -57,7 +58,9 @@ const _publicRoutes = {
 final appRouter = GoRouter(
   initialLocation: Routes.splash,
   redirect: (context, state) {
-    final loggedIn = FirebaseAuth.instance.currentUser != null;
+    final user = FirebaseAuth.instance.currentUser;
+    final loggedIn = user != null;
+    final isVerified = user?.emailVerified ?? false;
     final currentPath = state.matchedLocation;
 
     if (currentPath == '/__/auth/action' || currentPath == '/auth-action') {
@@ -78,6 +81,10 @@ final appRouter = GoRouter(
 
     if (!loggedIn && !isPublic) {
       return Routes.login;
+    }
+
+    if (loggedIn && !isVerified && !isPublic) {
+      return Routes.verifyEmail;
     }
 
     if (loggedIn && currentPath == Routes.welcome) {
@@ -191,7 +198,7 @@ final appRouter = GoRouter(
         final oobCode = state.uri.queryParameters['oobCode'] ?? '';
         return _fadeTransition(
           state,
-          VerifyEmailChangeScreen(oobCode: oobCode),
+          EmailVerificationScreen(oobCode: oobCode),
         );
       },
     ),
@@ -536,4 +543,3 @@ class _FeatureUnavailableScreen extends StatelessWidget {
     );
   }
 }
-

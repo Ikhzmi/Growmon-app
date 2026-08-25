@@ -553,6 +553,100 @@ class GrowthRepositoryImpl implements GrowthRepository {
     }
   }
 
+  @override
+  Future<void> recalculateAllRecordsForChild(
+    String parentUid,
+    dynamic child,
+  ) async {
+    try {
+      final childId = child.id as String;
+      final gender = child.gender as String;
+      final birthDate = child.birthDate as DateTime;
+
+      final snap = await _growthCol(parentUid, childId).get();
+      if (snap.docs.isEmpty) {
+        await _invalidateCache(childId);
+        return;
+      }
+
+      final batch = FirebaseService.instance.firestore.batch();
+      final updatedModels = <GrowthDataModel>[];
+
+      for (final doc in snap.docs) {
+        final record = GrowthDataModel.fromDoc(doc);
+        final ageMonths = AppDateUtils.calculateAgeMonths(
+          birthDate,
+          reference: record.measuredAt,
+        );
+
+        final zWfa = _zscore.calculateZScore(
+          indicator: 'BB_per_U',
+          gender: gender,
+          ageMonths: ageMonths,
+          value: record.weightKg,
+        );
+        final zLhfa = _zscore.calculateZScore(
+          indicator: 'PB_per_U',
+          gender: gender,
+          ageMonths: ageMonths,
+          value: record.heightCm,
+        );
+        final zWfl = _zscore.calculateZScoreWeightForHeight(
+          gender: gender,
+          weightKg: record.weightKg,
+          heightCm: record.heightCm,
+        );
+        final nutritionStatus = zWfl != null
+            ? _mapStatusToString(_zscore.interpretWeightForHeight(zWfl).status)
+            : null;
+
+        final updatedMap = {
+          'ageMonths': ageMonths,
+          'zscoreWfa': zWfa,
+          'zscoreLhfa': zLhfa,
+          'zscoreWfl': zWfl,
+          'nutritionalStatus': nutritionStatus,
+        };
+
+        batch.update(doc.reference, updatedMap);
+
+        updatedModels.add(
+          record.copyWith(
+            ageMonths: ageMonths,
+            zscoreWfa: zWfa,
+            zscoreLhfa: zLhfa,
+            zscoreWfl: zWfl,
+            nutritionalStatus: nutritionStatus,
+          ),
+        );
+      }
+
+      await batch.commit();
+
+      // Update local cache dengan data yang sudah dihitung ulang
+      await _invalidateCache(childId);
+      if (updatedModels.isNotEmpty) {
+        updatedModels.sort((a, b) => b.measuredAt.compareTo(a.measuredAt));
+        await _cache.set(
+          CacheKeys.boxGrowthCache,
+          CacheKeys.latestGrowthKey(childId),
+          updatedModels.first.toCacheMap(),
+          ttl: CacheKeys.ttlOneHour,
+        );
+        final ascModels = List<GrowthDataModel>.from(updatedModels)
+          ..sort((a, b) => a.measuredAt.compareTo(b.measuredAt));
+        await _cache.set(
+          CacheKeys.boxGrowthCache,
+          CacheKeys.growthHistoryKey(childId),
+          ascModels.map((r) => r.toCacheMap()).toList(),
+          ttl: CacheKeys.ttlOneHour,
+        );
+      }
+    } catch (e) {
+      debugPrint('Error recalculating records for child: $e');
+    }
+  }
+
 
   Future<GrowthDataModel> _enrichWithZScore(GrowthDataModel record, {required String gender}) async {
     final zWfa = _zscore.calculateZScore(

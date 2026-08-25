@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/app_launcher_utils.dart';
 import '../../../../core/utils/platform_storage.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
@@ -463,14 +464,13 @@ class _RevertEmailChangeScreenState
           height: 52,
           child: ElevatedButton.icon(
             onPressed: () async {
-              final router = GoRouter.of(context);
               final notifier = ref.read(authNotifierProvider.notifier);
               await notifier.logout();
-              if (mounted) router.go(Routes.login);
+              if (mounted) openMobileAppOrWebLogin(context);
             },
             icon: const Icon(Icons.login_rounded),
             label: Text(
-              'Masuk Kembali',
+              kIsWeb ? 'Buka Aplikasi Growmon' : 'Masuk Kembali',
               style: AppTypography.labelLarge.copyWith(
                 color: _white,
                 fontWeight: FontWeight.w700,

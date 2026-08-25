@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/utils/app_launcher_utils.dart';
 import '../../../../core/utils/platform_storage.dart';
 import '../providers/auth_provider.dart';
 
@@ -482,15 +483,46 @@ class _ResetPasswordConfirmScreenState
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 32),
-        const Text(
-          'Kata sandi berhasil diperbarui.\nSilakan buka aplikasi Growmon untuk masuk.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: 'PlusJakartaSans',
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: _white,
-            letterSpacing: 0.3,
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF4CAF50), Color(0xFF2E7D32)],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: ElevatedButton.icon(
+              onPressed: () => openMobileAppOrWebLogin(context),
+              icon: const Icon(Icons.login_rounded, color: _white, size: 20),
+              label: Text(
+                kIsWeb ? 'Buka Aplikasi Growmon' : 'Masuk ke Aplikasi',
+                style: const TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: _white,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -704,7 +736,7 @@ class _ResetPasswordConfirmScreenState
                   fontWeight: FontWeight.w600,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Minimal 6 karakter',
+                  hintText: 'Minimal 8 karakter',
                   hintStyle: const TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     color: _textLight,

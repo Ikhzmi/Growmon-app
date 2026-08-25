@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/app_launcher_utils.dart';
 import '../../../../core/utils/platform_storage.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
@@ -26,8 +27,10 @@ class _EmailVerificationScreenState
   bool _isLoading = false;
   bool _isVerified = false;
   bool _isResending = false;
+  int _cooldownSeconds = 0;
   String _userEmail = '';
   Timer? _timer;
+  Timer? _cooldownTimer;
 
   late final AnimationController _bgCtrl;
   late final AnimationController _cardCtrl;
@@ -118,9 +121,33 @@ class _EmailVerificationScreenState
   @override
   void dispose() {
     _timer?.cancel();
+    _cooldownTimer?.cancel();
     _bgCtrl.dispose();
     _cardCtrl.dispose();
     super.dispose();
+  }
+
+  void _startCooldown([int seconds = 60]) {
+    _cooldownTimer?.cancel();
+    setState(() {
+      _cooldownSeconds = seconds;
+    });
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_cooldownSeconds > 1) {
+        setState(() {
+          _cooldownSeconds--;
+        });
+      } else {
+        timer.cancel();
+        setState(() {
+          _cooldownSeconds = 0;
+        });
+      }
+    });
   }
 
   Future<void> _verifyFromLink(String oobCode) async {
@@ -171,6 +198,8 @@ class _EmailVerificationScreenState
   }
 
   Future<void> _resendVerification() async {
+    if (_isResending || _cooldownSeconds > 0) return;
+
     HapticFeedback.mediumImpact();
     setState(() => _isResending = true);
 
@@ -182,6 +211,7 @@ class _EmailVerificationScreenState
         setState(() => _isResending = false);
 
         if (success) {
+          _startCooldown(60);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Email verifikasi telah dikirim ulang'),
@@ -207,7 +237,7 @@ class _EmailVerificationScreenState
   }
 
   void _goToLogin() {
-    context.go(Routes.login);
+    openMobileAppOrWebLogin(context);
   }
 
   @override
@@ -574,7 +604,10 @@ class _EmailVerificationScreenState
           width: double.infinity,
           height: 52,
           child: OutlinedButton.icon(
-            onPressed: _isResending ? null : _resendVerification,
+            onPressed:
+                (_isResending || _cooldownSeconds > 0)
+                    ? null
+                    : _resendVerification,
             icon:
                 _isResending
                     ? const SizedBox(
@@ -582,17 +615,36 @@ class _EmailVerificationScreenState
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                    : const Icon(Icons.refresh_rounded),
+                    : Icon(
+                      _cooldownSeconds > 0
+                          ? Icons.timer_outlined
+                          : Icons.refresh_rounded,
+                      size: 20,
+                    ),
             label: Text(
-              _isResending ? 'Mengirim...' : 'Kirim Ulang Email',
+              _isResending
+                  ? 'Mengirim...'
+                  : _cooldownSeconds > 0
+                  ? 'Kirim Ulang (${_cooldownSeconds}s)'
+                  : 'Kirim Ulang Email',
               style: AppTypography.labelLarge.copyWith(
-                color: _crimsonMid,
+                color:
+                    (_isResending || _cooldownSeconds > 0)
+                        ? _textMed.withValues(alpha: 0.5)
+                        : _crimsonMid,
                 fontWeight: FontWeight.w700,
               ),
             ),
             style: OutlinedButton.styleFrom(
               foregroundColor: _crimsonMid,
-              side: const BorderSide(color: _crimsonMid, width: 1.5),
+              disabledForegroundColor: _textMed.withValues(alpha: 0.5),
+              side: BorderSide(
+                color:
+                    (_isResending || _cooldownSeconds > 0)
+                        ? _divider
+                        : _crimsonMid,
+                width: 1.5,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -671,7 +723,7 @@ class _EmailVerificationScreenState
         ),
         const SizedBox(height: 12),
         Text(
-          'Akun Growmon Anda sudah aktif.\nSilakan lengkapi data diri untuk melanjutkan.',
+          'Email akun Growmon Anda telah berhasil diverifikasi.\nSilakan masuk ke aplikasi untuk melanjutkan.',
           style: AppTypography.bodyMedium.copyWith(
             color: _textMed,
             height: 1.6,
@@ -686,7 +738,7 @@ class _EmailVerificationScreenState
             onPressed: _goToLogin,
             icon: const Icon(Icons.login_rounded),
             label: Text(
-              'Kembali ke Halaman Login',
+              kIsWeb ? 'Buka Aplikasi Growmon' : 'Kembali ke Halaman Login',
               style: AppTypography.labelLarge.copyWith(
                 color: _white,
                 fontWeight: FontWeight.w700,

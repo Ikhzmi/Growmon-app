@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/app_launcher_utils.dart';
 import '../../../../core/utils/platform_storage.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
@@ -544,11 +545,11 @@ class _VerifyEmailChangeScreenState
           height: 52,
           child: ElevatedButton.icon(
             onPressed: () {
-              context.go(Routes.login);
+              openMobileAppOrWebLogin(context);
             },
             icon: const Icon(Icons.login_rounded),
             label: Text(
-              'Masuk Kembali',
+              kIsWeb ? 'Buka Aplikasi Growmon' : 'Masuk Kembali',
               style: AppTypography.labelLarge.copyWith(
                 color: _white,
                 fontWeight: FontWeight.w700,

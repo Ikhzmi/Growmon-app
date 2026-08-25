@@ -11,6 +11,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/models/child_model.dart';
 import '../../../../shared/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../growth/presentation/providers/growth_provider.dart';
 import '../providers/onboarding_provider.dart';
 import '../../../../core/utils/avatar_utils.dart';
 import '../../../../core/location/location_service.dart';
@@ -367,6 +368,18 @@ class _EditChildScreenState extends ConsumerState<EditChildScreen> {
       );
 
       await ref.read(childNotifierProvider.notifier).updateChild(updatedChild);
+
+      // Hitung ulang seluruh data pertumbuhan anak dengan gender & tanggal lahir terbaru
+      await ref
+          .read(growthNotifierProvider.notifier)
+          .recalculateForChild(uid, updatedChild);
+
+      // Invalidate semua provider terkait agar data langsung sinkron
+      ref.invalidate(childDetailProvider(widget.childId));
+      ref.invalidate(childrenProvider);
+      ref.invalidate(latestGrowthProvider(widget.childId));
+      ref.invalidate(growthHistoryProvider(widget.childId));
+      ref.invalidate(dashboardSummaryProvider(widget.childId));
 
       // Re-set selectedChildProvider to ensure downstream screens use the correct child
       ref.read(selectedChildProvider.notifier).state = widget.childId;

@@ -214,32 +214,36 @@ class _GrowthHistoryScreenState extends ConsumerState<GrowthHistoryScreen> {
       ageAtMeasurement = record.ageMonths;
     }
 
-    double? zscoreWfa = record.zscoreWfa;
-    double? zscoreLhfa = record.zscoreLhfa;
-    double? zscoreWfl = record.zscoreWfl;
+    double? zscoreWfa;
+    double? zscoreLhfa;
+    double? zscoreWfl;
 
     if (gender != null) {
-      // Hitung ulang z-score berdasarkan umur saat pengukuran
-      zscoreWfa ??= ZScoreCalculator.instance.calculateZScore(
+      // Hitung ulang z-score berdasarkan gender dan umur anak saat pengukuran
+      zscoreWfa = ZScoreCalculator.instance.calculateZScore(
         indicator: 'BB_per_U',
         gender: gender,
         ageMonths: ageAtMeasurement,
         value: record.weightKg,
       );
 
-      zscoreLhfa ??= ZScoreCalculator.instance.calculateZScore(
+      zscoreLhfa = ZScoreCalculator.instance.calculateZScore(
         indicator: 'PB_per_U',
         gender: gender,
         ageMonths: ageAtMeasurement,
         value: record.heightCm,
       );
 
-      zscoreWfl ??= ZScoreCalculator.instance.calculateZScoreWeightForHeight(
+      zscoreWfl = ZScoreCalculator.instance.calculateZScoreWeightForHeight(
         gender: gender,
         weightKg: record.weightKg,
         heightCm: record.heightCm,
       );
     }
+
+    zscoreWfa ??= record.zscoreWfa;
+    zscoreLhfa ??= record.zscoreLhfa;
+    zscoreWfl ??= record.zscoreWfl;
 
     String statusBBLabel = 'BB: -';
     ChipStatus statusBBChip = ChipStatus.neutral;
