@@ -31,6 +31,93 @@ final adminCitiesProvider = FutureProvider.autoDispose<List<String>>((
   return ref.watch(adminRepositoryProvider).getAllCities();
 });
 
+/// Pilihan filter wilayah, dibangun dari data anak yang benar-benar ada.
+/// Opsi selalu diambil dari data lengkap (bukan hasil filter) supaya tidak
+/// pernah muncul kombinasi yang berujung nol hasil.
+final adminRegionOptionsProvider = Provider<AdminRegionOptions>((ref) {
+  final entries = ref.watch(adminChildrenProvider).entries;
+  return AdminRegionOptions.fromEntries(entries);
+});
+
+/// Opsi provinsi → kota → kecamatan → kelurahan untuk filter wilayah admin
+class AdminRegionOptions {
+  const AdminRegionOptions({
+    this.provinces = const {},
+    this.cities = const {},
+    this.districts = const {},
+    this.villages = const {},
+  });
+
+  final Map<String, Set<String>> provinces;
+  final Map<String, Set<String>> cities;
+  final Map<String, Set<String>> districts;
+  final Map<String, Set<String>> villages;
+
+  bool get isEmpty =>
+      provinces.isEmpty &&
+      cities.isEmpty &&
+      districts.isEmpty &&
+      villages.isEmpty;
+
+  static AdminRegionOptions fromEntries(List<AdminChildEntry> entries) {
+    final provinces = <String, Set<String>>{};
+    final cities = <String, Set<String>>{};
+    final districts = <String, Set<String>>{};
+    final villages = <String, Set<String>>{};
+
+    for (final e in entries) {
+      final province = _clean(e.province);
+      final city = _clean(e.city);
+      final district = _clean(e.district);
+      final village = _clean(e.village);
+
+      if (province != null) provinces.putIfAbsent(province, () => <String>{});
+      if (city != null) {
+        cities.putIfAbsent(city, () => <String>{});
+        if (province != null) provinces[province]!.add(city);
+      }
+      if (district != null) {
+        districts.putIfAbsent(district, () => <String>{});
+        if (city != null) cities[city]!.add(district);
+      }
+      if (village != null) {
+        villages.putIfAbsent(village, () => <String>{});
+        if (district != null) districts[district]!.add(village);
+      }
+    }
+
+    return AdminRegionOptions(
+      provinces: provinces,
+      cities: cities,
+      districts: districts,
+      villages: villages,
+    );
+  }
+
+  /// Semua provinsi (urut abjad)
+  List<String> get allProvinces => provinces.keys.toList()..sort();
+
+  /// Semua nama kota (lintas provinsi, urut abjad)
+  List<String> get allCities => cities.keys.toList()..sort();
+
+  /// Kota/kabupaten di dalam [province]
+  List<String> citiesOf(String province) =>
+      (provinces[province] ?? const <String>{}).toList()..sort();
+
+  /// Kecamatan di dalam [city]
+  List<String> districtsOf(String city) =>
+      (cities[city] ?? const <String>{}).toList()..sort();
+
+  /// Kelurahan/desa di dalam [district]
+  List<String> villagesOf(String district) =>
+      (districts[district] ?? const <String>{}).toList()..sort();
+
+  static String? _clean(String? value) {
+    final trimmed = value?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+}
+
 /// Tidak pakai autoDispose supaya state tidak di-dispose saat admin navigasi ke
 /// AdminChildDetailScreen. Dengan begitu ketika back ke dashboard, data sudah
 /// ada di memory dan tidak perlu fetch ulang.
@@ -54,6 +141,9 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
 
   final AdminRepository _repo;
 
+  /// Naik setiap kali filter berubah / refresh, supaya hasil fetch yang
+  /// sudah kedaluwarsa (mis. filter lama masih loading) tidak menimpa state terbaru.
+  int _requestId = 0;
 
   /// Load halaman berikutnya (lazy load saat scroll ke bawah)
   Future<void> loadMore() async {
@@ -63,44 +153,95 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
 
   /// Search by nama anak / nama ibu — reset paginasi
   Future<void> search(String query) async {
-    state = state.copyWith(
-      searchQuery: query,
-      entries: [],
-      clearLastDoc: true,
-      hasMore: true,
-    );
-    await _fetchPage();
+    if (state.searchQuery == query) return;
+    await _applyQuery(state.copyWith(searchQuery: query));
   }
 
-  /// Filter by status gizi ('good', 'under', 'severe', null = semua)
+  /// Filter by status gizi (label tabel seperti 'Gizi Baik', null = semua)
   Future<void> filterByStatus(String? status) async {
-    state = state.copyWith(
-      statusFilter: status,
-      clearFilter: status == null,
-      entries: [],
-      clearLastDoc: true,
-      hasMore: true,
+    if (state.statusFilter == status) return;
+    await _applyQuery(
+      state.copyWith(
+        statusFilter: status,
+        clearStatusFilter: status == null,
+      ),
     );
-    await _fetchPage();
   }
 
-  /// Filter by kota/kabupaten (null = semua kota)
-  Future<void> filterByCity(String? city) async {
-    state = state.copyWith(
-      cityFilter: city,
-      clearCityFilter: city == null,
-      entries: [],
-      clearLastDoc: true,
-      hasMore: true,
+  /// Filter wilayah sekaligus: provinsi → kota → kecamatan → kelurahan
+  /// Level di bawahnya otomatis kosong bila level di atasnya berubah,
+  /// supaya tidak ada filter kombinasi yang mustahil (hasil kosong).
+  Future<void> filterByRegion({
+    String? province,
+    String? city,
+    String? district,
+    String? village,
+  }) async {
+    final provinceChanged = province != state.provinceFilter;
+    final cityChanged = city != state.cityFilter;
+    final districtChanged = district != state.districtFilter;
+
+    final next = state.copyWith(
+      provinceFilter: province,
+      clearProvinceFilter: province == null,
+      cityFilter: provinceChanged ? null : city,
+      clearCityFilter: provinceChanged || city == null,
+      districtFilter: provinceChanged || cityChanged ? null : district,
+      clearDistrictFilter: provinceChanged || cityChanged || district == null,
+      villageFilter:
+          provinceChanged || cityChanged || districtChanged ? null : village,
+      clearVillageFilter:
+          provinceChanged || cityChanged || districtChanged || village == null,
     );
-    await _fetchPage();
+
+    if (_sameQuery(state, next)) return;
+    await _applyQuery(next);
   }
 
-  /// Reset ke halaman pertama tanpa filter/search, hapus Hive cache terlebih dahulu
+  /// Urutkan data (terbaru / terlama) — tidak perlu fetch ulang
+  void setSort(AdminSort sort) {
+    if (state.sort == sort) return;
+    state = state.copyWith(sort: sort);
+  }
+
+  /// Reset semua filter & search ke kondisi awal, lalu ambil ulang halaman pertama
+  Future<void> clearFilters() async {
+    if (!state.hasActiveFilter && state.sort == AdminSort.newest) return;
+    await _applyQuery(AdminListState.initial);
+  }
+
+  /// Terapkan state filter baru dan ambil ulang data dari halaman pertama
+  Future<void> _applyQuery(AdminListState next) async {
+    final requestId = ++_requestId;
+    state = next.copyWith(
+      entries: const [],
+      clearLastDoc: true,
+      hasMore: true,
+      isLoading: true,
+      clearError: true,
+    );
+    await _fetchPage(requestId: requestId);
+  }
+
+  static bool _sameQuery(AdminListState a, AdminListState b) =>
+      a.provinceFilter == b.provinceFilter &&
+      a.cityFilter == b.cityFilter &&
+      a.districtFilter == b.districtFilter &&
+      a.villageFilter == b.villageFilter;
+
+  /// Refresh data (pull-to-refresh / tombol coba lagi).
+  /// Filter yang sedang aktif tetap dipertahankan, hanya cache yang dihapus.
   Future<void> refresh() async {
     await _invalidateCache();
-    state = AdminListState.initial;
-    await _fetchPage();
+    final requestId = ++_requestId;
+    state = state.copyWith(
+      entries: const [],
+      clearLastDoc: true,
+      hasMore: true,
+      isLoading: true,
+      clearError: true,
+    );
+    await _fetchPage(requestId: requestId);
     if (mounted && state.entries.isNotEmpty) {
       unawaited(lazyLoadHealthData());
     }
@@ -113,8 +254,9 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
     }
 
     try {
+      final current = state.entries;
       final futures =
-          state.entries.map((entry) async {
+          current.map((entry) async {
             final healthData = await _repo.fetchChildHealthData(
               entry.parentUid,
               entry.childId,
@@ -133,6 +275,15 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
       final updatedEntries = await Future.wait(futures);
 
       if (!mounted) return;
+
+      // Filter berubah saat health data masih jalan → buang hasil yang basi
+      final latest = state.entries;
+      if (latest.length != current.length ||
+          latest.isEmpty ||
+          latest.first.childId != current.first.childId) {
+        return;
+      }
+
       state = state.copyWith(entries: updatedEntries);
 
       await _saveToCache(updatedEntries);
@@ -154,7 +305,8 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
     final restored = await _tryRestoreFromCache();
     if (restored) return;
 
-    await _fetchPage();
+    final requestId = ++_requestId;
+    await _fetchPage(requestId: requestId);
     if (mounted && state.entries.isNotEmpty) {
       await lazyLoadHealthData();
     }
@@ -217,22 +369,31 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
     }
   }
 
-  Future<void> _fetchPage({bool isLoadMore = false}) async {
-    if (state.isLoading) return;
-    state = state.copyWith(isLoading: true, clearError: true);
+  Future<void> _fetchPage({bool isLoadMore = false, int? requestId}) async {
+    if (isLoadMore && state.isLoading) return;
+    final request = requestId ?? _requestId;
+    if (requestId == null) {
+      state = state.copyWith(isLoading: true, clearError: true);
+    }
 
     try {
       final result = await _repo.getChildrenPage(
         lastDoc: isLoadMore ? state.lastDocument : null,
         searchQuery: state.searchQuery.isEmpty ? null : state.searchQuery,
         statusFilter: state.statusFilter,
+        provinceFilter: state.provinceFilter,
         cityFilter: state.cityFilter,
+        kecamatanFilter: state.districtFilter,
+        kelurahanFilter: state.villageFilter,
+        sortBy: state.sort.name,
       );
+
+      // Filter berubah saat request ini berjalan → abaikan hasil basi
+      if (!mounted || request != _requestId) return;
 
       final newEntries =
           isLoadMore ? [...state.entries, ...result.entries] : result.entries;
 
-      if (!mounted) return;
       state = state.copyWith(
         entries: newEntries,
         lastDocument: result.lastDoc,
@@ -241,11 +402,11 @@ class AdminPaginationNotifier extends StateNotifier<AdminListState> {
       );
     } on AppException catch (e) {
       debugPrint('❌ [AdminPaginationNotifier] AppException: ${e.message}');
-      if (!mounted) return;
+      if (!mounted || request != _requestId) return;
       state = state.copyWith(isLoading: false, error: e.message);
     } catch (e) {
       debugPrint('❌ [AdminPaginationNotifier] Error: $e');
-      if (!mounted) return;
+      if (!mounted || request != _requestId) return;
       state = state.copyWith(
         isLoading: false,
         error: 'Gagal mengambil data. Coba lagi.',

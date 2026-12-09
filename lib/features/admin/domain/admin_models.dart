@@ -209,7 +209,17 @@ class AdminChildEntry {
   }
 }
 
-/// State untuk daftar anak di admin (paginasi)
+/// Opsi urutan data anak di dashboard admin
+enum AdminSort {
+  newest('Terbaru'),
+  oldest('Terlama');
+
+  const AdminSort(this.label);
+
+  final String label;
+}
+
+/// State untuk daftar anak di admin (paginasi), termasuk filter yang sedang aktif
 class AdminListState {
   const AdminListState({
     this.entries = const [],
@@ -218,7 +228,11 @@ class AdminListState {
     this.isLoading = false,
     this.searchQuery = '',
     this.statusFilter,
+    this.provinceFilter,
     this.cityFilter,
+    this.districtFilter,
+    this.villageFilter,
+    this.sort = AdminSort.newest,
     this.error,
   });
 
@@ -227,9 +241,24 @@ class AdminListState {
   final bool hasMore;
   final bool isLoading;
   final String searchQuery;
+
+  /// Label status gizi tabel (mis. `'Gizi Baik'`), null = semua status.
   final String? statusFilter;
+  final String? provinceFilter;
   final String? cityFilter;
+  final String? districtFilter;
+  final String? villageFilter;
+  final AdminSort sort;
   final String? error;
+
+  /// True bila ada filter/search yang menyempitkan data
+  bool get hasActiveFilter =>
+      searchQuery.isNotEmpty ||
+      statusFilter != null ||
+      provinceFilter != null ||
+      cityFilter != null ||
+      districtFilter != null ||
+      villageFilter != null;
 
   AdminListState copyWith({
     List<AdminChildEntry>? entries,
@@ -239,9 +268,16 @@ class AdminListState {
     bool? isLoading,
     String? searchQuery,
     String? statusFilter,
-    bool clearFilter = false,
+    bool clearStatusFilter = false,
+    String? provinceFilter,
+    bool clearProvinceFilter = false,
     String? cityFilter,
     bool clearCityFilter = false,
+    String? districtFilter,
+    bool clearDistrictFilter = false,
+    String? villageFilter,
+    bool clearVillageFilter = false,
+    AdminSort? sort,
     String? error,
     bool clearError = false,
   }) {
@@ -251,8 +287,16 @@ class AdminListState {
       hasMore: hasMore ?? this.hasMore,
       isLoading: isLoading ?? this.isLoading,
       searchQuery: searchQuery ?? this.searchQuery,
-      statusFilter: clearFilter ? null : (statusFilter ?? this.statusFilter),
+      statusFilter:
+          clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
+      provinceFilter:
+          clearProvinceFilter ? null : (provinceFilter ?? this.provinceFilter),
       cityFilter: clearCityFilter ? null : (cityFilter ?? this.cityFilter),
+      districtFilter:
+          clearDistrictFilter ? null : (districtFilter ?? this.districtFilter),
+      villageFilter:
+          clearVillageFilter ? null : (villageFilter ?? this.villageFilter),
+      sort: sort ?? this.sort,
       error: clearError ? null : (error ?? this.error),
     );
   }

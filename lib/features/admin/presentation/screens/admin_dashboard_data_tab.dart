@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,8 +17,8 @@ import '../widgets/shimmer_box.dart';
 import '../widgets/skeleton_row.dart';
 import '../widgets/status_badge.dart';
 
-const _statusOptions = [
-  'Semua Status',
+/// Opsi dropdown status gizi — urutan & label sama dengan [AdminChildEntry.bbtbLabel]
+const _statusLabels = [
   'Gizi Baik',
   'Gizi Kurang',
   'Gizi Buruk',
@@ -38,14 +40,10 @@ class AdminDashboardDataTab extends ConsumerStatefulWidget {
 class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
     with TickerProviderStateMixin {
   final _searchCtrl = TextEditingController();
-  String _filterStatus = 'Semua Status';
-  String _filterCity = 'Semua Kota';
-  String _sortBy = 'newest';
-  String _filterProvince = 'Semua Provinsi';
-  String _filterKecamatan = 'Semua Kecamatan';
-  String _filterKelurahan = 'Semua Kelurahan/Desa';
   int _currentPage = 0;
+  Timer? _searchDebounce;
   static const _kPageSize = 10;
+  static const _kDebounce = Duration(milliseconds: 350);
   late AnimationController _shimmerCtrl;
 
   @override
@@ -59,90 +57,51 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchCtrl.dispose();
     _shimmerCtrl.dispose();
     super.dispose();
   }
 
-  List<AdminChildEntry> _applyClientFilters(List<AdminChildEntry> allEntries) {
-    final filtered = allEntries.where((entry) {
-      final searchQuery = _searchCtrl.text.toLowerCase();
-      if (searchQuery.isNotEmpty) {
-        final matchName = entry.childName.toLowerCase().contains(searchQuery);
-        final matchParent = entry.parentName.toLowerCase().contains(
-          searchQuery,
-        );
-        if (!matchName && !matchParent) return false;
+  /// Sorting di sisi klien supaya urutan konsisten & instan,
+  /// sedangkan filter/search tetap lewat provider (satu sumber kebenaran).
+  List<AdminChildEntry> _applySort(List<AdminChildEntry> entries) {
+    final sorted = List<AdminChildEntry>.of(entries);
+    sorted.sort((a, b) {
+      final aTime = a.createdAt;
+      final bTime = b.createdAt;
+      if (aTime == null || bTime == null) {
+        if (aTime == null && bTime == null) return 0;
+        return aTime == null ? 1 : -1;
       }
-
-      if (_filterStatus != 'Semua Status') {
-        if (entry.bbtbLabel != _filterStatus) return false;
-      }
-
-      if (_filterProvince != 'Semua Provinsi') {
-        if (entry.province?.toLowerCase() != _filterProvince.toLowerCase()) return false;
-      }
-
-      if (_filterCity != 'Semua Kota') {
-        if (entry.city?.toLowerCase() != _filterCity.toLowerCase()) return false;
-      }
-
-      if (_filterKecamatan != 'Semua Kecamatan') {
-        if (entry.district?.toLowerCase() != _filterKecamatan.toLowerCase()) return false;
-      }
-
-      if (_filterKelurahan != 'Semua Kelurahan/Desa') {
-        if (entry.village?.toLowerCase() != _filterKelurahan.toLowerCase()) return false;
-      }
-
-      return true;
-    }).toList();
-
-    final sortedList = List<AdminChildEntry>.from(filtered);
-    if (_sortBy == 'oldest') {
-      sortedList.sort((a, b) {
-        final aTime = a.createdAt;
-        final bTime = b.createdAt;
-        if (aTime != null && bTime != null) return aTime.compareTo(bTime);
-        return 0;
-      });
-    } else {
-      sortedList.sort((a, b) {
-        final aTime = a.createdAt;
-        final bTime = b.createdAt;
-        if (aTime != null && bTime != null) return bTime.compareTo(aTime);
-        return 0;
-      });
-    }
-    return sortedList;
+      return ref.read(adminChildrenProvider).sort == AdminSort.oldest
+          ? aTime.compareTo(bTime)
+          : bTime.compareTo(aTime);
+    });
+    return sorted;
   }
 
-  bool get _hasActiveFilter =>
-      _filterStatus != 'Semua Status' ||
-      _filterProvince != 'Semua Provinsi' ||
-      _filterCity != 'Semua Kota' ||
-      _filterKecamatan != 'Semua Kecamatan' ||
-      _filterKelurahan != 'Semua Kelurahan/Desa' ||
-      _searchCtrl.text.isNotEmpty;
+  void _onSearchChanged(String value) {
+    setState(() => _currentPage = 0);
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(_kDebounce, () {
+      ref.read(adminChildrenProvider.notifier).search(value.trim());
+    });
+  }
 
   void _resetFilters() {
-    setState(() {
-      _filterStatus = 'Semua Status';
-      _filterProvince = 'Semua Provinsi';
-      _filterCity = 'Semua Kota';
-      _filterKecamatan = 'Semua Kecamatan';
-      _filterKelurahan = 'Semua Kelurahan/Desa';
-      _sortBy = 'newest';
-      _searchCtrl.clear();
-      _currentPage = 0;
-    });
+    _searchDebounce?.cancel();
+    _searchCtrl.clear();
+    setState(() => _currentPage = 0);
+    ref.read(adminChildrenProvider.notifier).clearFilters();
+    FocusScope.of(context).unfocus();
   }
 
   @override
   Widget build(BuildContext context) {
     final adminState = ref.watch(adminChildrenProvider);
     final stats = ref.watch(adminStatsProvider);
-    final filtered = _applyClientFilters(adminState.entries);
+    final filtered = _applySort(adminState.entries);
     final totalFiltered = filtered.length;
     final totalPages = totalFiltered == 0 ? 1 : (totalFiltered / _kPageSize).ceil();
     final safePage = _currentPage.clamp(0, (totalPages - 1).clamp(0, 9999));
@@ -224,7 +183,7 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
 
             _buildStatCards(stats, adminState.isLoading),
             const SizedBox(height: AppSpacing.xl),
-            _buildSearchFilter(),
+            _buildSearchFilter(adminState),
             const SizedBox(height: AppSpacing.lg),
             _buildTable(
               adminState, pageEntries,
@@ -409,7 +368,7 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
     );
   }
 
-  Widget _buildSearchFilter() {
+  Widget _buildSearchFilter(AdminListState adminState) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -432,7 +391,8 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
               Expanded(
                 child: TextField(
                   controller: _searchCtrl,
-                  onChanged: (v) => setState(() => _currentPage = 0),
+                  textInputAction: TextInputAction.search,
+                  onChanged: _onSearchChanged,
                   decoration: InputDecoration(
                     hintText: 'Cari nama anak atau ibu...',
                     hintStyle: AppTypography.bodyMedium.copyWith(
@@ -463,7 +423,7 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
               AnimatedSize(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeInOut,
-                child: _hasActiveFilter
+                child: adminState.hasActiveFilter
                     ? Padding(
                         padding: const EdgeInsets.only(left: 10),
                         child: Tooltip(
@@ -496,26 +456,32 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
             children: [
               Expanded(
                 child: AdminDropdownField(
-                  value: _filterStatus,
-                  items: _statusOptions,
+                  value: adminState.statusFilter ?? 'Semua Status',
+                  items: ['Semua Status', ..._statusLabels],
                   onChanged: (v) {
-                    setState(() {
-                      _filterStatus = v!;
-                      _currentPage = 0;
-                    });
+                    setState(() => _currentPage = 0);
+                    ref
+                        .read(adminChildrenProvider.notifier)
+                        .filterByStatus(
+                          (v == null || v == 'Semua Status') ? null : v,
+                        );
                   },
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: AdminDropdownField(
-                  value: _sortBy == 'newest' ? 'Terbaru' : 'Terlama',
-                  items: const ['Terbaru', 'Terlama'],
+                  value: adminState.sort.label,
+                  items: [for (final s in AdminSort.values) s.label],
                   onChanged: (v) {
-                    setState(() {
-                      _sortBy = v == 'Terbaru' ? 'newest' : 'oldest';
-                      _currentPage = 0;
-                    });
+                    setState(() => _currentPage = 0);
+                    ref
+                        .read(adminChildrenProvider.notifier)
+                        .setSort(
+                          v == AdminSort.oldest.label
+                              ? AdminSort.oldest
+                              : AdminSort.newest,
+                        );
                   },
                 ),
               ),
@@ -524,7 +490,7 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
           const SizedBox(height: AppSpacing.sm),
 
           GestureDetector(
-            onTap: _showRegionFilterBottomSheet,
+            onTap: () => _showRegionFilterBottomSheet(adminState),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -542,12 +508,14 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      _filterProvince == 'Semua Provinsi'
+                      adminState.provinceFilter == null
                           ? 'Filter Wilayah'
-                          : 'Ubah Wilayah (${_getRegionSummary()})',
+                          : 'Ubah Wilayah (${_regionSummary(adminState)})',
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textPrimary,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const Icon(
@@ -559,53 +527,99 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
               ),
             ),
           ),
-          if (_filterProvince != 'Semua Provinsi') ...[
+          if (adminState.hasActiveFilter) ...[
             const SizedBox(height: AppSpacing.xs),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildRegionChip(
-                    _filterProvince,
-                    onClear: () => setState(() {
-                      _filterProvince = 'Semua Provinsi';
-                      _filterCity = 'Semua Kota';
-                      _filterKecamatan = 'Semua Kecamatan';
-                      _filterKelurahan = 'Semua Kelurahan/Desa';
-                      _currentPage = 0;
-                    }),
-                  ),
-                  if (_filterCity != 'Semua Kota') ...[
-                    const SizedBox(width: AppSpacing.xs),
+                  if (adminState.searchQuery.isNotEmpty) ...[
                     _buildRegionChip(
-                      _filterCity,
-                      onClear: () => setState(() {
-                        _filterCity = 'Semua Kota';
-                        _filterKecamatan = 'Semua Kecamatan';
-                        _filterKelurahan = 'Semua Kelurahan/Desa';
-                        _currentPage = 0;
-                      }),
+                      '"${adminState.searchQuery}"',
+                      onClear: () {
+                        _searchDebounce?.cancel();
+                        _searchCtrl.clear();
+                        setState(() => _currentPage = 0);
+                        ref.read(adminChildrenProvider.notifier).search('');
+                      },
                     ),
                   ],
-                  if (_filterKecamatan != 'Semua Kecamatan') ...[
-                    const SizedBox(width: AppSpacing.xs),
+                  if (adminState.statusFilter != null) ...[
+                    _chipSpacer(adminState, search: true),
                     _buildRegionChip(
-                      _filterKecamatan,
-                      onClear: () => setState(() {
-                        _filterKecamatan = 'Semua Kecamatan';
-                        _filterKelurahan = 'Semua Kelurahan/Desa';
-                        _currentPage = 0;
-                      }),
+                      adminState.statusFilter!,
+                      onClear: () {
+                        setState(() => _currentPage = 0);
+                        ref
+                            .read(adminChildrenProvider.notifier)
+                            .filterByStatus(null);
+                      },
                     ),
                   ],
-                  if (_filterKelurahan != 'Semua Kelurahan/Desa') ...[
-                    const SizedBox(width: AppSpacing.xs),
+                  if (adminState.provinceFilter != null) ...[
+                    _chipSpacer(adminState, search: true, status: true),
                     _buildRegionChip(
-                      _filterKelurahan,
-                      onClear: () => setState(() {
-                        _filterKelurahan = 'Semua Kelurahan/Desa';
-                        _currentPage = 0;
-                      }),
+                      adminState.provinceFilter!,
+                      onClear: () => _applyRegion(
+                        province: null,
+                        city: null,
+                        district: null,
+                        village: null,
+                      ),
+                    ),
+                  ],
+                  if (adminState.cityFilter != null) ...[
+                    _chipSpacer(
+                      adminState,
+                      search: true,
+                      status: true,
+                      province: true,
+                    ),
+                    _buildRegionChip(
+                      adminState.cityFilter!,
+                      onClear: () => _applyRegion(
+                        province: adminState.provinceFilter,
+                        city: null,
+                        district: null,
+                        village: null,
+                      ),
+                    ),
+                  ],
+                  if (adminState.districtFilter != null) ...[
+                    _chipSpacer(
+                      adminState,
+                      search: true,
+                      status: true,
+                      province: true,
+                      city: true,
+                    ),
+                    _buildRegionChip(
+                      adminState.districtFilter!,
+                      onClear: () => _applyRegion(
+                        province: adminState.provinceFilter,
+                        city: adminState.cityFilter,
+                        district: null,
+                        village: null,
+                      ),
+                    ),
+                  ],
+                  if (adminState.villageFilter != null) ...[
+                    _chipSpacer(
+                      adminState,
+                      search: true,
+                      status: true,
+                      province: true,
+                      city: true,
+                      district: true,
+                    ),
+                    _buildRegionChip(
+                      adminState.villageFilter!,
+                      onClear: () => _applyRegion(
+                        province: adminState.provinceFilter,
+                        city: adminState.cityFilter,
+                        district: adminState.districtFilter,
+                        village: null,
+                      ),
                     ),
                   ],
                 ],
@@ -616,7 +630,7 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
-            child: _hasActiveFilter
+            child: adminState.hasActiveFilter
                 ? Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: Row(
@@ -644,33 +658,66 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
     );
   }
 
-  String _getRegionSummary() {
-    if (_filterKelurahan != 'Semua Kelurahan/Desa') return _filterKelurahan;
-    if (_filterKecamatan != 'Semua Kecamatan') return _filterKecamatan;
-    if (_filterCity != 'Semua Kota') return _filterCity;
-    if (_filterProvince != 'Semua Provinsi') return _filterProvince;
-    return '';
+  String _regionSummary(AdminListState adminState) {
+    return adminState.villageFilter ??
+        adminState.districtFilter ??
+        adminState.cityFilter ??
+        adminState.provinceFilter ??
+        '';
   }
 
-  void _showRegionFilterBottomSheet() {
+  /// Jarak antar chip — hanya ditambahkan bila chip sebelumnya tampil
+  Widget _chipSpacer(
+    AdminListState adminState, {
+    bool search = false,
+    bool status = false,
+    bool province = false,
+    bool city = false,
+    bool district = false,
+  }) {
+    final hasPrevious =
+        (search && adminState.searchQuery.isNotEmpty) ||
+        (status && adminState.statusFilter != null) ||
+        (province && adminState.provinceFilter != null) ||
+        (city && adminState.cityFilter != null) ||
+        (district && adminState.districtFilter != null);
+    return SizedBox(width: hasPrevious ? AppSpacing.xs : 0);
+  }
+
+  void _applyRegion({
+    required String? province,
+    required String? city,
+    required String? district,
+    required String? village,
+  }) {
+    setState(() => _currentPage = 0);
+    ref
+        .read(adminChildrenProvider.notifier)
+        .filterByRegion(
+          province: province,
+          city: city,
+          district: district,
+          village: village,
+        );
+  }
+
+  void _showRegionFilterBottomSheet(AdminListState adminState) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => _RegionFilterBottomSheet(
-        initialProvince: _filterProvince,
-        initialCity: _filterCity,
-        initialKecamatan: _filterKecamatan,
-        initialKelurahan: _filterKelurahan,
-        onApply: (prov, city, kec, kel) {
-          setState(() {
-            _filterProvince = prov;
-            _filterCity = city;
-            _filterKecamatan = kec;
-            _filterKelurahan = kel;
-            _currentPage = 0;
-          });
-        },
+        options: ref.read(adminRegionOptionsProvider),
+        initialProvince: adminState.provinceFilter,
+        initialCity: adminState.cityFilter,
+        initialKecamatan: adminState.districtFilter,
+        initialKelurahan: adminState.villageFilter,
+        onApply: (prov, city, kec, kel) => _applyRegion(
+          province: prov,
+          city: city,
+          district: kec,
+          village: kel,
+        ),
       ),
     );
   }
@@ -1080,14 +1127,11 @@ class _AdminDashboardDataTabState extends ConsumerState<AdminDashboardDataTab>
 }
 
 // Region Filter Bottom Sheet
+// Opsi wilayah diambil dari data anak yang sudah dimuat (AdminRegionOptions),
+// sehingga setiap pilihan dijamin punya hasil dan dropdown bertingkat saling nyambung.
 class _RegionFilterBottomSheet extends StatefulWidget {
-  final String initialProvince;
-  final String initialCity;
-  final String initialKecamatan;
-  final String initialKelurahan;
-  final Function(String prov, String city, String kec, String kel) onApply;
-
   const _RegionFilterBottomSheet({
+    required this.options,
     required this.initialProvince,
     required this.initialCity,
     required this.initialKecamatan,
@@ -1095,125 +1139,165 @@ class _RegionFilterBottomSheet extends StatefulWidget {
     required this.onApply,
   });
 
+  final AdminRegionOptions options;
+  final String? initialProvince;
+  final String? initialCity;
+  final String? initialKecamatan;
+  final String? initialKelurahan;
+  final void Function(String? prov, String? city, String? kec, String? kel)
+  onApply;
+
   @override
-  State<_RegionFilterBottomSheet> createState() => _RegionFilterBottomSheetState();
+  State<_RegionFilterBottomSheet> createState() =>
+      _RegionFilterBottomSheetState();
 }
 
-class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _shimmerCtrl;
-  String _selectedProvince = 'Semua Provinsi';
-  String _selectedCity = 'Semua Kota';
-  String _selectedKecamatan = 'Semua Kecamatan';
-  String _selectedKelurahan = 'Semua Kelurahan/Desa';
+class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet> {
+  String? _province;
+  String? _city;
+  String? _kecamatan;
+  String? _kelurahan;
 
-  List<dynamic> _provinces = [];
-  List<dynamic> _cities = [];
-  List<dynamic> _districts = [];
-  List<dynamic> _villages = [];
-
-  bool _loadingProvinces = false;
-  bool _loadingCities = false;
-  bool _loadingDistricts = false;
-  bool _loadingVillages = false;
+  AdminRegionOptions get _options => widget.options;
 
   @override
   void initState() {
     super.initState();
-    _shimmerCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat();
-    _selectedProvince = widget.initialProvince;
-    _selectedCity = widget.initialCity;
-    _selectedKecamatan = widget.initialKecamatan;
-    _selectedKelurahan = widget.initialKelurahan;
-    if (_selectedProvince != 'Semua Provinsi') {
-      _loadingCities = true;
-    }
-    if (_selectedCity != 'Semua Kota') {
-      _loadingDistricts = true;
-    }
-    if (_selectedKecamatan != 'Semua Kecamatan') {
-      _loadingVillages = true;
-    }
-    _loadProvinces();
+    _province = _validyInit(widget.initialProvince, _options.allProvinces);
+    _city = _province == widget.initialProvince
+        ? _validyInit(widget.initialCity, _cities)
+        : null;
+    _kecamatan = _city == widget.initialCity
+        ? _validyInit(widget.initialKecamatan, _districts)
+        : null;
+    _kelurahan = _kecamatan == widget.initialKecamatan
+        ? _validyInit(widget.initialKelurahan, _villages)
+        : null;
   }
 
-  @override
-  void dispose() {
-    _shimmerCtrl.dispose();
-    super.dispose();
+  /// Buang nilai awal yang tidak ada lagi di opsi (mis. data berubah)
+  String? _validyInit(String? value, List<String> options) {
+    if (value == null) return null;
+    return options.contains(value) ? value : null;
   }
 
-  Widget _buildDropdownSkeleton() {
-    return ShimmerBox(
-      controller: _shimmerCtrl,
-      width: double.infinity,
-      height: 48,
-      borderRadius: 12,
+  List<String> get _cities =>
+      _province == null ? _options.allCities : _options.citiesOf(_province!);
+
+  List<String> get _districts =>
+      _city == null ? const [] : _options.districtsOf(_city!);
+
+  List<String> get _villages =>
+      _kecamatan == null ? const [] : _options.villagesOf(_kecamatan!);
+
+  void _selectProvince(String? value) {
+    setState(() {
+      _province = value;
+      // Level di bawah provinsi selalu direset agar tidak ada kombinasi mustahil
+      _city = null;
+      _kecamatan = null;
+      _kelurahan = null;
+    });
+  }
+
+  void _selectCity(String? value) {
+    setState(() {
+      _city = value;
+      _kecamatan = null;
+      _kelurahan = null;
+    });
+  }
+
+  void _selectKecamatan(String? value) {
+    setState(() {
+      _kecamatan = value;
+      _kelurahan = null;
+    });
+  }
+
+  void _reset() {
+    setState(() {
+      _province = null;
+      _city = null;
+      _kecamatan = null;
+      _kelurahan = null;
+    });
+  }
+
+  void _apply() {
+    widget.onApply(_province, _city, _kecamatan, _kelurahan);
+    Navigator.pop(context);
+  }
+
+  Widget _buildDropdown({
+    required String label,
+    required String placeholder,
+    required String? value,
+    required List<String> items,
+    required ValueChanged<String?> onChanged,
+    bool enabled = true,
+  }) {
+    final canUse = enabled && items.isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTypography.labelSmall.copyWith(
+            color: AppColors.textSecondary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: canUse ? AppColors.surfaceAlt : AppColors.border,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: canUse ? value : null,
+              hint: Text(
+                canUse ? placeholder : 'Belum ada data',
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textHint,
+                ),
+              ),
+              isExpanded: true,
+              icon: const Icon(Icons.arrow_drop_down, size: 20),
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textPrimary,
+              ),
+              items: [
+                DropdownMenuItem<String>(
+                  value: null,
+                  child: Text(
+                    placeholder,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textHint,
+                    ),
+                  ),
+                ),
+                for (final item in items)
+                  DropdownMenuItem<String>(
+                    value: item,
+                    child: Text(
+                      item,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+              ],
+              onChanged: canUse ? onChanged : null,
+            ),
+          ),
+        ),
+      ],
     );
-  }
-
-  Future<void> _loadProvinces() async {
-    setState(() => _loadingProvinces = true);
-    try {
-      // TODO: Implement location loading
-      await Future.delayed(const Duration(milliseconds: 500));
-      if (mounted) {
-        setState(() {
-          _provinces = [];
-          _loadingProvinces = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) setState(() => _loadingProvinces = false);
-    }
-  }
-
-  Future<void> _loadCities(String provinceId) async {
-    setState(() => _loadingCities = true);
-    try {
-      await Future.delayed(const Duration(milliseconds: 500));
-      if (mounted) {
-        setState(() {
-          _cities = [];
-          _loadingCities = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) setState(() => _loadingCities = false);
-    }
-  }
-
-  Future<void> _loadDistricts(String cityId) async {
-    setState(() => _loadingDistricts = true);
-    try {
-      await Future.delayed(const Duration(milliseconds: 500));
-      if (mounted) {
-        setState(() {
-          _districts = [];
-          _loadingDistricts = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) setState(() => _loadingDistricts = false);
-    }
-  }
-
-  Future<void> _loadVillages(String districtId) async {
-    setState(() => _loadingVillages = true);
-    try {
-      await Future.delayed(const Duration(milliseconds: 500));
-      if (mounted) {
-        setState(() {
-          _villages = [];
-          _loadingVillages = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) setState(() => _loadingVillages = false);
-    }
   }
 
   @override
@@ -1226,49 +1310,102 @@ class _RegionFilterBottomSheetState extends State<_RegionFilterBottomSheet>
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Filter Wilayah',
+                  style: AppTypography.headlineLarge.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _buildDropdown(
+              label: 'Provinsi',
+              placeholder: 'Semua Provinsi',
+              value: _province,
+              items: _options.allProvinces,
+              onChanged: _selectProvince,
+            ),
+            const SizedBox(height: 12),
+            _buildDropdown(
+              label: 'Kota / Kabupaten',
+              placeholder: 'Semua Kota',
+              value: _city,
+              items: _cities,
+              onChanged: _selectCity,
+              enabled: _province == null || _cities.isNotEmpty,
+            ),
+            const SizedBox(height: 12),
+            _buildDropdown(
+              label: 'Kecamatan',
+              placeholder: 'Semua Kecamatan',
+              value: _kecamatan,
+              items: _districts,
+              onChanged: _selectKecamatan,
+            ),
+            const SizedBox(height: 12),
+            _buildDropdown(
+              label: 'Kelurahan / Desa',
+              placeholder: 'Semua Kelurahan/Desa',
+              value: _kelurahan,
+              items: _villages,
+              onChanged: (v) => setState(() => _kelurahan = v),
+            ),
+            if (_options.isEmpty) ...[
+              const SizedBox(height: 12),
               Text(
-                'Filter Wilayah',
-                style: AppTypography.headlineLarge.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.bold,
+                'Data wilayah belum tersedia karena data anak masih kosong.',
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.textHint,
+                  fontStyle: FontStyle.italic,
                 ),
               ),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.pop(context),
-              ),
             ],
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: () {
-              widget.onApply(
-                _selectedProvince,
-                _selectedCity,
-                _selectedKecamatan,
-                _selectedKelurahan,
-              );
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: _reset,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                side: const BorderSide(color: AppColors.primary),
+              ),
+              child: const Text('Hapus Filter Wilayah'),
+            ),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: _apply,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text(
+                'Terapkan Filter',
+                style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-            child: const Text('Terapkan Filter', style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
-          const SizedBox(height: 10),
-        ],
+            const SizedBox(height: 10),
+          ],
+        ),
       ),
     );
   }

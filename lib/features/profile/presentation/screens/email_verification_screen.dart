@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/utils/app_launcher_utils.dart';
 import '../../../../core/utils/platform_storage.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
@@ -236,16 +235,32 @@ class _EmailVerificationScreenState
     }
   }
 
-  void _goToLogin() {
-    openMobileAppOrWebLogin(context);
+  Future<void> _goToLogin() async {
+    _timer?.cancel();
+    try {
+      await ref.read(authNotifierProvider.notifier).logout();
+    } catch (_) {}
+    if (mounted) {
+      context.go(Routes.login);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
 
-    return Scaffold(
-      backgroundColor: _crimson,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        if (!_isVerified) {
+          await _goToLogin();
+        } else {
+          if (mounted) context.go(Routes.login);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: _crimson,
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
@@ -297,8 +312,9 @@ class _EmailVerificationScreenState
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildBg() {
     return Stack(

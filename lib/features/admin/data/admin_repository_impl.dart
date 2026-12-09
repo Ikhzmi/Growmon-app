@@ -534,37 +534,6 @@ class AdminRepositoryImpl implements AdminRepository {
   }
 
 
-  List<AdminChildEntry> _filter(
-    List<AdminChildEntry> e, {
-    String? searchQuery,
-    String? statusFilter,
-    String? cityFilter,
-  }) {
-    var r = e;
-    if (searchQuery != null && searchQuery.isNotEmpty) {
-      final q = searchQuery.toLowerCase();
-      r =
-          r
-              .where(
-                (x) =>
-                    x.childName.toLowerCase().contains(q) ||
-                    x.parentName.toLowerCase().contains(q),
-              )
-              .toList();
-    }
-    if (statusFilter != null && statusFilter.isNotEmpty) {
-      r = r.where((x) => x.weightForHeightStatus == statusFilter || x.bbtbLabel == statusFilter).toList();
-    }
-    if (cityFilter != null && cityFilter.isNotEmpty) {
-      r =
-          r
-              .where((x) => x.city?.toLowerCase() == cityFilter.toLowerCase())
-              .toList();
-    }
-    return r;
-  }
-
-
   /// Fetch growth and KPSP data for a single child (for lazy loading)
   Future<
     ({
